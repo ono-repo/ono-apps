@@ -13810,7 +13810,7 @@ function r65Trim(arr){const n=arr.length;if(n<=3)return arr.map((o,i)=>i);const 
   if(opts.length<2){const ad=R65_ADD.find(([re])=>re.test(t));opts=opts.concat([ad?ad[1](t):R65_DEF()])}}catch(e){console.error(e)}
   return _bs65(title,fr,text,opts)}}
 // 사건 창 전체의 안전장치: 넷 이상이면 셋만 보인다(앞날을 정한다·진로·밤의 독서 같은 중요한 선택은 그대로)(고를 수 있는 것을 먼저 남기고, 고른 번호는 원래 번호로 돌려준다)
-{const R65_KEEP=/^(앞날을 정한다|진로를 바꾼다|진로|밤의 독서|테르미도르 10일|체포)$|의 마지막 수레$|의 말다툼$/;const _sb65=shButtons;shButtons=function(opts){try{const tt=($('#shT')||{}).textContent||'',ff=($('#shFr')||{}).textContent||'';
+{const R65_KEEP=/^(소지품|편지|앞날을 정한다|진로를 바꾼다|진로|밤의 독서|테르미도르 10일|체포)$|의 마지막 수레$|의 말다툼$/;const _sb65=shButtons;shButtons=function(opts){try{const tt=($('#shT')||{}).textContent||'',ff=($('#shFr')||{}).textContent||'';
   if(Array.isArray(opts)&&opts.length>3&&!R65_KEEP.test(tt)&&ff!=='conscription'){const en=opts.map((o,i)=>i).filter(i=>!opts[i].dis),di=opts.map((o,i)=>i).filter(i=>opts[i].dis);
     let keep;if(en.length>=3){const k=r65Trim(en.map(i=>opts[i]));keep=k.map(j=>en[j])}else keep=en.concat(di).slice(0,3);keep.sort((x,y)=>x-y);
     return _sb65(keep.map(i=>opts[i])).then(j=>keep[j])}}catch(e){console.error(e)}return _sb65(opts)}}
@@ -14393,6 +14393,140 @@ try{G_FAME.forEach(e=>{const fr=e[5];if(!fr||typeof fr.etienne!=='string'||!/^�
 
 // 주변 인물이 오랜 벗과 같은 이름을 갖지 않게
 try{const BAN=new Set(['에티엔','엘리즈','루이즈','쥘','가브리엘','앙투안','막시밀리앙','카미유']);[M_NAMES,F_NAMES].forEach(A=>{for(let i=A.length-1;i>=0;i--)if(BAN.has(A[i][0]))A.splice(i,1)})}catch(e){console.error(e)}
+
+/* ================= 개편 77: 소지품 누르기 · 스크롤 칸 · 집 =================
+   - 소지품과 상점은 일정한 높이의 칸 안에서 스크롤한다.
+   - 소지품을 누르면 쓰기 · 팔기 · 맡기기 · 처리하기를 고르는 창이 뜬다.
+   - 생활 시설에 ‘집’을 더한다. 가족과 벗을 위한 일. */
+try{const st=document.createElement('style');st.textContent='.r77items{max-height:190px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;border-top:1px dashed var(--line,#ccc);border-bottom:1px dashed var(--line,#ccc)}.r77items .chips{margin:6px 0}.fac-acts.r77shop{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px}button.chip.r77c{cursor:pointer;font:inherit;font-size:.85rem}button.chip.r77c:active{opacity:.7}';document.head.appendChild(st)}catch(e){}
+
+// 쓰기: 물건마다 한 해에 한 번
+const R77_USE={
+ umbrella:{l:'양산을 쓰고 산책한다',t:()=>`비단 양산을 쓰고 ${inParis()?'튈르리 정원':'강둑'}을 걸었다. 지나가는 사람들이 힐끔거렸다.`,f:{soc:1,hp:1}},
+ snuff:{l:'손님 앞에서 뚜껑을 연다',t:'손님 앞에서 코담뱃갑 뚜껑을 딸깍 열었다. 연습한 손짓이 제법 자연스러웠다.',f:{soc:1}},
+ fan:{l:'부채를 들고 나간다',t:'상아 부채를 반쯤 펴 들고 저녁 모임에 나갔다. 부채 너머로 웃음을 감췄다.',f:{soc:1}},
+ wig:{l:'가발에 분을 뿌린다',c:()=>T()<1790,t:'아침마다 가발에 분을 뿌렸다. 외투 어깨가 하얘졌다.',f:{soc:1}},
+ silk:{l:'비단 옷을 입고 나간다',c:()=>!(T()>=1793.4&&T()<1794.6),t:'리옹 비단 옷을 꺼내 입었다. 거울 앞에서 한참 서 있었다.',f:{soc:1,hap:1}},
+ shawl:{l:'숄을 두르고 나간다',t:'카시미르 숄을 어깨에 두르고 나갔다. 같은 숄을 두른 여자를 셋이나 마주쳤다.',f:{soc:1}},
+ watch:{l:'태엽을 감는다',t:'잠들기 전에 회중시계 태엽을 감았다. 째깍거리는 소리를 한참 들었다.',f:{hap:1}},
+ books:{l:'『백과전서』를 펼친다',t:'『백과전서』 아무 권이나 펼쳐 읽었다. 오늘은 ‘유리 만드는 법’이었다.',f:{edu:2}},
+ novels:{l:'소설을 읽는다',t:'밤늦도록 소설을 읽었다. 촛불이 다 탈 때까지 책장을 넘겼다.',f:{hap:2,edu:1}},
+ quill:{l:'편지를 쓴다',t:'새 깃펜으로 편지를 썼다. 글씨가 평소보다 반듯했다.',f:{pen:1}},
+ violin:{l:'바이올린을 켠다',t:'저녁에 바이올린을 꺼내 켰다. 이웃이 창문을 닫았다.',f:{music:2,hap:1}},
+ piano:{l:'피아노포르테를 친다',t:'식구들 앞에서 피아노포르테를 쳤다. 틀린 음은 아무도 모르는 척했다.',f:{music:2,hap:1,rfam:1}},
+ teacup:{l:'차를 끓인다',t:'세브르 찻잔에 차를 따랐다. 김이 오르는 동안 아무 생각도 하지 않았다.',f:{hap:2}},
+ brooch:{l:'브로치를 단다',t:'은 브로치를 옷깃에 달았다. 누군가 어디서 샀느냐고 물었다.',f:{soc:1}},
+ rosary:{l:'묵주 기도를 바친다',c:()=>!(T()>=1793.8&&T()<1795),t:'잠들기 전에 묵주 알을 굴리며 기도했다.',f:{faith:2}},
+ sword:{l:'검을 손질한다',t:'장식 검을 꺼내 날을 닦았다. 오랜만에 몇 번 휘둘러 보았다.',f:{arms:1}},
+ silver:{l:'손님을 은식기로 대접한다',t:'은식기를 꺼내 손님을 대접했다. 손님이 포크를 들어 문장을 살폈다.',f:{soc:1,relite:1}},
+ carriage:{l:'마차로 나들이를 간다',t:'식구들을 마차에 태워 교외로 나갔다. 아이들이 창밖으로 손을 흔들었다.',f:{hap:2,rfam:1}},
+ portrait:{l:'초상화를 올려다본다',t:'벽에 걸린 초상화를 올려다보았다. 그림 속의 당신은 지금보다 젊었다.',f:{hap:1}},
+ villa:{l:'별장에서 한 철을 보낸다',t:'여름 한 철을 교외 별장에서 보냈다. 도시의 소식은 늦게 닿았다.',f:{hp:3,hap:2}}};
+const R77_BASE={
+ '낡은 책 몇 권':{l:'다시 읽는다',t:'낡은 책을 다시 읽었다. 귀퉁이를 접어 둔 곳이 그대로였다.',f:{edu:1}},
+ '장정한 책들':{l:'한 권 골라 읽는다',t:'서가에서 한 권을 골라 읽었다.',f:{edu:1}},
+ '검':{l:'손질한다',t:'검을 꺼내 기름을 먹였다.',f:{arms:1}},
+ '묵주':{l:'기도를 바친다',c:()=>!(T()>=1793.8&&T()<1795),t:'묵주를 손에 감고 기도했다.',f:{faith:1}},
+ '회중시계':{l:'태엽을 감는다',t:'회중시계 태엽을 감았다.',f:{hap:1}},
+ '마차와 말':{l:'나들이를 간다',t:'마차를 내어 식구들과 나들이를 갔다.',f:{hap:2,rfam:1}},
+ '말 한 필':{l:'말을 타고 나간다',t:'말을 타고 들판을 달렸다.',f:{ride:1,hp:1}}};
+const R77_GIFT={button:'louise',feather:'jules',ribbon:'gabriel',portrait2:'gabriel',godchild:'louise'};
+const r77Used=k=>(s.use77||{})[k]===s.year;
+function r77Mark(k){s.use77=s.use77||{};s.use77[k]=s.year}
+function r77List(){const out=[];const own=s.own||{};
+  let base=[];try{base=r72Items().base}catch(e){}
+  base.forEach(n=>out.push({kind:'base',k:'b:'+n,n}));
+  RF2_SHOP.forEach(it=>{if(!it.rep&&own[it.k]){const st=r73St(it.k).st;out.push({kind:'shop',k:it.k,n:it.n,tag:st==='pawn'?'전당포':st==='hid'?'숨김':r73Danger(it.k)?'위험':''})}});
+  let W={};try{W={button:'은단추',feather:'참새 깃털',godchild:'세례 증서',leaf:'마로니에 잎',portrait2:'초상화',r21_btn:'은단추 상자',r21_rope:'종탑 밧줄',r21_tel:'『텔레마코스의 모험』',ribbon:'푸른 리본'}}catch(e){}
+  try{(bfS().obj||[]).filter(o=>!o.lost).forEach(o=>out.push({kind:'gift',k:'g:'+o.id,n:W[o.id]||o.t,o}))}catch(e){}
+  const seen=new Set();return out.filter(x=>{const key=x.kind==='gift'?x.k:x.n;if(seen.has(key))return false;seen.add(key);return true})}
+function r77Fill(card){const L7=r77List();if(!L7.length){card.appendChild(el('p','mut','가진 것이 거의 없다.'));return}
+  const wrap=el('div','r77items');const d=el('div','chips');
+  L7.forEach(x=>{const b=el('button','chip r77c'+(x.tag==='위험'?' warn':''));b.type='button';b.textContent=x.n+(x.tag?` · ${x.tag}`:'');b.onclick=()=>r77Open(x);d.appendChild(b)});
+  wrap.appendChild(d);card.appendChild(wrap);card.appendChild(el('p','mut small','물건을 누르면 쓰거나 팔거나 처리할 수 있다.'))}
+async function r77Open(x){if(!s||busy||sheetLive||s.dead)return;const ok=s.cond==='normal';const opts=[];const add=(l,sub,go,dis)=>opts.push({l,s:sub,go,dis:!!dis||!ok});
+  let intro='';
+  if(x.kind==='shop'){const k=x.k,it=r73Item(k),st=r73St(k).st,u=R77_USE[k];
+    intro=`${it.n}. ${st==='pawn'?'지금은 전당포에 맡겨 두었다.':st==='hid'?'마룻장 밑에 숨겨 두었다.':`${s.own[k]}년에 샀다.`}${r73SaleWhy(k)?' '+r73SaleWhy(k)+'.':''}`;
+    if(st==='pawn'){const v=Math.round((r73St(k).v||0)*1.2);add(`전당포에서 찾아온다`,`${fmt(v)} ${money()}`,()=>r73Act(k,'redeem'),s.money<v)}
+    else{
+      if(u&&st!=='hid'&&(!u.c||u.c()))add(u.l,r77Used(k)?'올해 이미 했다':'한 해에 한 번',()=>r77Do(k,u),r77Used(k));
+      add('판다',`${fmt(r73Sale(k))} ${money()}`,()=>r73Act(k,'sell'));
+      if(!['villa','portrait','opera','carriage'].includes(k))add('전당포에 맡긴다',`${fmt(Math.round(rf2Price(it)*.3))} ${money()} · 나중에 되찾을 수 있다`,()=>r73Act(k,'pawn'));
+      if(r73Terror()&&R73_GOLD.includes(k))add('조국에 헌납한다','혐의 −',()=>r73Act(k,'donate'));
+      if(r73Danger(k)&&k!=='villa'&&k!=='carriage')add(st==='hid'?'숨긴 곳에서 꺼낸다':'마룻장 밑에 숨긴다','가택수색 대비',()=>r73Act(k,st==='hid'?'unhide':'hide'));
+      if(k!=='villa')add(r73Danger(k)?'태워 없앤다':'버린다','',()=>r73Act(k,'burn'))}}
+  else if(x.kind==='gift'){const o=x.o,who=R77_GIFT[o.id]||o.from;const wn=who&&bfR(who)?bfR(who).n:'';
+    intro=`${o.t}. ${o.y}년에 생긴 것이다.`;
+    add('꺼내 본다',r77Used(x.k)?'올해 이미 했다':'한 해에 한 번',()=>{r77Mark(x.k);let t=`${x.n}을(를) 꺼내 한참 들여다보았다.`;
+      if(who&&bfR(who)){if(bfAlive(who)){t+=` ${wn}의 얼굴이 떠올랐다.`;try{bfRel(who,{close:2})}catch(e){}}else t+=` ${wn}은(는) 이제 없다.`}
+      t=t.replace(/(\S+)을\(를\)/g,(m,w)=>jo(w,'을','를')).replace(/(\S+)은\(는\)/g,(m,w)=>jo(w,'은','는'));
+      r77Log(t+fx({hap:who&&bfR(who)&&!bfAlive(who)?1:2}))},r77Used(x.k));
+    add('그대로 간직한다','',()=>{})}
+  else{const u=R77_BASE[x.n];intro=`${x.n}. 늘 곁에 두는 것이다.`;
+    if(u&&(!u.c||u.c()))add(u.l,r77Used(x.k)?'올해 이미 했다':'한 해에 한 번',()=>{r77Mark(x.k);r77Log((typeof u.t==='function'?u.t():u.t)+fx(Object.assign({},u.f)))},r77Used(x.k));}
+  if(!ok)intro+=' 지금은 손댈 수 없다.';
+  opts.push({l:'닫는다',go:()=>{}});
+  freeze();busy=true;let i=opts.length-1;try{rf11Last=0}catch(e){}r77User++;try{rfNoLog=true;i=await Q('소지품','les effets',intro,opts)}catch(e){console.error(e)}finally{r77User--;try{rfNoLog=false}catch(e){}}
+  sheetClose();busy=false;try{opts[i].go()}catch(e){console.error(e)}render();save();if(running&&!paused)schedule()}
+function r77Do(k,u){r77Mark(k);const t=typeof u.t==='function'?u.t():u.t;r77Log(t+fx(Object.assign({},u.f)))}
+function r77Log(t){L(t,'ev');toast(t.replace(/\s*\([^()]*\)/g,''))}
+// 생활 탭 소지품 카드 다시 그리기
+{const _lt77=lifeTab;lifeTab=function(H){_lt77.apply(this,arguments);try{if(!s||!H)return;
+  const c=[...H.querySelectorAll('section.card')].find(x=>{const h=x.querySelector('.ch h2');return h&&h.textContent.trim()==='소지품'});if(!c)return;
+  [...c.children].forEach(ch=>{if(!ch.classList.contains('ch'))ch.remove()});r77Fill(c)}catch(e){console.error(e)}}}
+// 상점 칸 스크롤
+{const _fb77=rf2FacBody;rf2FacBody=function(W){_fb77.apply(this,arguments);try{const b=W.querySelector('.fac-acts');if(b&&(rf2Fac==='shop'))b.classList.add('r77shop')}catch(e){}}}
+
+/* ---------- 집 ---------- */
+RF2_FAC.splice(RF2_FAC.findIndex(x=>x[0]==='etc'),0,['home','집','la maison']);
+['h_meal','h_kids','h_spouse','h_parents','h_host','h_letter','h_rest','h_chores','h_music','h_sibs'].forEach(k=>RF2_FK[k]='home');
+const r77Home=()=>{try{return !child()&&s.cond==='normal'}catch(e){return false}};
+const r77Rich=()=>noble()||rich()||s.estate==='bourgeois';
+const r77Kid=()=>{const ks=kidsAlive();return ks.length?pick(ks):null};
+const r77Fam=()=>(s.spouse&&s.spouse.alive)||kidsAlive().length>0||(s.fa&&s.fa.alive)||(s.mo&&s.mo.alive);
+const r77Lean=()=>T()>=1788.5&&T()<1796&&!r77Rich();
+defineAct({k:'h_meal',n:'식구들과 저녁 식탁에 둘러앉는다',s:'행복 + · 가족 평판 +',c:()=>r77Home()&&r77Fam(),f:()=>{
+  const sp=s.spouse&&s.spouse.alive?s.spouse.n:null,kd=r77Kid();
+  const t=stPick('h_meal',[
+   r77Lean()?'빵값이 올라 수프가 묽었다. 그래도 식구들은 서로의 그릇에 빵 조각을 밀어 주었다.':null,
+   r77Rich()?'하인이 촛대에 불을 붙이고 물러갔다. 식구들끼리만 앉은 드문 저녁이었다.':'식탁 하나에 의자가 모자라 누군가는 늘 궤짝에 앉았다. 오늘은 당신 차례였다.',
+   sp?`${jo(sp,'이','가')} 그날 장에서 들은 이야기를 했다. 당신은 처음 듣는 척 웃었다.`:null,
+   kd?`${jo(kd.n,'이','가')} 수프를 흘렸다. 아무도 꾸짖지 않았다.`:null,
+   (s.fa&&s.fa.alive)?'아버지가 식사 기도를 길게 했다. 수프가 식었다.':null,
+   (s.mo&&s.mo.alive)?'어머니가 당신 그릇에만 고기를 한 점 더 얹었다. 당신은 모르는 척했다.':null,
+   T()>=1793.8&&T()<1795?'공화력으로 열흘째 날이라 식탁에는 일요일 대신 데카디의 고기가 올랐다.':null]);
+  say(t+fx({hap:2,rfam:2}))}});
+defineAct({k:'h_kids',n:'아이들과 시간을 보낸다',s:'행복 + · 아이와 가까워진다',c:()=>r77Home()&&kidsAlive().length>0,f:()=>{
+  const kd=r77Kid(),a=s.year-kd.y,N=kd.n;let t;
+  if(a<3)t=stPick('h_k0',[`${jo(N,'을','를')} 무릎에 앉히고 자장가를 불렀다. 당신이 먼저 졸았다.`,`${jo(N,'이','가')} 처음으로 당신 손가락을 꼭 쥐었다.`,`${N}의 첫걸음을 보았다. 세 걸음 만에 주저앉았다.`]);
+  else if(a<10)t=stPick('h_k1',[`${N}에게 글자를 가르쳤다. ‘A’를 거꾸로 써 놓고 깔깔 웃었다.`,`${jo(N,'과','와')} 마당에서 공놀이를 했다. 공은 늘 이웃집 담을 넘어갔다.`,`${N}에게 라퐁텐 우화를 읽어 주었다. 여우가 나오면 이불을 뒤집어썼다.`,`${jo(N,'이','가')} 그린 그림을 벽에 붙였다. 말인지 개인지 끝내 알 수 없었다.`]);
+  else if(a<18)t=stPick('h_k2',[`${jo(N,'과','와')} 늦도록 이야기를 나누었다. 언제 이렇게 컸는지 몰랐다.`,`${N}의 공부를 봐 주다 당신도 모르는 것이 나왔다. 둘이 같이 책을 뒤졌다.`,`${jo(N,'이','가')} 장래 이야기를 꺼냈다. 당신은 끝까지 들었다.`]);
+  else t=stPick('h_k3',[`다 큰 ${jo(N,'이','가')} 집에 들렀다. 어릴 때 앉던 의자가 작아 보였다.`,`${jo(N,'과','와')} 포도주를 한 잔 나눴다. 이제는 ${N}의 말을 당신이 듣는 쪽이었다.`]);
+  say(t+fx({hap:3,rfam:1}))}});
+defineAct({k:'h_spouse',n:'배우자와 단둘이 시간을 보낸다',s:'행복 +',c:()=>r77Home()&&s.spouse&&s.spouse.alive,f:()=>{const N=s.spouse.n;
+  say(stPick('h_sp',[`${jo(N,'과','와')} 저녁 산책을 나갔다. 말없이 걸어도 어색하지 않았다.`,`${jo(N,'이','가')} 오랜만에 혼인하던 날 이야기를 꺼냈다. 둘이 기억하는 날씨가 달랐다.`,`난롯가에서 ${N}의 어깨에 기대 졸았다.`,`${jo(N,'과','와')} 살림 장부를 함께 들여다보았다. 한숨이 두 번, 웃음이 한 번 나왔다.`,`${N}에게 오늘 있었던 일을 다 털어놓았다. ${jo(N,'은','는')} 끝까지 당신 편을 들었다.`])+fx({hap:3}))}});
+defineAct({k:'h_parents',n:'부모님을 모신다',s:'가족 평판 + · 신앙 +',c:()=>r77Home()&&((s.fa&&s.fa.alive)||(s.mo&&s.mo.alive)),f:()=>{const fa=s.fa&&s.fa.alive,mo=s.mo&&s.mo.alive;
+  say(stPick('h_par',[fa?'아버지의 말벗이 되어 드렸다. 같은 이야기를 세 번째 들었다.':null,mo?'어머니와 함께 성당에 다녀왔다. 돌아오는 길에 어머니가 당신 팔짱을 꼈다.':null,fa?'아버지 대신 장작을 팼다. 아버지는 옆에서 도끼질이 틀렸다고 했다.':null,mo?'어머니의 실타래를 감아 드렸다. 어머니가 당신 어릴 적 이야기를 했다.':null,(fa&&mo)?'부모님의 결혼 기념일이었다. 두 분은 서로 날짜를 잊은 척했다.':null])+fx({rfam:3,faith:1,hap:1}))}});
+defineAct({k:'h_sibs',n:'형제자매를 불러 모인다',s:'가족 평판 +',c:()=>r77Home()&&s.sibs>0&&s.age<60,f:()=>{
+  say(stPick('h_sib',['형제자매들이 모였다. 어릴 때 누가 누구를 때렸는지로 한참 다퉜다.','형제들과 유산 이야기를 하다 언성이 높아졌다. 그래도 헤어질 때는 끌어안았다.','막내가 아이를 데려왔다. 다들 당신 어릴 적과 꼭 닮았다고 했다.','형제자매들과 돌아가며 노래를 불렀다. 아무도 끝까지 가사를 몰랐다.'])+fx({rfam:2,hap:1}))}});
+defineAct({k:'h_host',n:'벗들을 집으로 부른다',s:'벗 둘과 친밀 + · 돈이 조금 든다',c:()=>r77Home()&&RF2_ALL().length>=2,f:()=>{
+  const ks=RF2_ALL().slice().sort(()=>R()-.5).slice(0,2),[a,b]=ks,A=bN(a),B=bN(b);const cost=r77Rich()?30:5;s.money=Math.max(0,s.money-cost);
+  const t=stPick('h_host_'+[a,b].sort().join(''),[`${jo(A,'과','와')} ${jo(B,'을','를')} 집으로 불렀다. ${jo(A,'이','가')} 가져온 포도주가 금방 바닥났다.`,`${jo(A,'과','와')} ${jo(B,'이','가')} 당신 집 부엌에서 함께 수프를 끓였다. 둘 다 소금을 넣어서 짰다.`,`당신 집 작은 방에 ${jo(A,'과','와')} ${B}까지 셋이 모였다. 옛날 이야기를 하다 자정을 넘겼다.`,`${jo(A,'이','가')} 카드놀이를 하자고 했다. ${jo(B,'이','가')} 판돈을 다 땄다.`]);
+  ks.forEach(k=>{try{bfRel(k,{close:4})}catch(e){}});say(t+` (재산 -${cost})`+fx({hap:2,soc:1}))}});
+defineAct({k:'h_letter',n:'멀리 있는 벗에게 편지를 쓴다',s:'벗 한 사람과 친밀 +',c:()=>r77Home()&&lit()&&BF_KEYS.some(k=>bfMet(k)&&bfAlive(k)&&!bfR(k).cut),inter:async()=>{
+  const ks=BF_KEYS.filter(k=>bfMet(k)&&bfAlive(k)&&!bfR(k).cut);let i;rfNoLog=true;try{i=await Q('편지','la lettre','누구에게 쓸까?',ks.map(k=>({l:bfR(k).n,s:bfR(k).cond==='prison'?'감옥에 있다':bfR(k).cond==='emigre'?'망명 중이다':'',a:'social'})))}finally{rfNoLog=false}
+  const k=ks[i],N=bN(k),c=bfR(k).cond;const t=c==='prison'?`감옥에 있는 ${N}에게 편지를 썼다. 검열관이 읽을 것을 알아 날씨 이야기만 적었다.`:c==='emigre'?`망명 중인 ${N}에게 편지를 썼다. 몰래 국경을 넘는 상인에게 맡겼다.`:stPick('h_let',[`${N}에게 긴 편지를 썼다. 쓰다 보니 할 말이 더 생겼다.`,`${N}에게 편지를 썼다. 사흘 뒤 짧은 답장이 왔다. “다음엔 직접 와.”`,`${N}에게 쓴 편지를 다시 읽고 반을 지웠다.`]);
+  try{bfRel(k,{close:4,trust:2})}catch(e){}say(t+fx({pen:1}));await done()}});
+defineAct({k:'h_rest',n:'집에서 푹 쉰다',s:'건강 +',c:()=>r77Home(),f:()=>{say(stPick('h_rest',['하루 종일 아무 데도 나가지 않았다. 창밖으로 사람들이 지나가는 것을 보았다.','늦잠을 잤다. 아무도 깨우지 않았다.','난롯가에 앉아 졸다 깨다 했다.',r77Rich()?'침대에서 아침을 먹었다. 하녀가 커튼을 반만 열어 주었다.':'짚 매트리스를 햇볕에 내다 말리고 그 위에서 낮잠을 잤다.'])+fx({hp:3}))}});
+defineAct({k:'h_chores',n:'집안일과 텃밭을 돌본다',s:'손재주 + · 행복 +',c:()=>r77Home()&&!noble(),f:()=>{say(stPick('h_ch',['창틀에 놓은 화분에 콩을 심었다. 싹이 날 때까지 날마다 들여다보았다.','삐걱거리던 문짝을 고쳤다. 식구들이 박수를 쳤다.','겨울 땔감을 쌓았다. 손바닥에 물집이 잡혔다.','이불을 빨아 마당에 널었다. 햇볕 냄새가 났다.',urban()?'아래층 우물에서 물을 길어 계단을 다섯 번 오르내렸다.':'텃밭의 잡초를 뽑았다. 무가 생각보다 컸다.'])+fx({dex:1,hap:1}))}});
+defineAct({k:'h_music',n:'식구들과 작은 음악회를 연다',s:'행복 + · 악기 +',c:()=>r77Home()&&r77Fam()&&((s.own||{}).piano||(s.own||{}).violin||(s.sk&&s.sk.music>=20)),f:()=>{
+  const inst=(s.own||{}).piano?'피아노포르테':(s.own||{}).violin?'바이올린':'낡은 류트';const kd=r77Kid();
+  say(stPick('h_mus',[`저녁 식사 뒤 ${jo(inst,'으로','로')} 식구들 앞에서 몇 곡 연주했다.${kd?` ${jo(kd.n,'이','가')} 박자에 맞춰 발을 굴렀다.`:''}`,`${inst} 연주에 맞춰 식구들이 노래를 불렀다. 창밖에서 이웃도 따라 불렀다.`,`${jo(inst,'을','를')} 켜다 줄이 끊어졌다. 다들 웃음이 터져 음악회는 거기서 끝났다.`])+fx({hap:2,music:1,rfam:1}))}});
+// 플레이어가 직접 누른 창(소지품, 생활 활동)은 멈춤 중에도 곧바로 띄운다
+let r77User=0;
+{const _so77=sheetOpen;sheetOpen=function(t,fr){_so77(t,fr);try{if(r77User){pzHold=false;const sh=$('#sheet');if(sh&&sheetLive){sh.hidden=false;document.body.classList.add('modal')}}}catch(e){}}}
+{const _ab77=actButtons;actButtons=function(list,box){const w=list.map(a=>{if(!a.inter)return a;const b=Object.assign({},a);b.inter=async function(){r77User++;try{rf11Last=0}catch(e){}try{return await a.inter.apply(this,arguments)}finally{r77User--}};return b});return _ab77(w,box)}}
 </script>
 </body>
 </html>
