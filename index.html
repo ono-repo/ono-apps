@@ -14447,7 +14447,7 @@ function r77Fill(card){const L7=r77List();if(!L7.length){card.appendChild(el('p'
 function r77Build(x){const ok=s.cond==='normal';const opts=[];const add=(l,sub,go,dis)=>opts.push({l,s:sub,go,dis:!!dis||!ok});
   let intro='';
   if(x.kind==='shop'){const k=x.k,it=r73Item(k),st=r73St(k).st,u=R77_USE[k];
-    intro=`${it.n}. ${st==='pawn'?'지금은 전당포에 맡겨 두었다.':st==='hid'?'마룻장 밑에 숨겨 두었다.':`${s.own[k]}년에 샀다.`}${r73SaleWhy(k)?' '+r73SaleWhy(k)+'.':''}`;
+    intro=`${it.n}. ${st==='pawn'?'지금은 전당포에 맡겨 두었다.':st==='hid'?'마룻장 밑에 숨겨 두었다.':r79Look(k)}${r73SaleWhy(k)?' '+r73SaleWhy(k)+'.':''}`;
     if(st==='pawn'){const v=Math.round((r73St(k).v||0)*1.2);add(`전당포에서 찾아온다`,`${fmt(v)} ${money()}`,()=>r73Act(k,'redeem'),s.money<v)}
     else{
       if(u&&st!=='hid'&&(!u.c||u.c()))add(u.l,r77Used(k)?'올해 이미 했다':'한 해에 한 번',()=>r77Do(k,u),r77Used(k));
@@ -14457,13 +14457,13 @@ function r77Build(x){const ok=s.cond==='normal';const opts=[];const add=(l,sub,g
       if(r73Danger(k)&&k!=='villa'&&k!=='carriage')add(st==='hid'?'숨긴 곳에서 꺼낸다':'마룻장 밑에 숨긴다','가택수색 대비',()=>r73Act(k,st==='hid'?'unhide':'hide'));
       if(k!=='villa')add(r73Danger(k)?'태워 없앤다':'버린다','',()=>r73Act(k,'burn'))}}
   else if(x.kind==='gift'){const o=x.o,who=R77_GIFT[o.id]||o.from;const wn=who&&bfR(who)?bfR(who).n:'';
-    intro=`${o.t}. ${o.y}년에 생긴 것이다.`;
+    intro=`${x.n}. ${r79Look('g:'+o.id)||o.t+'.'}`;
     add('꺼내 본다',r77Used(x.k)?'올해 이미 했다':'한 해에 한 번',()=>{r77Mark(x.k);let t=`${x.n}을(를) 꺼내 한참 들여다보았다.`;
       if(who&&bfR(who)){if(bfAlive(who)){t+=` ${wn}의 얼굴이 떠올랐다.`;try{bfRel(who,{close:2})}catch(e){}}else t+=` ${wn}은(는) 이제 없다.`}
       t=t.replace(/(\S+)을\(를\)/g,(m,w)=>jo(w,'을','를')).replace(/(\S+)은\(는\)/g,(m,w)=>jo(w,'은','는'));
       r77Log(t+fx({hap:who&&bfR(who)&&!bfAlive(who)?1:2}))},r77Used(x.k));
     add('그대로 간직한다','',()=>{})}
-  else{const u=R77_BASE[x.n];intro=`${x.n}. 늘 곁에 두는 것이다.`;
+  else{const u=R77_BASE[x.n];intro=`${x.n}. ${r79Look(x.n)||'늘 곁에 두는 것이다.'}`;
     if(u&&(!u.c||u.c()))add(u.l,r77Used(x.k)?'올해 이미 했다':'한 해에 한 번',()=>{r77Mark(x.k);r77Log((typeof u.t==='function'?u.t():u.t)+fx(Object.assign({},u.f)))},r77Used(x.k));}
   if(!ok)intro+=' 지금은 손댈 수 없다.';
   opts.push({l:'닫는다',go:()=>{}});return {intro,opts}}
@@ -14700,6 +14700,12 @@ r77Open=async function(x){if(!s||busy||sheetLive||s.dead||document.querySelector
   const name=intro.split('. ')[0],sub=intro.slice(name.length+2);
   const i=await r78Pop(name,sub,opts.map(o=>({l:o.l==='닫는다'?'닫기':o.l,s:o.s,dis:o.dis,close:o.l==='닫는다'})));
   try{opts[i].go()}catch(e){console.error(e)}render();save()};
+
+/* 개편 79: 소지품 팝업에 산 해 대신 겉모습 한 줄 */
+const R79_LOOK={umbrella:'연둣빛 비단에 상아 손잡이가 달린 양산.',snuff:'뚜껑에 작은 풍경화가 그려진 에나멜 갑.',fan:'양치기 그림이 그려진 상아 살 부채.',wig:'분을 뿌려 하얗게 센 곱슬 가발.',silk:'빛을 받으면 물결무늬가 도는 리옹 비단 옷.',shawl:'잔잔한 솔방울 무늬가 짜인 부드러운 숄.',watch:'뚜껑에 이니셜이 새겨진 금빛 회중시계.',books:'붉은 가죽에 금박 글씨가 박힌 두툼한 책들.',silver:'손잡이마다 문장이 새겨진 은식기.',portrait:'금박 액자 속에서 당신이 점잖게 웃고 있다.',piano:'호두나무 몸체에 상아 건반이 반짝이는 피아노포르테.',carriage:'문짝에 칠을 새로 한 검은 마차.',teacup:'푸른 바탕에 금테를 두른 세브르 찻잔 한 쌍.',brooch:'작은 꽃 모양으로 세공한 은 브로치.',rosary:'손때가 묻어 반들반들한 회양목 알 묵주.',novels:'모서리가 닳은 소설책 몇 권.',quill:'하얀 백조 깃털에 잉크 얼룩이 밴 깃펜.',violin:'붉은 니스가 은은하게 빛나는 바이올린.',sword:'은 손잡이에 덩굴무늬가 감긴 가느다란 검.',villa:'포도 덩굴이 벽을 덮은 교외의 흰 별장.',
+ 'g:button':'반질반질하게 닳은 작은 은단추.','g:feather':'갈색 줄무늬가 있는 참새 깃털 한 가닥.','g:ribbon':'빛이 바랜 하늘빛 비단 리본.','g:godchild':'잉크가 번진 세례 증서 한 장.','g:leaf':'바스락거리는 마른 마로니에 잎.','g:portrait2':'두 사람이 나란히 그려진 작은 초상화.','g:r21_btn':'은단추들이 달그락거리는 작은 상자.','g:r21_rope':'삼으로 꼰 굵은 밧줄 한 오라기.','g:r21_tel':'여백에 글씨가 빼곡한 낡은 책.',
+ '낡은 책 몇 권':'표지가 떨어져 나간 책 몇 권.','장정한 책들':'가죽으로 장정한 책들이 서가에 나란하다.','검':'칼집 가죽이 해진 오래된 검.','묵주':'나무 알이 닳은 묵주.','회중시계':'째깍거리는 낡은 회중시계.','마차와 말':'윤기 나는 갈색 말 두 필과 마차.','말 한 필':'갈기가 덥수룩한 말 한 필.','입은 옷 한 벌':'몇 번이나 기운 옷 한 벌.','땅문서':'붉은 밀랍 인장이 찍힌 누런 땅문서.','레지옹 도뇌르 훈장':'붉은 리본에 매달린 다섯 갈래 별 훈장.','법복':'소매가 넓은 검은 법복.','삼색 모표':'파랑·하양·빨강 리본을 접어 만든 모표.','성무일도서':'가죽 표지가 닳은 작은 기도서.','왕진 가방':'손잡이가 닳은 검은 가죽 왕진 가방.'};
+function r79Look(k){try{const st=r73St(k).st;if(st==='pawn')return '지금은 전당포에 맡겨 두었다.';if(st==='hid')return '마룻장 밑에 숨겨 두었다.'}catch(e){}return R79_LOOK[k]||''}
 </script>
 </body>
 </html>
