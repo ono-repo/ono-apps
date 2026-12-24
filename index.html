@@ -14191,6 +14191,115 @@ const R72_ECHO={
 try{Object.keys(RF2_VISIT).forEach(k=>RF2_VISIT[k].push(()=>{const r=bfR(k);const g=(r&&r.gifts||[]).filter(x=>(x.re==='love'||x.re==='like')&&R72_ECHO[x.k]);if(!g.length)return '';
   const x=pick(g);return R72_ECHO[x.k](r.n.split(' ')[0]).replace(/(\S+)을\(를\)/g,(m,w)=>jo(w,'을','를')).replace(/(\S+)은\(는\)/g,(m,w)=>jo(w,'은','는')).replace(/(\S+)이\(가\)/g,(m,w)=>jo(w,'이','가'))}))}catch(e){console.error(e)}
 
+
+/* ================= 개편 73: 직업은 능력치에 좌우된다 · 소지품 되팔기와 처리 =================
+   - 직업: 조건을 넘으면 바로 붙지 않는다. 계단이 높을수록 어렵고, 요구 조건을 넉넉히 넘을수록 붙기 쉽다.
+     진로 고르기와 승진 모두 같은 '적합도'를 쓴다.
+   - 소지품: 산 물건을 시대에 맞는 값에 되팔고, 전당포에 맡기고, 공포정치기엔 숨기거나 헌납하거나 태운다. */
+
+/* ---------- 적합도 ---------- */
+function r73Margin(p){const n=p.need||{},m=[];
+  for(const k of ['edu','soc','dex','str','cour','faith','fame'])if(n[k]){const h=k in s.st?s.st[k]:(s[k]||0);m.push((h-n[k])/Math.max(10,n[k]))}
+  if(n.sk)for(const k in n.sk)m.push(((s.sk[k]||0)-n.sk[k])/Math.max(10,n.sk[k]));
+  if(n.kn)for(const k in n.kn)m.push((((s.kn||{})[KN_ALIAS[k]||k]||0)-n.kn[k])/Math.max(10,n.kn[k]));
+  const key=PROMO_KEY[p.tr];if(key&&s.st[key[0]]!=null){const need=Math.max(10,Math.round(key[1]*Math.min(1,.4+(p.t||1)*.15)));const km=(s.st[key[0]]-need)/need;m.push(m.length?km*.5:km*.5)}
+  if(!m.length)return .3;return clamp(m.reduce((a,b)=>a+b,0)/m.length,-.6,1)}
+function r73Chance(p){const t=clamp(p.t||1,1,7);const base=[.92,.8,.62,.48,.36,.28,.22][t-1];
+  let c=base+r73Margin(p)*.55;if(patron())c+=.08;if((s.fame||0)>=40)c+=.05;if(trait('야심'))c+=.05;if(trait('신중'))c-=.03;
+  return clamp(c,.05,.97)}
+const r73Pct=p=>Math.round(r73Chance(p)*100);
+function r73Try(P,label){const c=r73Chance(P),hit=R()<c;L(`${label} ${Math.round(c*100)}% → ${hit?'붙었다':'떨어졌다'} · 능력치가 요구 조건을 넘는 정도와 자리의 높이`,'dice');return hit}
+const R73_FAIL=['다른 지원자가 그 자리를 차지했다.','심사하는 사람들이 고개를 저었다. 아직 모자란 것이 많다고 했다.','추천장이 한 장 모자랐다. 자리는 연줄 있는 사람에게 갔다.','시험에서 떨어졌다. 다음 기회를 기다려야 한다.'];
+
+careerChoice=async function(first){const opts=entryOptions(first);const ttl=first?'앞날을 정한다':'진로를 바꾼다';
+  sheetOpen(ttl,'état');
+  shText(first?`${s.age}세. 이제 먹고살 길을 정해야 한다. ${ESTATES[s.estate].n} 집안의 ${isM()?'아들':'딸'}에게 열린 길은 많지 않다. 높은 자리일수록 붙기 어렵고, 능력이 넉넉할수록 붙기 쉽다.`:'지금 일을 그만두고 다른 길을 찾는다. 조건을 갖춘 자리만 보인다. 붙을지는 능력에 달렸다.','q');
+  const tried=new Set();
+  for(;;){const av=opts.filter(o=>!tried.has(o.id));
+    const list=av.map(o=>{const P=POST[o.id];return {l:pname(P)+(o.why?` — ${o.why}`:''),s:[`연 ${fmt(P.pay)} ${money()}`,needText(P),`붙을 가능성 ${r73Pct(P)}%`].filter(Boolean).join(' · '),a:P.tr+' work'}});
+    list.push({l:first?(noble()?'집에 머물며 영지 수입으로 산다':'집에서 일을 거든다'):'지금 그대로 지낸다',s:'',a:noble()&&first?'safe':''});
+    if(!sheetLive)sheetOpen(ttl,'état');
+    const i=await shButtons(list);
+    if(i>=av.length){if(first)say(noble()?'영지에 머물며 사냥과 독서로 세월을 보냈다.':'집안일을 거들며 지냈다.');break}
+    const id=av[i].id,P=POST[id];
+    if(r73Try(P,`${pname(P)} 자리`)){takeJob(id);if(id==='a3'&&noble())say('연대장에게 인사를 올렸다. 1781년 세귀르 법령 이후로 장교는 4대 귀족 혈통만 될 수 있다.','sys');break}
+    tried.add(id);say(`${pname(P)} 자리를 구하지 못했다. ${pick(R73_FAIL)}`);
+    if(!opts.some(o=>!tried.has(o.id))&&!first)break}
+  await shContinue();sheetClose()};
+
+promoCheck=async function(){const j=job();if(!j||j.tr==='pol'&&j.t>=3)return;const yrs=s.year-s.jobSince;
+  const war=atWar()&&j.tr==='army',purge=j.tr==='army'&&T()>=1791.5&&T()<1795;if(yrs<(war?1:2))return;
+  const next=rf7Next(j).filter(p=>meets(p)&&p.ok()&&canSex(p));if(!next.length)return;
+  let p=PROMO_P[j.tr]||.06;if(war)p=.14;if(purge)p=.3;if(yrs>=6)p*=1.3;if(R()>=p)return;const n=pick(next);
+  if(r73Try(n,`${pname(n)} 승진`)){takeJob(n.id,purge?'귀족 장교들이 떠난 자리를 메우며 ':'');if(n.tr==='army')fx({fame:2})}
+  else if(R()<.5)L(`${pname(n)} 자리는 다른 사람에게 돌아갔다.`,'sys')};
+
+// 생활 탭 '다음 자리'에 가능성
+{const _lt73=lifeTab;lifeTab=function(H){_lt73.apply(this,arguments);try{const j=job();if(!j)return;const p=[...H.querySelectorAll('p.small.mut')].find(x=>/^다음 자리/.test(x.textContent));if(!p)return;
+  const nx=rf7Next(j).filter(x=>x.ok()&&canSex(x));if(!nx.length)return;p.textContent=`다음 자리: ${nx.map(x=>`${pname(x)}${needText(x)?` (${needText(x)})`:''}${meets(x)?` · 가능성 ${r73Pct(x)}%`:' · 조건 미달'}`).join(' / ')}`}catch(e){console.error(e)}}}
+
+/* ---------- 소지품 되팔기와 처리 ---------- */
+const R73_GOLD=['watch','silver','sword','brooch','snuff'];
+const R73_LUX=['silk','snuff','fan','wig','silver','carriage','watch','sword','perfume','umbrella','brooch','teacup','piano','shawl','opera','villa'];
+const r73Terror=()=>T()>=1792.6&&T()<1794.6;
+const r73Danger=k=>r73Terror()&&(R73_LUX.includes(k)||k==='portrait'||(k==='rosary'&&T()>=1793.8));
+function r73Factor(k){const t=T();
+  if(k==='wig')return t<1789?.5:t<1792?.2:.05;
+  if(k==='portrait')return (s.fame||0)>=60?.3:.05;
+  if(k==='villa')return t>=1790&&t<1797?.4:.8;
+  if(k==='rosary')return t>=1793.8&&t<1801?.05:.3;
+  if(['books','novels'].includes(k))return .4;
+  let f=.3;
+  if(R73_LUX.includes(k))f=t<1789.5?.55:t<1792.6?.35:t<1794.6?.2:t<1800?.6:.55;
+  if(R73_GOLD.includes(k))f=Math.max(f,t>=1795&&t<1797?.7:.4);
+  return f}
+const r73Item=k=>RF2_SHOP.find(x=>x.k===k);
+const r73St=k=>((s.own72||{})[k]||{});
+function r73Sale(k){const it=r73Item(k);return it?Math.max(1,Math.round(rf2Price(it)*r73Factor(k))):0}
+function r73SaleWhy(k){const t=T();if(k==='wig'&&t>=1790)return '분 바른 가발은 이제 아무도 쓰지 않는다';if(R73_LUX.includes(k)&&t>=1789.5&&t<1794.6)return '망명 귀족들이 내놓은 사치품이 넘쳐 값이 바닥이다';
+  if(R73_GOLD.includes(k)&&t>=1795&&t<1797)return '아시냐가 휴지 조각이라 금붙이 값이 오른다';if(R73_LUX.includes(k)&&t>=1794.6&&t<1800)return '테르미도르 뒤로 다시 사치가 유행한다';return ''}
+function r73Gone(k,how){delete s.own[k];s.own72=s.own72||{};delete s.own72[k];s.gone72=s.gone72||[];const it=r73Item(k);s.gone72.push({n:it?it.n:k,y:s.year,how});if(s.gone72.length>20)s.gone72.shift()}
+function r73Act(k,a){const it=r73Item(k);if(!it||busy||sheetLive||s.cond!=='normal')return;const N=it.n;s.own72=s.own72||{};let tx='';
+  if(a==='sell'){const v=r73Sale(k);s.money+=v;r73Gone(k,'팔았다');
+    tx=k==='villa'?`${N}을(를) 팔았다. 새 주인은 국유재산 투기로 돈을 번 사람이었다.`:R73_LUX.includes(k)&&r73Terror()?`${N}을(를) 고물상에게 넘겼다. 그는 값을 후려치며 어디서 났느냐고 물었다.`:`${N}을(를) 팔았다.`;
+    tx+=` (재산 +${fmt(v)})`}
+  else if(a==='pawn'){const v=Math.max(1,Math.round(rf2Price(it)*.3));s.money+=v;s.own72[k]={st:'pawn',v};tx=`몽드피에테 전당포 창구에 ${N}을(를) 맡겼다. 번호표 한 장을 받았다. (재산 +${fmt(v)})`}
+  else if(a==='redeem'){const v=Math.round((r73St(k).v||0)*1.2);if(s.money<v)return;s.money-=v;delete s.own72[k];tx=`전당포에서 ${N}을(를) 되찾아 왔다. 이자까지 붙었다. (재산 -${fmt(v)})`}
+  else if(a==='hide'){s.own72[k]={st:'hid'};tx=`${N}을(를) 마룻장 밑에 숨겼다.`}
+  else if(a==='unhide'){delete s.own72[k];tx=`마룻장 밑에서 ${N}을(를) 꺼냈다.`}
+  else if(a==='donate'){r73Gone(k,'조국에 바쳤다');tx=`${N}을(를) 구민회에 가져가 조국의 제단에 바쳤다. 서기가 이름을 장부에 적고 박수를 쳤다.`+fx({sus:-4,rpeople:3})}
+  else if(a==='burn'){r73Gone(k,r73Danger(k)?'태웠다':'버렸다');tx=r73Danger(k)?`밤중에 ${N}을(를) 없앴다. 태울 수 있는 것은 난로에 넣고 나머지는 센 강에 던졌다.`+fx({sus:-1}):`${N}을(를) 버렸다.`}
+  tx=tx.replace(/(\S+)을\(를\)/g,(m,w)=>jo(w,'을','를'));L(tx,'ev');save();render();toast(tx.replace(/\s*\([^()]*\)/g,''))}
+function r73Box(k){const it=r73Item(k),st=r73St(k).st,box=el('div','r73box');const b=(l,a,dis)=>{const x=el('button','pill');x.type='button';x.textContent=l;x.disabled=!!dis||busy||sheetLive||s.cond!=='normal';x.onclick=()=>r73Act(k,a);box.appendChild(x)};
+  if(st==='pawn'){const v=Math.round((r73St(k).v||0)*1.2);b(`전당포에서 찾기 (${fmt(v)})`,'redeem',s.money<v);return box}
+  const why=r73SaleWhy(k);if(why)box.appendChild(el('p','mut small',why));
+  b(`팔기 (${fmt(r73Sale(k))})`,'sell');
+  if(!['villa','portrait','opera','carriage'].includes(k))b(`전당포에 맡기기 (${fmt(Math.round(rf2Price(it)*.3))})`,'pawn');
+  if(r73Terror()&&R73_GOLD.includes(k))b('조국에 헌납','donate');
+  if(r73Danger(k)&&k!=='villa'&&k!=='carriage')b(st==='hid'?'숨긴 곳에서 꺼내기':'숨기기',st==='hid'?'unhide':'hide');
+  if(k!=='villa')b(r73Danger(k)?'태워 없애기':'버리기','burn');return box}
+{const _lt73b=lifeTab;lifeTab=function(H){_lt73b.apply(this,arguments);try{
+  const c=[...H.querySelectorAll('section.card')].find(x=>{const h=x.querySelector('.ch h2');return h&&h.textContent.trim()==='소지품'});if(!c)return;
+  const lab=[...c.querySelectorAll('.lab')].find(x=>x.textContent==='산 물건');if(!lab)return;const chips=lab.nextElementSibling;if(!chips)return;
+  const own=s.own||{};const ks=RF2_SHOP.filter(it=>!it.rep&&own[it.k]).map(it=>it.k);chips.innerHTML='';
+  ks.forEach(k=>{const it=r73Item(k),st=r73St(k).st;const ch=el('button','chip'+(r73Danger(k)&&st!=='hid'?' warn':''));ch.type='button';
+    ch.textContent=`${it.n} (${own[k]})${st==='pawn'?' · 전당포':st==='hid'?' · 숨김':r73Danger(k)?' · 위험':''}`;
+    ch.onclick=()=>{const nx=ch.nextElementSibling;if(nx&&nx.classList.contains('r73box')){nx.remove();return}chips.querySelectorAll('.r73box').forEach(x=>x.remove());ch.after(r73Box(k))};chips.appendChild(ch)});
+  c.appendChild(el('p','mut small','산 물건을 누르면 팔거나 맡기거나 처리할 수 있다. 값은 시대에 따라 달라진다.'));
+  if(s.gone72&&s.gone72.length){c.appendChild(el('div','lab','떠나보낸 것'));const d=el('div','chips');s.gone72.slice(-8).forEach(g=>d.appendChild(el('span','chip mut',`${g.n} (${g.y} ${g.how})`)));c.appendChild(d)}
+  }catch(e){console.error(e)}}}
+try{const st=document.createElement('style');st.textContent='.r73box{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin:4px 0 8px}.r73box p{width:100%;margin:0}.chip.warn{border-color:var(--roi,#a33);color:var(--roi,#a33)}button.chip{cursor:pointer;font:inherit}';document.head.appendChild(st)}catch(e){}
+
+{const _ri73=r72Items;r72Items=function(){const o=_ri73();try{const own=s.own||{},g=(s.gone72||[]).map(x=>x.n);const had=k=>own[k]||g.includes((r73Item(k)||{}).n);
+  o.base=o.base.filter(x=>!(x==='회중시계'&&had('watch'))&&!(x==='묵주'&&had('rosary'))&&!(x==='검'&&had('sword')))}catch(e){}return o}}
+/* ---------- 공포정치기 가택수색 ---------- */
+{const _nm73=npcMonth;npcMonth=async function(a,b){await _nm73(a,b);try{if(!s||s.dead||child()||s.cond!=='normal'||!r73Terror())return;s.flags.srch73=s.flags.srch73||{};if(s.flags.srch73[s.year])return;
+  const ks=Object.keys(s.own||{}).filter(k=>r73Item(k)&&r73Danger(k)&&r73St(k).st!=='pawn');if(!ks.length||R()>.03)return;s.flags.srch73[s.year]=1;
+  const found=ks.filter(k=>r73St(k).st!=='hid'||R()<.3);const hid=ks.length-found.length;
+  if(!found.length){say(`구 감시위원회 사람들이 들이닥쳐 집을 뒤졌다. 마룻장 밑은 들추지 않았다. 그들은 빈손으로 돌아갔다.`,'big');return}
+  const names=found.map(k=>r73Item(k).n);found.filter(k=>R73_GOLD.includes(k)).forEach(k=>r73Gone(k,'압수당했다'));
+  say(`구 감시위원회 사람들이 들이닥쳐 집을 뒤졌다. ${names.join(', ')}이(가) 나왔다. “시민, 이런 것은 어디에 쓰려고 갖고 있소?”${hid?' 숨긴 것 몇 가지는 끝내 찾지 못했다.':''}`.replace(/(\S+)이\(가\)/,(m,w)=>jo(w,'이','가'))+fx({sus:Math.min(12,3*found.length)}),'big')}catch(e){console.error(e)}}}
+
 </script>
 </body>
 </html>
