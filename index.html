@@ -14045,6 +14045,152 @@ async function px70Tick(){if(!s||s.dead||sheetLive||!bfRev())return;s.px70=s.px7
 }
 
 function fW(k,f,m){try{const r=bfR(k);return r&&r.sex==='F'?f:m}catch(e){return m}}
+
+/* ================= 개편 72: 소지품 · 상점 물건 · 벗들의 선물 취향 =================
+   - 상점(생활 탭 '상점' 시설)에 물건 몇 가지를 더한다
+   - 생활 탭의 '재산 · 거주지 · 소지품'에서 소지품을 따로 '소지품' 카드로 뺀다 (산 물건 · 벗이 준 것 · 늘 지니는 것)
+   - 선물: 벗마다 좋아하는 것과 싫어하는 것이 다르다. 준 선물은 그 사람에게 남고, 찾아가면 가끔 그 선물이 다시 나온다 */
+const R72_VILLA=()=>(typeof grand54==='function'&&grand54())||(s.estate==='bourgeois'&&(s.money||0)>=25000);
+try{RF2_SHOP.push(
+ {k:'teacup',n:'세브르 찻잔 한 쌍',p:35,fx:{soc:1},t:'세브르 도자기 찻잔 한 쌍을 샀다. 가장자리에 금선이 둘러져 있었다.'},
+ {k:'brooch',n:'작은 은 브로치',p:50,fx:{soc:1},t:'팔레루아얄 회랑의 금은방에서 작은 은 브로치를 샀다. 꽃 모양이었다.'},
+ {k:'rosary',n:'장인이 깎은 회양목 묵주',p:20,c:()=>s.faithKind==='catholic',fx:{faith:2},t:()=>T()>=1793.7&&T()<1795?'회양목 묵주를 몰래 샀다. 장인은 물건을 신문지에 싸서 건넸다.':'생쉴피스 성당 앞 성물 가게에서 장인이 깎은 회양목 묵주를 샀다.'},
+ {k:'novels',n:'소설책 몇 권',p:30,c:()=>lit(),fx:{edu:1},t:'헌책방에서 『클라리사』와 『마농 레스코』를 샀다. 첫 장을 펴자마자 밤이 짧아졌다.'},
+ {k:'quill',n:'백조 깃펜과 잉크병',p:12,c:()=>lit(),fx:{pen:1},t:'백조 깃펜 한 묶음과 유리 잉크병을 샀다. 펜촉 깎는 칼도 덤으로 받았다.'},
+ {k:'violin',n:'바이올린',p:120,fx:{music:2},t:'현악기 장인의 공방에서 바이올린을 샀다. 처음 켜 본 소리는 고양이 울음 같았다.'},
+ {k:'sword',n:'은 손잡이 장식 검',p:180,c:()=>noble()||rich(),fx:{soc:1,relite:1},t:()=>T()>=1790.5&&T()<1795?'은 손잡이 장식 검을 샀다. 칼집의 문장 자리는 비워 두었다.':'은 손잡이 장식 검을 샀다. 쓸 일은 없었지만 허리에 차면 걸음걸이가 달라졌다.'},
+ {k:'villa',n:'교외의 별장',p:25000,c:R72_VILLA,fx:{relite:3,soc:2,fame:1},t:()=>T()<1789?'파리 교외 파시 언덕에 별장을 샀다. 정원 끝에서 센 강이 내려다보였다.':'파리 교외에 별장을 샀다. 원래 주인은 망명한 귀족이라고 했다.'})}catch(e){console.error(e)}
+
+/* ---------- 소지품 카드 ---------- */
+function r72Items(){const out={buy:[],got:[],base:[]};
+  try{const own=s.own||{};RF2_SHOP.forEach(it=>{if(!it.rep&&own[it.k])out.buy.push(`${it.n} (${own[it.k]})`)})}catch(e){}
+  try{(bfS().obj||[]).filter(o=>!o.lost).forEach(o=>out.got.push(`${o.t} (${o.y})`))}catch(e){}
+  try{out.base=possessions()}catch(e){}return out}
+{const _lt=lifeTab;lifeTab=function(H){_lt.apply(this,arguments);try{if(!s||!H)return;
+  const c=[...H.querySelectorAll('section.card')].find(x=>{const h=x.querySelector('.ch h2');return h&&h.textContent.trim()==='재산 · 거주지 · 소지품'});if(!c)return;
+  c.querySelector('.ch h2').textContent='재산 · 거주지';const ch=c.querySelector('.chips');if(ch)ch.remove();
+  const I=r72Items();const card=el('section','card');const hd=el('div','ch');hd.innerHTML='<h2>소지품</h2><span class="fr">Les effets</span>';card.appendChild(hd);
+  const grp=(t,list)=>{if(!list.length)return;card.appendChild(el('div','lab',t));const d=el('div','chips');list.forEach(x=>d.appendChild(el('span','chip',x)));card.appendChild(d)};
+  grp('산 물건',I.buy);grp('벗에게서 받은 것',I.got);grp('늘 지니는 것',I.base);
+  if(!I.buy.length&&!I.got.length&&!I.base.length)card.appendChild(el('p','mut','가진 것이 거의 없다.'));
+  c.after(card)}catch(e){console.error(e)}}}
+
+/* ---------- 선물 ---------- */
+// t: 물건의 성격. big = 너무 비싸서 대부분 부담스러워하는 것
+const R72_GIFTS=[
+ {k:'flower',l:'꽃다발',p:6,s:'시장의 제철 꽃',t:['flower']},
+ {k:'teacup',l:'세브르 찻잔 한 쌍',p:35,s:'금선을 두른 도자기',t:['teacup','pretty']},
+ {k:'brooch',l:'작은 은 브로치',p:50,s:'꽃 모양 장신구',t:['trinket','pretty']},
+ {k:'lace',l:'레이스 손수건',p:25,s:'이니셜 자수',rom:[6,9],t:['pretty']},
+ {k:'medal',l:'초상 메달',p:60,s:'안에 당신의 작은 초상',rom:[9,13],t:['pretty']},
+ {k:'rosary',l:'장인이 깎은 묵주',p:20,s:'회양목 묵주',t:['relig']},
+ {k:'cross',l:'은 십자가',p:45,s:'금은 세공 장인의 것',t:['relig','pretty']},
+ {k:'alms',l:'빈민에게 나눌 빵과 장작',p:15,s:'그 사람이 나눠 줄 몫',t:['charity','plain']},
+ {k:'blanket',l:'빈민에게 나눌 담요 한 짐',p:30,s:'겨울을 날 담요',t:['charity','plain']},
+ {k:'novel',l:'소설책',p:12,s:'『클라리사』, 『마농 레스코』',t:['novel']},
+ {k:'wine',l:'부르고뉴 포도주 한 상자',p:30,s:'함께 비울 날을 위해',t:['wine']},
+ {k:'theatre',l:'테아트르프랑세 연극표',p:20,s:'이층 특별석 두 장',t:['theatre']},
+ {k:'cuffs',l:'레이스 소매 장식과 은단추',p:70,s:'귀족 차림의 마무리',t:['mimic','pretty']},
+ {k:'enlight',l:'계몽 사상서',p:15,s:'루소, 몽테스키외, 볼테르',t:['enlight']},
+ {k:'radical',l:'급진 팸플릿 묶음',p:4,s:'갓 찍은 소책자들',c:()=>T()>=1789,t:['radical']},
+ {k:'quill',l:'백조 깃펜과 잉크병',p:10,s:'글 쓰는 사람의 도구',t:['quill']},
+ {k:'tart',l:'과일 타르트',p:5,s:'과자점에서 갓 구운 것',t:['tart']},
+ {k:'perfume',l:'우비강의 향수',p:40,s:'당신이 뿌리던 그 향',rom:[6,10],t:['perfume','lux','mimic']},
+ {k:'fashion',l:()=>T()<1789?'풍선 모양 깃털 장식':T()<1795?'삼색 리본 달린 모자':T()<1805?'흰 모슬린 숄':'카시미르 숄',p:60,s:'지금 파리에서 유행하는 것',t:['fashion','lux']},
+ {k:'wig',l:'분 바른 곱슬 가발',p:35,s:()=>T()<1790?'멋쟁이들의 필수품':'몇 해 전 유행하던 것',t:()=>T()<1790?['fashion']:['old']},
+ {k:'watch',l:'브레게 금 회중시계',p:240,s:'금줄 달린 시계',t:['watch','lux','mimic']},
+ {k:'sword',l:'은 손잡이 장식 검',p:180,s:'신사의 허리에 차는 것',t:['sword','lux','mimic']},
+ {k:'jewel',l:'진주 목걸이',p:400,s:'굵은 진주 한 줄',t:['jewel','lux','big']},
+ {k:'villa',l:'교외의 별장',p:25000,s:'정원이 딸린 집',c:R72_VILLA,t:['mansion','lux','big']}];
+const r72Val=(x,v)=>typeof x==='function'?x(v):x;
+const r72Tags=g=>r72Val(g.t)||[];
+const r72Key=r=>r&&(r.core||(['robespierre','desmoulins'].includes(r.pid)?r.pid:null));
+// 반응: love > like > neutral, burden(부담), dislike(싫음)
+function r72React(k,g){const t=r72Tags(g),has=x=>t.includes(x),big=has('big'),p=g.p;
+  switch(k){
+   case 'louise':if(big||p>150)return 'burden';if(has('flower')||has('teacup')||has('trinket')||has('pretty'))return p>=20?'love':'like';return 'neutral';
+   case 'jules':if(has('lux')||big||p>=150)return 'dislike';if(has('relig')||has('charity'))return 'love';return 'neutral';
+   case 'antoine':if(big||p>400)return 'burden';if(has('mimic')||has('novel')||has('wine')||has('theatre'))return 'love';return 'neutral';
+   case 'etienne':if(big)return 'dislike';if(has('enlight')||has('quill')||has('flower'))return 'love';if(has('radical'))return 'like';return 'neutral';
+   case 'robespierre':if(big)return 'dislike';if(has('enlight')||has('quill')||has('flower')||has('tart'))return 'love';return 'neutral';
+   case 'gabriel':if(has('radical')||has('old')||has('plain'))return 'dislike';if(has('lux')||has('fashion'))return 'love';if(has('pretty'))return 'like';return 'neutral';
+   default:return 'neutral'}}
+const R72_FX={love:{close:8,trust:3},like:{close:5,trust:2},neutral:{close:3},burden:{close:1,trust:1},dislike:{close:-4}};
+const R72_TX={
+ louise:{
+  love:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 그것을 빵집 창가에 올려 두고 손님이 올 때마다 자랑했다.`,
+  like:(N,g)=>`${N}에게 ${g}을(를) 보냈다. “이런 건 처음 받아 봐.” ${N}은(는) 앞치마에 손을 닦고서야 받아 들었다.`,
+  burden:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 한참 들여다보다 고개를 저었다. “이건 나한테 과분해. 이걸 두고 반죽을 어떻게 치대.” 그래도 돌려보내지는 않았다.`},
+ jules:{
+  love:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 그것을 두 손으로 받아 들고 한참 말이 없었다. “고, 고마워. 이건… 꼭 필요한 데 쓸게.”`,
+  dislike:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 곤란한 얼굴로 그것을 내려다보았다. “이, 이걸 팔면 몇 집이 겨울을 나는지 알아?” 며칠 뒤 그것은 성당 구빈함 옆에 놓여 있었다.`},
+ antoine:{
+  love:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 그것을 받아 들고 옛 후작 흉내를 냈다. “오, 이 정도는 돼야 사람이 품위가 서지.” 그러고는 값을 맞히려다 입을 막았다.`,
+  burden:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}의 얼굴이 굳었다. “이건 못 받아. 이만한 걸 받으면 평생 갚아야 해.” 그날 밤 ${N}은(는) 장부에 그 값을 적어 두었다.`},
+ etienne:{
+  love:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 그 자리에서 포장을 뜯었다. 잉크 묻은 손으로 한참 만지작거리다 말했다. “이거 다 쓰면 또 사 줘야 해.”`,
+  like:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 밤새 읽고 이튿날 줄 친 대목을 하나하나 읽어 주었다.`,
+  dislike:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 그것을 보더니 차갑게 웃었다. “이걸로 몇 집 빵값을 댈 수 있는지 알아? 넌 아직도 그쪽 사람이구나.”`},
+ robespierre:{
+  love:(N,g)=>`${N}에게 ${g}을(를) 보냈다. 그는 짧게 고맙다고 했다. 그런데 다음 날 온 편지는 평소보다 두 장이 길었다.`,
+  dislike:(N,g)=>`${N}에게 ${g}을(를) 보냈다. 그는 정중하게 돌려보냈다. 짧은 쪽지가 함께 왔다. ‘덕은 사치와 함께 살지 않소.’`},
+ gabriel:{
+  love:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 받자마자 거울 앞으로 달려가 이리저리 비춰 보았다. “역시 너는 볼 줄 알아. 이게 바로 ‘스마트’야.”`,
+  like:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 그것을 이리저리 뜯어보더니 고개를 끄덕였다. “나쁘지 않아. 너치고는.”`,
+  dislike:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 끝으로 그것을 집어 들고 코를 찡그렸다. “이걸 나한테? 이건 좀… ‘베리 프렌치’다.”`,
+  villa:(N)=>`${N}에게 교외의 별장 열쇠를 건넸다. ${N}은(는) 소리를 지르며 당신을 끌어안았다. “우리 별장이 하나 더 생겼네! 여름엔 거기서 같이 지내자. 벽지는 내가 고를 거야.”`}};
+const R72_SP={
+ etienne_flower:N=>`${N}에게 꽃다발을 보냈다. ${N}은(는) 꽃을 빈 잉크병에 꽂아 책상 한가운데에 두었다. 잉크 냄새와 꽃 냄새가 뒤섞였다. “글이 좀 덜 사나워지겠지.”`,
+ robespierre_flower:N=>`${N}에게 꽃다발을 보냈다. 그는 꽃을 책상 위 물컵에 꽂아 두었다. 다음 편지 끝에 꽃 이름이 하나하나 적혀 있었다.`,
+ robespierre_tart:N=>`${N}에게 과일 타르트를 보냈다. 그는 아무 말 없이 한 조각을 다 먹고, 조금 망설이다 한 조각을 더 집었다. 그가 그렇게 웃는 것을 처음 보았다.`,
+ louise_villa:N=>`${N}에게 교외의 별장 열쇠를 보냈다. 열쇠는 이튿날 그대로 돌아왔다. “나는 빵집 위 다락방이 좋아. 그런 큰 집에선 잠이 안 올 거야. 마음만 받을게.”`,
+ jules_villa:N=>`${N}에게 교외의 별장 열쇠를 보냈다. 열쇠는 짧은 쪽지와 함께 돌아왔다. ‘그, 그 돈이면 구빈원을 하나 세울 수 있어. 미안해.’`,
+ antoine_villa:N=>`${N}에게 교외의 별장 열쇠를 보냈다. ${N}은(는) 열쇠를 들고 직접 찾아와 당신 손에 쥐여 주었다. “이건 못 받아. 이만한 걸 받으면 평생 갚아야 해. 우린 친구잖아.”`,
+ etienne_villa:N=>`${N}에게 교외의 별장 열쇠를 보냈다. 열쇠는 봉투째 돌아왔다. ‘별장? 지금 파리에서 몇 집이 굶는지 알아? 넌 아직도 그쪽 사람이구나.’`,
+ robespierre_villa:N=>`${N}에게 교외의 별장 열쇠를 보냈다. 그는 정중하게 돌려보냈다. ‘덕은 사치와 함께 살지 않소.’`};
+const R72_NEUTRAL=(N,g)=>`${N}에게 ${g}을(를) 보냈다. 고맙다는 짧은 답장이 왔다.`;
+function r72Give(r,g){const k=r72Key(r),N=r.n.split(' ')[0],gl=r72Val(g.l);const re=r72React(k,g);
+  const T0=R72_SP[k+'_'+g.k]||(R72_TX[k]&&(g.k==='villa'&&R72_TX[k].villa&&re==='love'?R72_TX[k].villa:R72_TX[k][re]))||R72_NEUTRAL;
+  let tx=T0(N,gl,r).replace(/(\S+)을\(를\)/g,(m,w)=>jo(w,'을','를')).replace(/(\S+)은\(는\)/g,(m,w)=>jo(w,'은','는'));
+  tx+=relFx(r,R72_FX[re]);if(g.rom&&re!=='dislike'&&re!=='burden')tx+=rf7RomAdd(r,ri(g.rom[0],g.rom[1]));
+  r.gifts=r.gifts||[];r.gifts.push({k:g.k,n:gl,y:s.year,re});if(r.gifts.length>12)r.gifts.shift();
+  if(g.k==='villa'){if(re==='love'){s.own=s.own||{};if(!s.own.villa)s.own.villa=s.year}else{s.money+=g.p;r.gifts.pop();tx+=' (별장 값은 그대로 돌아왔다)'}}
+  if(T()>=1793.4&&T()<1794.6&&r72Tags(g).includes('lux'))fx({sus:2});
+  return tx}
+function r72Refresh(){if(!s)return;try{RF7_GIFT.length=0;R72_GIFTS.filter(g=>{try{return !g.c||g.c()}catch(e){return false}}).forEach(g=>RF7_GIFT.push({l:r72Val(g.l),p:g.p,s:r72Val(g.s),f:r=>r72Give(r,g)}))}catch(e){console.error(e)}}
+r72Refresh();
+{const _pp72=personPage;personPage=function(r){r72Refresh();_pp72.apply(this,arguments);try{if(!r||!r.gifts||!r.gifts.length)return;const pin=$('#pin');if(!pin||pin.querySelector('.gifts72'))return;
+  const p=el('p','mut small center gifts72',`당신이 준 선물: ${r.gifts.slice(-6).map(x=>`${x.n}(${x.y})`).join(' · ')}`);const g=pin.querySelector('.pf-stats');if(g)g.after(p);else pin.appendChild(p)}catch(e){console.error(e)}}}
+
+/* ---------- 찾아가면: 준 선물이 다시 나온다 ---------- */
+const R72_ECHO={
+ flower:N=>`${N}의 창가에 당신이 보낸 꽃이 말린 채 매달려 있었다.`,
+ teacup:N=>`${N}은(는) 당신이 준 찻잔을 꺼내 차를 따라 주었다. 그 찻잔은 손님이 당신일 때만 나온다고 했다.`,
+ brooch:N=>`${N}의 옷깃에 당신이 준 은 브로치가 달려 있었다. 반짝이게 닦아 둔 티가 났다.`,
+ lace:N=>`${N}은(는) 당신이 준 레이스 손수건을 꺼냈다가, 눈치를 보며 다시 넣었다.`,
+ medal:N=>`${N}의 목에 가는 줄이 보였다. 당신이 준 메달이었다.`,
+ rosary:N=>`${N}의 손에 당신이 준 묵주가 감겨 있었다. 알이 손때로 반들거렸다.`,
+ cross:N=>`${N}의 방 벽에 당신이 준 은 십자가가 걸려 있었다.`,
+ alms:N=>`골목 아이 하나가 ${N}을(를) 따라다녔다. 당신이 보낸 빵으로 겨울을 난 아이라고 했다.`,
+ blanket:N=>`${N}은(는) 당신이 보낸 담요를 마지막 한 장까지 나눠 주었다고 했다. 자기 몫은 남기지 않았다.`,
+ novel:N=>`${N}은(는) 당신이 준 소설의 결말을 두고 당신과 한참 다퉜다.`,
+ wine:N=>`${N}은(는) 당신이 보낸 포도주를 한 병 꺼내 왔다. “이건 너 올 때만 따는 거야.”`,
+ theatre:N=>`${N}은(는) 당신과 본 연극의 대사를 아직도 외우고 있었다. 막간 장면까지.`,
+ cuffs:N=>`${N}의 소매 끝에서 당신이 준 레이스가 하늘거렸다. 그것만 보면 영락없는 귀족이었다.`,
+ enlight:N=>`${N}의 책상 위에 당신이 준 책이 펼쳐져 있었다. 여백마다 깨알 같은 메모가 있었다.`,
+ radical:N=>`${N}은(는) 당신이 준 팸플릿에서 오린 문장을 벽에 붙여 두었다.`,
+ quill:N=>`${N}은(는) 당신이 준 깃펜으로 쓰고 있었다. 펜촉이 몇 번이나 다시 깎여 짧아져 있었다.`,
+ tart:N=>`${N}은(는) 당신이 사 온 과일 타르트를 남김없이 먹고는, 부스러기를 털며 웃었다.`,
+ perfume:N=>`${N}에게서 당신이 준 향수 냄새가 났다.`,
+ fashion:N=>`${N}은(는) 당신이 준 유행 장식을 하고 나타났다. 거리의 사람들이 돌아보았다.`,
+ wig:N=>`${N}은(는) 당신이 준 가발을 쓰고 거울 앞에서 한참 머리를 매만졌다.`,
+ watch:N=>`${N}은(는) 당신이 준 금시계를 꺼내 보며 늦었다고 투덜댔다. 사실은 시계를 꺼내 보이고 싶었던 것이다.`,
+ sword:N=>`${N}의 허리에 당신이 준 장식 검이 걸려 있었다. 칼은 한 번도 뽑힌 적이 없었다.`,
+ jewel:N=>`${N}의 목에 당신이 준 진주가 걸려 있었다.`,
+ villa:N=>`${N}이(가) 별장 정원에서 손을 흔들었다. 벽지는 벌써 세 번째로 바뀌어 있었다.`};
+try{Object.keys(RF2_VISIT).forEach(k=>RF2_VISIT[k].push(()=>{const r=bfR(k);const g=(r&&r.gifts||[]).filter(x=>(x.re==='love'||x.re==='like')&&R72_ECHO[x.k]);if(!g.length)return '';
+  const x=pick(g);return R72_ECHO[x.k](r.n.split(' ')[0]).replace(/(\S+)을\(를\)/g,(m,w)=>jo(w,'을','를')).replace(/(\S+)은\(는\)/g,(m,w)=>jo(w,'은','는')).replace(/(\S+)이\(가\)/g,(m,w)=>jo(w,'이','가'))}))}catch(e){console.error(e)}
+
 </script>
 </body>
 </html>
