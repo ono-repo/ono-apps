@@ -13810,7 +13810,7 @@ function r65Trim(arr){const n=arr.length;if(n<=3)return arr.map((o,i)=>i);const 
   if(opts.length<2){const ad=R65_ADD.find(([re])=>re.test(t));opts=opts.concat([ad?ad[1](t):R65_DEF()])}}catch(e){console.error(e)}
   return _bs65(title,fr,text,opts)}}
 // 사건 창 전체의 안전장치: 넷 이상이면 셋만 보인다(앞날을 정한다·진로·밤의 독서 같은 중요한 선택은 그대로)(고를 수 있는 것을 먼저 남기고, 고른 번호는 원래 번호로 돌려준다)
-{const R65_KEEP=/^(소지품|편지|앞날을 정한다|진로를 바꾼다|진로|밤의 독서|테르미도르 10일|체포)$|의 마지막 수레$|의 말다툼$/;const _sb65=shButtons;shButtons=function(opts){try{const tt=($('#shT')||{}).textContent||'',ff=($('#shFr')||{}).textContent||'';
+{const R65_KEEP=/^(소지품|편지|벗을 부른다|벗을 찾아간다|앞날을 정한다|진로를 바꾼다|진로|밤의 독서|테르미도르 10일|체포)$|의 마지막 수레$|의 말다툼$/;const _sb65=shButtons;shButtons=function(opts){try{const tt=($('#shT')||{}).textContent||'',ff=($('#shFr')||{}).textContent||'';
   if(Array.isArray(opts)&&opts.length>3&&!R65_KEEP.test(tt)&&ff!=='conscription'){const en=opts.map((o,i)=>i).filter(i=>!opts[i].dis),di=opts.map((o,i)=>i).filter(i=>opts[i].dis);
     let keep;if(en.length>=3){const k=r65Trim(en.map(i=>opts[i]));keep=k.map(j=>en[j])}else keep=en.concat(di).slice(0,3);keep.sort((x,y)=>x-y);
     return _sb65(keep.map(i=>opts[i])).then(j=>keep[j])}}catch(e){console.error(e)}return _sb65(opts)}}
@@ -14444,7 +14444,7 @@ function r77Fill(card){const L7=r77List();if(!L7.length){card.appendChild(el('p'
   const wrap=el('div','r77items');const d=el('div','chips');
   L7.forEach(x=>{const b=el('button','chip r77c'+(x.tag==='위험'?' warn':''));b.type='button';b.textContent=x.n+(x.tag?` · ${x.tag}`:'');b.onclick=()=>r77Open(x);d.appendChild(b)});
   wrap.appendChild(d);card.appendChild(wrap);card.appendChild(el('p','mut small','물건을 누르면 쓰거나 팔거나 처리할 수 있다.'))}
-async function r77Open(x){if(!s||busy||sheetLive||s.dead)return;const ok=s.cond==='normal';const opts=[];const add=(l,sub,go,dis)=>opts.push({l,s:sub,go,dis:!!dis||!ok});
+function r77Build(x){const ok=s.cond==='normal';const opts=[];const add=(l,sub,go,dis)=>opts.push({l,s:sub,go,dis:!!dis||!ok});
   let intro='';
   if(x.kind==='shop'){const k=x.k,it=r73Item(k),st=r73St(k).st,u=R77_USE[k];
     intro=`${it.n}. ${st==='pawn'?'지금은 전당포에 맡겨 두었다.':st==='hid'?'마룻장 밑에 숨겨 두었다.':`${s.own[k]}년에 샀다.`}${r73SaleWhy(k)?' '+r73SaleWhy(k)+'.':''}`;
@@ -14452,7 +14452,7 @@ async function r77Open(x){if(!s||busy||sheetLive||s.dead)return;const ok=s.cond=
     else{
       if(u&&st!=='hid'&&(!u.c||u.c()))add(u.l,r77Used(k)?'올해 이미 했다':'한 해에 한 번',()=>r77Do(k,u),r77Used(k));
       add('판다',`${fmt(r73Sale(k))} ${money()}`,()=>r73Act(k,'sell'));
-      if(!['villa','portrait','opera','carriage'].includes(k))add('전당포에 맡긴다',`${fmt(Math.round(rf2Price(it)*.3))} ${money()} · 나중에 되찾을 수 있다`,()=>r73Act(k,'pawn'));
+      if(!['villa','portrait','opera','carriage'].includes(k))add('전당포에 맡긴다',`${fmt(Math.round(rf2Price(it)*.3))} ${money()}`,()=>r73Act(k,'pawn'));
       if(r73Terror()&&R73_GOLD.includes(k))add('조국에 헌납한다','혐의 −',()=>r73Act(k,'donate'));
       if(r73Danger(k)&&k!=='villa'&&k!=='carriage')add(st==='hid'?'숨긴 곳에서 꺼낸다':'마룻장 밑에 숨긴다','가택수색 대비',()=>r73Act(k,st==='hid'?'unhide':'hide'));
       if(k!=='villa')add(r73Danger(k)?'태워 없앤다':'버린다','',()=>r73Act(k,'burn'))}}
@@ -14466,7 +14466,8 @@ async function r77Open(x){if(!s||busy||sheetLive||s.dead)return;const ok=s.cond=
   else{const u=R77_BASE[x.n];intro=`${x.n}. 늘 곁에 두는 것이다.`;
     if(u&&(!u.c||u.c()))add(u.l,r77Used(x.k)?'올해 이미 했다':'한 해에 한 번',()=>{r77Mark(x.k);r77Log((typeof u.t==='function'?u.t():u.t)+fx(Object.assign({},u.f)))},r77Used(x.k));}
   if(!ok)intro+=' 지금은 손댈 수 없다.';
-  opts.push({l:'닫는다',go:()=>{}});
+  opts.push({l:'닫는다',go:()=>{}});return {intro,opts}}
+async function r77Open(x){if(!s||busy||sheetLive||s.dead)return;const {intro,opts}=r77Build(x);
   freeze();busy=true;let i=opts.length-1;try{rf11Last=0}catch(e){}r77User++;try{rfNoLog=true;i=await Q('소지품','les effets',intro,opts)}catch(e){console.error(e)}finally{r77User--;try{rfNoLog=false}catch(e){}}
   sheetClose();busy=false;try{opts[i].go()}catch(e){console.error(e)}render();save();if(running&&!paused)schedule()}
 function r77Do(k,u){r77Mark(k);const t=typeof u.t==='function'?u.t():u.t;r77Log(t+fx(Object.assign({},u.f)))}
@@ -14527,6 +14528,178 @@ defineAct({k:'h_music',n:'식구들과 작은 음악회를 연다',s:'행복 + �
 let r77User=0;
 {const _so77=sheetOpen;sheetOpen=function(t,fr){_so77(t,fr);try{if(r77User){pzHold=false;const sh=$('#sheet');if(sh&&sheetLive){sh.hidden=false;document.body.classList.add('modal')}}}catch(e){}}}
 {const _ab77=actButtons;actButtons=function(list,box){const w=list.map(a=>{if(!a.inter)return a;const b=Object.assign({},a);b.inter=async function(){r77User++;try{rf11Last=0}catch(e){}try{return await a.inter.apply(this,arguments)}finally{r77User--}};return b});return _ab77(w,box)}}
+
+
+/* ================= 개편 78: 집 손질 · 벗의 방문 · 비밀 연애 · 소지품 팝업 =================
+   - 편지 쓰기는 빼고, 벗 하나를 골라 집으로 부른다. 벗마다 우리 집(계급)에 따라 다르게 반응한다.
+   - 집에서 하는 일은 계급(대귀족·법복 / 시골 귀족 / 부르주아 / 장인·농민)에 따라 결과가 다르다.
+   - 벗과의 불륜·비밀 연애 사건과 그 일상.
+   - 소지품을 쓸 때는 사건 창이 아니라 작은 팝업 선택지가 뜬다. */
+
+// 집의 계급
+function r78Cls(){try{if(['epee','robe'].includes(s.estate))return 'grand';if(s.estate==='hobereau')return 'hob';if(s.estate==='bourgeois')return rich()?'grand':'bour';return 'poor'}catch(e){return 'poor'}}
+const r78P=o=>{const c=r78Cls();const v=o[c]!==undefined?o[c]:o.def;return typeof v==='function'?v():v};
+
+/* ---------- 1. 집안 활동: 계급마다 다른 결과 ---------- */
+{const i=ACTS.findIndex(a=>a.k==='h_letter');if(i>=0)ACTS.splice(i,1)}
+defineAct({k:'h_meal',n:'식구들과 저녁 식탁에 둘러앉는다',s:'행복 + · 가족 평판 +',c:()=>r77Home()&&r77Fam(),f:()=>{
+  const sp=s.spouse&&s.spouse.alive?s.spouse.n:null,kd=r77Kid(),lean=T()>=1788.5&&T()<1796;
+  const t=stPick('h_meal_'+r78Cls(),r78P({
+   grand:[ '하인이 촛대에 불을 붙이고 물러갔다. 식구들끼리만 앉은 드문 저녁이었다.','요리사가 새로 배운 소스를 올렸다. 아무도 이름을 몰랐지만 접시는 다 비었다.',sp?`긴 식탁 끝과 끝에 앉은 ${jo(sp,'과','와')} 당신은 촛대 너머로 눈을 마주쳤다.`:null,kd?`${jo(kd.n,'이','가')} 은포크를 거꾸로 쥐었다. 가정교사가 헛기침을 했다.`:null,lean?'혁명 뒤로 하인이 절반으로 줄었다. 오늘은 당신이 직접 포도주를 따랐다.':null],
+   hob:['성의 큰 식당은 추워서 부엌 옆 작은 방에서 먹었다. 사냥개가 식탁 밑에서 뼈를 기다렸다.','아버지 때부터 쓰던 백랍 접시에 토끼 고기가 올랐다. 오늘 아침 직접 잡은 것이었다.',kd?`${jo(kd.n,'이','가')} 마을 아이들에게 배운 사투리로 기도를 했다. 다들 웃음을 참았다.`:null],
+   bour:['식탁보는 다마스크, 접시는 세브르 흉내를 낸 것이었다. 식구들은 그날 장사 이야기를 했다.',sp?`${jo(sp,'이','가')} 이웃 공증인 부인 흉을 봤다. 당신은 처음 듣는 척 웃었다.`:null,kd?`${jo(kd.n,'이','가')} 학교에서 배운 라틴어를 자랑했다. 틀린 데가 세 군데였다.`:null,lean?'빵값이 올라 고기는 일요일에만 올랐다. 그래도 식탁보는 깨끗했다.':null],
+   poor:['식탁 하나에 의자가 모자라 누군가는 늘 궤짝에 앉았다. 오늘은 당신 차례였다.','수프 한 냄비를 식구들이 나눠 먹었다. 빵을 적셔 바닥까지 닦았다.',lean?'빵값이 올라 수프가 묽었다. 식구들은 서로의 그릇에 빵 조각을 밀어 주었다.':null,kd?`${jo(kd.n,'이','가')} 자기 빵을 반 떼어 동생에게 주었다. 당신은 모르는 척했다.`:null,(s.mo&&s.mo.alive)?'어머니가 당신 그릇에만 수프를 한 국자 더 떴다.':null]}).filter(Boolean));
+  say(t+fx(r78P({grand:{hap:2,rfam:2,soc:1},hob:{hap:2,rfam:2},bour:{hap:2,rfam:2},poor:{hap:2,rfam:3}})))}});
+defineAct({k:'h_kids',n:'아이들과 시간을 보낸다',s:'행복 + · 아이와 가까워진다',c:()=>r77Home()&&kidsAlive().length>0,f:()=>{
+  const kd=r77Kid(),a=s.year-kd.y,N=kd.n,c=r78Cls();let L0;
+  if(a<6)L0=r78P({grand:[`유모 품의 ${jo(N,'을','를')} 받아 안았다. ${jo(N,'은','는')} 낯을 가려 울었다.`,`${N}의 요람 곁에 앉아 자장가를 불렀다. 유모가 놀란 얼굴로 보았다.`],hob:[`${jo(N,'을','를')} 안고 성 마당의 닭을 보여 주었다. 닭이 쫓아오자 둘 다 도망쳤다.`],bour:[`${jo(N,'을','를')} 무릎에 앉히고 그림책을 넘겼다. 같은 쪽을 열 번 넘겼다.`],poor:[`일 나가기 전 잠든 ${N}의 이마에 입을 맞췄다.`,`${jo(N,'을','를')} 등에 업고 장을 보았다. 장사꾼들이 사과 한 알을 쥐여 주었다.`]});
+  else if(a<14)L0=r78P({grand:[`가정교사를 내보내고 ${N}에게 직접 승마를 가르쳤다. 둘 다 진흙투성이가 되었다.`,`${jo(N,'과','와')} 정원 미로에서 숨바꼭질을 했다. 이번엔 당신이 길을 잃었다.`],hob:[`${jo(N,'을','를')} 데리고 숲에 버섯을 따러 갔다. 독버섯 구별하는 법을 가르쳤다.`,`${N}에게 할아버지의 낡은 칼을 보여 주었다. 가문의 이야기는 조금 부풀렸다.`],bour:[`${N}의 산수 숙제를 봐 주었다. 장부 셈법으로 가르쳤더니 금방 알아들었다.`,`${jo(N,'과','와')} 튈르리 정원에서 굴렁쇠를 굴렸다.`],poor:[`${N}에게 글자를 가르쳤다. 당신이 아는 글자는 거기까지였다.`,`${jo(N,'과','와')} 센 강가에서 돌을 던져 물수제비를 떴다. ${N}의 돌이 더 멀리 갔다.`,`${jo(N,'이','가')} 공방 일을 거들었다. 손놀림이 당신 어릴 때보다 나았다.`]});
+  else L0=r78P({grand:[`${jo(N,'과','와')} 서재에서 혼담 이야기를 했다. ${jo(N,'은','는')} 대답 대신 창밖을 보았다.`,`${jo(N,'과','와')} 늦도록 장래를 이야기했다. 가문이 정한 길과 ${N}의 꿈은 달랐다.`],hob:[`${jo(N,'과','와')} 말을 타고 영지 경계를 돌았다. 언젠가 이 땅이 ${N}의 것이 된다.`],bour:[`${jo(N,'이','가')} 가게 장부를 맡겠다고 했다. 당신은 첫 장을 같이 넘겼다.`,`${jo(N,'과','와')} 카페에 갔다. 이제는 ${N}의 말을 당신이 듣는 쪽이었다.`],poor:[`${jo(N,'이','가')} 첫 품삯을 받아 왔다. 그중 한 닢을 당신 손에 쥐여 주었다.`,`${jo(N,'과','와')} 다락방 창가에 앉아 지붕들을 내려다보았다. 언제 이렇게 컸는지 몰랐다.`]});
+  say(pick(L0)+fx(c==='poor'?{hap:3,rfam:2}:{hap:3,rfam:1}))}});
+defineAct({k:'h_spouse',n:'배우자와 단둘이 시간을 보낸다',s:'행복 +',c:()=>r77Home()&&s.spouse&&s.spouse.alive&&!s.divorced,f:()=>{const N=s.spouse.n;
+  say(stPick('h_sp_'+r78Cls(),r78P({grand:[`${jo(N,'과','와')} 정원 산책로를 걸었다. 하인들이 멀찍이 물러섰다.`,`오페라에서 돌아오는 마차 안에서 ${jo(N,'이','가')} 당신 어깨에 기대 잠들었다.`,`${jo(N,'과','와')} 각자의 방이 아닌 한 방에서 아침을 먹었다. 하녀들이 수군거렸다.`],
+   hob:[`${jo(N,'과','와')} 성벽 위에 올라 해 지는 들판을 보았다. 비가 새는 지붕 이야기는 내일 하기로 했다.`,`겨울밤 ${jo(N,'과','와')} 하나뿐인 난로 앞에 앉아 옛 기사 이야기를 번갈아 했다.`],
+   bour:[`${jo(N,'과','와')} 일요일 오후 불로뉴 숲으로 마차 나들이를 갔다.`,`${jo(N,'과','와')} 살림 장부를 함께 들여다보았다. 한숨이 두 번, 웃음이 한 번 나왔다.`,`${jo(N,'이','가')} 피아노포르테를 쳤다. 당신은 악보를 넘겨 주었다.`],
+   poor:[`일을 마치고 ${jo(N,'과','와')} 계단참에 나란히 앉아 바람을 쐬었다.`,`${jo(N,'과','와')} 일요일에 성문 밖 선술집 갱게트에 갔다. 싼 포도주에 둘 다 볼이 붉어졌다.`,`${N}의 갈라진 손에 기름을 발라 주었다. ${jo(N,'은','는')} 부끄러워했다.`]}))+fx({hap:3}))}});
+defineAct({k:'h_parents',n:'부모님을 모신다',s:'가족 평판 + · 신앙 +',c:()=>r77Home()&&((s.fa&&s.fa.alive)||(s.mo&&s.mo.alive)),f:()=>{const fa=s.fa&&s.fa.alive,mo=s.mo&&s.mo.alive;
+  say(stPick('h_par_'+r78Cls(),r78P({grand:[fa?'아버지와 서재에서 가문의 혼담과 관직 이야기를 했다. 아버지는 족보를 꺼냈다.':null,mo?'어머니의 살롱에 얼굴을 내밀었다. 어머니는 손님들 앞에서 당신을 자랑했다.':null,mo?'어머니와 함께 가족 예배당에서 미사를 드렸다.':null],
+   hob:[fa?'아버지와 영지를 돌며 소작인들의 지대를 셌다. 아버지는 땅 한 뼘까지 기억했다.':null,mo?'어머니와 성의 낡은 태피스트리를 함께 기웠다.':null],
+   bour:[fa?'아버지의 가게 장부를 대신 맞춰 드렸다. 아버지는 틀린 곳을 하나 찾아냈다.':null,mo?'어머니를 모시고 생로크 성당 미사에 갔다. 돌아오는 길에 과자를 샀다.':null],
+   poor:[fa?'아버지 대신 장작을 팼다. 아버지는 옆에서 도끼질이 틀렸다고 했다.':null,mo?'어머니의 실타래를 감아 드렸다. 어머니가 당신 어릴 적 이야기를 했다.':null,fa?'굽은 아버지의 등을 주물러 드렸다. 평생 짐을 진 등이었다.':null]}).filter(Boolean))+fx({rfam:3,faith:1,hap:1}))}});
+defineAct({k:'h_sibs',n:'형제자매를 불러 모인다',s:'가족 평판 +',c:()=>r77Home()&&s.sibs>0&&s.age<60,f:()=>{
+  say(stPick('h_sib_'+r78Cls(),r78P({grand:['형제자매들이 모였다. 맏이의 상속분 이야기가 나오자 식탁이 조용해졌다.','수녀원에 간 누이가 오랜만에 휴가를 얻어 왔다. 다들 말을 조심했다.'],hob:['형제들과 사냥을 나갔다. 잡은 것은 없고 다들 젖어 돌아왔다.','형제자매들이 모여 성 지붕 수리비를 나눴다. 아무도 돈이 없었다.'],bour:['형제자매들이 모였다. 누가 아버지 가게를 물려받을지로 한참 다퉜다.','막내가 아이를 데려왔다. 다들 당신 어릴 적과 꼭 닮았다고 했다.'],poor:['형제자매들과 돌아가며 노래를 불렀다. 아무도 끝까지 가사를 몰랐다.','형제들이 품삯을 조금씩 모아 늙은 어머니께 드렸다.','다락방 하나에 형제 넷이 모였다. 앉을 데가 없어 침대에 나란히 앉았다.']}))+fx({rfam:2,hap:1}))}});
+defineAct({k:'h_rest',n:'집에서 푹 쉰다',s:'건강 +',c:()=>r77Home(),f:()=>{
+  say(stPick('h_rest_'+r78Cls(),r78P({grand:['침대에서 아침을 먹었다. 하녀가 커튼을 반만 열어 주었다.','온종일 서재에 틀어박혀 아무도 들이지 않았다.','욕조에 더운 물을 받게 했다. 물이 식을 때까지 나오지 않았다.'],hob:['난롯가에 앉아 졸다 깨다 했다. 늙은 사냥개가 발치에 엎드려 있었다.','성 뒤뜰 사과나무 아래에서 낮잠을 잤다.'],bour:['늦잠을 잤다. 가게는 점원에게 맡겼다.','안락의자에 앉아 신문을 펼쳤다가 그대로 잠들었다.'],poor:['짚 매트리스를 햇볕에 내다 말리고 그 위에서 낮잠을 잤다.','일을 하루 쉬었다. 품삯 한 닢이 아까웠지만 몸이 먼저였다.','늦잠을 잤다. 위층 아이 우는 소리에 깼다.']}))+fx(r78P({grand:{hp:4},hob:{hp:3},bour:{hp:3},poor:{hp:2,hap:1}})))}});
+defineAct({k:'h_chores',n:'집안일과 텃밭을 돌본다',s:'손재주 + · 행복 +',c:()=>r77Home()&&!['epee','robe'].includes(s.estate),f:()=>{
+  say(stPick('h_ch_'+r78Cls(),r78P({grand:['하인들을 시켜 겨울 준비를 했다. 당신은 장부에 숫자만 적었다.'],hob:['하인이 하나뿐이라 성 지붕의 새는 곳을 직접 막았다.','텃밭의 양배추를 거뒀다. 귀족이 흙을 만진다고 이웃 성에서 웃었다.'],bour:['하녀와 함께 겨울 잼을 졸였다. 부엌에 설탕 냄새가 가득했다.','삐걱거리던 문짝을 고쳤다. 식구들이 박수를 쳤다.'],poor:['겨울 땔감을 쌓았다. 손바닥에 물집이 잡혔다.','이불을 빨아 마당에 널었다. 햇볕 냄새가 났다.',urban()?'아래층 우물에서 물을 길어 계단을 다섯 번 오르내렸다.':'텃밭의 잡초를 뽑았다. 무가 생각보다 컸다.','창틀 화분에 콩을 심었다. 싹이 날 때까지 날마다 들여다보았다.']}))+fx(r78P({grand:{hap:1},hob:{dex:1,hap:1,hp:1},bour:{dex:1,hap:1},poor:{dex:1,hap:1,hp:1}})))}});
+defineAct({k:'h_music',n:'식구들과 작은 음악회를 연다',s:'행복 + · 악기 +',c:()=>r77Home()&&r77Fam()&&((s.own||{}).piano||(s.own||{}).violin||(s.sk&&s.sk.music>=20)),f:()=>{
+  const inst=(s.own||{}).piano?'피아노포르테':(s.own||{}).violin?'바이올린':r78P({grand:'하프',hob:'낡은 류트',bour:'클라브생',poor:'손풍금'});const kd=r77Kid();
+  say(stPick('h_mus_'+r78Cls(),r78P({grand:[`살롱에 식구들을 모아 ${jo(inst,'으로','로')} 몇 곡을 연주했다. 하인들까지 문가에서 들었다.`],hob:[`성의 돌벽에 ${inst} 소리가 울렸다. 소리만은 베르사유 못지않았다.`],bour:[`저녁 식사 뒤 ${jo(inst,'으로','로')} 식구들 앞에서 몇 곡 연주했다.${kd?` ${jo(kd.n,'이','가')} 박자에 맞춰 발을 굴렀다.`:''}`],poor:[`${inst} 소리에 맞춰 식구들이 노래를 불렀다. 창밖에서 이웃도 따라 불렀다.`,`${jo(inst,'을','를')} 켜다 줄이 끊어졌다. 다들 웃음이 터져 음악회는 거기서 끝났다.`]}))+fx({hap:2,music:1,rfam:1}))}});
+
+/* ---------- 2. 벗 하나를 집으로 부른다 ---------- */
+// 벗마다 · 집마다 반응
+const R78_HOME={
+ louise:{
+  grand:L=>`${jo(L,'은','는')} 대문 앞에서 한참 망설이다 들어왔다. 샹들리에를 올려다보며 입을 다물지 못한다. “이거 하나면 우리 빵집이 십 년은 먹고살겠다.” 그러다 하인이 내온 과자를 집어 들고 맛을 본다. “설탕을 너무 넣었네.”`,
+  hob:L=>`${jo(L,'은','는')} 성이라는 말에 잔뜩 기대하고 왔다. 비 새는 복도에 놓인 양동이를 보고 소리 내어 웃는다. “성도 별거 없구나. 그래도 마당은 넓어서 좋다.” 벌써 닭장 쪽으로 뛰어간다.`,
+  bour:L=>`${jo(L,'은','는')} 응접실 소파에 조심스레 앉았다가, 금세 신발을 벗고 다리를 올린다. 벽에 걸린 그림마다 누구냐고 묻는다. 당신 할아버지라고 하자 “코가 너랑 똑같다”고 깔깔 웃는다.`,
+  poor:L=>`${jo(L,'은','는')} 계단 여섯 층을 단숨에 올라와 숨을 몰아쉰다. 갓 구운 빵 한 덩이를 식탁에 내려놓는다. “우리 집이랑 똑같네. 창문은 너희 게 더 크다.” 둘은 창틀에 걸터앉아 지붕들을 내려다본다.`,
+  o:[{l:'부엌에서 같이 과자를 굽는다',a:'social',r:L=>`${jo(L,'이','가')} 반죽을 치대고 당신은 오븐을 지켰다. 절반은 타고 절반은 맛있었다. ${jo(L,'은','는')} 탄 것부터 먹었다.`},
+     {l:'동네 소문을 실컷 나눈다',a:'safe',r:L=>`${jo(L,'은','는')} 누구네 집에 아기가 났고 누구네 남편이 술을 끊었는지까지 다 알고 있었다. 해가 질 때까지 웃음이 그치지 않았다.`}]},
+ etienne:{
+  grand:E=>`${jo(E,'은','는')} 저택 서재에 들어서자마자 책장 앞에 붙어 선다. 금박 장정을 손끝으로 쓸어 본다. “이 책들, 읽기는 한 거야?” 볼테르 전집이 나란히 꽂힌 칸에서 눈을 반짝인다. “이 집에서 혁명이 일어나면 서재부터 지켜.”`,
+  hob:E=>`${jo(E,'은','는')} 성 대문에 새겨진 문장을 한참 올려다본다. “봉건제의 마지막 요새로군.” 그래도 난롯가에서 당신 아버지가 내온 사과주를 마시며 영주권 이야기를 꼬치꼬치 묻는다.`,
+  bour:E=>`${jo(E,'은','는')} 응접실 탁자에 신문 세 개를 펼친다. 당신 아버지와 곡물 자유 거래를 두고 한 시간 넘게 논쟁한다. 저녁상이 차려지자 둘은 언제 싸웠냐는 듯 포도주를 나눈다.`,
+  poor:E=>`${jo(E,'은','는')} 낮은 천장에 머리를 찧고도 웃는다. 벽 틈으로 들어오는 바람을 손으로 느껴 본다. “이런 방에서 사는 사람이 파리의 절반이야. 이걸 써야 해.” 공책을 꺼내 무언가를 적는다.`,
+  o:[{l:'밤새 책과 정치를 이야기한다',a:'bold',r:E=>`촛불 두 자루가 다 탈 때까지 이야기했다. ${jo(E,'은','는')} 돌아가며 “다음엔 우리 하숙방에서 하자”고 했다.`+fx({edu:1})},
+     {l:'산책하며 편하게 수다를 떤다',a:'safe',r:E=>`${jo(E,'과','와')} 동네를 한 바퀴 돌았다. 정치 이야기는 하지 않았다. 둘 다 그게 어색해서 웃었다.`}]},
+ jules:{
+  grand:J=>`${jo(J,'은','는')} 대리석 현관에서 신발을 벗어야 하나 망설인다. 하인이 외투를 받아 들자 깜짝 놀라 고개를 숙인다. “여, 여기서 사는 거야? 성당보다 크다.” 저택 예배당을 보고서야 조금 마음을 놓는다.`,
+  hob:J=>`${jo(J,'은','는')} 성 꼭대기 탑에 올라가 보고 싶어 한다. 바람 부는 탑 위에서 멀리 숲 너머를 가리킨다. “저, 저쪽으로 가면 바다가 나올까?” 아무리 봐도 보이는 건 밀밭뿐이다.`,
+  bour:J=>`${jo(J,'은','는')} 응접실 시계가 정각을 칠 때마다 움찔한다. 피아노포르테 건반을 하나 눌러 보고 얼른 손을 뗀다. 당신 어머니가 과자를 권하자 “가, 감사합니다”를 세 번 한다.`,
+  poor:J=>`${jo(J,'은','는')} 당신 방 창가의 화분을 들여다본다. “이, 이건 바실리쿰이야.” 자기 집 종탑 방이랑 비슷하다며 편하게 침대에 걸터앉는다. 둘은 멀리 성당 종소리를 들으며 아무 말 없이 앉아 있다.`,
+  o:[{l:'같이 기도하고 성가를 부른다',a:'faith',r:J=>`${jo(J,'과','와')} 나란히 앉아 저녁 기도를 드렸다. 성가를 부를 때만은 ${J}의 말이 한 번도 막히지 않았다.`+fx({faith:1})},
+     {l:'바다 이야기를 들어 준다',a:'social',r:J=>`${jo(J,'은','는')} 브레스트 항구 이야기를 한참 했다. 가 본 적도 없는 곳이었다. 당신은 끝까지 들었다. “어, 언젠가 같이 가자.”`}]},
+ antoine:{
+  grand:A=>`${jo(A,'은','는')} 저택 응접실을 천천히 한 바퀴 돈다. 촛대를 들어 바닥에 새겨진 은 공방 표시를 확인한다. “이거 진품이네. 얼마 줬어?” 그러고는 금박 의자에 앉아 다리를 꼬고, 귀족 흉내를 내며 하인을 부른다.`,
+  hob:A=>`${jo(A,'은','는')} 성 안을 둘러보며 속으로 셈을 한다. “지붕 고치는 데만 이천 리브르. 땅을 팔면 금방이야.” 당신이 눈을 흘기자 “농담이야, 농담” 하고 웃는다. 눈은 웃지 않는다.`,
+  bour:A=>`${jo(A,'은','는')} 당신네 가게 진열장부터 살핀다. “이 천은 리옹산이 아니라 루앙산이야. 값을 너무 받았네.” 그래도 당신 어머니에게는 공손히 인사하고 소설책 한 권을 선물로 내민다.`,
+  poor:A=>`${jo(A,'은','는')} 당신 방을 둘러보고 아무 말도 하지 않는다. 대신 주머니에서 초콜릿 한 조각을 꺼내 반으로 나눈다. “언젠가 우리 둘 다 이런 데서 나갈 거야. 두고 봐.”`,
+  o:[{l:'카드놀이를 한다',a:'bold',r:A=>`${jo(A,'은','는')} 카드놀이에서 세 판을 내리 이겼다. 네 번째 판에서 당신이 이기자 ${jo(A,'은','는')} 판돈을 돌려주었다. “친구한테는 안 따.”`},
+     {l:'연극 대사를 같이 읽는다',a:'social',r:A=>`${jo(A,'과','와')} 몰리에르의 『부르주아 귀족』을 번갈아 읽었다. ${jo(A,'은','는')} 주르댕 역을 너무 잘했다. 둘 다 웃다가 눈물이 났다.`}]},
+ gabriel:{
+  grand:G=>`${jo(G,'은','는')} 저택에 들어서자마자 응접실 벽지를 평한다. “이 무늬는 작년 거야. 요즘은 줄무늬지.” 그래도 정원을 내다보고는 만족한 얼굴이다. “여름엔 여기서 지내야겠다. 내 방은 저쪽 끝으로 해 줘.”`,
+  hob:G=>`${jo(G,'은','는')} 마차에서 내리며 진흙에 빠진 구두를 내려다본다. 성 안의 낡은 태피스트리를 보고 한숨을 쉰다. “루이 14세 때 거네. 아니, 13세 때인가.” 그러고는 당신 옷장을 열어 무엇을 버릴지 고르기 시작한다.`,
+  bour:G=>`${jo(G,'은','는')} 응접실 소파에 우아하게 앉아 둘러본다. “나쁘지 않아. 커튼만 바꾸면.” 당신 어머니가 내온 차를 한 모금 마시고는 런던식으로 우유를 넣어야 한다고 가르친다.`,
+  poor:G=>`${jo(G,'은','는')} 계단을 오르며 ${fW('gabriel','치맛자락','외투 자락')}을 몇 번이나 걷어 올린다. 당신 방에 들어서자 잠시 말을 잃는다. 그러다 창가에 앉아 지붕 너머 노을을 본다. “여기 노을이 우리 집보다 예쁘다.” 진심인 것 같다.`,
+  o:[{l:'서로 옷을 바꿔 입어 본다',a:'social',r:G=>`${jo(G,'은','는')} 당신 옷을 입고 거울 앞에서 한참 웃었다. 당신은 ${G}의 옷을 입고 걸음걸이까지 흉내 냈다. “어울려. 그 옷, 너 가져.”`},
+     {l:'살롱 놀이를 한다',a:'bold',r:G=>`${jo(G,'은','는')} 살롱 안주인 흉내를, 당신은 시골에서 올라온 손님 흉내를 냈다. ${jo(G,'은','는')} 당신이 포크를 잘못 들 때마다 부채로 손등을 쳤다.`}]}};
+defineAct({k:'h_host',n:'벗 하나를 집으로 부른다',s:'벗 한 사람과 친밀 +',c:()=>r77Home()&&RF2_ALL().some(k=>R78_HOME[k]),inter:async()=>{
+  const ks=RF2_ALL().filter(k=>R78_HOME[k]);let i;rfNoLog=true;try{i=await Q('벗을 부른다','chez moi','누구를 부를까?',ks.map(k=>({l:bfR(k).n,s:bfR(k).job||'',a:'social'})))}finally{rfNoLog=false}
+  const k=ks[i],H=R78_HOME[k],N=bN(k),c=r78Cls();const cost=c==='grand'?20:c==='poor'?2:8;s.money=Math.max(0,s.money-cost);
+  await bfScene('벗이 놀러 왔다','la visite',H[c](N),H.o.map(o=>({l:o.l,a:o.a,f:()=>{bfRel(k,{close:6,trust:2});say(o.r(N)+fx({hap:2}),'ev')}})))}});
+['h_letter'].forEach(k=>{try{delete RF2_FK[k]}catch(e){}});
+
+/* ---------- 3. 벗과의 불륜 · 비밀 연애 ---------- */
+const r78Wed=()=>!!(s.spouse&&s.spouse.alive&&!s.divorced);
+const r78Aff=()=>{try{const a=s.aff78;if(!a||a.end)return null;const r=bfR(a.k);if(!r||!bfAlive(a.k)||r.cut){a.end=s.year;return null}return a}catch(e){return null}};
+function r78Why(k){const r=bfR(k);if(r78Wed())return 'wed';if(r.mar)return 'wed2';try{const o=rf7Obstacles(r);if(o.length)return 'sec'}catch(e){}return null}
+// 시작
+async function r78Start(){if(!s||s.dead||sheetLive||child()||s.cond!=='normal'||s.age<18||s.age>58||r78Aff())return;s.flags.aff78=s.flags.aff78||{};
+  const ks=BF_KEYS.filter(k=>{try{const r=bfR(k);return bfMet(k)&&bfAlive(k)&&!r.cut&&r.cond==='normal'&&!romBan(r)&&rf7Rom(r)>=50&&r.close>=55&&(r.hate||0)<30&&!s.flags.aff78[k]&&r78Why(k)}catch(e){return false}});
+  if(!ks.length||R()>.25)return;const k=pick(ks),r=bfR(k),N=bN(k),why=r78Why(k);s.flags.aff78[k]=s.year;
+  const sp=r78Wed()?s.spouse.n:null;
+  const text=why==='wed'?`${jo(sp,'이','가')} 고향 집에 내려간 저녁, ${jo(N,'이','가')} 빌린 책을 돌려주러 왔다. 책은 핑계였다. 문간에서 ${jo(N,'이','가')} 당신 손을 잡고 놓지 않는다. “알아. 너한테는 ${jo(sp,'이','가')} 있지. 그래도 오늘은 돌아가고 싶지 않아.”`
+   :why==='wed2'?`${jo(N,'이','가')} 늦은 밤 찾아왔다. 혼인한 뒤로 처음이다. “집에 있으면 숨이 막혀. 너랑 있을 때만 숨이 쉬어져.” ${jo(N,'은','는')} 반지 낀 손으로 당신 손을 잡는다.`
+   :`${jo(N,'이','가')} 사람들 눈을 피해 뒷골목에서 당신을 기다렸다. “우리 사이가 알려지면 둘 다 끝이야. 그래도 그만두고 싶지 않아.” 가로등 아래에서 ${N}의 얼굴이 떨리고 있다.`;
+  await bfScene(why==='sec'?'비밀':'선을 넘은 밤',why==='sec'?'le secret':'l’adultère',text,[
+   {l:'손을 맞잡는다',a:'bold',f:()=>{r.role='연인';r.secret=1;s.aff78={k,y:s.year,why,risk:0};bfRel(k,{close:8});r.rom=clamp(rf7Rom(r)+10,0,100);
+     say((why==='sec'?`그날부터 둘만 아는 약속이 생겼다. 만나는 곳은 늘 달랐고, 헤어질 때는 늘 먼저 뒤돌아섰다.`:`그날 밤 ${jo(N,'은','는')} 새벽이 오기 전에 떠났다. 당신은 창가에 서서 ${N}의 뒷모습이 골목 끝에서 사라질 때까지 보았다.`)+fx({hap:2,cour:1}),'big')}},
+   {l:'오늘 한 번뿐이라고 말한다',a:'social',f:()=>{r.rom=clamp(rf7Rom(r)+5,0,100);bfRel(k,{close:3});say(`“오늘 한 번뿐이야.” 둘 다 그 말을 믿지 않았다. 그래도 그날 이후 두 사람은 다시 선을 넘지 않았다. 아직은.`+fx({hap:1}));s.flags.aff78[k]=s.year-6}},
+   {l:'손을 놓는다',a:'safe',f:()=>{r.rom=clamp(rf7Rom(r)-15,0,100);bfRel(k,{close:-3});say(`당신은 손을 놓았다. ${jo(N,'은','는')} 고개를 끄덕이고 돌아섰다. 문이 닫히고 한참 동안 당신은 그 자리에 서 있었다.`)}}])}
+// 진행 중 사건
+const R78_MID=[
+ {id:'close',run:async(a,k,N)=>{const sp=r78Wed()?s.spouse.n:null;
+   await bfScene('들킬 뻔한 밤','la porte',sp?`${jo(N,'과','와')} 함께 있던 오후, 계단에서 발소리가 났다. ${jo(sp,'이','가')} 일찍 돌아온 것이다. ${jo(N,'이','가')} 얼어붙은 채 당신을 본다.`:`${jo(N,'과','와')} 몰래 만나던 방 문을 누군가 두드렸다. 집주인의 목소리다. “안에 누구 있소?”`,[
+    {l:'옷장에 숨긴다',a:'bold',f:()=>{const ok=R()<.7;a.risk+=ok?1:3;say(ok?`${jo(N,'은','는')} 옷장 안에서 숨을 죽였다. 문이 다시 닫히고 나서야 둘은 소리 없이 웃었다. 웃음 끝에 손이 떨렸다.`+fx({cour:1}):`옷장 문틈으로 ${N}의 소매 끝이 삐져나와 있었다. 아무도 아무 말을 하지 않았다. 그날 저녁 식탁은 유난히 조용했다.`+fx({rfam:-3}))}},
+    {l:'태연하게 벗이 놀러 왔다고 한다',a:'social',f:()=>{const ok=R()<(s.st.soc>=50?.8:.55);a.risk+=ok?0:2;say(ok?`“${jo(N,'이','가')} 책을 돌려주러 왔어.” 목소리가 떨리지 않았다. 아무도 의심하지 않았다.`:`“${jo(N,'이','가')} 책을 돌려주러 왔어.” 그 말을 하는 당신 목소리가 반 음 높았다.`+fx({rfam:-2}))}}])}},
+ {id:'letter',c:()=>r78Wed(),run:async(a,k,N)=>{const sp=s.spouse.n;
+   await bfScene('서랍 속 편지','la lettre',`${jo(sp,'이','가')} 당신 서랍에서 리본으로 묶은 편지 다발을 찾아냈다. 맨 위 편지의 글씨는 ${N}의 것이다. ${jo(sp,'은','는')} 편지를 펼치지 않고 당신 앞에 내려놓는다. “읽어야 할까?”`,[
+    {l:'아무것도 아니라고 잡아뗀다',a:'safe',f:()=>{const ok=R()<.5;a.risk+=ok?1:3;say(ok?`“그냥 친구 편지야.” ${jo(sp,'은','는')} 오래 당신을 보다가 편지를 서랍에 도로 넣었다. 믿은 건지 믿고 싶은 건지 알 수 없었다.`+fx({rfam:-2}):`“그냥 친구 편지야.” ${jo(sp,'은','는')} 대답 대신 편지를 난로에 넣었다. 그날부터 둘은 같은 식탁에서 말없이 밥을 먹었다.`+fx({rfam:-6,hap:-2}))}},
+    {l:'털어놓는다',a:'bold',f:()=>{a.told=1;say(`당신은 다 털어놓았다. ${jo(sp,'은','는')} 끝까지 울지 않았다. “알고 있었어. 네 입으로 듣고 싶었을 뿐이야.” 그 밤 ${jo(sp,'은','는')} 다른 방에서 잤다.`+fx({rfam:-8,cour:2}),'dark');if(T()>=1792.7&&R()<.4){s.divorced=true;say(`몇 달 뒤 ${jo(sp,'은','는')} 새 법에 따라 이혼을 청했다. 구청 서기가 두 사람의 이름을 장부에서 지웠다.`+fx({rfam:-4}),'dark')}}}])}},
+ {id:'notice',run:async(a,k,N)=>{const o=BF_KEYS.filter(x=>x!==k&&bfMet(x)&&bfAlive(x)&&!bfR(x).cut);if(!o.length)return false;const w=pick(o),W=bN(w);
+   await bfScene('눈치챈 벗','le témoin',`${jo(W,'이','가')} 당신을 구석으로 끌고 간다. “${jo(N,'이','가')} 요즘 너만 보면 얼굴이 빨개지더라. 나 바보 아니야.” ${jo(W,'은','는')} 팔짱을 끼고 대답을 기다린다.`,[
+    {l:'비밀을 지켜 달라고 한다',a:'social',f:()=>{bfRel(w,{trust:3});say(`${jo(W,'은','는')} 한숨을 쉬었다. “조심해. 다음에 눈치채는 사람은 나처럼 입이 무겁지 않을 거야.”`)}},
+    {l:'무슨 소리냐고 시치미를 뗀다',a:'safe',f:()=>{bfRel(w,{trust:-3});a.risk+=1;say(`${jo(W,'은','는')} 어깨를 으쓱하고 돌아섰다. 그 뒤로 ${W}의 눈길이 자꾸 당신과 ${N} 사이를 오갔다.`)}}])}},
+ {id:'run',c:()=>s.age<50,run:async(a,k,N)=>{const sp=r78Wed()?s.spouse.n:null;
+   await bfScene('함께 떠나자','la fuite',`${jo(N,'이','가')} 짐 가방 하나를 들고 나타났다. “리옹으로 가는 역마차가 내일 새벽에 떠나. 거기선 아무도 우리를 몰라.” ${sp?`당신 뒤로는 ${jo(sp,'이','가')} 잠든 집이 있다.`:'당신 뒤로는 당신의 이름과 집안이 있다.'}`,[
+    {l:'함께 떠난다',a:'bold',f:()=>{r78End('run');bfRel(k,{close:12,trust:10});const r=bfR(k);r.secret=0;if(sp){if(T()>=1792.7)s.divorced=true;else s.flags.sep78=s.year}
+      say(`새벽 역마차에 올랐다. ${jo(N,'은','는')} 당신 어깨에 기대 잠들었다. 몇 달 뒤 당신은 파리로 돌아왔지만, 더는 숨지 않았다. 대가는 컸다.`+fx({rfam:-12,rloc:-5,hap:3,cour:2}),'big')}},
+    {l:'아직은 안 된다고 한다',a:'safe',f:()=>{bfRel(k,{close:-2});say(`${jo(N,'은','는')} 가방을 내려놓았다. “그럴 줄 알았어. 그래도 한 번은 물어보고 싶었어.” 둘은 그 밤 오래 말없이 앉아 있었다.`)}},
+    {l:'이제 끝내자고 한다',a:'safe',f:()=>{r78End('end');say(`“이제 그만하자.” ${jo(N,'은','는')} 아무 말 없이 가방을 들고 나갔다. 역마차가 떠나는 새벽, 당신은 잠들지 못했다.`+fx({hap:-2}),'dark')}}])}}];
+function r78End(how){const a=s.aff78;if(!a)return;a.end=s.year;a.how=how;try{const r=bfR(a.k);if(how!=='run'){r.role='친구';r.secret=0;r.rom=clamp(rf7Rom(r)-25,0,100);bfRel(a.k,{close:-4})}}catch(e){}}
+// 들통
+async function r78Caught(a,k,N){const sp=r78Wed()?s.spouse.n:null;a.caught=s.year;
+  say(sp?`끝내 소문이 ${sp}의 귀에 들어갔다. ${jo(sp,'은','는')} 고향 집으로 떠났고, 골목 사람들은 당신과 ${N}을(를) 두고 수군댔다.`.replace(/(\S+)을\(를\)/,(m,w)=>jo(w,'을','를'))+fx({rfam:-10,rloc:-6,hap:-3}):`둘의 사이가 알려졌다. 사람들은 당신과 ${jo(N,'을','를')} 손가락질했다.`+fx({rloc:-6,rfam:-5}),'dark');
+  if(sp&&T()>=1792.7&&R()<.5){s.divorced=true;say(`${jo(sp,'은','는')} 이혼을 청했다. 서류에 서명하는 데는 오 분도 걸리지 않았다.`,'dark')}}
+{const _nm78=npcMonth;npcMonth=async function(a,b){await _nm78(a,b);try{if(!s||s.dead||sheetLive||child()||s.cond!=='normal')return;
+  const A=r78Aff();
+  if(!A){if(s.month===4||s.month===9)await r78Start();return}
+  const k=A.k,N=bN(k);A.ev=A.ev||{};
+  if((A.risk||0)>=4&&!A.caught&&R()<.25){await r78Caught(A,k,N);A.risk=0;return}
+  if(A.ev[s.year]||R()>.12)return;
+  const ok=R78_MID.filter(e=>(!e.c||e.c())&&!(A.done||[]).includes(e.id)||e.id==='close');if(!ok.length)return;const e=pick(ok);A.ev[s.year]=1;A.done=A.done||[];A.done.push(e.id);
+  const res=await e.run(A,k,N);if(res===false)A.ev[s.year]=0}catch(e){console.error(e)}}}
+// 불륜 일상
+{const _ny78=npcYear;npcYear=async function(){await _ny78.apply(this,arguments);try{const A=r78Aff();if(!A||!s||s.dead)return;const k=A.k,N=bN(k),sp=r78Wed()?s.spouse.n:null,c=r78Cls();
+  A.risk=(A.risk||0)+(R()<.35?1:0);
+  const L0=[
+   `${jo(N,'과','와')} 만날 때는 늘 다른 길로 돌아갔다. 같은 골목을 두 번 지나지 않았다.`,
+   `${N}에게 보내는 편지는 이름 첫 글자만 적었다. 읽고 나면 난로에 넣기로 약속했지만, 당신은 한 통도 태우지 못했다.`,
+   `미사가 끝나고 성당 옆 기도실에서 ${jo(N,'을','를')} 잠깐 만났다. 고해성사에서는 그 이야기를 하지 않았다.`,
+   `사람들 앞에서 ${jo(N,'과','와')} 일부러 데면데면하게 굴었다. 눈이 마주칠 때마다 먼저 피하는 쪽은 늘 당신이었다.`,
+   `${N}의 손수건 한 장을 품에 지니고 다녔다. 향이 다 날아간 뒤에도 버리지 못했다.`,
+   sp?`${sp}에게 친구를 만나러 간다고 말하고 집을 나섰다. 거짓말은 아니었다. 그래서 더 괴로웠다.`:null,
+   sp?`${jo(sp,'이','가')} 당신 옷깃에서 낯선 향수 냄새가 난다고 했다. 당신은 카페에서 묻었다고 둘러댔다.`:null,
+   sp?`${jo(sp,'이','가')} 아플 때 당신은 밤새 곁을 지켰다. ${N}의 편지는 그 주 내내 뜯지 않았다.`:null,
+   c==='grand'?`${jo(N,'은','는')} 하인들이 쓰는 뒷계단으로 드나들었다. 늙은 집사는 아무것도 못 본 척했다.`:null,
+   c==='poor'?`집이 좁아 만날 곳이 없었다. 둘은 성문 밖 갱게트의 구석 자리를 빌렸다.`:null,
+   c==='hob'?`사냥을 핑계로 숲속 오두막에서 ${jo(N,'을','를')} 만났다. 사냥개만 둘의 비밀을 알았다.`:null,
+   T()>=1793.5&&T()<1794.6?`감시위원회의 눈이 골목마다 있었다. 둘은 한 달에 한 번만 만나기로 했다.`:null,
+   (s.rel||[]).length?`누군가 ${jo(N,'과','와')} 당신을 보았다는 소문이 돌았다. 한동안 만나지 않았다.`:null];
+  if(R()<.75)L(stPick('aff78_'+k,L0.filter(Boolean)),'story');
+  if(A.risk>=2&&R()<.5)L(`${N}의 얼굴이 떠오를 때마다 가슴이 뛰었다. 같은 무게로 두려웠다.`,'story')}catch(e){console.error(e)}}}
+
+/* ---------- 4. 소지품: 사건 창 대신 작은 팝업 ---------- */
+try{const st=document.createElement('style');st.textContent='.r78pop{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(30,20,15,.35)}.r78pop .bx{background:var(--card,#faf6ee);border:1px solid var(--line,#c9b88a);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:14px 14px 10px;width:min(320px,86vw)}.r78pop h4{margin:0 0 2px;font-size:1.05rem;text-align:center}.r78pop .sub{margin:0 0 10px;font-size:.8rem;color:var(--mut,#777);text-align:center}.r78pop button{display:flex;justify-content:space-between;align-items:baseline;width:100%;margin:5px 0;padding:9px 12px;border:1px solid var(--line,#c9b88a);border-radius:8px;background:transparent;font:inherit;font-size:.92rem;text-align:left;cursor:pointer;color:inherit}.r78pop button small{color:var(--mut,#888);font-size:.75rem;margin-left:8px;white-space:nowrap}.r78pop button:disabled{opacity:.45}.r78pop button.x{justify-content:center;border:none;color:var(--mut,#888);font-size:.85rem}';document.head.appendChild(st)}catch(e){}
+function r78Pop(title,sub,opts){return new Promise(res=>{const o=el('div','r78pop'),bx=el('div','bx');o.appendChild(bx);bx.appendChild(el('h4',null,title));if(sub)bx.appendChild(el('p','sub',sub));
+  const fin=i=>{o.remove();res(i)};
+  opts.forEach((x,i)=>{const b=el('button',x.close?'x':null);b.type='button';b.appendChild(el('span',null,x.l));if(x.s)b.appendChild(el('small',null,x.s));b.disabled=!!x.dis;b.onclick=()=>fin(i);bx.appendChild(b)});
+  o.onclick=e=>{if(e.target===o)fin(opts.length-1)};document.body.appendChild(o)})}
+r77Open=async function(x){if(!s||busy||sheetLive||s.dead||document.querySelector('.r78pop'))return;const {intro,opts}=r77Build(x);
+  const name=intro.split('. ')[0],sub=intro.slice(name.length+2);
+  const i=await r78Pop(name,sub,opts.map(o=>({l:o.l==='닫는다'?'닫기':o.l,s:o.s,dis:o.dis,close:o.l==='닫는다'})));
+  try{opts[i].go()}catch(e){console.error(e)}render();save()};
 </script>
 </body>
 </html>
