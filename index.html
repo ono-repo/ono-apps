@@ -13470,44 +13470,7 @@ const LOVE52_FUN={
 {const _gc52=gCore;gCore=async function(r){try{if(r&&r.core&&r.role==='연인'&&LOVE52_FUN[r.core]&&r.dc!=='follow'){const k=r.core,D=LOVE52_FUN[k],N=r.n.split(' ')[0];try{r30DieDone(k)}catch(e){}
    await bfScene(D.t,'l’amour perdu',D.x(N),D.o.map(([l,a,t],j)=>({l,a,f:()=>{bfMem('g_core_'+k,k,`${s.year}년, 연인이던 ${jo(N,'을','를')} 떠나보냈다.`,{tone:'그리움'});say(t(N),'big')}})));return}}catch(e){console.error(e)}return _gc52.apply(this,arguments)}}
 
-/* ================= 개편 53: 업적 — 이루기 어려운 목표 =================
-   해마다 확인해, 처음 이룬 해에 짧은 장면이 뜬다. 프로필 탭과 부고에 남는다. */
-const ACH53=[
- ['llg','명문 콜레주','루이르그랑 콜레주에 들어갔다. 왕국에서 가장 이름난 학교다.',()=>SCH().school==='llg'],
- ['stcyr','생시르의 학생','생시르 왕립학교에 들어갔다. 가난한 귀족 집안 딸들의 학교다.',()=>SCH().school==='stcyr'],
- ['univ','대학의 문','대학 학부에 들어갔다. 집안에서 아무도 들어 보지 못한 문이었다.',()=>SCH().st==='univ'],
- ['prize','상을 받은 학생','학교에서 상을 받았다. 상장에 이름이 금박으로 찍혔다.',()=>(SCH().prizes||0)>0],
- ['poly','이공과 학교','이공과 학교 입학시험에 붙었다. 전국에서 수백 명만 뽑힌다.',()=>!!job()&&job().id==='st2x'],
- ['master','장인의 자리','동업조합의 심사를 통과해 자기 공방을 연 장인이 되었다.',()=>!!job()&&job().tr==='craft'&&job().t>=3],
- ['bigmerch','큰 상인','도매상이 되었다. 장부에 적히는 숫자의 자릿수가 달라졌다.',()=>!!job()&&['c5','c6','fn5','fn6','ml5','ml6','se5','pe3i'].includes(job().id)],
- ['judge','법복','판사의 법복을 입었다.',()=>!!job()&&job().tr==='law'&&job().t>=3],
- ['doctor','의사','의사가 되었다. 이제 사람들이 이름 앞에 ‘선생’을 붙인다.',()=>!!job()&&job().tr==='med'&&job().t>=3],
- ['bishop','주교관','주교가 되었다.',()=>!!job()&&job().id==='r5'],
- ['general','장군','장군이 되었다. 견장에 별이 달렸다.',()=>!!job()&&job().tr==='army'&&job().t>=6],
- ['marshal','제국 원수','제국 원수가 되었다. 지휘봉에 독수리가 새겨져 있다.',()=>!!job()&&job().id==='a7'],
- ['captain','선장','배 한 척을 맡은 선장이 되었다.',()=>!!job()&&(job().id==='se4'||(job().tr==='navy'&&job().t>=4))],
- ['deputy','의원','의원이 되었다. 연단에 오를 수 있는 사람이 되었다.',()=>!!job()&&job().tr==='pol'&&job().t>=3],
- ['academy','아카데미','아카데미 회원이 되었다. 마흔 개뿐인 의자 가운데 하나다.',()=>!!job()&&['w4','ar4','ar3k','ar3a','ar3p','sc3'].includes(job().id)],
- ['court','궁정의 사람','궁정의 높은 자리에 올랐다.',()=>!!job()&&job().tr==='court'&&job().t>=4],
- ['envoy','대사','외국 궁정에 프랑스를 대표하는 대사가 되었다.',()=>!!job()&&job().tr==='dipl'&&job().t>=5],
- ['hand','장인의 손','한 가지 기술을 아무도 따라올 수 없을 만큼 익혔다.',()=>Object.values(s.sk||{}).some(v=>v>=80)],
- ['versatile','다재다능','세 가지 기술을 능숙하게 다룬다.',()=>Object.values(s.sk||{}).filter(v=>v>=60).length>=3],
- ['scholar','박식가','학식으로는 어디 가서 뒤지지 않는다.',()=>(s.st.edu||0)>=90],
- ['wealth','큰 재산','재산이 십만 리브르를 넘었다.',()=>s.money>=100000],
- ['famous','이름난 사람','파리 사람이면 다 아는 이름이 되었다.',()=>(s.fame||0)>=60],
- ['family','대가족','살아 있는 자녀가 여섯이 넘는다.',()=>kidsAlive().length>=6],
- ['eighty','팔순','여든 살을 넘겼다.',()=>s.age>=80],
- ['survivor','살아남은 사람','왕정과 혁명과 제국을 모두 살아 냈다.',()=>T()>=1815.5&&s.by<=1772]];
-function ach53Check(){if(!s||s.dead||!bfRev())return;s.ach=s.ach||{};s.achQ=s.achQ||[];for(const [id,n,t,c] of ACH53){if(s.ach[id])continue;let ok=false;try{ok=!!c()}catch(e){}if(ok){s.ach[id]=s.year;s.achQ.push(id)}}}
-async function ach53Show(){if(!s||s.dead||sheetLive||!s.achQ||!s.achQ.length)return;const id=s.achQ.shift();const a=ACH53.find(x=>x[0]===id);if(!a)return;
-  const i=await Q(`업적 · ${a[1]}`,'un accomplissement',`${a[2]} 오랫동안 바라던 일이었다.`,[{l:'가족과 조촐하게 축하한다',a:'family'},{l:'혼자 조용히 그 의미를 되새긴다',a:'safe'}]);
-  say(i===0?`그날 저녁 식탁에 포도주 한 병이 더 올라왔다. 다들 잔을 들었다.`+fx({hap:4,rfam:2}):`밤늦게 혼자 창가에 앉아 지나온 길을 헤아려 보았다. 생각보다 멀리 왔다.`+fx({hap:3,cour:1}));await done()}
-{const _ny53=npcYear;npcYear=async function(){await _ny53.apply(this,arguments);try{ach53Check()}catch(e){console.error(e)}}}
-{const _rd53=rfDaily;rfDaily=async function(){await _rd53();if(!s||s.dead)return;try{await ach53Show()}catch(e){console.error(e);if(sheetLive)sheetClose()}}}
-{const _rt53=renderTab;renderTab=function(t){const r=_rt53.apply(this,arguments);try{if(t==='profile'&&s){const H=$('#profMore');if(H){const got=ACH53.filter(a=>s.ach&&s.ach[a[0]]);const c=cardIn(H,'업적',`${got.length} / ${ACH53.length}`);
-  if(!got.length)c.appendChild(el('p','mut small','아직 이룬 업적이 없다. 명문 학교, 장인의 자리, 높은 관직, 뛰어난 기술, 큰 재산… 이루기 어려운 일일수록 오래 남는다.'));
-  else{const ul=el('ul','ach-l');got.forEach(a=>{const li=el('li');li.appendChild(el('b',null,a[1]));li.appendChild(el('span','mut small',` · ${s.ach[a[0]]}년`));ul.appendChild(li)});c.appendChild(ul)}H.insertBefore(c,H.firstChild)}}}catch(e){console.error(e)}return r}}
-{const _se53=showEnd;showEnd=function(){const r0=_se53.apply(this,arguments);try{const host=$('#obLife'),sec=$('#obLifeSec');const got=ACH53.filter(a=>s&&s.ach&&s.ach[a[0]]);if(host&&got.length){if(sec)sec.hidden=false;host.appendChild(el('h4','ob-lh','이룬 것'));const ul=el('ul','ob-ll');got.forEach(a=>ul.appendChild(el('li',null,`${s.ach[a[0]]}년 — ${a[1]}`)));host.appendChild(ul)}}catch(e){console.error(e)}return r0}}
+/* 개편 53(업적)은 개편 74에서 없앴다. */
 
 /* ================= 개편 54: 신분마다 다른 삶 =================
    대귀족은 혁명 전 베르사유의 궁정 생활, 서민은 신분 차별과 소소한 행복. 열네 살부터 다달이 조금씩. */
@@ -13612,7 +13575,7 @@ function sh61Data(){const d=s.death||{},o={};
   const bestH=(s.hist||[]).reduce((b,h)=>{const p=POST[h.id];return !b||(p&&POST[b.id]&&p.t>POST[b.id].t)?h:b},null);
   o.job=[s.job?pname(job()):bestH?`전 ${bestH.n}`:'없음',`재산 ${fmt(s.money)} ${money()}`];
   o.pol=s.age>=14?polLabel(s.pol):'어려서 없었다';o.polV=clamp(((s.pol||0)+100)/200,0,1);o.polOn=s.age>=14;
-  const got=(typeof ACH53!=='undefined')?ACH53.filter(a=>s.ach&&s.ach[a[0]]):[];o.achN=got.length;o.achT=typeof ACH53!=='undefined'?ACH53.length:0;o.ach=got.slice(-3).map(a=>a[1]);
+  o.ach=(s.rel||[]).filter(r=>r.n&&(r.close||0)>=50).sort((x,y)=>(y.close||0)-(x.close||0)).slice(0,3).map(r=>r.n.split(' ')[0]);
   return o}
 async function sh61Draw(){const {W,H,G,T:TX,S:SC,BG}=SH61;const o=sh61Data();
   try{await Promise.all(['600 80px "Cormorant Garamond"','40px "Pinyon Script"','36px "Cormorant Garamond"','italic 40px "Cormorant Garamond"','400 25px "Noto Serif KR"','600 80px "Noto Serif KR"'].map(f=>document.fonts.load(f,'가A')))}catch(e){}
@@ -13654,8 +13617,8 @@ async function sh61Draw(){const {W,H,G,T:TX,S:SC,BG}=SH61;const o=sh61Data();
   if(o.polOn){const bx=R2+2,bw=CW-4,by=y+86;const gr=c.createLinearGradient(bx,0,bx+bw,0);gr.addColorStop(0,'#2E4A7A');gr.addColorStop(.5,'#C9BFAE');gr.addColorStop(1,'#8E1F24');c.fillStyle=gr;c.fillRect(bx,by,bw,6);c.fillStyle=TX;c.fillRect(bx+bw*o.polV-2,by-9,4,24);
     c.font=`17px ${KR}`;c.fillStyle=SC;c.textAlign='left';c.fillText('왕당',R2,by+31);c.textAlign='center';c.fillText('중도',R2+CW/2,by+31);c.textAlign='right';c.fillText('급진',R2+CW,by+31);c.textAlign='left'}
   y+=128;
-  c.font=`italic 20px ${CG}`;c.fillStyle=G;sp(`이 룬 것 · ${o.achN} / ${o.achT}`,L,y+28,4.8,'left');
-  c.font=`italic 27px ${CG}`;c.fillStyle=TX;c.fillText(fit(o.ach.length?o.ach.join(' · '):'이루지 못한 꿈들',L+CW*2+50),L,y+68);dot(L,y+96,CW*2+50);
+  c.font=`italic 20px ${CG}`;c.fillStyle=G;sp('가 장  가 까 웠 던  사 람 들',L,y+28,4.8,'left');
+  c.font=`italic 27px ${CG}`;c.fillStyle=TX;c.fillText(fit(o.ach.length?o.ach.join(' · '):'홀로 걸어온 길',L+CW*2+50),L,y+68);dot(L,y+96,CW*2+50);
   // 링크
   c.textAlign='center';c.font=`22px ${CG}`;c.fillStyle=G;sp(SH61.URL,W/2,H-75,1.76,'center');
   return cv}
@@ -14286,7 +14249,6 @@ function r73Box(k){const it=r73Item(k),st=r73St(k).st,box=el('div','r73box');con
     ch.textContent=`${it.n} (${own[k]})${st==='pawn'?' · 전당포':st==='hid'?' · 숨김':r73Danger(k)?' · 위험':''}`;
     ch.onclick=()=>{const nx=ch.nextElementSibling;if(nx&&nx.classList.contains('r73box')){nx.remove();return}chips.querySelectorAll('.r73box').forEach(x=>x.remove());ch.after(r73Box(k))};chips.appendChild(ch)});
   c.appendChild(el('p','mut small','산 물건을 누르면 팔거나 맡기거나 처리할 수 있다. 값은 시대에 따라 달라진다.'));
-  if(s.gone72&&s.gone72.length){c.appendChild(el('div','lab','떠나보낸 것'));const d=el('div','chips');s.gone72.slice(-8).forEach(g=>d.appendChild(el('span','chip mut',`${g.n} (${g.y} ${g.how})`)));c.appendChild(d)}
   }catch(e){console.error(e)}}}
 try{const st=document.createElement('style');st.textContent='.r73box{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin:4px 0 8px}.r73box p{width:100%;margin:0}.chip.warn{border-color:var(--roi,#a33);color:var(--roi,#a33)}button.chip{cursor:pointer;font:inherit}';document.head.appendChild(st)}catch(e){}
 
@@ -14299,6 +14261,81 @@ try{const st=document.createElement('style');st.textContent='.r73box{display:fle
   if(!found.length){say(`구 감시위원회 사람들이 들이닥쳐 집을 뒤졌다. 마룻장 밑은 들추지 않았다. 그들은 빈손으로 돌아갔다.`,'big');return}
   const names=found.map(k=>r73Item(k).n);found.filter(k=>R73_GOLD.includes(k)).forEach(k=>r73Gone(k,'압수당했다'));
   say(`구 감시위원회 사람들이 들이닥쳐 집을 뒤졌다. ${names.join(', ')}이(가) 나왔다. “시민, 이런 것은 어디에 쓰려고 갖고 있소?”${hid?' 숨긴 것 몇 가지는 끝내 찾지 못했다.':''}`.replace(/(\S+)이\(가\)/,(m,w)=>jo(w,'이','가'))+fx({sus:Math.min(12,3*found.length)}),'big')}catch(e){console.error(e)}}}
+
+
+/* ================= 개편 74: 능력치가 자라는 방식 =================
+   1. 시간: 한 해에 할 수 있는 활동 수가 정해져 있다. 바쁜 일을 하면 줄고, 일이 없거나 넉넉하면 늘고, 늙으면 준다.
+   2. 나이: 어릴수록 학식과 손재주가 빨리 늘고, 장년에는 사교가, 젊을 때 체력이 잘 는다.
+   3. 환경과 스승: 파리·도시, 후원자, 가난, 학교, 그 방면에 밝은 벗이 활동의 효과를 바꾼다.
+   5. 물건: 바이올린·피아노, 책, 깃펜, 좋은 옷, 장식 검, 묵주가 해당 활동의 효과를 키운다. 전당포에 맡기면 효과가 없다. */
+const R74_ATTR={};try{SKILLS.forEach(x=>{R74_ATTR[x[0]]=x[2]})}catch(e){}
+const r74Kind=k=>{if(k==='edu'||/^k[a-z]+$/.test(k)&&!(k in R74_ATTR))return 'edu';if(k in s.st)return k;if(R74_ATTR[k])return R74_ATTR[k]==='edu'?'edu':R74_ATTR[k];return null};
+// 2. 나이
+function r74Age(kind){const a=s.age;
+  if(kind==='edu')return a<20?1.35:a<30?1.15:a<45?1:a<60?.75:.55;
+  if(kind==='dex')return a<20?1.3:a<35?1.1:a<50?1:.7;
+  if(kind==='str')return a<25?1.25:a<40?1:a<55?.6:.35;
+  if(kind==='soc')return a<20?.85:a<30?1:a<60?1.2:1;
+  return 1}
+// 3. 환경과 스승 · 5. 물건 — 활동하는 동안만
+let r74Act=null;
+const r74Has=k=>s.own&&s.own[k]&&!((s.own72||{})[k]&&s.own72[k].st==='pawn');
+const r74Close=k=>{try{return bfMet(k)&&bfAlive(k)&&!bfR(k).cut&&(bfR(k).close||0)>=60}catch(e){return false}};
+function r74Env(){const o=[];if(child()||s.cond!=='normal')return o;
+  if(inParis())o.push(['파리',.15]);else if(urban())o.push(['도시',.05]);else o.push(['시골',-.1]);
+  if(s.money<60)o.push(['가난',-.2]);if(patron())o.push(['후원자',.15]);return o}
+const R74_MENTOR={edu:['etienne','에티엔의 책과 토론'],soc:['gabriel','가브리엘의 사교계'],faith:['jules','쥘의 기도'],dex:['louise','루이즈의 부지런한 손']};
+function r74Mentor(kind){const m=R74_MENTOR[kind];if(!m||!r74Close(m[0]))return null;return [`${bN(m[0])}`,.15]}
+function r74Item(k,kind){
+  if(k==='music'){if(r74Has('piano'))return ['피아노포르테',.5];if(r74Has('violin'))return ['바이올린',.4]}
+  if(kind==='edu'){if(r74Has('books'))return ['『백과전서』',.3];if(r74Has('novels'))return ['소설책',.1]}
+  if(k==='pen'&&r74Has('quill'))return ['깃펜',.4];
+  if(kind==='soc'){if(r74Has('silk')||r74Has('shawl'))return ['좋은 옷',.2];if(r74Has('wig')&&T()<1790)return ['가발',.1];if(r74Has('perfume'))return ['향수',.1]}
+  if(k==='arms'&&r74Has('sword'))return ['장식 검',.2];
+  if(k==='faith'&&r74Has('rosary'))return ['묵주',.2];
+  return null}
+function r74Mult(k){const kind=r74Kind(k);if(!kind)return 1;let m=r74Age(kind);
+  if(r74Act){let add=0;r74Env().forEach(x=>add+=x[1]);const me=r74Mentor(kind);if(me)add+=me[1];const it=r74Item(k,kind);if(it)add+=it[1];m*=Math.max(.4,1+add)}
+  return Math.min(1.8,m)}
+{const _fx74=fx;fx=function(o){try{if(o&&s&&s.st){const q={};for(const k in o){let n=o[k];if(typeof n==='function')n=n();
+    if(typeof n==='number'&&n>0&&k!=='hp'&&r74Kind(k)){const g=n*r74Mult(k);n=Math.floor(g)+(R()<g%1?1:0);if(n<1&&g>0.3)n=1}
+    q[k]=n}return _fx74(q)}}catch(e){console.error(e)}return _fx74(o)}}
+
+// 1. 시간
+const r74Free=a=>{try{return (typeof R30_POL_ACTS!=='undefined'&&R30_POL_ACTS.includes(a.k))||rf2FacOf(a)==='shop'}catch(e){return false}};
+function r74Slots(){let n=4;const j=job();
+  if(j){if(['farm','craft','serv','pe'].includes(j.tr)&&j.t<=2)n=2;else if(['army','navy','sea','farm','craft'].includes(j.tr))n=3;else n=3;if(j.t>=4)n=Math.max(n,3)}
+  else if(!noble()&&!rich())n=3;
+  if(noble()&&!j)n=4;if(rich())n=Math.max(n,4);
+  if(s.age>=70)n-=2;else if(s.age>=60)n-=1;
+  return clamp(n,1,5)}
+function r74Used(){return ACTS.filter(a=>s.acts[a.k]===s.year&&!r74Free(a)).length}
+const r74Left=()=>Math.max(0,r74Slots()-r74Used());
+function r74Why(){const j=job(),o=[];if(j)o.push(`${pname(j)}의 일`);else o.push(noble()||rich()?'일하지 않아도 되는 몸':'일자리 없음');if(s.age>=60)o.push('나이');return o.join(' · ')}
+{const _ab74=actButtons;actButtons=function(list,box){
+  const wrap=list.map(a=>{if(r74Free(a)||!a.f&&!a.inter)return a;const b=Object.assign({},a);
+    if(a.f)b.f=function(){r74Act=a;try{return a.f.apply(this,arguments)}finally{r74Act=null}};
+    if(a.inter)b.inter=async function(){r74Act=a;try{return await a.inter.apply(this,arguments)}finally{r74Act=null}};
+    return b});
+  const n0=box.childElementCount;_ab74(wrap,box);
+  try{if(!s||s.dead||child())return;const left=r74Left();const kids=[...box.children].slice(n0);
+    kids.forEach((b,i)=>{const a=list[i];if(!a||r74Free(a)||s.acts[a.k]===s.year)return;if(left<=0){b.disabled=true;const em=b.querySelector('em');if(em)em.textContent='시간 없음'}})}catch(e){console.error(e)}}}
+function r74Panel(){const left=r74Left(),tot=r74Slots();const d=el('div','r74');
+  d.appendChild(el('p',null,`올해 남은 시간 ${'●'.repeat(left)}${'○'.repeat(Math.max(0,tot-left))} (${left}/${tot}) — ${r74Why()}`));
+  const env=r74Env().map(([n,v])=>`${n} ${v>0?'+':''}${Math.round(v*100)}%`);
+  const men=Object.keys(R74_MENTOR).map(k=>{const m=r74Mentor(k);return m?`${m[0]}(${({edu:'학식',soc:'사교',faith:'신앙',dex:'손재주'})[k]} +15%)`:null}).filter(Boolean);
+  const it=[['music','악기'],['kread','글공부'],['pen','글씨'],['soc','사교'],['arms','무예'],['faith','신앙']].map(([k,n])=>{const x=r74Item(k,r74Kind(k));return x?`${x[0]}(${n} +${Math.round(x[1]*100)}%)`:null}).filter(Boolean);
+  const ag=s.age<20?'어려서 학식과 손재주가 빨리 는다':s.age<30?'젊어서 무엇이든 잘 는다':s.age<45?'한창때다':s.age<60?'배우는 속도가 느려졌다. 사교는 오히려 는다':'새로 배우기 어려운 나이다';
+  const lines=[`나이: ${ag}`];if(env.length)lines.push(`환경: ${env.join(', ')}`);if(men.length)lines.push(`벗: ${men.join(', ')}`);if(it.length)lines.push(`물건: ${it.join(', ')}`);
+  d.appendChild(el('p','mut small',lines.join(' · ')));return d}
+{const _ba74=buildActs;buildActs=function(pin){_ba74.apply(this,arguments);try{if(!s||s.dead||child()||s.cond!=='normal')return;
+  pin.querySelectorAll('p.mut').forEach(p=>{if(/활동은 각각 한 해에 한 번|행동은 각각 한 해에 한 번/.test(p.textContent))p.textContent='시설을 고르면 그곳에서 할 수 있는 일이 나옵니다. 한 해에 쓸 수 있는 시간은 정해져 있습니다. 재산 관리와 정치 활동은 시간을 쓰지 않습니다.'});
+  const first=pin.querySelector('.facw')||pin.firstChild;const P=r74Panel();if(first&&first.parentNode===pin)pin.insertBefore(P,first);else pin.appendChild(P)}catch(e){console.error(e)}}}
+// 시설을 고를 때 패널 숫자 갱신
+{const _fb74=rf2FacBody;rf2FacBody=function(W){_fb74.apply(this,arguments);try{const old=W.parentNode&&W.parentNode.querySelector('.r74');if(old)old.replaceWith(r74Panel())}catch(e){}}}
+// 나이 들면 체력이 저절로 준다
+{const _ny74=npcYear;npcYear=async function(){await _ny74.apply(this,arguments);try{if(!s||s.dead)return;if(s.age>=50&&R()<(s.age>=65?.8:.5))s.st.str=clamp(s.st.str-1,0,100);if(s.age>=70&&R()<.5)s.st.dex=clamp(s.st.dex-1,0,100)}catch(e){console.error(e)}}}
+try{const st=document.createElement('style');st.textContent='.r74{border:1px solid var(--line,#ccc);border-radius:8px;padding:8px 10px;margin:6px 0 10px}.r74 p{margin:2px 0}';document.head.appendChild(st)}catch(e){}
 
 </script>
 </body>
