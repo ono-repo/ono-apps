@@ -1354,7 +1354,7 @@ function economy(pl,ptxt){const j=job();const away=s.cond!=='normal';
   const net=Math.round(inc-life);s.money+=net;s.ledger={y:s.year,pay:Math.round(pay),sp:Math.round(sp),land,dues,life:Math.round(life),net,pl};
   const parts=[pay?`벌이 +${fmt(pay)}`:'',sp?`배우자 +${fmt(sp)}`:'',land?`지대 +${fmt(land)}`:'',dues?`영주 공납 +${fmt(dues)}`:'',`생활비 -${fmt(life)}`].filter(Boolean);
   L(`한 해 살림 ${net>=0?'+':''}${fmt(net)} ${money()} (${parts.join(', ')}).${slack}`,'sys');
-  if(s.money<0){s.money=0;say(price(s.year)>=1.4?'빵값이 치솟아 끼니를 거르는 날이 많았다.'+fx({hp:-4}):'빚과 가난에 시달렸다.'+fx({hp:-2}))}}
+  if(s.money<0&&typeof r83Short==='function'&&!child()&&s.age>=18&&r83Short(-s.money)){}else if(s.money<0){s.money=0;say(price(s.year)>=1.4?'빵값이 치솟아 끼니를 거르는 날이 많았다.'+fx({hp:-4}):'빚과 가난에 시달렸다.'+fx({hp:-2}))}}
 
 /* ================= 죽음 ================= */
 const CAUSE={ill:'병',old:'노환',guillotine:'단두대',battle:'전사',massacre:'학살',famine:'굶주림',childbirth:'산욕',duel:'결투',executed:'처형',drowned:'익사형',deported:'유형지',murdered:'피살',cholera:'콜레라',smallpox:'천연두',riot:'봉기',shot:'총살',cold:'동사'};
@@ -13810,7 +13810,7 @@ function r65Trim(arr){const n=arr.length;if(n<=3)return arr.map((o,i)=>i);const 
   if(opts.length<2){const ad=R65_ADD.find(([re])=>re.test(t));opts=opts.concat([ad?ad[1](t):R65_DEF()])}}catch(e){console.error(e)}
   return _bs65(title,fr,text,opts)}}
 // 사건 창 전체의 안전장치: 넷 이상이면 셋만 보인다(앞날을 정한다·진로·밤의 독서 같은 중요한 선택은 그대로)(고를 수 있는 것을 먼저 남기고, 고른 번호는 원래 번호로 돌려준다)
-{const R65_KEEP=/^(소지품|편지|벗을 부른다|벗을 찾아간다|앞날을 정한다|진로를 바꾼다|진로|밤의 독서|테르미도르 10일|체포)$|의 마지막 수레$|의 말다툼$/;const _sb65=shButtons;shButtons=function(opts){try{const tt=($('#shT')||{}).textContent||'',ff=($('#shFr')||{}).textContent||'';
+{const R65_KEEP=/^(소지품|편지|벗을 부른다|벗을 찾아간다|앞날을 정한다|진로를 바꾼다|진로|밤의 독서|테르미도르 10일|체포|살림이 모자라다|빌릴 곳|이사)$|의 마지막 수레$|의 말다툼$/;const _sb65=shButtons;shButtons=function(opts){try{const tt=($('#shT')||{}).textContent||'',ff=($('#shFr')||{}).textContent||'';
   if(Array.isArray(opts)&&opts.length>3&&!R65_KEEP.test(tt)&&ff!=='conscription'){const en=opts.map((o,i)=>i).filter(i=>!opts[i].dis),di=opts.map((o,i)=>i).filter(i=>opts[i].dis);
     let keep;if(en.length>=3){const k=r65Trim(en.map(i=>opts[i]));keep=k.map(j=>en[j])}else keep=en.concat(di).slice(0,3);keep.sort((x,y)=>x-y);
     return _sb65(keep.map(i=>opts[i])).then(j=>keep[j])}}catch(e){console.error(e)}return _sb65(opts)}}
@@ -15014,6 +15014,152 @@ R82_PAT.push(
  [/^(.+?)(?:은|는) “현명했다”며 안도의 숨을 쉬었다\.$/,W=>[`${jo(W,'은','는')} “현명했다”며 안도의 숨을 쉬었다.`,`${jo(W,'은','는')} 말없이 당신 손을 꼭 쥐었다.`,`${jo(W,'은','는')} “그래, 집이 먼저야.”라고 했다.`,`${jo(W,'은','는')} 그제야 밤잠을 잤다고 했다.`]],
  [/^(.+?)(?:은|는) 다음 만찬에도 당신을 꼭 부르겠다고 했다\.$/,W=>[`${jo(W,'은','는')} 다음 만찬에도 당신을 꼭 부르겠다고 했다.`,`${jo(W,'은','는')} 당신을 자기 살롱의 단골 자리에 앉혔다.`,`${jo(W,'은','는')} 손님들에게 당신 이야기를 두 번이나 했다.`,`${jo(W,'은','는')} 다음 주 음악회 초대장을 보내왔다.`]],
  [/^(.+?) 영문도 모른 채 밀려났다\.$/,W=>[`${W} 영문도 모른 채 밀려났다.`,`${W} 거래처를 하나둘 잃었다.`,`${W} 어느새 동업자 모임에서 말발이 서지 않게 되었다.`]]);
+
+
+/* ================= 개편 83: 집과 살림 · 돈 쓸 곳과 빚 =================
+   - 벗과 오래 못 만나면 멀어지는 것과 오랜만의 재회는 뺀다.
+   - 집 등급(1~4)과 집세·하인 품삯, 생활비를 빵·땔감·집세·품삯으로 나눠 보여 준다. 이사와 쫓겨남.
+   - 살림이 모자라면 굶을지, 빌릴지, 맡길지 고른다. 빚 장부(전당포·대금업자·벗·친척), 이자와 독촉.
+   - 딸의 지참금, 아이 학비, 의사 부르기, 장례 등급, 1790~96년 재산 형태(아시냐·금붙이·국유재산). */
+r81Drift=function(){};r81Reunion=async function(){};
+/* ---------- 집 ---------- */
+const R83_UN=['','다락방','셋방','아파트 한 층','저택'],R83_RN=['','초가','돌담 농가','큰 농가','영지 저택'];
+const R83_UR=[0,40,120,600,3000],R83_RR=[0,15,40,150,800],R83_US=[0,0,0,150,1200],R83_RS=[0,0,0,60,600];
+const r83Urb=()=>{try{return !!REGIONS[loc()].urban}catch(e){return true}};
+const r83Lives=()=>{try{const k=sceneKind();return ['city','port','village','chateau'].includes(k)&&!child()&&s.age>=18}catch(e){return false}};
+function r83H(){if(!s.house83){let t=1;const est=s.estate;
+    if((noble()&&(rich()||s.land>=300))||s.land>=1000||s.money>=20000)t=4;else if(s.money>=3000||est==='robe'||(est==='bourgeois'&&s.money>=800)||noble())t=3;else if(s.money>=300||(est==='bourgeois'&&s.money>=100))t=2;
+    s.house83={t,own:t===4&&(noble()||s.land>0),arr:0}}return s.house83}
+const r83Name=t=>(r83Urb()?R83_UN:R83_RN)[t];
+function r83Rent(){const h=r83H(),E=econ();const base=(r83Urb()?R83_UR:R83_RR)[h.t];return Math.round((h.own?base*.4:base)*E.price)}
+function r83Serv(){const h=r83H();return Math.round((r83Urb()?R83_US:R83_RS)[h.t]*econ().price)}
+const r83Spike=()=>s.year===1789||s.year===1795||s.year===1709;
+homeLabel=(function(_h){return function(){try{if(r83Lives())return r83Name(r83H().t)+(r83H().own?' (내 집)':'')}catch(e){}return _h.apply(this,arguments)}})(homeLabel);
+/* ---------- 살림을 나눠 셈하기 ---------- */
+function r83Short(def){s.def83=(s.def83||0)+Math.round(def);s.money=0;return true}
+{const _ec=economy;economy=function(pl,ptxt){_ec.apply(this,arguments);try{r83Budget()}catch(e){console.error('r83',e)}}}
+function r83Budget(){const Lg=s.ledger;if(!Lg)return;const E=econ();const kids=kidsAlive().filter(k=>s.year-k.y<15).length;
+  const need=110*E.price*(1+(s.spouse&&s.spouse.alive?.35:0)+.2*kids);const live=r83Lives();
+  const rent=live?r83Rent():0,serv=live?r83Serv():0,food=Math.round(need*.55*(s.year===1789?1.4:1)),fire=Math.round(need*.15*(r83Spike()?2.5:1));
+  const req=food+fire+Math.round(need*.1)+rent+serv;const extra=Math.max(0,Math.round(req-Lg.life));
+  if(extra>0){s.money-=extra;Lg.life+=extra;Lg.net-=extra;L(`집세와 땔감·품삯으로 살림이 ${fmt(extra)} ${money()} 더 들었다.${r83Spike()?' 혹독한 겨울이라 땔감값이 뛰었다.':''}`,'sys');if(s.money<0)r83Short(-s.money)}
+  Lg.b83={빵:food,땔감:fire,집세:rent,품삯:serv,기타:Math.max(0,Lg.life-food-fire-rent-serv)};
+  // 빚: 이자와 자동 상환
+  for(const d of (s.debt83||[]).slice()){d.amt=Math.round(d.amt*(1+d.rate));d.age=(d.age||0)+1;
+    const can=Math.max(0,s.money-need*.5);if(can<=0)continue;const pay=Math.min(d.amt,Math.round(can*.6));if(pay<=0)continue;s.money-=pay;d.amt-=pay;
+    if(d.amt<=0){s.debt83.splice(s.debt83.indexOf(d),1);L(`${d.who}에게 진 빚을 다 갚았다. (재산 -${fmt(pay)})`,'sys');if(d.k)bfRel(d.k,{trust:3})}else L(`${d.who}에게 진 빚을 ${fmt(pay)} ${money()} 갚았다. 남은 빚 ${fmt(d.amt)}.`,'sys')}
+  // 1등급 습한 다락방
+  if(live&&r83H().t===1&&r83Urb()&&R()<.2)L('지붕 밑 다락방에 겨우내 습기가 찼다. 기침이 떨어지지 않았다.'+fx({hp:-2}),'ev')}
+// 생활 탭: 살림 나눠 보기 · 빚 장부 · 재산 형태 · 집
+{const _lt83=lifeTab;lifeTab=function(H){_lt83.apply(this,arguments);try{r83Tab(H)}catch(e){console.error(e)}}}
+function r83Card(H,re){return [...H.querySelectorAll('section.card')].find(c=>re.test((c.querySelector('h2')||{}).textContent||''))}
+function r83Btn(box,l,dis,fn){const b=el('button','pill');b.type='button';b.textContent=l;b.disabled=!!dis||busy||sheetLive||s.cond!=='normal';b.onclick=()=>{fn();save();render()};box.appendChild(b)}
+function r83Tab(H){const Lg=s.ledger,c2=r83Card(H,/수입과 지출/),c3=r83Card(H,/재산/);
+  if(c2&&Lg&&Lg.b83){const ul=c2.querySelector('ul.basket');const li=[...(ul?ul.children:[])].find(x=>/생활비/.test(x.textContent));if(li){const sub=el('ul','basket r83sub');
+      Object.entries(Lg.b83).filter(x=>x[1]>0).forEach(([n,v])=>{const x=el('li');x.innerHTML=`<span>· ${n==='기타'?'그 밖의 살림':n}</span><b class="neg">-${fmt(v)}</b>`;sub.appendChild(x)});li.after(sub)}}
+  if(c2&&(s.debt83||[]).length){c2.appendChild(el('div','lab','빚 장부'));const ul=el('ul','basket');s.debt83.forEach(d=>{const x=el('li');x.innerHTML=`<span>${d.who} · 연 ${Math.round(d.rate*100)}% · ${d.age||0}년째</span><b class="neg">${fmt(d.amt)}</b>`;ul.appendChild(x)});c2.appendChild(ul);
+    const box=el('div','r73box');s.debt83.forEach(d=>r83Btn(box,`${d.who} 빚 갚기`,s.money<d.amt,()=>{s.money-=d.amt;s.debt83.splice(s.debt83.indexOf(d),1);if(d.k)bfRel(d.k,{trust:3});L(`${d.who}에게 진 빚 ${fmt(d.amt)} ${money()}를 갚았다.`,'ev')}));c2.appendChild(box)}
+  // 1790~96 재산 형태
+  if(c2&&!child()&&T()>=1790&&T()<1797.5){c2.appendChild(el('div','lab','재산을 무엇으로 들고 있을까'));
+    c2.appendChild(el('p','small mut',`현금(아시냐) ${fmt(s.money)} · 금붙이 ${fmt(s.gold83||0)}${s.nat83?` · 사들인 국유재산 ${fmt(s.nat83)}`:''}. 아시냐는 해마다 값이 떨어진다. 금붙이는 값이 지켜지지만 공포정치 때 들키면 위험하다. 국유재산은 싸게 사서 지대를 받지만 왕당파의 원한을 산다.`));
+    const box=el('div','r73box');const g=Math.round(s.money*.3);
+    r83Btn(box,`현금 ${fmt(g)}를 금붙이로`,g<50,()=>{s.money-=g;s.gold83=(s.gold83||0)+Math.round(g*.85);L(`환전상에게 아시냐 ${fmt(g)}를 주고 금화와 은붙이를 샀다. 웃돈을 얹어야 했다.`,'ev')});
+    r83Btn(box,'금붙이를 판다',!(s.gold83>0),()=>{const f=T()>=1795&&T()<1797?1.5:1;const v=Math.round(s.gold83*f);s.money+=v;s.gold83=0;L(`금붙이를 팔아 ${fmt(v)} ${money()}를 받았다.${f>1?' 아시냐가 휴지라 금값이 치솟아 있었다.':''}`,'ev')});
+    const np=Math.round(s.money*.5);r83Btn(box,`국유재산을 산다 (${fmt(np)})`,np<150||s.year===s.natY83,()=>r83Nat(np));c2.appendChild(box)}
+  else if(c2&&s.gold83>0){const box=el('div','r73box');r83Btn(box,`금붙이를 판다 (${fmt(s.gold83)})`,false,()=>{s.money+=s.gold83;L(`금붙이를 팔아 ${fmt(s.gold83)} ${money()}를 받았다.`,'ev');s.gold83=0});c2.appendChild(box)}
+  if(c3&&r83Lives()){const h=r83H();c3.appendChild(el('p','small',`집: ${r83Name(h.t)}${h.own?' (내 집, 유지비':' (집세'} 연 ${fmt(r83Rent())}${r83Serv()?` · 하인 품삯 연 ${fmt(r83Serv())}`:''})${h.arr?` · 집세가 ${h.arr}년 밀렸다`:''}. 이사는 '집'에서 알아볼 수 있다.`))}}
+function r83Nat(c){s.money-=c;s.nat83=(s.nat83||0)+c;s.natY83=s.year;s.land=(s.land||0)+Math.round(c*.09);
+  const what=pick(['몰수된 수도원의 포도밭','망명 귀족의 방앗간과 밭','교회 소유였던 목초지','옛 영주의 숲 한 자락']);
+  L(`국유재산 경매에서 ${what}을(를) 샀다. 해마다 지대가 들어온다. (재산 -${fmt(c)}, 지대 +${fmt(Math.round(c*.09))}/년)`.replace(/(\S+)을\(를\)/,(m,w)=>jo(w,'을','를')),'ev');
+  for(const k of BF_KEYS){const r=bfR(k);if(r&&r.alive&&!r.cut&&(r.pol||0)<=-20){bfRel(k,{close:-6,hate:8});L(`${jo(bN(k),'은','는')} 당신이 국유재산을 샀다는 말을 듣고 한동안 연락을 끊었다. “도둑 장터에서 물건을 샀구나.”`,'story')}}}
+// 금붙이는 아시냐처럼 녹지 않는다 / 공포정치 때 들킬 수 있다
+function r83GoldYear(){if(!(s.gold83>0))return;if(T()>=1793.5&&T()<1794.6&&R()<.2){const lost=Math.round(s.gold83/2);s.gold83-=lost;L(`가택수색에서 숨겨 둔 금붙이 일부가 들켰다. 혁명위원회가 압수하고 당신 이름을 적어 갔다. (금붙이 -${fmt(lost)})`+fx({sus:12}),'dark')}}
+/* ---------- 모자란 살림 ---------- */
+function r83Kin(){return (s.fa&&s.fa.alive)||(s.mo&&s.mo.alive)||(s.sibs||0)>0}
+function r83Pawnable(){return Object.keys(s.own||{}).filter(k=>r73Item(k)&&!['pawn','hid'].includes(r73St(k).st)).sort((a,b)=>rf2Price(r73Item(b))-rf2Price(r73Item(a)))}
+function r83Debt(who,amt,rate,k){s.debt83=s.debt83||[];s.debt83.push({who,amt:Math.round(amt),rate,y:s.year,age:0,k:k||null})}
+async function r83ShortScene(){await r83ShortBody();if(sheetLive)await done()}
+async function r83ShortBody(){const def=s.def83;s.def83=0;if(!def)return;const h=r83H();
+  if(!r83Can83()){say('살림이 모자라 끼니를 거르는 날이 많았다.'+fx({hp:-4}));h.arr=(h.arr||0)+1;return}
+  const pw=r83Pawnable();
+  const i=await Q('살림이 모자라다','les dettes',`올해 살림이 ${fmt(def)} ${money()} 모자란다. ${r83Lives()?`집세 ${fmt(r83Rent())}도 아직 못 냈다.`:''} 어떻게 메울까?`,[
+    {l:'허리띠를 졸라맨다',s:'건강 −, 집세가 밀린다',a:'safe'},{l:'돈을 빌린다',s:'빌릴 곳을 고른다',a:'social'},
+    pw.length?{l:`${r73Item(pw[0]).n}을(를) 전당포에 맡긴다`.replace(/(\S+)을\(를\)/,(m,w)=>jo(w,'을','를')),s:`몽드피에테 · 찾을 때 이자 20%`,a:'safe'}:null].filter(Boolean));
+  if(i===0){h.arr=(h.arr||0)+1;say(stPick('starve83',['빵을 반으로 나눠 먹고 땔감 없이 겨울을 났다.','하루 한 끼로 버텼다. 식구들이 말이 없어졌다.','외상 장부에 이름을 올리고 묽은 수프로 버텼다.'])+fx({hp:-4,hap:-2}));return}
+  if(i===2){const k=pw[0],it=r73Item(k),v=Math.max(1,Math.round(rf2Price(it)*.3));s.own72=s.own72||{};s.own72[k]={st:'pawn',v};const rest=def-v;h.arr=0;
+    say(`몽드피에테 창구에 ${jo(it.n,'을','를')} 맡기고 번호표를 받았다.`+(rest>0?` 그래도 ${fmt(rest)}가 모자라 끼니를 줄였다.`+fx({hp:-2}):''));return}
+  const fk=BF_KEYS.filter(k=>r80Ok(k)&&bfR(k).close>=45&&k!=='jules').sort((a,b)=>bfR(b).close-bfR(a).close)[0];
+  const opts=[{l:'동네 대금업자',s:'연 25% · 못 갚으면 가구를 압류한다',a:'greedy'}];if(fk)opts.push({l:bfR(fk).n,s:fk==='antoine'?'벗 · 이자 연 5%':'벗 · 이자 없음',a:'social'});if(r83Kin())opts.push({l:'친척',s:'이자 없음 · 집안 체면이 깎인다',a:'family'});
+  const j=await Q('빌릴 곳','le prêteur','누구에게 빌릴까?',opts);h.arr=0;const pick83=opts[j].l;
+  if(j===0){r83Debt('대금업자',def,.25);say(`골목 안쪽 대금업자가 장부를 펼쳤다. 이자는 연 25푼. 서명하는 손이 떨렸다.`)}
+  else if(fk&&pick83===bfR(fk).n){r83Debt(bfN(fk),def,fk==='antoine'?.05:0,fk);
+    say({louise:`${jo(bN(fk),'은','는')} 빵 판 돈을 세다 말고 절반을 밀어 주었다. “갚을 때 빵값은 깎아 주지 않을 거야.”`,etienne:`${jo(bN(fk),'은','는')} 원고료를 털어 주었다. 자기 하숙비는 어떻게 하려는지 묻지 못했다.`,antoine:`${jo(bN(fk),'은','는')} 차용증을 두 장 썼다. “이자는 5푼. 친구니까 싸게 해 주는 거야.”`,gabriel:`${jo(bN(fk),'은','는')} 금화를 한 줌 집어 주었다. “갚을 생각 하지 마.” 그런데 그 말을 두 번 했다.`}[fk]||`${bN(fk)}에게 돈을 빌렸다.`)}
+  else{r83Debt('친척',def,0);say(`친척에게 머리를 숙였다. 돈은 받았지만 집안에 말이 돌았다.`+fx({rfam:-3}))}}
+const bfN=k=>bN(k);
+const r83Can83=()=>s&&!s.dead&&!child()&&s.cond==='normal';
+// 오래 밀린 빚과 집세
+async function r83Dun(){if(!r83Can83())return;const h=r83H();
+  if(r83Lives()&&(h.arr||0)>=2&&!h.own&&h.t>1){h.arr=0;h.t--;await bfScene('쫓겨나다','l’expulsion',`집세가 두 해째 밀렸다. 집주인이 순경을 데리고 왔다. 짐이 하나씩 길바닥에 나앉는다. 이웃들이 창문 틈으로 내다본다.`,[
+     {l:'짐을 수레에 싣고 떠난다',a:'safe',f:()=>say(`${r83Name(h.t)}으로 옮겨 갔다. 짐은 반으로 줄었다.`.replace(/(\S+)으로/,(m,w)=>jo(w,'으로','로'))+fx({hap:-4,rloc:-3}))},
+     {l:'집주인에게 사정한다',a:'social',f:()=>say(`집주인은 듣는 척도 하지 않았다. 결국 ${jo(r83Name(h.t),'으로','로')} 옮겨 갔다.`+fx({hap:-5,rloc:-2}))}]);return}
+  const d=(s.debt83||[]).find(x=>x.age>=3&&x.amt>0);if(!d)return;
+  if(d.who==='대금업자'){const pw=r83Pawnable();d.age=1;
+    await bfScene('빚 독촉','les huissiers',`대금업자가 집달리를 앞세워 왔다. 빚은 이자가 붙어 ${fmt(d.amt)} ${money()}가 되었다. “오늘은 가구를 가져가겠소.”`,[
+      {l:'가진 돈을 다 내준다',a:'safe',f:()=>{const p=Math.min(s.money,d.amt);s.money-=p;d.amt-=p;if(d.amt<=0)s.debt83.splice(s.debt83.indexOf(d),1);say(`가진 돈을 다 털었다.${d.amt>0?` 그래도 ${fmt(d.amt)}가 남았다.`:' 빚은 끝났다.'}`)}},
+      {l:'가구와 물건을 내준다',a:'safe',f:()=>{if(pw.length){const k=pw[0],n=r73Item(k).n;r73Gone(k,'압류당했다');d.amt=Math.max(0,d.amt-Math.round(rf2Price(r73Item(k))*.5));say(`집달리가 ${jo(n,'을','를')} 들고 나갔다. 의자와 침대보도 함께였다.`+fx({hap:-3}))}else{d.amt=Math.round(d.amt*.7);say('가져갈 만한 것은 의자와 침대뿐이었다. 집달리는 그것마저 들고 나갔다.'+fx({hap:-4,hp:-1}))}if(d.amt<=0)s.debt83.splice(s.debt83.indexOf(d),1)}}]);return}
+  if(d.k&&d.age>=4&&!d.told){d.told=1;bfRel(d.k,{trust:-4});L(d.k==='gabriel'?`${jo(bN(d.k),'은','는')} 그 돈 이야기를 한 번도 꺼내지 않았다. 그런데 살롱 사람들이 다 알고 있었다.`:d.k==='antoine'?`${jo(bN(d.k),'이','가')} 장부를 펼쳐 보였다. 당신 이름 옆에 이자가 차곡차곡 적혀 있었다.`:`${jo(bN(d.k),'이','가')} 지나가듯 그 돈 이야기를 했다. 웃었지만 눈은 아니었다.`,'story');return}
+  if(d.who==='친척'&&d.age>=4&&!d.told){d.told=1;L('명명일 잔치에서 친척들이 당신 빚 이야기를 했다. 들으라는 듯이.'+fx({rfam:-3}),'ev')}}
+/* ---------- 이사 ---------- */
+defineAct({k:'h_move',n:'이사를 알아본다',s:'집 등급을 올리거나 내린다',c:()=>r77Home()&&r83Lives()&&!(r83H().own&&r83H().t===4),inter:async()=>{const h=r83H(),t=h.t;
+  const up=t<4?r83Name(t+1):null,dn=t>1?r83Name(t-1):null;const rentAt=x=>Math.round((r83Urb()?R83_UR:R83_RR)[x]*econ().price);const cost=up?rentAt(t+1)*1.5:0;
+  const i=await Q('이사','le déménagement',`지금 집은 ${r83Name(t)}, 집세는 연 ${fmt(r83Rent())} ${money()}다.`,[
+    up?{l:`${up}으로 옮긴다`.replace(/(\S+)으로/,(m,w)=>jo(w,'으로','로')),s:`연 ${fmt(rentAt(t+1))} · 이사 비용과 선세 ${fmt(cost)}`,a:'social',dis:s.money<cost}:null,
+    dn?{l:`${dn}으로 줄여 간다`.replace(/(\S+)으로/,(m,w)=>jo(w,'으로','로')),s:`연 ${fmt(rentAt(t-1))}`,a:'safe'}:null,{l:'그대로 산다',s:'',a:'safe'}].filter(Boolean));
+  const o=[up?'up':null,dn?'dn':null,'stay'].filter(Boolean)[i];
+  if(o==='up'){s.money-=Math.round(cost);h.t++;h.own=false;h.arr=0;say(stPick('mvup83',[`짐수레 두 대에 살림을 싣고 ${jo(up,'으로','로')} 옮겼다. 창이 하나 더 생겼다.`,`${up}의 새 집주인이 계단 청소 규칙부터 일러 주었다. 이웃들이 당신 옷차림을 훑어보았다.`,`새 집에 처음 불을 지핀 밤, 식구들이 방마다 들어가 보았다.`])+fx({money:0,soc:1,hap:3,rhigh:t+1>=3?2:0,rloc:1}))}
+  else if(o==='dn'){h.t--;h.own=false;h.arr=0;say(stPick('mvdn83',[`살림을 줄여 ${jo(dn,'으로','로')}옮겼다. 팔지 못한 가구는 이웃에게 주었다.`,`${dn}은 좁고 어두웠다. 그래도 집세 걱정은 덜었다.`.replace(/^(\S+)은/,(m,w)=>jo(w,'은','는')),`이삿날 아이들이 옛 집 문간에 한참 서 있었다.`])+fx({hap:-3}))}
+  else say('지금 집에 그대로 살기로 했다.');await done()}});
+RF2_FK.h_move='home';
+// 집 등급에 따라 쉬는 효과
+try{const a=ACTS.find(x=>x.k==='h_rest');if(a&&a.f){const f0=a.f;a.f=function(){const r=f0.apply(this,arguments);try{if(r83Lives()){const b=r83H().t-2;if(b)s.st.hp=clamp(s.st.hp+b,0,100)}}catch(e){}return r}}}catch(e){}
+/* ---------- 큰돈 들 일 ---------- */
+const R83_DOW={peasant:300,artisan:600,bourgeois:3000,robe:15000,epee:50000,hobereau:6000};
+async function r83Dowry(){if(!r83Can83())return;const d=(s.kids||[]).find(k=>k.alive&&k.sex==='F'&&!k.mar83&&!k.conv83&&s.year-k.y>=18&&s.year-k.y<=24);if(!d||R()>.45)return;
+  const tg=Math.round((R83_DOW[s.estate]||600)*econ().price*(T()>=1790&&T()<1797?1.5:1));const N=d.n;
+  await bfScene(`${N}의 혼담`,'la dot',`공증인이 ${N}의 혼담을 들고 왔다. 상대 집안은 지참금으로 ${fmt(tg)} ${money()}를 바란다. ${N}은(는) 문 뒤에서 듣고 있다.`.replace(/(\S+)은\(는\)/,(m,w)=>jo(w,'은','는')),[
+    {l:`지참금을 다 마련한다 (${fmt(tg)})`,a:'family',dis:s.money<tg,f:()=>{s.money-=tg;d.mar83=s.year;say(`공증인 앞에서 서명했다. ${jo(N,'은','는')} 그해 가을 혼례를 올렸다. 좋은 혼처라고들 했다.`+fx({rfam:5,hap:4}),'big')}},
+    {l:'절반만 대고 혼처를 낮춘다',a:'safe',dis:s.money<tg/2,f:()=>{s.money-=Math.round(tg/2);d.mar83=s.year;d.low83=1;say(`혼처를 한 단계 낮췄다. ${jo(N,'은','는')} 이웃 동네 ${pick(['장인의 아들','가게 점원','젊은 서기'])}과 혼인했다. 불평은 하지 않았다.`+fx({rfam:1,hap:1}))}},
+    {l:s.money<tg/2?'빚을 내서라도 보낸다':'지금은 미룬다',a:'safe',f:()=>{if(s.money<tg/2){r83Debt('대금업자',tg/2,.25);d.mar83=s.year;say(`대금업자에게 빌려 지참금 절반을 맞췄다. 혼례는 치렀다. 빚 문서는 서랍 깊이 넣었다.`)}else say(`혼담은 없던 일이 되었다. ${jo(N,'은','는')} 며칠 동안 방에서 나오지 않았다.`+fx({hap:-2}))}}])}
+async function r83School(){if(!r83Can83())return;const d=(s.kids||[]).find(k=>k.alive&&!k.path83&&s.year-k.y>=11&&s.year-k.y<=13);if(!d)return;const N=d.n,M=d.sex==='M';
+  const col=Math.round((M?900:600)*econ().price),app=Math.round(200*econ().price);
+  await bfScene(`${N}의 앞날`,'l’instruction',`${jo(N,'이','가')} 열두 살이 되었다. ${M?'콜레주에 보내면 법관이나 의사가 될 길이 열린다. 공방 도제로 넣으면 기술을 배운다.':'수녀원 기숙학교에 보내면 글과 예법을 배운다. 가게나 공방 일을 가르칠 수도 있다.'}`,[
+    {l:`${M?'콜레주':'수녀원 학교'}에 보낸다 (${fmt(col)})`,a:'study',dis:s.money<col,f:()=>{s.money-=col;d.path83='school';say(`${jo(N,'은','는')} 새 교복을 입고 떠났다. 첫 편지에는 라틴어 문장이 하나 섞여 있었다.`+fx({rfam:2}))}},
+    {l:`${M?'공방 도제':'가게 일 견습'}로 넣는다 (${fmt(app)})`,a:'safe',dis:s.money<app,f:()=>{s.money-=app;d.path83='appr';say(`도제 계약서에 서명했다. ${jo(N,'은','는')} 첫날 손에 물집이 잡혀 돌아왔다.`)}},
+    {l:'집에서 일을 거들게 한다',a:'family',f:()=>{d.path83='home';say(`${jo(N,'은','는')} 집안일과 가게 심부름을 맡았다. 돈은 들지 않았다.`)}}])}
+async function r83Doctor(){if(!r83Can83()||s.st.hp>=45||(s.year-(s.doc83||0))<2)return;s.doc83=s.year;const P=econ().price;const a=Math.round(200*P),b=Math.round(50*P);
+  await bfScene('의사를 부를까','le médecin',`몸이 영 낫지 않는다. ${pick(['기침에 피가 섞였다.','열이 오르내린 지 한 달째다.','밤마다 가슴이 답답하다.'])}`,[
+    {l:`이름난 의사를 부른다 (${fmt(a)})`,a:'safe',dis:s.money<a,f:()=>{s.money-=a;say(`가발 쓴 의사가 맥을 짚고 사혈을 하고 처방전을 길게 썼다. 그래도 두 주 만에 일어났다.`+fx({hp:12}))}},
+    {l:`동네 외과의를 부른다 (${fmt(b)})`,a:'safe',dis:s.money<b,f:()=>{s.money-=b;say(`외과의가 고약을 붙이고 탕약을 놓고 갔다. 천천히 나아졌다.`+fx({hp:6}))}},
+    {l:'약초 아낙에게 가거나 성인께 빈다',a:'safe',f:()=>{const g=R()<.5;say(g?'쓴 약초 달인 물을 마시고 촛불을 켰다. 신기하게 열이 내렸다.'+fx({hp:5,faith:1}):'약초 물도 기도도 듣지 않았다. 겨울 내내 앓았다.'+fx({hp:-3}))}}])}
+// 장례
+function r83DeadNow(){const o=[];if(s.spouse&&s.spouse.alive===false)o.push(['sp',s.spouse.n||'배우자','배우자']);if(s.fa&&s.fa.alive===false)o.push(['fa','아버지','아버지']);if(s.mo&&s.mo.alive===false)o.push(['mo','어머니','어머니']);
+  (s.kids||[]).forEach((k,i)=>{if(k.alive===false)o.push(['k'+i+k.n,k.n,s.year-k.y<3?'아기':'자식'])});return o}
+async function r83Funeral(){if(!s.fun83){s.fun83={};r83DeadNow().forEach(x=>s.fun83[x[0]]=1);return}const nw=r83DeadNow().filter(x=>!s.fun83[x[0]]);nw.forEach(x=>s.fun83[x[0]]=1);if(!r83Can83()||!nw.length)return;
+  const [id,n,rel]=nw[0];if(rel==='아기'){L(`${n}은(는) 작은 관에 담겨 성당 묘지 한쪽에 묻혔다.`.replace(/(\S+)은\(는\)/,(m,w)=>jo(w,'은','는')),'ev');return}
+  const P=econ().price,big=Math.round((noble()||rich()?1500:300)*P),mid=Math.round((noble()||rich()?300:60)*P);const who=rel==='배우자'?n:rel;
+  await bfScene(`${who}의 장례`,'les funérailles',`${who}의 장례를 어떻게 치를지 정해야 한다. 성당지기가 등급표를 내민다. 종을 몇 번 칠지, 초를 몇 자루 켤지, 관을 무엇으로 짤지.`,[
+    {l:`성대하게 치른다 (${fmt(big)})`,a:'family',dis:s.money<big,f:()=>{s.money-=big;say(`종이 오래 울렸다. 검은 휘장을 두른 영구차 뒤로 이웃들이 줄지어 따랐다.`+fx({rfam:4,rloc:2,fame:1}))}},
+    {l:`보통으로 치른다 (${fmt(mid)})`,a:'safe',dis:s.money<mid,f:()=>{s.money-=mid;say(`조촐하지만 빠진 것은 없었다. 가까운 사람들만 모였다.`+fx({rfam:1}))}},
+    {l:'공동 묘지에 묻는다',a:'safe',f:()=>{say(`관 없이 수의만 입혀 공동 묘혈에 내렸다. 집으로 돌아오는 길이 길었다.`+fx({rfam:-3,hap:-3}))}}])}
+// 왕정복고 뒤 국유재산 시비
+async function r83NatClaim(){if(!r83Can83()||!s.nat83||s.natc83||T()<1815)return;s.natc83=1;const c=Math.round(s.nat83*.3);
+  await bfScene('옛 주인의 귀환','le retour des émigrés',`왕이 돌아오자 망명했던 옛 주인이 당신이 산 땅을 찾아왔다. “그건 내 조상의 땅이오.” 법으로는 당신 것이다. 그래도 신부는 강론에서 ‘장물’을 들먹인다.`,[
+    {l:`보상금을 쥐여 주고 끝낸다 (${fmt(c)})`,a:'social',dis:s.money<c,f:()=>{s.money-=c;say('옛 주인은 돈을 받고 모자를 고쳐 썼다. 땅은 당신 것으로 남았다.'+fx({rhigh:2}))}},
+    {l:'법대로 버틴다',a:'bold',f:()=>{say('헌장은 국유재산 매입을 인정했다. 땅은 지켰지만 귀족 살롱의 문은 닫혔다.'+fx({rhigh:-4}))}},
+    {l:'땅을 돌려준다',a:'family',f:()=>{s.land=Math.max(0,s.land-Math.round(s.nat83*.09));s.nat83=0;say('땅을 돌려주었다. 옛 주인은 감사 편지를 보냈고, 동네 사람들은 당신을 바보라고 했다.'+fx({rhigh:4,faith:1}))}}])}
+/* ---------- 진행 ---------- */
+{const _ny83=npcYear;npcYear=async function(){await _ny83.apply(this,arguments);if(!s||s.dead)return;try{r83GoldYear()}catch(e){console.error(e)}
+  for(const f of [r83ShortScene,r83Dun,r83Funeral,r83Dowry,r83School,r83Doctor,r83NatClaim]){if(!s||s.dead)return;try{await f()}catch(e){console.error('r83',e)}}}}
 </script>
 </body>
 </html>
