@@ -9728,7 +9728,7 @@ const RF2_RX={
  for(const k in KL)if(RF2_RX[k])RF2_RX[k].kidloss=[KL[k]]}
 function rf2React(kind){try{if(!s.bf)return;const ks=RF2_ALL().filter(k=>RF2_RX[k]&&RF2_RX[k][kind]&&bfR(k).close>=30&&bfR(k).cond!=='prison');if(!ks.length)return;
   const sel=ks.sort(()=>R()-.5).slice(0,kind==='lux'||kind==='job'?1:2);
-  for(const k of sel){const t=pick(RF2_RX[k][kind])();L(t,'ev');bfRel(k,kind==='lux'?(['etienne','jules','robespierre'].includes(k)?{close:-2}:{close:2}):{close:3,trust:2})}}catch(e){console.error(e)}}
+  for(const k of sel){const t=r82Pick('rx_'+k+kind,RF2_RX[k][kind])();L(t,'ev');bfRel(k,kind==='lux'?(['etienne','jules','robespierre'].includes(k)?{close:-2}:{close:2}):{close:3,trust:2})}}catch(e){console.error(e)}}
 // 당신의 삶이 바뀐 순간을 잡는다
 {const _as=advanceSeason;advanceSeason=async function(){const b={m:!!s.married,k:(s.kids||[]).length,c:s.cond,j:s.job};await _as();if(!s||s.dead)return;
   try{if(!b.m&&s.married&&!(s.spouse&&s.spouse.alive===false))rf2React('wed');if((s.kids||[]).length>b.k)rf2React(s.kids.slice(b.k).some(k=>k.alive!==false)?'birth':'kidloss');if(b.c!=='prison'&&s.cond==='prison')rf2React('prison');if(b.c==='prison'&&s.cond==='normal')rf2React('free');
@@ -14779,7 +14779,7 @@ const r81H=k=>((bfR(k)||{}).led81||[]).filter(x=>x.t==='h');
 // 말다툼 장면에서 서운함이 터져 나온다
 if(typeof rf10QText==='function'){const _q=rf10QText;rf10QText=function(k,topic,him){let t=_q(k,topic,him);try{const h=r81H(k);if(h.length){const x=h[h.length-1];t+=` 그러다 ${jo(bN(k),'이','가')} 끝내 다른 이야기를 꺼낸다. “${x.w}.”`}}catch(e){}return t}}
 /* ---------- 1. 연락 ---------- */
-function r81Touch(k){const r=bfR(k);if(!r||!r.core)return;const g=s.year-(r.seen81!=null?r.seen81:s.year);if(g>=3&&r.alive&&!r.cut&&s.age>=16)s.reun81=k;r.seen81=s.year}
+function r81Touch(k){const r=bfR(k);if(!r||!r.core)return;const g=s.year-(r.seen81!=null?r.seen81:s.year);if(g>=3&&r.alive&&!r.cut&&s.age>=16&&s.year-(r.ru81||-99)>=8){s.reun81=k;r.ru81=s.year}r.seen81=s.year}
 {const _br=bfRel;bfRel=function(k,o){try{if(o&&((o.close||0)>0||(o.trust||0)>0||(o.rom||0)>0))r81Touch(k)}catch(e){}return _br(k,o)}}
 {const _rx=relFx;relFx=function(r,o){try{if(r&&r.core&&o&&((o.close||0)>0||(o.trust||0)>0))r81Touch(r.core)}catch(e){}return _rx(r,o)}}
 const R81_DRIFT=[N=>`요즘 ${N} 소식을 통 듣지 못했다.`,N=>`길에서 ${N}${jo(N,'과','와').slice(N.length)} 닮은 뒷모습을 보고 한참 따라갔다. 아니었다.`,N=>`${N}에게 쓰다 만 편지가 서랍 속에서 누렇게 바랬다.`,N=>`누가 ${N}의 안부를 물었다. 대답할 말이 없었다.`,N=>`${N}${jo(N,'이','가').slice(N.length)} 좋아하던 노래가 들렸다. 마지막으로 만난 게 언제였는지 손가락을 꼽아 보았다.`];
@@ -14930,7 +14930,7 @@ async function r81Recon(){if(!r81Can())return;
     return}}
 /* ---------- 7. 성격에 따라 / 8. 나이에 따라 / 3. 고마움이 돌아온다 ---------- */
 function r81Taste(){if(child()||s.age<16)return;const pol0=s.flags.pol81;s.flags.pol81=s.pol;const lines=[];const j=typeof job==='function'?job():null;
-  const T81=s.flags.t81=s.flags.t81||{};const add=(k,o,t)=>{if(!r80Ok(k))return;const key=k+t.slice(-12);if(s.year-(T81[key]||-99)<5)return;const r=bfR(k);for(const x in o)r[x]=clamp((r[x]||0)+o[x],0,100);r.bd=relBond(r);lines.push([key,t])};
+  const T81=s.flags.t81=s.flags.t81||{};const add=(k,o,t)=>{if(!r80Ok(k))return;const key=k+t.slice(-12);if(s.year-(T81[key]||-99)<10)return;const r=bfR(k);for(const x in o)r[x]=clamp((r[x]||0)+o[x],0,100);r.bd=relBond(r);lines.push([key,t])};
   const N=bN;
   if(s.plan==='근면'||(j&&/craft|trade|farm/.test(j.tr||'')&&!rich()))add('louise',{close:2},`${jo(N('louise'),'이','가')} 당신 손의 굳은살을 보고 처음으로 칭찬 비슷한 말을 했다.`);
   if(rich()&&noble())add('louise',{close:-2},`${jo(N('louise'),'이','가')} 당신 집 앞까지 왔다가 문지기를 보고 돌아갔다고 나중에 들었다.`);
@@ -14964,6 +14964,56 @@ function r81Taste(){if(child()||s.age<16)return;const pol0=s.flags.pol81;s.flags
   for(const f of [r81Drift,r81Repay,r81Owe,r81Taste]){try{f()}catch(e){console.error('r81',e)}}
   for(const f of [r81Thermidor,r81Recon,r81Pol,r81Life,r81Broke,r81Gap]){try{await f()}catch(e){console.error('r81',e)}}}}
 {const _nm81=npcMonth;npcMonth=async function(a,b){await _nm81(a,b);try{if(s&&!s.dead&&s.reun81&&!sheetLive)await r81Reunion()}catch(e){console.error(e)}}}
+
+/* ================= 개편 82: 같은 문장 반복 줄이기 =================
+   - 일상 줄(story)은 같은 문장이 8년 안에 다시 나오지 않고, 한 생에 두 번까지만 나온다. 고를 게 없으면 그해 그 줄은 건너뛴다.
+   - 자주 되풀이되던 짧은 줄은 변형 문장 가운데 안 쓴 것부터 고른다. */
+const R82_VAR={
+ '감기를 앓다 털고 일어났다.':['감기를 앓다 털고 일어났다.','며칠 콧물을 훌쩍이다 나았다.','목이 붓고 열이 났지만 사흘 만에 일어났다.','기침이 한 달을 갔다. 봄이 오자 멎었다.','몸살로 이틀을 누웠다가 일어났다.'],
+ '밤새 열이 올라 어머니가 성모상 앞에서 기도하였다.':['밤새 열이 올라 어머니가 성모상 앞에서 기도하였다.','열이 올라 밤새 보챘다. 어머니가 젖은 수건을 몇 번이고 갈았다.','홍역 기운이 돌아 온 집안이 숨을 죽였다. 다행히 지나갔다.','배앓이로 밤새 울었다. 할머니가 배를 쓸어 주었다.'],
+ '형들 뒤를 따라 아장아장 마당을 돌았다.':['형들 뒤를 따라 아장아장 마당을 돌았다.','닭을 쫓아 마당을 뒤뚱뒤뚱 돌았다.','문지방을 넘다 넘어져 한참 울었다.','부엌 구석에서 냄비 뚜껑을 두드리며 놀았다.'],
+ '옛 친구를 우연히 만났다.':['옛 친구를 우연히 만났다.','장터에서 어릴 적 동무를 우연히 만났다. 이름이 바로 떠오르지 않았다.','성당 앞에서 오래전 이웃을 만나 한참 수다를 떨었다.','오래전 알던 얼굴을 선술집에서 만나 술 한 잔을 나눴다.'],
+ '빚과 가난에 시달렸다.':['빚과 가난에 시달렸다.','외상값 독촉에 문을 열기가 무서웠다.','쓸 만한 물건을 하나씩 내다 팔며 겨울을 넘겼다.','장작을 아끼느라 식구가 한 방에 모여 잤다.','빵집 외상 장부에 당신 이름이 길어졌다.'],
+ '빵값이 치솟아 끼니를 거르는 날이 많았다.':['빵값이 치솟아 끼니를 거르는 날이 많았다.','빵 한 덩이를 사려고 새벽부터 줄을 섰다. 다 팔리고 없었다.','묽은 수프 한 그릇으로 하루를 버텼다.','빵값이 오르자 식구 모두 허리띠를 졸라맸다.'],
+ '해가 질 때까지 이야기가 끊이지 않았다. 헤어질 때 둘 다 다음 약속부터 잡았다.':['해가 질 때까지 이야기가 끊이지 않았다. 헤어질 때 둘 다 다음 약속부터 잡았다.','몇 년 치 이야기가 한꺼번에 쏟아졌다. 촛불을 두 번 갈았다.','처음엔 어색했지만 술 한 잔이 들어가자 옛날 그대로였다.','웃다가 둘 다 눈가를 훔쳤다. 왜 그동안 연락을 안 했는지 서로 묻지 않았다.']};
+const R82_PAT=[
+ [/^(.+?)(?:이|가) 집안의 비밀을 털어놓았다\.$/,W=>[`${jo(W,'이','가')} 집안의 비밀을 털어놓았다.`,`${jo(W,'이','가')} 아무한테도 하지 않은 이야기를 털어놓았다.`,`${jo(W,'이','가')} 늦은 밤 찾아와 속에 있던 걱정을 꺼냈다.`,`${jo(W,'이','가')} 남에게 말 못 한 빚 이야기를 당신에게만 했다.`]],
+ [/^(.+?)(?:과|와) 술잔을 나누었다\. 앙금이 조금 풀렸다\.$/,W=>[`${jo(W,'과','와')} 술잔을 나누었다. 앙금이 조금 풀렸다.`,`${jo(W,'과','와')} 선술집 구석에 마주 앉았다. 두 잔째부터 말이 풀렸다.`,`${jo(W,'이','가')} 먼저 잔을 내밀었다. 당신도 받았다.`,`${jo(W,'과','와')} 한참 옛일로 다투다 결국 같이 웃었다.`]],
+ [/^(.+?)(?:은|는) 당신을 ‘믿을 만한 사람’이라고 했다\.$/,W=>[`${jo(W,'은','는')} 당신을 ‘믿을 만한 사람’이라고 했다.`,`${jo(W,'은','는')} 급한 일이 생기면 당신부터 찾는다고 했다.`,`${jo(W,'은','는')} 당신한테라면 열쇠를 맡겨도 된다고 했다.`,`${jo(W,'은','는')} 당신 말이라면 의심하지 않는다고 했다.`]]];
+function r82Var(t){try{if(typeof t!=='string'||!s)return t;const m=t.match(/^(.*?)((?:\s*\((?:[^()]|\([^()]*\))*\))*\s*)$/s);const main=m[1],tail=m[2];
+  if(R82_VAR[main])return stPick('v82_'+main,R82_VAR[main])+tail;
+  for(const [re,f] of R82_PAT){const x=main.match(re);if(x)return stPick('v82_'+re.source.slice(8,20),f(x[1]))+tail}}catch(e){}return t}
+const r82Key=t=>String(t).replace(/(\s*\((?:[^()]|\([^()]*\))*\))+\s*$/,'').replace(/\d+/g,'#').trim();
+let r82In=false;
+{const _L82=L;L=function(t,k,d){if(!r82In)t=r82Var(t);
+  try{if(k==='story'&&s&&typeof t==='string'){s.rep82=s.rep82||{};const key=r82Key(t),e=s.rep82[key];if(e&&(s.year-e[0]<8||e[1]>=2))return;s.rep82[key]=[s.year,(e?e[1]:0)+1]}}catch(e){}
+  return _L82.call(this,t,k,d)}}
+{const _s82=say;say=function(t,k){t=r82Var(t);r82In=true;try{return _s82(t,k)}finally{r82In=false}}}
+
+// 벗의 반응·전투 결과에도 변형을 더한다
+function r82Pick(key,list){if(!s||!list||list.length<2)return list[0];s.pk82=s.pk82||{};const u=s.pk82[key]=s.pk82[key]||[];let c=list.map((_,i)=>i).filter(i=>!u.includes(i));if(!c.length){u.length=0;c=list.map((_,i)=>i)}const i=c[Math.floor(R()*c.length)];u.push(i);return list[i]}
+try{const B=(k,arr)=>{if(RF2_RX[k]&&RF2_RX[k].birth)RF2_RX[k].birth.push(...arr)};
+ B('louise',[()=>`${bU('louise')} 아기 손에 제 손가락을 쥐여 보더니 “빵집 일 시키려면 힘 좀 길러야겠다.” 하고 웃었다.`,()=>`${bU('louise')} 첫 주 내내 아침마다 갓 구운 브리오슈를 문 앞에 두고 갔다. 산모 몫이라고 했다.`]);
+ B('etienne',[()=>`${bU('etienne')} 아이를 안고 한참 말이 없더니 “이 애는 우리보다 나은 세상에서 크겠지.” 했다.`,()=>`${bU('etienne')} 요람 머리맡에 직접 쓴 짧은 시를 붙여 두었다. 운율은 엉망이었다.`]);
+ B('jules',[()=>`${bU('jules')} 아이 이마에 성호를 그어 주고 오래 축복 기도를 했다.`,()=>`${bU('jules')} 손수 깎은 작은 나무 십자가를 요람에 걸어 주었다.`]);
+ B('antoine',[()=>`${bU('antoine')} 아이 몫의 작은 장부를 하나 만들어 왔다. 첫 줄에 ‘외상 없음’이라고 적혀 있었다.`,()=>`${bU('antoine')} 가게에서 제일 좋은 배내옷감을 끊어 왔다. 값은 끝내 말하지 않았다.`]);
+ B('gabriel',[()=>`${bU('gabriel')} 은방울 딸랑이를 보냈다. 상자에 가문 문장이 찍혀 있었다.`,()=>`${bU('gabriel')} 아이를 안아 보다가 침이 묻자 비명을 질렀다. 그래도 내려놓지 않았다.`])}catch(e){console.error(e)}
+Object.assign(R82_VAR,{
+ '뒤로 처져 몸을 지켰다.':['뒤로 처져 몸을 지켰다.','대열 뒤쪽에서 총을 쏘는 시늉만 했다.','포연 속에서 쓰러진 척 엎드려 있었다.','부상병을 업고 후방으로 빠졌다. 반은 핑계였다.'],
+ '적의 깃발을 빼앗았다. 장군이 이름을 물었다.':['적의 깃발을 빼앗았다. 장군이 이름을 물었다.','맨 먼저 적의 보루에 뛰어올랐다. 연대 전체가 뒤따랐다.','쓰러진 기수 대신 연대기를 들고 앞장섰다. 그날 밤 당신 이름이 보고서에 올랐다.','포대를 기습해 대포 두 문을 빼앗았다. 장교가 당신 어깨를 두드렸다.'],
+ '대열을 지켰다. 해가 질 무렵 전투가 끝났다.':['대열을 지켰다. 해가 질 무렵 전투가 끝났다.','옆 사람이 쓰러져도 자리를 지켰다. 북소리가 멎을 때까지.','진흙 속에서 하루 종일 총을 장전하고 쐈다. 어느 편이 이겼는지는 저녁에야 알았다.','대열이 세 번 흔들렸고 세 번 다시 섰다.'],
+ '돌격은 막혔고, 많은 동료가 쓰러졌다.':['돌격은 막혔고, 많은 동료가 쓰러졌다.','적의 일제 사격에 돌격이 꺾였다. 돌아오니 옆 막사가 비어 있었다.','언덕 중턱에서 밀려 내려왔다. 같은 마을 출신 둘이 돌아오지 못했다.']});
+R82_PAT.push(
+ [/^(.+?)(?:은|는) “물러설 줄 아는 것도 지혜”라고 거들었다\.$/,W=>[`${jo(W,'은','는')} “물러설 줄 아는 것도 지혜”라고 거들었다.`,`${jo(W,'은','는')} “살아남는 게 이기는 거야.”라고 했다.`,`${jo(W,'은','는')} 잘했다며 어깨를 두드렸다.`,`${jo(W,'은','는')} “용기는 아껴 둬. 쓸 날이 와.”라고 했다.`]],
+ [/^(.+?)(?:과|와)는 정치 이야기만 나오면 말이 엇갈렸다\. 사이가 조금 멀어졌다\.$/,W=>[`${jo(W,'과','와')}는 정치 이야기만 나오면 말이 엇갈렸다. 사이가 조금 멀어졌다.`,`${jo(W,'과','와')}는 신문 한 장을 두고도 언성이 높아졌다. 사이가 조금 멀어졌다.`,`${jo(W,'과','와')}는 요즘 정치 이야기를 일부러 피했다. 그러다 보니 할 말도 줄었다.`,`${jo(W,'과','와')} 마주 앉으면 누가 먼저 그 이야기를 꺼낼까 서로 눈치를 봤다. 사이가 조금 멀어졌다.`]],
+ [/^맞수 (.+?)(?:이|가) 뒤에서 험담을 퍼뜨렸다\.$/,W=>[`맞수 ${jo(W,'이','가')} 뒤에서 험담을 퍼뜨렸다.`,`맞수 ${jo(W,'이','가')} 동업자 모임에서 당신 솜씨를 깎아내렸다.`,`맞수 ${jo(W,'이','가')} 당신이 빚이 많다는 소문을 냈다.`,`맞수 ${jo(W,'이','가')} 당신 단골을 찾아가 값을 낮춰 불렀다.`]]);
+Object.assign(R82_VAR,{
+ '저녁 무렵 강물에 빠진 아이를 건져 냈다.':['저녁 무렵 강물에 빠진 아이를 건져 냈다.','불난 집에서 이웃 노인을 업고 나왔다.','날뛰는 마차 말의 고삐를 붙잡아 세웠다. 길가의 아이가 무사했다.','얼음이 깨진 연못에 빠진 소년을 끌어올렸다.'],
+ '부두에서 짐꾼들이 서로 먼저 짐을 지겠다고 다투었다.':['부두에서 짐꾼들이 서로 먼저 짐을 지겠다고 다투었다.','소금 배가 들어오자 짐꾼들이 한꺼번에 부두로 몰려들었다.','부두에서 품삯을 두고 짐꾼과 선주가 멱살을 잡았다.','안개 낀 부두에서 짐꾼들이 노래를 부르며 술통을 굴렸다.']});
+R82_PAT.push(
+ [/^(.+?)(?:은|는) “현명했다”며 안도의 숨을 쉬었다\.$/,W=>[`${jo(W,'은','는')} “현명했다”며 안도의 숨을 쉬었다.`,`${jo(W,'은','는')} 말없이 당신 손을 꼭 쥐었다.`,`${jo(W,'은','는')} “그래, 집이 먼저야.”라고 했다.`,`${jo(W,'은','는')} 그제야 밤잠을 잤다고 했다.`]],
+ [/^(.+?)(?:은|는) 다음 만찬에도 당신을 꼭 부르겠다고 했다\.$/,W=>[`${jo(W,'은','는')} 다음 만찬에도 당신을 꼭 부르겠다고 했다.`,`${jo(W,'은','는')} 당신을 자기 살롱의 단골 자리에 앉혔다.`,`${jo(W,'은','는')} 손님들에게 당신 이야기를 두 번이나 했다.`,`${jo(W,'은','는')} 다음 주 음악회 초대장을 보내왔다.`]],
+ [/^(.+?) 영문도 모른 채 밀려났다\.$/,W=>[`${W} 영문도 모른 채 밀려났다.`,`${W} 거래처를 하나둘 잃었다.`,`${W} 어느새 동업자 모임에서 말발이 서지 않게 되었다.`]]);
 </script>
 </body>
 </html>
