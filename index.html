@@ -1203,7 +1203,7 @@ function fx(o){const parts=[];for(const k in o){let n=o[k];if(typeof n==='functi
   if(!n)continue;
   if(typeof fxAttr==='function'&&s.sk){const d=fxAttr(k,n);if(d!==null){if(d)parts.push(FXN[k]+(d>0?' +':' ')+d);continue}}
   if(k in s.st)s.st[k]=clamp(s.st[k]+n,0,100);
-  else if(k==='money'){if(n<0)n=-Math.min(s.money,-n);if(!n)continue;s.money+=n}
+  else if(k==='money'){if(n<0)n=-Math.min(Math.max(0,s.money),-n);if(!n)continue;s.money+=n}
   else if(k==='pol')s.pol=clamp(s.pol+n,-100,100);
   else s[k]=clamp(s[k]+n,0,100);
   if(k==='money')parts.push(`재산 ${n>0?'+':''}${fmt(n)}`);
@@ -1286,6 +1286,7 @@ async function advanceSeason(){
   let nx=prev+k;if(prev<REV_START&&nx>REV_START)nx=REV_START;
   const oldYear=s.year;s.year=Math.floor(nx/12);s.month=nx%12;s.season=seasonOf(s.month);s.tick=(nx-prev);
   if(s.year!==oldYear)newYear();
+  if(tPrev<1789.5&&T()>=1789.5)updateCourt90(s);
   const na=ageNow();if(na!==s.age){s.age=na;birthday()}
   if(s.dead)return;
   const f=s.tick/12; // 이번 진행 길이(년)
@@ -1428,7 +1429,36 @@ async function family(){
   for(const k of s.kids){if(!k.alive)continue;const a=s.year-k.y;if(a<20&&R()<childP(a)*(price(s.year)>=1.5&&!rich()?1.3:1)*(urban()&&a<2?1.15:1)){k.alive=false;k.dy=s.year;say(`${a<1?'갓난':a+'살 난'} ${k.sex==='M'?'아들':'딸'} ${jo(k.n,'이','가')} ${jo(a<5?pick(['열병','천연두','이질','경련']):pick(['열병','천연두','디프테리아']),'으로')} 죽었다.`+fx({hp:-3}))}}
 }
 // 혼인·사별·이혼을 구별한다. 구판의 y86은 임의로 만든 연도라 사용하지 않는다.
+function otherLovers90(nm){
+  return relsAlive().filter(r=>!r.cut&&r.role==='연인'&&r.n!==nm)
+}
+function part90(r){
+  if(r.core&&s.aff78?.k===r.core&&!s.aff78.end)r78End('part');
+  r.role='친구';r.secret=0;r.affair=0;r.rom=0;delete r.letter90;delete r.vow22;
+  relFx(r,{close:-12,trust:-4})
+}
+async function answerMatch90(nm){
+  const old=otherLovers90(nm);if(!old.length)return true;
+  const names=old.map(r=>r.n).join(', ');
+  const i=await Q('혼담에 답하기 전에','avant les noces',`${nm} 쪽에 답을 보낼 참이다. 그때 ${names} 생각이 난다. 이대로라면 혼인 소식을 남의 입으로 듣게 될 것이다.`,[
+    {l:'혼담을 거두고 지금의 인연을 지킨다',a:'family'},
+    {l:'혼인하기 전에 작별을 고한다',a:'safe'},
+    {l:'혼인 얘기를 털어놓고 몰래 만남을 이어 간다',a:'bold',s:'비밀 연애'}]);
+  if(i===0){say(`${names}에게 가는 길에 중매쟁이를 만났다. 이번 혼담은 없던 일로 해 달라고 했다.`);return false}
+  for(const r of old){
+    if(i===1)part90(r);else{r.affair=1;r.secret=1;r.letter90='yes'}
+    const t=i===1?`혼례 날짜를 잡기 전에 ${jo(r.n,'과','와')} 마지막으로 걸었다. 헤어질 때 하마터면 평소처럼 내일 보자고 할 뻔했다.`:`${r.n}에게 혼담을 털어놓았다. 한참 뒤 낮은 대답이 돌아왔다. “앞으로는 내가 먼저 아는 체하지 않을게.”`;
+    if(r.kind==='fic'&&!r.core)npFate(r,i===1?'혼례를 앞둔 당신과 헤어졌다.':'당신의 혼인 뒤에도 남몰래 만남을 이어 갔다.');
+    if(r.core)bfMem('match90_'+r.core+'_'+MI(),r.core,t,{tone:i===1?'이별':'비밀'});
+    say(t,'big')
+  }
+  return true
+}
 function beginMarriage(p){
+  for(const r of otherLovers90(p.n))if(!r.affair&&!r.secret){
+    part90(r);
+    L(`혼례를 앞두고 ${jo(r.n,'과','와')} 단둘이 만났다. 그동안 주고받은 편지를 서로 돌려주고 여기서 헤어지기로 했다.`,'story')
+  }
   s.married=true;s.divorced=false;delete s.divYear;
   delete s.flags.sep78;delete s.flags.unhappy;
   if(s.flags.paperDiv){s.flags.husEmi=false;s.flags.paperDiv=false}
@@ -1453,7 +1483,7 @@ async function marriageCheck(){if(s.married&&s.spouse&&s.spouse.alive)return;if(
   sheetOpen('혼담','mariage');
   shText(`${ESTATES[sameEst].n} 집안의 ${nm}(${age}세)와의 혼담이 들어왔다.${dowry?` 지참금은 ${fmt(dowry)} ${money()}이라 한다.`:''}`,'q');
   const i=await shButtons([{l:'혼인한다',s:isM()?`지참금 +${fmt(dowry)}`:`남편의 벌이가 살림에 더해진다`,a:'family'},{l:'혼담을 물린다',s:'',a:''},{l:'마음에 둔 사람이 있다고 털어놓는다',s:'',a:'safe'}]);
-  if(i===0){beginMarriage({n:nm,age,alive:true,pay,estate:sameEst});if(dowry)s.money+=dowry;
+  if(i===0){if(!await answerMatch90(nm)){await done();return}beginMarriage({n:nm,age,alive:true,pay,estate:sameEst});if(dowry)s.money+=dowry;
     if(s.faithKind==='protestant'&&s.year<1788)say(`${jo(nm,'과','와')} 사막(숲속 비밀 예배)에서 혼인하였다. 국법은 이 혼인을 인정하지 않는다.`,'big');
     else say(wedPlace(nm)+fx({soc:2}),'big')}
   else if(i===1)say('혼담을 물렸다.');else say('마음에 둔 사람이 있다고 털어놓았다. 중매쟁이는 혀를 차며 돌아갔다.'+fx({hap:1,rfam:-1}));
@@ -1972,7 +2002,8 @@ H(1797,9,'9월 4일(프뤽티도르 18일), 총재정부가 군대를 동원해 
   if(deputy()&&s.pol<-5){loseJob('프뤽티도르 정변으로 의원직을 박탈당했다.');if(await chance(.3,'기아나 유형','축출된 의원 가운데 유형당한 비율')){say('철창 수레에 실려 로슈포르 항으로 끌려갔다. ‘마른 단두대’ 기아나로 간다.','big');if(await chance(.5,'유형지 열병','기아나 유형수의 사망률')){die('deported');return}say('기아나를 탈출해 미국으로 건너갔다.'+fx({hp:-15}))}}
   else await purge('clichy');if(s.dead)return;
   if(adult()&&s.money>=8000&&!s.land){const l=Math.round(s.money*.15);s.money-=l;say(`국채의 3분의 2가 파기되어 이자 수입을 잃었다. (재산 -${fmt(l)})`)}});
-H(1798,4,'4월 선거에서 신자코뱅이 크게 이겼다. 5월 11일(플로레알 22일), 총재정부가 그 당선을 무효로 만들었다.',async()=>{if(adult()&&isM()&&s.age>=30&&!deputy()&&lit()&&s.fame>=40&&s.pol>=20)await election('오백인회 선거',.12)});
+H(1798,4,'4월 선거에서 신자코뱅이 크게 이겼다.',async()=>{if(adult()&&isM()&&s.age>=30&&!deputy()&&lit()&&s.fame>=40&&s.pol>=20)await election('오백인회 선거',.12)});
+H(1798,5,'5월 11일(플로레알 22일), 총재정부가 지난달 당선된 신자코뱅 의원들의 당선을 무효로 돌렸다.');
 H(1798,5,'5월 19일, 보나파르트가 학자 167명과 함께 이집트 원정을 떠났다.');
 H(1798,9,'9월 5일, 주르당 법으로 20~25세 남자에 대한 정기 징병이 시작되었다.');
 H(1799,4,'징병 대상 전 연령에 소집령이 내려졌다. 서부에서 슈앙들이 다시 일어났다.',async()=>{if(maleAdult(20,25))await conscript(.5,'주르당 징병',{why:'20~25세 해당 연령 남성 중 소집된 비율',text:'주르당 법에 따른 징병. 해당 연령의 청년들이 모두 소집된다.'})});
@@ -2004,8 +2035,10 @@ H(1801,7,'7월, 교황과 콩코르다트를 맺었다. 가톨릭은 “프랑�
   else if(priest()&&s.flags.juror)say('헌법파 사제는 새 주교 앞에서 교황에게 순명하겠다는 서약을 다시 해야 했다.'+fx({vhon:-2,inf:-2,brl:-3}));
   if(adult()&&s.faith>=60)say('부활절에 십 년 만에 교회 종소리가 울렸다.'+fx({faith:3,rloc:1,brl:-3}));
   else if(adult()&&s.bel.brl>=45&&politic())say('카페의 옛 공화파들은 ‘수도사의 미사가 돌아왔다’며 비웃었다.'+fx({brl:2}))});
-H(1802,4,'아미앵 조약으로 잠시 평화가 찾아왔다. 5월, 레지옹 도뇌르가 제정되었다. 8월, 보나파르트가 종신 통령이 되었다.',async()=>{
+H(1802,4,'아미앵 조약으로 잠시 평화가 찾아왔다.');
+H(1802,5,'5월, 레지옹 도뇌르가 제정되었다.',async()=>{
   if(adult()&&s.fame>=55&&!s.flags.legion&&(soldier()||onTrack('law')||onTrack('letters')||deputy())&&R()<(influence().v>=40?.5:.35)){s.flags.legion=true;say('레지옹 도뇌르 훈장을 받았다.'+fx({fame:6,inf:3,relite:3,vhon:3}),'big');facRel('bonapartist',6)}});
+H(1802,8,'8월, 보나파르트가 종신 통령이 되었다.');
 H(1804,3,'3월, 민법전(나폴레옹 법전)이 공포되었다. 3월 21일 앙기앵 공작이 처형되었다.',async()=>{if(adult()&&!isM()&&s.married)say('민법전은 아내가 남편에게 복종해야 한다고 정했다.')});
 H(1804,12,'12월 2일, 노트르담에서 나폴레옹이 스스로 황제의 관을 썼다.',async()=>{if(adult()&&soldier()&&job().t>=7)say('대관식 행렬에서 원수의 지휘봉을 들고 걸었다.'+fx({fame:5}))});
 H(1805,10,'10월 21일 트라팔가르 해전에서 함대를 잃었다. 12월 2일 아우스터리츠에서 러시아·오스트리아 연합군을 격파하였다.');
@@ -2121,7 +2154,9 @@ function parNeed(src){src=String(src);const n={};if(PAR_RE.fa.test(src))n.fa=1;i
 function parOk(n){return !n||((!n.fa||s.fa.alive)&&(!n.mo||s.mo.alive)&&(!n.par||s.fa.alive||s.mo.alive))}
 const S=(id,c,w,cd,lines,k)=>({id,c,w,cd,run:async()=>{let ls=lines.filter(l=>canNarrate(l[0])&&(!l[2]||l[2]())&&parOk(l.pn||(l.pn=parNeed(l[0])))&&!(l[3]&&s.done['L:'+l[0]]));if(ls.length>1)ls=ls.filter(l=>l[0]!==s.lastLine);if(!ls.length)return;const x=pick(ls);s.lastLine=x[0];rememberLine(x[0]);if(x[3])s.done['L:'+x[0]]=1;say(x[0]+fx(typeof x[1]==='function'?x[1]():x[1]||{}),k)}});
 const C=(id,c,w,cd,title,fr,text,opts)=>{const pn=parNeed(title+String(text)+(Array.isArray(opts)?opts.map(o=>(o.l||'')+(o.s||'')+String(o.f||'')).join(' '):String(opts)));const c0=c;if(pn.fa||pn.mo||pn.par)c=()=>parOk(pn)&&c0();return {id,c,w,cd,run:async()=>{const T0=typeof text==='function'?text():text,os=typeof opts==='function'?opts():opts;
-  const i=await Q(title,fr,T0,os.map(o=>({l:o.l,s:o.s,a:o.a,dis:o.dis})));await os[i].f();await done()}}};
+  const i=await Q(typeof title==='function'?title():title,typeof fr==='function'?fr():fr,T0,os.map(o=>({l:o.l,s:o.s,a:o.a,dis:o.dis})));await os[i].f();await done()}}};
+function imperialCourt(){return T()>=tm(1804,5)&&T()<1814}
+function bonaparteTitle(){return imperialCourt()?'황제':'제1통령'}
 const pre89=()=>T()<1789.25, rev=()=>T()>=1789.25&&T()<1799.75, terror=()=>inTerror(), imp=()=>T()>=1799.75&&T()<1814;
 const peas=()=>free()&&(s.estate==='peasant'||onTrack('farm'))&&!urban();
 const town=()=>free()&&urban();
@@ -2193,7 +2228,7 @@ const EV=[
    ['파로 도박판에서 하룻밤에 큰돈을 잃었다.',{money:()=>-Math.round(s.money*.05)},()=>noble()],['오페라 극장에서 글루크의 오페라를 보았다.',{soc:1}],['영지 관리인이 올해 지대 장부를 올렸다.',{}],
    ['살롱에서 볼테르의 새 편지가 낭독되었다.',{edu:1,pol:2},()=>pre89()&&s.year<1779],['초상화가에게 초상화를 맡겼다.',{money:-200,relite:1}],['사냥에서 사슴을 쫓다 낙마하였다.',{hp:-4},()=>s.sk.ride<40],['사슴 사냥에서 몰이꾼보다 먼저 사슴을 따라잡았다. 손님들이 당신의 말솜씨를 칭찬했다.',{ride:1,relite:2},()=>s.sk.ride>=40],
    ['국유재산 경매장에서 수도원 건물이 헐값에 팔리는 것을 보았다.',{},()=>T()>=1790&&T()<1800],['총재정부 시절의 무도회에 ‘희생자 무도회’가 유행하였다.',{soc:1},()=>T()>=1795&&T()<1799],
-   ['황후의 말메종 정원을 거닐었다.',{soc:1},()=>imp()&&s.fame>=50],['돌아온 망명 귀족들이 거들먹거렸다.',{},()=>T()>=1814&&T()<1830]]),
+   ['황후의 말메종 정원을 거닐었다.',{soc:1},()=>imperialCourt()&&s.fame>=50],['돌아온 망명 귀족들이 거들먹거렸다.',{},()=>T()>=1814&&T()<1830]]),
  C('duel',()=>gentry()&&isM()&&noble()&&s.age>=18&&s.age<=45,.5,6,'결투 신청','duel','무도회에서 한 기사가 당신의 가문을 모욕하였다. 장갑이 던져졌다.',[
    {l:'결투를 받아들인다',s:'의지·무예 판정',a:'bold',f:async()=>{const {m,why}=md([[s.st.cour>=55,1,'의지'],[s.st.cour<35,-1,'겁'],[s.sk.arms>=40,1,'검술'],[s.sk.arms<15,-1,'칼이 서툶'],[s.st.str>=60,1,'완력'],[s.st.hp<35,-1,'병약']]);const r=await roll(m,{label:'결투',why});if(r.v>=4)say('상대의 팔을 베어 명예를 지켰다.'+fx({fame:4,cour:3,arms:2,relite:3,vhon:2}));else if(r.v===1){if(await chance(.3,'결투의 상처','결투 부상의 치사율')){die('duel');return}say('옆구리를 찔려 몇 달을 앓았다.'+fx({hp:-15}))}else say('첫 피를 보고 결투가 끝났다.'+fx({fame:1}))}},
    {l:'사과를 받아 내고 물러선다',s:'',a:'safe',f:()=>say('비겁하다는 뒷말이 돌았다. 결투를 금한 왕의 칙령을 들어 변명했다.'+fx({fame:-3,relite:-4,vhon:-2,vord:1}))},{l:'입회인을 보내 화해를 주선한다',s:'',a:'social',f:()=>say('입회인 둘이 밤새 오간 끝에, 서로 오해였다는 편지를 주고받았다.'+fx({soc:1,relite:1,fame:-1}))}]),
@@ -2352,11 +2387,11 @@ const EV=[
    {l:'이웃에게 평년 값에 판다',s:`재산 +${Math.round(g/3)}`,a:'family pious',f:()=>say('이웃들에게 됫박으로 나누어 팔았다.'+fx({money:Math.round(g/3),rloc:4,rpeople:3,vjus:1}))},
    {l:'곳간 밀을 이듬해 봄까지 묵힌다',s:'',a:'greedy bold',f:async()=>{if(await chance(T()>=1793.6&&T()<1795?.4:.15,'매점 고발',T()>=1793.6&&T()<1795?'매점 금지법(1793년 7월) 시기의 고발 비율':'곡물 매점꾼이 고발당한 비율')){say('매점꾼으로 고발당했다. 곳간이 열려 밀이 공정가에 팔렸다.'+fx({sus:12,rloc:-6,rpeople:-4}))}else say('이듬해 봄에 더 비싸게 팔았다.'+fx({money:Math.round(g*1.3),rloc:-4,rpeople:-2}))}}]})
 ];
-async function randomEvent(p=.72){if(s.dead||s.cond==='prison'||s.cond==='emigre')return;if(R()>p)return;
+async function randomEvent(p=.72){if(s.dead||s.cond!=='normal')return;if(R()>p)return;
   s.cd=s.cd||{};
   // 생활사 데이터(학술 자료 근거)를 60% 확률로 먼저 고른다
   if(R()<.6){const dp=dataPool();if(dp.length){const tot=dp.reduce((a,e)=>a+e.w,0);let r=R()*tot;for(const e of dp){r-=e.w;if(r<=0){await runData(e);return}}await runData(dp[dp.length-1]);return}}
-  const pool=EV.filter(e=>{try{return e.c()&&!(s.cd[e.id]>s.year)}catch(x){return false}});if(!pool.length)return;
+  const pool=EV.filter(e=>{try{return e.id!=='lavoisier'&&e.c()&&!(s.cd[e.id]>s.year)}catch(x){return false}});if(!pool.length)return;
   const tot=pool.reduce((a,e)=>a+e.w,0);let r=R()*tot,e=pool[0];for(const x of pool){r-=x.w;if(r<=0){e=x;break}}
   if(e.cd)s.cd[e.id]=s.year+e.cd;await e.run()}
 
@@ -2397,7 +2432,7 @@ async function forceMarriage(){const a=s.age;
   const pay=isM()?{peasant:60,artisan:150}[sameEst]||0:Math.round(POST[pick(['f2','c2','c3','l2','c4'])].pay*({peasant:.5,artisan:.9,bourgeois:1.4,hobereau:2,robe:3,epee:5}[sameEst]));
   const i=await Q('혼담','mariage',`중매쟁이가 ${ESTATES[sameEst].n} 집안의 ${nm}(${age}세)${bat(nm)?'을':'를'} 소개하였다.${dowry?` 지참금은 ${fmt(dowry)} ${money()}.`:''}`,[{l:'중매로 혼례를 올린다',s:'',a:'family social'},{l:'다음 기회를 본다',s:'',a:'safe'},{l:'장날 몰래 상대를 보러 간다',s:'마음이 기울지는 모른다',a:'bold'}]);
   const go=i===0||(i===2&&R()<.5);if(i===2)say(go?'장날 몰래 상대를 보고 와서 마음이 기울었다.':'장날 몰래 상대를 보고 와서 마음을 접었다.');
-  if(go){beginMarriage({n:nm,age,alive:true,pay,estate:sameEst});s.money+=dowry;say(`${jo(nm,'과','와')} 혼인하였다.`+fx({soc:2}),'big')}else if(i===1)say('혼담을 미뤘다.');await done()}
+  if(go&&await answerMatch90(nm)){beginMarriage({n:nm,age,alive:true,pay,estate:sameEst});s.money+=dowry;say(`${jo(nm,'과','와')} 혼인하였다.`+fx({soc:2}),'big')}else if(i===1)say('혼담을 미뤘다.');await done()}
 
 /* ---------- 행동 등록부 ----------
    새 행동은 어느 파일에서든 defineAct({k,n,s,g,cost,c,f|inter})로 더한다. g는 아래 묶음 가운데 하나.
@@ -2418,7 +2453,7 @@ const note=(id,c,w,lines,k)=>S(id,c,w,99,lines.map(l=>[l[0],l[1],l[2],1]),k);
 
 EV.push(
  /* ---------- 루이 15세 시대 ---------- */
- once('mozart',()=>par()&&yr(1763,1764)&&(noble()||s.estate==='bourgeois'),3,'신동','l’enfant prodige','잘츠부르크에서 온 일곱 살 아이가 살롱에서 건반을 친다고 한다. 손등을 천으로 덮고도 친다는 소문이다.',[
+ once('mozart',()=>s.age>=7&&par()&&yr(1763,1764)&&(noble()||s.estate==='bourgeois'),3,'신동','l’enfant prodige','잘츠부르크에서 온 어린 음악가가 살롱에서 건반을 친다고 한다. 손등을 천으로 덮고도 친다는 소문이다.',[
    {l:'신동의 연주를 들으러 간다',s:'',a:'social study',f:()=>{meet('모차르트');say('볼프강이라는 아이가 눈을 가린 채 즉석에서 변주곡을 쳤다. 누이 난네를도 함께 쳤다.'+fx({edu:1,soc:1,relite:1,music:s.sk.music>=10?1:0}))}},
    {l:'아이 광대 놀음이라 여긴다',s:'',a:'safe',f:()=>say('아이 광대 놀음이라고 여겼다.')},{l:'신동의 소나타 악보를 사 온다',s:'재산 -6',a:'study',f:()=>say('신동이 썼다는 소나타 악보를 사 왔다. 집에서 쳐 보니 손가락이 꼬였다.'+fx({money:-6,edu:1,music:s.sk.music>=10?1:0}))}]),
  note('halley',()=>yr(1759,1759)&&!child(),3,[['클레로가 예언한 대로 핼리 혜성이 돌아왔다. 사람들은 뉴턴의 학문이 맞았다고 떠들었다.',{edu:1}]]),
@@ -2498,7 +2533,7 @@ EV.push(
  note('marieAntoinette',()=>par()&&s.year===1793&&s.season===2&&!child(),2,[['10월 16일, 혁명 광장으로 가는 수레 위의 ‘과부 카페’는 머리가 하얗게 세어 있었다. 단두대 계단에서 사형집행인 상송의 발을 밟자 “실례했어요, 무슈” 하고 말했다고 한다.',{}]]),
  note('roland',()=>par()&&s.year===1793&&s.season===2&&!child()&&lit(),1.5,[['11월 8일, 지롱드파의 롤랑 부인이 처형되었다. 광장의 자유의 여신상을 보며 그녀가 말했다. “오 자유여, 너의 이름으로 얼마나 많은 죄가 저질러지는가!”',{pol:-2}]]),
  note('danton',()=>par()&&s.year===1794&&s.season===0&&!child(),2,[['4월 5일, 당통이 단두대에 올랐다. 그는 집행인에게 말했다. “내 머리를 인민에게 보여 주게. 그럴 만한 가치가 있으니.”',{}]]),
- once('lavoisier',()=>par()&&s.year===1794&&s.season===0&&lit()&&!child(),1.5,'징세청부인들의 재판','les fermiers généraux','5월 8일, 화학자 라부아지에가 다른 징세청부인 스물일곱 명과 함께 처형된다. 그의 감형을 청하는 이들도 있었다.',[
+ once('lavoisier',()=>par()&&s.year===1794&&s.month===4&&s.day===8&&lit()&&free(),1.5,'징세청부인들의 재판','les fermiers généraux','5월 8일 아침, 화학자 라부아지에와 징세청부인들이 재판을 받는다. 누군가 감형을 청하는 종이를 내민다.',[
    {l:'감형 청원서에 서명한다',s:'혐의가 오를 수 있다',a:'study bold',f:()=>say('청원은 받아들여지지 않았다. “그 머리를 베는 데는 한순간이면 되지만, 그런 머리가 다시 나오려면 백 년도 모자랄 것”이라고 라그랑주가 말했다.'+fx({sus:8,edu:1,vjus:3,relite:1}))},
    {l:'청원 소식을 못 들은 척한다',s:'',a:'safe',f:()=>say('침묵하였다.')},
     {l:'라부아지에의 책을 몰래 간직한다',s:'',a:'study',f:()=>say('『화학 원론』을 궤짝 깊숙이 넣어 두었다.'+fx({edu:1,vjus:1}))}]),
@@ -2520,10 +2555,10 @@ EV.push(
    {l:'눈 덮인 거리에서 행렬을 본다',s:'',a:'social',f:()=>{meet('나폴레옹');say('황금빛 마차가 지나갔다. 군중 속에서 “황제 만세!”와 침묵이 섞였다.'+fx({soc:1}))}},
    {l:'공화국의 장례라며 외면한다',s:'',a:'radical',f:()=>say('“우리는 왕을 죽이고 황제를 얻었다.”'+fx({pol:3}))},
     {l:'동네 성당에서 대관 미사를 드린다',s:'',a:'pious',f:()=>say('노트르담의 종이 울리는 동안 동네 성당에서 기도했다. 교황이 파리에 왔다는 것만으로 마음이 놓였다.'+fx({faith:2}))}]),
- once('grognard',()=>soldier()&&imp()&&job().t<=3,2,'황제의 사열','l’Empereur','황제가 사열 중에 당신 앞에서 멈춰 선다. 회색 프록코트, 작은 모자. 그가 당신의 귀를 꼬집는다.',[
-   {l:'“황제 만세!”',s:'',a:'bold',f:()=>{meet('나폴레옹');say('“어느 전투에 있었나?” 대답을 듣고 그가 고개를 끄덕였다. 이날부터 동료들이 ‘투덜이(그로냐르)’ 고참으로 대했다.'+fx({fame:3,cour:2,rguild:3}))}},
-   {l:'굳은 채 서 있는다',s:'',a:'safe',f:()=>{meet('나폴레옹');say('황제는 다음 병사에게로 갔다.')}},
-    {l:'경례하며 빈 군량 자루를 내보인다',s:'',a:'bold',f:()=>{meet('나폴레옹');say('황제가 웃으며 군수관을 불렀다. 그 주에는 빵이 제때 나왔다.'+fx({fame:1,rguild:1,hp:1}))}}]),
+ once('grognard',()=>soldier()&&imp()&&T()>=tm(1799,12)&&job().t<=3,2,()=>bonaparteTitle()+'의 사열',()=>imperialCourt()?'l’Empereur':'le Premier Consul',()=>`사열하던 ${bonaparteTitle()} 보나파르트가 당신 앞에 멈춰 선다. 회색 프록코트, 작은 모자. 그가 당신의 귀를 꼬집는다.`,()=>[
+   {l:imperialCourt()?'“황제 만세!”':'“제1통령 만세!”',s:'',a:'bold',f:()=>{meet('나폴레옹');say('“어느 전투에 있었나?” 대답을 듣고 그가 고개를 끄덕였다. 이날부터 동료들이 ‘투덜이(그로냐르)’ 고참으로 대했다.'+fx({fame:3,cour:2,rguild:3}))}},
+   {l:'굳은 채 서 있는다',s:'',a:'safe',f:()=>{meet('나폴레옹');say(jo(bonaparteTitle(),'은','는')+' 다음 병사에게로 갔다.')}},
+    {l:'경례하며 빈 군량 자루를 내보인다',s:'',a:'bold',f:()=>{meet('나폴레옹');say(jo(bonaparteTitle(),'이','가')+' 웃으며 군수관을 불렀다. 그 주에는 빵이 제때 나왔다.'+fx({fame:1,rguild:1,hp:1}))}}]),
  once('austerlitz',()=>soldier()&&s.year===1805&&s.season===3,3,'아우스터리츠의 해','le soleil d’Austerlitz','12월 2일 새벽, 프라첸 고지 위로 안개가 걷히고 해가 떠오른다. 대관식 한 돌이다.',[
    {l:'고지로 돌격한다',s:'의지·무예 판정',a:'bold',f:async()=>{const {m,why}=md([[s.st.cour>=50,1,'의지'],[s.sk.arms>=45,1,'총검술'],[s.st.str>=55,1,'비탈을 오를 힘'],[s.st.str<30,-1,'지친 몸']]);const r=await roll(m,{label:'프라첸 고지',why});if(r.v<=1&&await chance(.12,'프라첸 돌격','선두 대열의 사망률')){die('battle','아우스터리츠');return}say('러시아 근위대가 무너졌다. 황제는 “아우스터리츠에 있었다고 말하기만 하면, 사람들이 ‘용사로다!’ 하고 답할 것”이라고 포고했다.'+fx({fame:5,cour:3,arms:2,rguild:3}))}},
    {l:'예비대에 남는다',s:'',a:'safe',f:()=>say('얼어붙은 연못 위로 퇴각하던 적군이 포탄에 깨진 얼음 아래로 빠졌다.'+fx({fame:1}))},
@@ -3644,7 +3679,7 @@ const patron=()=>relsAlive().find(r=>r.role==='후원자'&&r.close>=55&&r.trust>
 const rival=()=>relsAlive().find(r=>r.role==='경쟁자'&&r.riv>=60&&(!r.tr||!job()||r.tr===job().tr));
 // 그의 가치관에 내 처신이 맞는가: -1 · 0 · +1
 function relJudge(r){const b=s.bel;return r.v==='vord'?(b.bch>=40||s.sus>=40?-1:b.bch<=-10?1:0):r.v==='veq'?(b.bor>=30?1:b.bor<=-30?-1:0):r.v==='vlib'?(b.brl>=20||b.brg>=20?1:0):r.v==='vhon'?(s.rep.relite>=60?1:s.rep.relite<=30?-1:0):r.v==='vfam'?(s.married?1:0):r.v==='vjus'?(s.rep.rloc>=60?1:0):0}
-async function relTick(){if((child()&&!(s.age>=9&&inSchool()))||s.cond==='prison')return;const rl=relsAlive();
+async function relTick(){if((child()&&!(s.age>=9&&inSchool()))||s.cond!=='normal')return;const rl=relsAlive();
   // 새로 만나는 사람
   const ctx=[];
   if(inSchool(['college','univ','seminary','convent']))ctx.push(['친구',.35,'동창'],['스승',.15,'선생']);
@@ -3656,18 +3691,39 @@ async function relTick(){if((child()&&!(s.age>=9&&inSchool()))||s.cond==='prison
   relSync();
   for(const r of relsAlive())if(r.close<15&&r.role!=='경쟁자'&&!r.core&&R()<.5){r.alive=false;r.lost=1;L(`${r.n}${bat(r.n)?'과':'와'}는 연락이 끊겼다.`,'sys')}
   // 한 해의 사귐
-  const live=relsAlive().filter(r=>!r.core);if(!child()&&live.length&&R()<.7)await relEvent(pick(live))}
-async function relEvent(r){const j=relJudge(r);const roleS=`${r.role} ${r.n}`;
+  const live=relsAlive().filter(r=>!r.core&&!r.cut&&(!r.cond||r.cond==='normal'));if(!child()&&live.length&&R()<.7)await relEvent(pick(live))}
+async function relEvent(r){if(s.cond!=='normal'||r.cut||!r.alive||(r.cond&&r.cond!=='normal'))return;const j=relJudge(r);const roleS=`${r.role} ${r.n}`;
   if(r.role==='경쟁자'){if(s.rivalMI===MI())return;s.rivalMI=MI();if(R()<.5){say(`맞수 ${r.n}${bat(r.n)?'이':'가'} 뒤에서 험담을 퍼뜨렸다.`+fx({rguild:-3})+relFx(r,{riv:4}))}
     else{const i=await Q('맞수',`rivalité`,`${r.n}${bat(r.n)?'과':'와'} 같은 자리를 두고 겨루게 되었다.`,[{l:'정면으로 겨룬다',s:'기술·사교 판정',a:'bold work'},{l:'손을 내밀어 화해한다',s:'',a:'social safe'},{l:'일을 반씩 나누자고 제안한다',s:'',a:'social work'}]);
       if(i===0){const r2=await roll(md([[s.st.dex>=50||s.st.edu>=55,1,'실력'],[s.st.soc>=50,1,'사교'],[!!patron(),1,'후원자']]).m,{label:'경쟁'});say(r2.v>=4?`${r.n}${bat(r.n)?'을':'를'} 눌렀다.`+fx({rguild:4,fame:1})+relFx(r,{riv:6,resp:5}):`${r.n}에게 밀렸다.`+fx({rguild:-2})+relFx(r,{riv:3}))}
       else if(i===1)say(`${r.n}${bat(r.n)?'과':'와'} 술잔을 나누었다. 앙금이 조금 풀렸다.`+relFx(r,{riv:-20,close:12,trust:5}));else say(`${r.n}${bat(r.n)?'과':'와'} 일을 반씩 나누어 맡기로 했다. 이름은 덜 났지만 다툼도 없었다.`+fx({rguild:1})+relFx(r,{riv:-8,resp:4}));await done()}return}
-  if(r.role==='연인'){if(s.married){r.role='친구';return}
-    const i=await Q('연정',`amour`,`${r.n}${bat(r.n)?'이':'가'} 몰래 편지를 보냈다. 집안끼리는 아직 아무 말이 없다.`,[{l:'마음을 받아들인다',s:'친밀 +',a:'family'},{l:'거리를 둔다',s:'',a:'safe'},{l:'부모님께 편지를 보여 드린다',s:'',a:'family'}]);
-    if(i===0)say(`${r.n}${bat(r.n)?'과':'와'} 성당 뒤 산책길에서 만나기 시작했다.`+fx({rfam:noble()?-2:0})+relFx(r,{close:15,trust:8}));else if(i===1)say('답장을 쓰지 않았다.'+relFx(r,{close:-15}));else say('편지를 부모님께 보여 드렸다. 어머니는 그 집안 내력을 알아보겠다고 했다.'+fx({rfam:1,vfam:1})+relFx(r,{close:5}));await done();return}
+  if(r.role==='연인'){
+    const parent=s.fa?.alive?(s.mo?.alive?'부모님':'아버지'):s.mo?.alive?'어머니':'';
+    const joined=wedNow()||r.letter90==='yes'||r.secret;
+    const t=joined&&wedNow()?`${r.n}에게서 서명 없는 쪽지가 왔다. “오늘은 인사도 못 하고 지나쳤네. 내일 해 질 녘, 그 길에서 기다릴게.”`
+      :joined?`${r.n}에게서 짤막한 쪽지가 왔다. “내일 해 질 녘에 그 길을 걸을까?”`
+      :r.letter90==='wait'?`${jo(r.n,'이','가')} 편지 끝에 덧붙였다. “이번에는 네 생각을 듣고 싶어.”`:`${jo(r.n,'이','가')} 몰래 편지를 보냈다. 마지막 줄에 마음을 고백하는 말이 적혀 있다.`;
+    const i=await Q(joined?'해 질 녘의 약속':'연정','amour',t,[
+      {l:joined?'약속한 길에서 만난다':'마음을 받아들인다',s:'친밀 +',a:'family'},
+      {l:joined?'만나서 작별을 고한다':'벗으로 남자고 답한다',a:'safe'},
+      {l:joined?'이번에는 답장만 보낸다':parent?parent+'께 편지를 보여 드린다':'답을 서두르지 않고 편지를 간직한다',a:'family'}]);
+    if(i===0){
+      r.letter90='yes';if(wedNow()){r.affair=1;r.secret=1}
+      say((joined?`${jo(r.n,'과','와')} 나란히 걸었다. 골목이 끝나자 둘 다 말없이 한 바퀴 더 돌았다.`:`${jo(r.n,'과','와')} 성당 뒤 산책길에서 만나기 시작했다.`)+fx({rfam:!joined&&noble()?-2:0})+relFx(r,{close:joined?5:15,trust:joined?3:8}))
+    }else if(i===1){part90(r);say(joined?`${jo(r.n,'과','와')} 마지막으로 걸었다. 갈림길에서 각자 다른 길로 접어들었다.`:`${r.n}에게 오랜 벗으로 남고 싶다고 답했다.`)}
+    else if(joined)say((wedNow()?'봉투에 이름은 쓰지 않았다. 둘만 알아볼 수 있게 종이 끝을 두 번 접었다.':'짧은 답장을 보냈다. 이튿날 편지 한 귀퉁이에 그려 보낸 꽃과 꼭 같은 꽃이 문 앞에 놓여 있었다.')+relFx(r,{close:2}));
+    else{r.letter90='wait';
+      say(parent?parent+'께 편지를 보여 드렸다. “집안 내력은 알아보마. 그런데 네 마음은 어떠냐?”'+fx({rfam:1,vfam:1})+relFx(r,{close:5}):'등불을 끄기 전에 한 번 더 읽었다. 답장은 마음이 정해지면 쓰기로 했다.')}
+    await done();return}
+
+
   if(r.role==='후원자'){if(j<0){say(`후원자 ${r.n}${bat(r.n)?'은':'는'} 당신의 처신이 못마땅하다는 말을 흘렸다.`+relFx(r,{trust:-8,close:-5}));return}
-    const i=await Q('후원자의 부탁',`protection`,`${r.n}${bat(r.n)?'이':'가'} 자기 일을 거들어 달라고 한다. 시간과 돈이 든다.`,[{l:'기꺼이 돕는다',s:'재산 -50, 신뢰 +',a:'social work'},{l:'핑계를 대고 빠진다',s:'',a:'safe'},{l:'돈 대신 일손으로 거든다',s:'',a:'work'}]);
-    if(i===0)say(`${r.n}의 일을 도왔다. ${ev2He(r)}는 당신을 잊지 않겠다고 했다.`+fx({money:-50,inf:2})+relFx(r,{trust:12,close:8}));else if(i===1)say(`핑계를 대자 ${r.n.split(' ')[0]}의 얼굴에서 웃음이 사라졌다. ${ev2He(r)}는 아무 말도 하지 않았다. 그 침묵이 꾸지람보다 길게 남았다.`+relFx(r,{trust:-10}));else say(`돈은 못 냈지만 ${r.n}의 장부 정리와 심부름을 몇 주 맡았다.`+fx({hp:-1,inf:1})+relFx(r,{trust:6,close:4}));await done();return}
+    if((r.asks90||0)>=2||s.year-(r.askY90||0)<3||s.year-(s.patronY90||0)<2)return;
+    const again=!!r.asks90;
+    const t=again?`${jo(r.n,'이','가')} 사람을 보내왔다. ${r.lastAsk90===1?'“지난번엔 때가 안 좋았지요.”':'“그때 도와주신 일을 기억합니다.”'} 이번엔 견습공 하나가 자리를 얻도록 연장을 장만해 달란다.`:`${jo(r.n,'이','가')} 곡식 자루를 실어 보낼 마차를 구하고 있다. 품삯을 보태든 직접 나서든 한 손 거들어 달란다.`;
+    const i=await Q(again?'견습공의 연장':'후원자의 부탁','protection',t,[{l:again?'연장 값을 댄다':'품삯을 보탠다',dis:s.money<50,s:'재산 -50, 신뢰 +',a:'social work'},{l:'이번에는 어렵다고 한다',a:'safe'},{l:again?'헌 연장을 구해 손질한다':'돈 대신 일손으로 거든다',a:'work'}]);
+    r.asks90=(r.asks90||0)+1;r.lastAsk90=i;r.askY90=s.patronY90=s.year;
+    if(i===0)say((again?'견습공은 새 연장에 제 이름을 작게 새겨 넣었다.':'마차가 떠나자 '+r.n+' 쪽에서 따뜻한 포도주를 보내왔다.')+fx({money:-50,inf:2})+relFx(r,{trust:12,close:8}));else if(i===1)say(`사정을 말하자 ${r.n.split(' ')[0]}의 얼굴에서 웃음이 사라졌다. ${ev2He(r)}는 아무 말도 하지 않았다. 그 침묵이 꾸지람보다 길게 남았다.`+relFx(r,{trust:-10}));else say((again?'녹을 벗기고 나무 자루를 갈았다. 견습공은 날이 저물도록 손에서 연장을 놓지 않았다.':'마지막 자루까지 마차에 올리고 나니 어깨가 뻐근했다.')+fx({hp:-1,inf:1})+relFx(r,{trust:6,close:4}));await done();return}
   if(r.role==='스승'){say(`${roleS}에게서 ${pick(['책 몇 권을 빌렸다','편지로 조언을 받았다','손수 고친 원고를 돌려받았다'])}.`+fx({edu:1})+relFx(r,{resp:4,close:3}));return}
   // 친구 · 동료
   const pool=[
@@ -3856,7 +3912,7 @@ function npcMeet(ctx){const a=s.age,E0=noble()?s.estate:s.estate;let role='친�
     const k=R();role=k<.3&&o.age>a+10?'후원자':k<.45?'경쟁자':'친구';w=`${t<1789?pick(['조프랭 부인의','네케르 부인의','팔레루아얄의']):t<1793?pick(['롤랑 부인의','콩도르세 부인의','스탈 부인의']):t<1815?pick(['레카미에 부인의','탈리앵 부인의','스탈 부인의']):pick(['레카미에 부인의','뒤라스 공작 부인의','라파예트 저택의'])} 살롱에서 만난 사람`}
   else if(ctx==='army'){o.estate=wpick([['artisan',4],['peasant',4],['bourgeois',1]]);sx='M';o.age=a+ri(-3,5);role=R()<.2?'경쟁자':'친구';o.trust=ri(45,65);o.cond='army';w='같은 중대의 전우';o.job=pick(['척탄병','보병','기병','포병'])}
   else if(ctx==='prison'){const tr=inTerror()||T()<1794.7&&T()>=1792.6;o.estate=tr?wpick([['epee',3],['robe',2],['bourgeois',3],['artisan',2]]):wpick([['artisan',5],['bourgeois',2]]);o.age=clamp(a+ri(-15,20),16,75);role='친구';o.trust=ri(50,70);o.close=ri(45,60);o.cond='prison';
-    w=tr?`${pick(['뤽상부르','라포르스','생트펠라지','콩시에르주리','카름'])} 감옥의 같은 방 수감자`:`${pick(['비세트르','생트펠라지','라포르스'])} 감옥의 같은 방 수감자`;if(tr&&R()<.25){o.cler=true;o.refr=true;sx='M'}}
+    w='감방에서 자리를 나눠 쓴 사람';if(tr&&R()<.25){o.cler=true;o.refr=true;sx='M'}}
   else if(ctx==='love'){sx=isM()?'F':'M';o.estate=R()<.75?s.estate:(noble()?'bourgeois':pick(['artisan','bourgeois']));o.age=isM()?clamp(a-ri(0,6),16,40):clamp(a+ri(0,7),17,45);role='연인';o.close=ri(45,60);o.mar=null;
     w=s.r22w?`${s.r22w}에서 만난 가면의 주인`:pick(noble()?['오페라 무도회에서 만난 사람','튈르리 정원 산책길에서 만난 사람','사촌의 혼례식에서 만난 사람']:['성당 미사에서 눈이 마주친 사람','이웃 공방의 사람','성 요한 축일 밤 모닥불 곁에서 만난 사람','강변 선술집 무도회에서 만난 사람'])}
   else if(ctx==='exile'){o.estate=pick(['epee','robe']);o.age=a+ri(-10,15);o.cond='emigre';role=R()<.3?'후원자':'친구';w=`망명지 ${s.emiPlace||'코블렌츠'}에서 만난 프랑스 사람`}
@@ -3874,7 +3930,7 @@ function npMeetTry(){if(s.dead)return;const al=npLive().length;if(npAll().length
     if(soldier())c.push(['army',.35]);else if(job()&&a>=14)c.push(['work',.18]);
     if(s.party&&a>=16&&FAC[s.party])c.push(['club',.22]);
     if(a>=17&&(noble()||s.estate==='bourgeois'||s.st.soc>=55)&&(T()<1792.5||T()>=1795))c.push(['salon',.12]);
-    if(a>=16&&a<=30&&!s.married&&!priest()&&!nun()&&!npLive().some(r=>r.role==='연인'))c.push(['love',.13]);
+    if(a>=16&&a<=30&&!s.married&&!priest()&&!nun()&&!hasLover())c.push(['love',.13]);
     if(a>=16&&c.length<=1)c.push(['street',.1])}
   const damp=Math.max(.25,1-al*.14);let made=0;
   for(const [k,p] of c.sort(()=>R()-.5)){if(made>=2)break;if(R()<p*damp*(made?.35:1)&&npcMeet(k))made++}}
@@ -3938,7 +3994,7 @@ function npLife(r){const a=npAge(r),y=s.year,t=T();if(!r.alive)return;
   // 빚
   if(r.debt){if(R()<(r.tr==='냉소'?.1:r.tr==='다정'?.6:.35)){const d=r.debt;r.debt=0;if(!child())L(`${npSub(r)} 꾸어 간 돈을 갚았다.`+fx({money:d})+relFx(r,{trust:8}),'ev')}else if(y-r.debtY>=3){r.debt=0;if(!child())L(`${npTop(r)} 꾸어 간 돈을 끝내 갚지 않았다.`+relFx(r,{trust:-14,hate:6,close:-6}),'ev')}}}
 // 당신의 처신에 대한 그들의 반응
-function npReact(r){if(child()||!npIn(r))return;const g=npGap(r);
+function npReact(r){if(s.cond!=='normal'||child()||!npIn(r))return;const g=npGap(r);
   if(r.eng>=45&&g>=70&&R()<.6){const t=r.pol>s.pol?`${npTop(r)} 당신이 ‘${polLabel(pubPol())}’ 쪽에 섰다며 냉담해졌다.`:`${npTop(r)} 당신의 ‘과격한’ 생각을 두려워하게 되었다.`;L(t+relFx(r,{close:-5,resp:-4}),'sys')}
   else if(r.eng>=45&&g<=20&&R()<.4&&!(r.cv75&&s.year-r.cv75<4)){r.cv75=s.year;L(`${npWith(r)} 시국 이야기를 나누면 말이 잘 통했다.`+relFx(r,{close:3,resp:2}),'sys')}
   const j=relJudge(r);if(j&&R()<.3&&!(r.jg75&&s.year-r.jg75<3)&&(r.jg75=s.year))L(j>0?`${npTop(r)} 당신을 ${VALUES.find(x=>x[0]===r.v)[1]}${bat(VALUES.find(x=>x[0]===r.v)[1])?'을':'를'} 아는 사람이라 했다.`+relFx(r,{resp:4}):`${npTop(r)} 당신의 요즘 처신을 못마땅해한다.`+relFx(r,{resp:-4}),'sys');
@@ -3955,15 +4011,27 @@ const npDuelOk=r=>isM()&&npM(r)&&s.age>=16&&(noble()||soldier()||npNob(r)||r.con
 const NP_SC=[
  // ----- 어린 시절 -----
  {id:'c_seine',k:['child'],w:2,c:r=>npAge(r)<16,f:async r=>{say(noble()?`${npWith(r)} ${pick(['튈르리 정원에서 굴렁쇠를 굴렸다','뤽상부르 정원 분수에 종이배를 띄웠다','저택 마구간에 숨어 하인들의 이야기를 엿들었다'])}.`+fx({soc:1})+relFx(r,{close:6}):`${npWith(r)} ${pick(['센 강가에서 맨발로 물장구를 쳤다','퐁뇌프 다리 위 약장수와 인형극을 구경하였다','부두의 장작더미 위를 뛰어다녔다','강에 떠내려온 나무토막으로 뗏목을 엮었다'])}.`+fx({str:1})+relFx(r,{close:6,trust:2}))}},
- {id:'c_orchard',k:['child'],w:1.2,c:r=>npAge(r)<16&&s.age>=7,f:async r=>{const i=await Q('서리','la maraude',`${npWith(r)} ${noble()?'정원사의 온실에서 복숭아를':'수도원 담장 너머 과수원에서 배를'} 따다가 들켰다. 성난 ${jo(noble()?'정원사':'문지기','이','가')} 몽둥이를 들고 쫓아온다.`,[{l:'함께 달아난다',s:'',a:'bold'},{l:`${npObj(r)} 두고 혼자 달아난다`,s:'',a:'safe'},{l:'내가 했다고 나선다',s:'',a:'family'}]);
+ {id:'c_orchard',k:['child'],w:1.2,c:r=>npAge(r)<16&&s.age>=7&&npIn(r)&&!r.orchard90,f:async r=>{const i=await Q('서리','la maraude',`${npWith(r)} ${noble()?'정원사의 온실에서 복숭아를':'수도원 담장 너머 과수원에서 배를'} 따다가 들켰다. 성난 ${jo(noble()?'정원사':'문지기','이','가')} 몽둥이를 들고 쫓아온다.`,[{l:'함께 달아난다',s:'',a:'bold'},{l:`${npObj(r)} 두고 혼자 달아난다`,s:'',a:'safe'},{l:'내가 했다고 나선다',s:'',a:'family'}]);
+   r.orchard90={year:s.year,choice:i};
    if(i===0){const ok=R()<.6;say(ok?'골목 셋을 지나 겨우 따돌렸다. 숨이 차서 둘이 한참을 웃었다.'+fx({cour:1})+relFx(r,{close:8,trust:6}):'둘 다 붙잡혀 귀를 잡혀 끌려갔다.'+fx({rfam:-1})+relFx(r,{close:6,trust:4}))}
    else if(i===1)say(`${npTop(r)} 붙잡혀 혼쭐이 났다. 다음 날부터 당신을 보면 고개를 돌렸다.`+relFx(r,{trust:-15,close:-8,hate:12}));
    else say(`매를 대신 맞았다. ${npTop(r)} 그날 일을 오래 잊지 않았다.`+fx({hp:-1,cour:1,rfam:-1})+relFx(r,{close:14,trust:14,resp:6}));await done()}},
+ {id:'c_orchard_return',k:['child'],w:1.2,c:r=>npIn(r)&&npAge(r)<16&&r.orchard90?.year<s.year&&!r.orchard90.again,f:async r=>{
+   const old=r.orchard90;old.again=true;
+   const fruit=noble()?'복숭아':'배';
+   if(old.choice===2)say(`${npSub(r)} ${fruit} 하나를 내민다. “이번엔 내가 얻어 왔어. 지난번엔 네가 대신 맞았잖아.” 반으로 가르더니 큰 쪽을 당신 손에 쥐여 준다.`+relFx(r,{trust:5}));
+   else if(old.choice===1){
+     const i=await Q('담장 앞에서','au pied du mur',`그때 그 담장이다. ${npSub(r)} 걸음을 멈춘다. “너, 내가 붙잡힌 거 알고도 그냥 갔지?”`,[
+       {l:'겁이 나서 그랬다고 사과한다',a:'family'},{l:'대답하지 못한다',a:'safe'}]);
+     say(i===0?'“다음에는 같이 뛰어.” 골목을 벗어날 때까지 둘이 보폭을 맞췄다.'+relFx(r,{trust:7}):'이번에는 당신이 뒤에 남았다.'+relFx(r,{close:-2}));await done()
+   }else say(`시장에 ${jo(fruit,'이','가')} 나왔다. ${npWith(r)} 눈이 마주치자 둘 다 도망치던 날이 떠올라 한참을 웃었다.`+relFx(r,{close:3}))
+ }},
+
  {id:'c_fight',k:['child'],w:1,c:r=>npAge(r)<16&&s.age>=7,f:async r=>{say(R()<.5?`옆 골목 아이들과의 돌팔매 싸움에서 ${npSub(r)} 당신 편을 들어 주었다.`+fx({cour:1})+relFx(r,{close:7,trust:5}):`${npSub(r)} 덩치 큰 아이에게 얻어맞는 것을 보고 뛰어들었다.`+fx({cour:2,hp:-1})+relFx(r,{close:9,trust:6,resp:3}))}},
  {id:'c_secret',k:['child'],w:1,c:r=>npAge(r)<16,f:async r=>{say(`${npWith(r)} ${pick(['다락방에 둘만의 비밀 장소를 만들었다','버려진 성당 지하실을 둘러보고 비밀로 하자고 맹세하였다','서로의 피를 한 방울씩 섞어 형제가 되기로 하였다'])}.`+relFx(r,{trust:8,close:5}))}},
  {id:'c_tease',k:['child'],w:.8,c:r=>npAge(r)<16&&['허영','야심','다혈질','냉소'].includes(r.tr),f:async r=>{say(`${npSub(r)} ${pick(['당신의 낡은 옷을 놀렸다','당신이 교리문답을 틀렸다고 동네방네 떠들었다','당신의 사투리를 흉내 내었다'])}.`+relFx(r,{riv:8,hate:6,close:-5}))}},
  {id:'c_catech',k:['child'],w:.8,c:r=>npAge(r)<16&&s.age>=10&&s.faithKind==='catholic'&&T()<1793,f:async r=>{say(`${npWith(r)} 나란히 첫영성체를 받았다. 하얀 옷을 입고 촛불을 들었다.`+fx({faith:2})+relFx(r,{close:5}))}},
- {id:'c_fair',k:['child'],w:.8,c:r=>npAge(r)<16&&T()<1789,f:async r=>{say(`${npWith(r)} ${pick(['생제르맹 장터','생로랑 장터'])}의 줄타기 광대와 인형극을 구경하였다.`+relFx(r,{close:5}))}},
+ {id:'c_fair',k:['child'],w:.8,c:r=>npAge(r)<16&&T()<1789&&!r.fair90,f:async r=>{r.fair90=1;say(`${npWith(r)} ${pick(['생제르맹 장터','생로랑 장터'])}의 줄타기 광대와 인형극을 구경하였다.`+relFx(r,{close:5}))}},
  // ----- 친구·친우 -----
  {id:'f_tavern',k:['friend','close'],w:2,c:r=>npIn(r),f:async r=>{const p=NP_TAV(r);say(`${npWith(r)} ${p}에서 ${pick(['밤늦도록 이야기하였다','신문을 소리 내어 같이 읽었다','노래를 부르며 술잔을 비웠다','앞날의 꿈을 이야기하였다'])}.`+fx({soc:1})+relFx(r,{close:6,trust:2}))}},
  {id:'f_trip',k:['friend','close'],w:1,c:r=>npIn(r),f:async r=>{say(`일요일에 ${npWith(r)} ${pick(['생클루 공원','뱅센 숲','몽마르트르 풍차 언덕','센 강 건너 섬'])}${T()<1830?'까지 걸어갔다':'에 놀러 갔다'}.`+fx({hp:1})+relFx(r,{close:5}))}},
@@ -4039,7 +4107,7 @@ const NP_SC=[
    const i=await Q('청혼','la demande',`${npWith(r)} 함께 늙어 가고 싶다.${gap?' 그러나 두 집안의 처지가 다르다. 양쪽 집안이 고개를 저을 것이다.':''}`,[{l:'청혼한다',s:gap?'집안의 반대를 넘어야 한다':'',a:'family bold'},{l:'좀 더 기다린다',s:'',a:'safe'},{l:'헤어진다',s:'',a:'safe'}]);
    if(i===0){const x=gap?await roll(md([[s.st.soc>=50,1,'사교'],[s.st.cour>=50,1,'의지'],[!s.fa.alive&&!s.mo.alive,1,'반대할 부모가 없다'],[noble()&&!npNob(r),-1,'귀족 집안의 체면']]).m,{label:'집안의 반대'}):{v:6};
      if(x.v>=4){const E=r.estate,dowry=isM()?({peasant:80,artisan:300,bourgeois:3000,robe:15000,epee:40000,hobereau:8000}[E]||300):0;const pay=isM()?({peasant:60,artisan:150}[E]||0):Math.round(({artisan:330,bourgeois:1200,robe:3000,epee:5000,peasant:200,hobereau:1500}[E]||300));
-       beginMarriage({n:r.n,age:npAge(r),alive:true,pay,estate:E});if(dowry)s.money+=dowry;say(`${wedPlace(r.n)}${dowry?` 지참금 ${fmt(dowry)} ${money()}.`:''}`+fx({soc:2,vfam:3}),'big');s.rel.splice(s.rel.indexOf(r),1)}
+       if(!await answerMatch90(r.n)){await done();return}beginMarriage({n:r.n,age:npAge(r),alive:true,pay,estate:E});if(dowry)s.money+=dowry;say(`${wedPlace(r.n)}${dowry?` 지참금 ${fmt(dowry)} ${money()}.`:''}`+fx({soc:2,vfam:3}),'big');s.rel.splice(s.rel.indexOf(r),1)}
      else{say('집안이 끝내 허락하지 않았다. 둘은 울며 헤어졌다.'+fx({hp:-2,rfam:-2})+relFx(r,{close:-20}));r.role='친구'}}
    else if(i===1)say('조금 더 기다리기로 하였다.'+relFx(r,{close:-3}));else{say(`${npWith(r)} 헤어졌다.`+relFx(r,{close:-25,trust:-10}));r.role='친구'}await done()}},
  {id:'l_other',k:['love'],w:1,c:r=>!hasLover()&&npIn(r)&&!r.core&&!r.pid&&r.close<58&&!r.mar,f:async r=>{r.mar=npM(r)?woman():person();r.marY=s.year;r.role='친구';npFate(r,`${jo(r.mar,'과','와')} 혼인하였다.`);say(`${npTop(r)} 집안이 정해 준 ${jo(r.mar,'과','와')} 혼인하였다. 혼례 행렬이 당신의 집 앞을 지나갔다.`+fx({hp:-1})+relFx(r,{close:-10}),'ev')}},
@@ -4050,14 +4118,14 @@ async function npDuel(r,why){const x=await roll(md([[s.sk.arms>=35,1,'검술'],[
   if(x.v>=6&&await chance(.15,'치명상','결투 상대가 숨진 비율')){npDie(r,'duel','결투에서 당신의 칼에 맞아 숨졌다.');fx({sus:15,vhon:2});return}
   say(x.v>=4?`불로뉴 숲 새벽, ${r.n}의 팔에 첫 피가 흘렀다. 입회인들이 결투를 멈췄다.`+fx({vhon:4,cour:2,arms:2,sus:3})+relFx(r,{resp:10,riv:-10,hate:-5}):`어깨에 칼을 맞고 쓰러졌다. ${npTop(r)} 칼을 거두었다.`+fx({hp:-8,vhon:2,arms:1,sus:3})+relFx(r,{resp:4,hate:5}))}
 function npBkey(r){if(child())return npAge(r)<16||r.role==='스승'?['child']:[];const b=relBond(r);return b==='혐오'?['hate']:b==='라이벌'||b==='경쟁자'?['rival']:b==='친우'?['close','friend']:b==='존경'||b==='스승'||b==='후원자'?['admire']:b==='연인'?['love']:['friend']}
-async function npScene(){const L0=npLive().filter(r=>r.cond==='normal'||['army','emigre','prison','deported','hiding'].includes(r.cond));if(!L0.length)return;
+async function npScene(){if(s.cond!=='normal'||s.dead)return;const L0=npLive().filter(r=>r.cond==='normal'||['army','emigre','prison','deported','hiding'].includes(r.cond));if(!L0.length)return;
   const r=wpick(L0.map(r=>[r,10+r.close*.6+r.riv*.4+(r.hate||0)*.5]));const ks=npBkey(r);
-  const pool=NP_SC.filter(sc=>sc.k.some(k=>ks.includes(k))).filter(sc=>{try{return sc.c(r)}catch(e){return false}});if(!pool.length)return;
+  const pool=NP_SC.filter(sc=>(!child()||npIn(r))&&sc.id!==s.npLast&&sc.k.some(k=>ks.includes(k))).filter(sc=>{try{return sc.c(r)}catch(e){return false}});if(!pool.length)return;
   const sc=wpick(pool.map(x=>[x,x.w]));s.npLast=sc.id;await sc.f(r)}
 /* ---------- 12월마다 ---------- */
 async function npcYear(){if(s.dead)return;npMeetTry();
   for(const r of npLive()){npLife(r);if(!r.alive)continue;if(r.cond==='normal')npPol(r);npReact(r)}
-  if(s.cond==='normal'||s.cond==='prison')if(R()<(child()?.45:.6)){await npScene();if(s.dead)return}
+  if(s.cond==='normal'&&R()<(child()?.45:.6)){await npScene();if(s.dead)return}
   for(const r of npLive())npBondNote(r)}
 /* ---------- 날짜 사건 (npcMonth) ---------- */
 let npQ=0; // 한 번의 진행에서 선택 장면은 하나만
@@ -4364,7 +4432,7 @@ defineAct({k:'billet',g:'social',n:'연애편지를 쓴다',s:'글솜씨 판정.
   const nm=isM()?woman():person();const age=clamp(s.age+(isM()?-ri(1,6):ri(0,6)),16,60);
   const i=await Q('답장','billet doux',`${nm}에게서 답장이 왔다. 다음 주일 미사가 끝나면 성당 앞에서 만나자고 한다.`,[{l:isM()?'청혼한다':'청혼을 받아들인다',s:'',a:'family social'},{l:'편지만 주고받는다',s:'',a:'safe'},{l:'본당 신부에게 중매를 부탁한다',s:'',a:'pious family'}]);
   if(i===0){const pay=isM()?{peasant:60,artisan:150}[s.estate]||0:Math.round(POST[pick(['f2','c2','c3','l2','c4'])].pay*({peasant:.5,artisan:.9,bourgeois:1.4,hobereau:2,robe:3,epee:5}[s.estate]||1));
-    beginMarriage({n:nm,age,alive:true,pay,estate:s.estate});say(`${wedPlace(nm)} 편지 묶음은 리본으로 묶어 상자에 넣었다.`+fx({soc:2,vfam:2}),'big')}
+    if(!await answerMatch90(nm)){await done();return}beginMarriage({n:nm,age,alive:true,pay,estate:s.estate});say(`${wedPlace(nm)} 편지 묶음은 리본으로 묶어 상자에 넣었다.`+fx({soc:2,vfam:2}),'big')}
   else if(i===1)say(`${jo(nm,'과','와')} 편지를 주고받았다.`+fx({pen:1,klett:1}));else say(`본당 신부에게 ${nm}의 집안에 말을 넣어 달라고 부탁했다. 양가 어른들이 날을 잡아 보자고 했다.`+fx({faith:1,rfam:2,vfam:1}));await done()}});
 defineAct({k:'mediate',g:'social',n:'이웃 다툼을 중재한다',s:'사교·웅변 판정. 이웃 평판 +',c:()=>free()&&s.age>=25&&s.rep.rloc>=45,inter:async()=>{
   const d=pick(['밭 경계석을 누가 옮겼느냐','우물 물을 누가 먼저 긷느냐','빌려준 돈 20리브르를 갚느냐','술집에서 오간 욕설을 사과하느냐','닭이 남의 밭을 헤집었느냐']);
@@ -5324,11 +5392,11 @@ EV.push(
      say('검은 비단 옷에 신분을 나타내는 색 리본을 달고 생시르의 기숙생이 되었다. 라신의 『에스테르』를 외웠다.'+fx({edu:4,soc:3,faith:3}),'big')}},
    {l:'집에서 기른다',s:'',a:'safe family',f:()=>say('어머니가 딸을 멀리 보낼 수 없다고 하였다.'+fx({hp:1}))},
     {l:'본당 신부에게 글을 배운다',s:'',a:'pious study',f:()=>say('본당 신부가 일주일에 두 번 와서 교리문답과 글을 가르쳐 주었다.'+fx({edu:2,faith:1}))}]),
- C('nob_overhear',()=>ngirl(12,16)&&maiden()&&!s.flags.overheard,1.3,99,'엿들은 이야기','la dot',
-   ()=>`서재 문틈으로 부모님의 목소리가 들렸다. “${s.sibs>=3?'딸이 셋이면 지참금도 셋이오. 막내는 수녀원에 넣읍시다.':'지참금을 마련하려면 숲을 팔아야겠소.'}” 당신의 이름이 오갔다.`,()=>[
+ C('nob_overhear',()=>ngirl(12,16)&&maiden()&&s.mo?.alive&&!s.flags.overheard,1.3,99,'엿들은 이야기','la dot',
+   ()=>`서재 문틈으로 ${s.fa?.alive?'부모님이 나누는 대화가':'어머니와 공증인이 나누는 대화가'} 들렸다. “${s.sibs>=3?'아이들 몫을 다 떼어 놓으면 지참금은 어디서 마련하죠?':'지참금을 마련하려면 숲을 팔아야 할까요?'}” 곧이어 당신의 이름이 들렸다.`,()=>[
    {l:'끝까지 엿듣는다',s:'혼담의 속사정을 안다',a:'bold',f:()=>{s.flags.overheard=true;say(`지참금 액수와 상대 집안의 빚까지 들었다. 혼인은 집안끼리의 계약이라는 것을 알았다.`+fx({soc:2,cour:1}))}},
    {l:'어머니께 직접 묻는다',s:'',a:'family',f:async()=>{s.flags.overheard=true;const r=await roll(s.st.soc>=40?1:0,{label:'어머니와의 대화'});
-     if(r.v>=4)say('어머니는 한숨을 쉬고 당신의 뜻도 듣겠다고 약속하였다.'+fx({soc:2}));else say('“딸은 부모가 정해 준 대로 따르는 것이다.” 한마디로 끝났다.'+fx({cour:1}))}},
+     if(r.v>=4)say('어머니는 한숨을 쉬고 당신의 뜻도 듣겠다고 약속하였다.'+fx({soc:2}));else say('“네 혼사는 내가 알아서 할 일이다.” 한마디로 끝났다.'+fx({cour:1}))}},
    {l:'성모께 기도한다',s:'',a:'pious',f:()=>{s.flags.overheard=true;say('방으로 돌아가 묵주를 돌렸다.'+fx({faith:3}))}}]),
  C('nob_curtsey',()=>ngirl(10,16)&&!s.flags.curtsey,1.3,99,'인사법','la révérence',
    '무용 교사가 손뼉을 친다. 들어가며 한 번, 가운데서 한 번, 상대 앞에서 한 번. 무릎을 굽히는 깊이는 상대의 신분에 따라 다르다.',[
@@ -8073,6 +8141,10 @@ function setSpeed(v){speed=v;document.querySelectorAll('#spd button').forEach(b=
 function save(){try{if(s&&!s.dead)localStorage.setItem(KEY,JSON.stringify(s));else localStorage.removeItem(KEY)}catch(e){}}
 // 개편 89. v2와 저장 코드 형식은 유지하고, 읽을 때만 구판의 불완전한 기록을 정리한다.
 function restoreLife(x){
+  if(x.year+(x.month||0)/12>=1789.5)updateCourt90(x);
+  if(Number.isFinite(x.money)&&x.money<0){x.def83=(x.def83||0)-x.money;x.money=0}
+  for(const m of x.bf?.mem||[])if(m?.id==='m_ax_father'&&typeof m.t==='string')
+    m.t=m.t.replace('아버지는 아들을 못 알아보고','아버지는 앙투안을 못 알아보고');
   x.log=(x.log||[]).filter(e=>e&&typeof e.t==='string');
   if(x.loan81)x.loan81=x.loan81.filter(l=>l&&Number.isFinite(l.amt)&&l.amt>0);
   if(x.divorced&&x.spouse)endMarriage(x);
@@ -8091,7 +8163,7 @@ function restoreLife(x){
 }
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');return x&&x.v===2?restoreLife(attrsMigrate(x)):null}catch(e){return null}}
 function loadLives(){try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}catch(e){return []}}
-function recordLife(out,ep){try{const l=loadLives();const n=`${s.given[0]} ${s.sur[0]}`,y=`${s.by}–${s.year}`,id=s.lifeId||(s.lifeId=Date.now()+'');const i=l.findIndex(x=>x.id===id||(x.n===n&&x.y===y));const rec={id,n,ep,y,age:s.age,txt:out.slice(0,2).join(' '),will:(i>=0&&l[i].will)||null};if(i>=0)l.splice(i,1);l.unshift(rec);localStorage.setItem(LKEY,JSON.stringify(l.slice(0,30)))}catch(e){}}
+function recordLife(out,ep){try{const l=loadLives();const n=`${s.given[0]} ${s.sur[0]}`,y=s.epilogue90?`${s.by}년생 · ${s.year}년 여름`:`${s.by}–${s.year}`,id=s.lifeId||(s.lifeId=Date.now()+'');const i=l.findIndex(x=>x.id===id||(x.n===n&&x.y===y));const rec={id,n,ep,y,age:s.age,txt:out.slice(0,2).join(' '),will:(i>=0&&l[i].will)||null};if(i>=0)l.splice(i,1);l.unshift(rec);localStorage.setItem(LKEY,JSON.stringify(l.slice(0,30)))}catch(e){}}
 
 /* ================= 시작 ================= */
 function start(fresh,o){$('#title').hidden=true;$('#end').hidden=true;document.body.classList.remove('covered');sheetClose();curTab='daily';setTab('daily');
@@ -8116,7 +8188,7 @@ function epithet(){const d=s.death||{},c=d.cause;
   if(s.flags.bienNat&&s.money>=50000)return '국유재산의 주인';if(s.best.craft>=6)return '혁명이 만든 부자';if(s.flags.title)return '제국의 귀족';
   if(s.age>=80)return '세기의 증인';if(noble()&&!s.hist.length)return '영지의 주인';
   const j=s.hist.length?s.hist[s.hist.length-1].n:null;return j?`이름 없는 ${j}`:'이름 없는 사람'}
-function obituary(){const d=s.death,nm=`${s.given[0]} ${s.sur[0]}`,out=[];
+function obituary(){if(s.epilogue90)return [s.epilogue90.story];const d=s.death,nm=`${s.given[0]} ${s.sur[0]}`,out=[];
   const bestH=s.hist.reduce((b,h)=>{const p=POST[h.id];return !b||p.t>POST[b.id].t?h:b},null);
   const ttl=s.job?pname(job()):bestH?`전 ${bestH.n}`:'';
   out.push(`${d.year}년 ${s.month+1}월, ${ttl?ttl+' ':''}${jo(nm,'이','가')} ${s.age}세로 숨을 거두었다. 사인은 ${d.cause==='ill'?d.detail:CAUSE[d.cause]}.`);
@@ -8374,7 +8446,8 @@ function plateImg(p,cls){const f=plateFor(p);if(!f)return null;const im=el('img'
 const ERA_IMG={ancien:'era_ancien.jpg',constit:'era_constit.jpg',republic:'era_republic.jpg',directory:'era_directory.jpg',consulate:'era_empire.jpg',empire:'era_empire.jpg',restoration:'era_restoration.jpg',july:'era_july.jpg',republic2:'era_july.jpg',empire2:'era_july.jpg'};
 function eraImgFile(k){const f=ERA_IMG[k||era().k];return hasImg(f)?f:hasImg('title.jpg')?'title.jpg':null}
 function credLine(f){const c=IMGS[f];return c?`${c.title||''} · ${c.artist||''}${c.date?`, ${c.date}`:''}`:''}
-{const _se=showEnd;showEnd=function(){_se();const box=$('#end .sp');if(!box||!s)return;box.querySelectorAll('.ob-oval').forEach(x=>x.remove());const f=eraImgFile();if(!f)return;const im=el('img','ob-oval');im.src=imgSrc(f);im.alt='';im.title=credLine(f);box.insertBefore(im,$('#obName'))}}
+function endPortrait90(){const box=$('#end .sp');if(!box||!s)return;box.querySelectorAll('.ob-oval').forEach(x=>x.remove());const f=eraImgFile();if(!f)return;const im=el('img','ob-oval');im.src=imgSrc(f);im.alt='';im.title=credLine(f);box.insertBefore(im,$('#obName'))}
+{const _se=showEnd;showEnd=function(){_se();endPortrait90()}}
 function showImgCredits(){const pin=openPanel('그림 출처');pin.appendChild(el('p','mut small','화면의 그림은 모두 저작권 보호 기간이 끝난 퍼블릭 도메인 작품입니다(위키미디어 공용).'));const ul=el('ol','srcs');(typeof IMG_CREDITS!=='undefined'?IMG_CREDITS:[]).forEach(c=>{const li=el('li');const a=el('a',null,`${c.title||c.file}`);a.href=c.source;a.target='_blank';a.rel='noopener';li.appendChild(a);li.appendChild(el('small',null,` · ${c.artist||''}${c.date?`, ${c.date}`:''} · ${c.license||''}`));ul.appendChild(li)});pin.appendChild(ul);if(!ul.children.length)pin.appendChild(el('p','mut','아직 그림이 없습니다.'))}
 {const b=$('#mImg');if(b)b.onclick=()=>{$('#menu').hidden=true;showImgCredits()}}
 // 표지 그림
@@ -8422,6 +8495,10 @@ const bfPar=()=>noble()?'생쉴피스 성당':'생테티엔뒤몽 성당';
 // 관계 수치는 조용히 바꾼다(장면 글에 숫자를 붙이지 않는다)
 function bfRel(k,o){const r=bfR(k);if(!r)return;for(const x in o)r[x]=clamp((r[x]||0)+o[x],0,100);r.bd=relBond(r)}
 function bfFate(k,t){const r=bfR(k);if(!r)return;r.fate=r.fate||[];r.fate.push(/^\d{4}년/.test(t)?t:`${s.year}년 ${t}`)}
+function updateCourt90(x){
+  const g=(x.rel||[]).find(r=>r.core==='gabriel');
+  if(g&&g.alive&&g.job==='궁정에 드나드는 젊은 귀족')g.job='사교계의 멋쟁이'
+}
 function bfJob(k,j){const r=bfR(k);if(r)r.job=j}
 function bfDie(k,cause,t,quiet){const r=bfR(k);if(!r||!r.alive)return;r.alive=false;r.dead=s.year;r.dc=cause;bfFate(k,t);
   // 그와 함께한 기억은 모두 다시 떠오르고, 다른 의미가 된다
@@ -8603,20 +8680,30 @@ beat('antoine','an_silence',{when:()=>s.age>=14&&bfAlive('antoine')&&bfHere(),un
    {l:'묻지 않고 술잔만 기울인다',a:'safe',f:()=>{mk('그 아이는 묻지 않았다. 고마웠고, 조금 서운했다.');say(`${bU('antoine')} 술값을 치르고 먼저 일어났다. 다음에 만났을 때 ${bHe('antoine')}는 다시 아무 일 없다는 듯 가게 주인 흉을 보았다.`)}},
    {l:'농담으로 분위기를 바꾼다',a:'social',f:()=>{mk('그 아이가 농담을 했다. 나도 따라 웃었다. 그날 말했어야 했다.');say(`당신의 농담에 ${bU('antoine')} 탁자를 치며 웃었다. 웃음이 그치자 ${bHe('antoine')}는 술잔을 비우고 서둘러 일어났다.`)}}])}});
 
-const bfDebtJail=()=>T()<1780.6?'포르레베크':T()<1797.6?'라포르스':'생트펠라지';
+// 채무 구금이 중단된 동안에는 압류된 가게에서 같은 비밀을 알게 된다.
+async function debtLetter90(A){
+  const txt='“아버지는 집에 계셔. 빚 때문에 사람을 가두지는 않는다더라. 그런데 가게 문에 봉인이 붙었어. 어제는 문 그늘에 서서 저녁까지 손님을 돌려보냈어.”';
+  bfLetter('antoine',txt);bfRe('m_silence','그날 말을 삼킨 건 벌써 가게 사정이 기울고 있어서였을까.','씁쓸함');
+  if(bfS().law==='debt')bfRe('m_promise','감옥 문은 열렸지만 가게 문에는 봉인이 붙었다.','씁쓸함');
+  await bfScene(A+'의 편지','la lettre',`${lit()?'':'이웃이 대신 읽어 준 '}${A}의 편지는 짧다. ${txt}`,[
+    {l:'하루 동안 가게 앞을 대신 지킨다',a:'social',f:()=>{bfSet('antoine','visited');bfRel('antoine',{trust:6,close:4});bfMem('m_debt','antoine',A+'네 가게가 압류된 날 함께 손님을 돌려보냈다.');say('단골 하나가 말없이 빈 바구니를 내려놓았다. 바닥에 빵과 치즈가 있었다. 둘이 문턱에 앉아 나눠 먹었다.')}} ,
+    {l:'봉인 이야기는 누구에게도 하지 않는다',a:'safe',f:()=>{bfSet('antoine','quiet');bfRel('antoine',{trust:5});bfMem('m_debt','antoine',A+'네 가게가 압류된 일을 비밀로 지켰다.');say('며칠 뒤 쪽지가 왔다. “네가 아무 말도 안 했다는 걸 어떻게 알았게. 어제도 다들 내 앞에서 가게 주인 흉을 보더라.”')}}])
+}
+const bfDebtJail=()=>T()<1780.6?'포르레베크':T()<tm(1797,9)?'라포르스':'생트펠라지';
 beat('antoine','an_letter',{when:()=>bfAlive('antoine')&&s.year>=(bfF('antoine').fl.silY||9999)+1&&bfHere(),until:()=>s.age>=26,run:async()=>{const A=bN('antoine');bfKnow('antoine','silence',2);
+  if(T()>=tm(1793,3)&&T()<tm(1797,9))return debtLetter90(A);
   const txt=`“아버지가 ${bfDebtJail()} 감옥에 계셔. 빚 때문이야. 가게는 팔았어. 별일 아니야. 그냥 알고 있으라고.”`;bfLetter('antoine',txt);
   bfRe('m_silence',`그날 ${bI('antoine')} 말을 멈춘 것은 아버지 일 때문이었을까.`,'씁쓸함');
   if(bfS().law==='debt')bfRe('m_promise',`퐁뇌프에서 고른 법이 바로 ${bN('antoine')}의 아버지를 가둔 법이었다.`,'씁쓸함');
   await bfScene(`${A}의 편지`,'la lettre',`${lit()?'':'이웃이 대신 읽어 준 '}${A}의 편지는 짧다. ${txt}`,[
-   (!child()||s.money>=40)?R65S({l:'돈을 보낸다',s:'재산 -',a:'social',f:()=>{const m=Math.max(10,Math.min(150,Math.round(s.money*.2)));s.money-=m;bfSet('antoine','lent');
+   (s.money>=10&&(!child()||s.money>=40))?R65S({l:'돈을 보낸다',s:'재산 -',a:'social',f:()=>{const m=Math.min(s.money,Math.max(10,Math.min(150,Math.round(s.money*.2))));s.money-=m;bfSet('antoine','lent');
      if(R()<.5){say(`보낸 돈은 이레 만에 그대로 돌아왔다. 쪽지 한 장이 끼어 있었다. “빚은 빚이야. 이건 안 받을래.”`);bfMem('m_debt','antoine',`${A}의 아버지가 빚 때문에 갇혔을 때 돈을 보냈다. 돈은 그대로 돌아왔다. “빚은 빚이야.”`,{tone:'씁쓸함',their:'그 아이가 돈을 보냈다. 받으면 다시는 그 아이와 나란히 앉을 수 없을 것 같았다.'});s.money+=m}
      else{say(`${bU('antoine')} 돈을 받았다. 답장은 한 줄이었다. “빚진 거야.${bfFl('antoine','gave')?' 두 번째로.':''}”`);bfMem('m_debt','antoine',`${A}의 아버지가 빚 때문에 갇혔을 때 돈을 보냈다. 답장은 한 줄이었다. “빚진 거야.”`,{tone:'감사',their:'그 아이가 돈을 보냈다. 받았다. 그날부터 그 아이 앞에서 나는 늘 빚진 사람이었다.'});bfRel('antoine',{close:6,trust:6})}}}):null,
    {l:`감옥으로 ${A}의 아버지를 찾아간다`,a:'bold social',f:()=>{bfBrave();bfSet('antoine','visited');bfMem('m_jail','antoine',`${bfDebtJail()} 감옥으로 ${A}의 아버지를 찾아갔다. 노인의 외투에는 단추가 하나도 없었다.`,{tone:'씁쓸함',their:'그 아이가 아버지를 찾아갔다는 걸 나중에 알았다. 나는 한 번도 가지 않았는데.'});bfRel('antoine',{close:8,resp:8});
-     if(bfHas('button'))bfRe('m_button',`단추 없는 외투를 보고서야 알았다. 서랍 속 은단추가 어디서 떨어진 것인지.`,'죄책감');say(`노인은 당신을 알아보고 아들 자랑만 늘어놓았다. 며칠 뒤 ${bI('antoine')} 짧은 쪽지를 보냈다. “아버지가 네 얘기를 하셔. 고마워.”`)}},
+     if(bfHas('button'))bfRe('m_button',`단추 없는 외투를 보고서야 알았다. 서랍 속 은단추가 어디서 떨어진 것인지.`,'죄책감');say(`노인은 당신을 알아보고 자식 자랑만 늘어놓았다. 며칠 뒤 ${bI('antoine')} 짧은 쪽지를 보냈다. “아버지가 네 얘기를 하셔. 고마워.”`)}},
    {l:'아무에게도 말하지 않는다',a:'safe',f:()=>{bfSet('antoine','quiet');bfMem('m_debt','antoine',`${A}의 아버지가 빚 때문에 갇혔다는 편지를 받았다. 아무에게도 말하지 않았다.`,{tone:'그리움',their:'그 아이는 아무에게도 말하지 않았다. 그래서 그 아이에게만은 말할 수 있었다.'});bfRel('antoine',{trust:8});say(`답장은 하지 않았다. 몇 달 뒤 선술집에서 만난 ${bU('antoine')} 편지 이야기를 꺼내지 않았고, 당신도 묻지 않았다. 그날 ${bHe('antoine')}는 유난히 오래 앉아 있었다.`)}}])}});
 
-beat('gabriel','ga_mirror',{when:()=>s.age>=16&&bfAlive('gabriel')&&bfHere(),until:()=>s.age>=24,run:async()=>{const Ga=bN('gabriel');bfJob('gabriel','궁정에 드나드는 젊은 귀족');
+beat('gabriel','ga_mirror',{when:()=>s.age>=16&&bfAlive('gabriel')&&bfHere(),until:()=>s.age>=24,run:async()=>{const Ga=bN('gabriel');bfJob('gabriel',T()<1789.5?'궁정에 드나드는 젊은 귀족':'사교계의 멋쟁이');
   const place=T()<1789.5?'베르사유 무도회':'생제르맹 문밖의 살롱';
   await bfScene('손거울','le miroir',`${bU('gabriel')} 이제 ${place}에서 가장 옷 잘 입는 젊은이로 통한다. 손에는 은테 손거울. 밤늦게 둘만 남자 손거울을 내려놓고 묻는다. ${bfFl('gabriel','told')?'“그 연못 기억나? 다들 아직도 그 얘길 할까?”':'“그 연못 기억나? 누구한테 말한 적 있어?”'}`,[
    bfFl('gabriel','told')?null:R65S({l:'“아무에게도 말하지 않았어.”',a:'social',f:()=>{bfKnow('gabriel','dog',2);bfMem('m_mirror','gabriel',`${place}에서 돌아오는 밤, ${bI('gabriel')} 그 겨울 이야기를 꺼냈다. 아무에게도 말하지 않았다고 하자, ${bHe('gabriel')}는 오래 고개를 숙이고 있었다.`,{tone:'그리움',their:'그 아이는 정말로 말하지 않았다. 그 아이 앞에서만은 거울을 내려놓을 수 있었다.'});bfRel('gabriel',{close:8,trust:8});say(`${bU('gabriel')} 오래 고개를 숙이고 있다가 손거울을 주머니에 넣었다. 그날 밤 ${bHe('gabriel')}는 거울을 한 번도 꺼내지 않았다.`)}}),
@@ -8758,10 +8845,12 @@ beat('antoine','an_rise',{when:()=>bfAlive('antoine')&&bfHere()&&!child()&&(bfRe
 beat('antoine','an_ask',{when:()=>bfAlive('antoine')&&bfHere()&&!child()&&!bfR('antoine').cut&&(bfR('antoine').hate||0)<35&&(bfR('antoine').close||0)>=30&&!(bfFl('antoine','cfMax')==='told'&&!bfFl('antoine','reconciled'))&&(bfRev()?bfW(1797.5,1812):bfW(1847.6,1849.5)),until:()=>bfRev()?T()>=1812:T()>=1849.5,run:async()=>{const A=bN('antoine'),rv=bfRev();const inv=bfF('antoine').fl.invested;
   if(inv){if(rv||R()<.4){s.money+=inv*2;say(`${bI('antoine')} 예전에 댄 돈을 두 배로 돌려주었다.`+` (재산 +${fmt(inv*2)})`)}else say(`${bI('antoine')} 받아 간 돈은 철도 거품과 함께 사라졌다.`,'dark')}
   const twice=bfFl('antoine','lent')||bfFl('antoine','gave');
+  const bond=Math.min(400,Math.round(Math.max(0,s.money)*.15)),loan=Math.min(200,Math.round(Math.max(0,s.money)*.1));
   await bfScene('보증','la caution',`${bI('antoine')} 찾아왔다. ${rv?'군납 장화 밑창이 종이였다는 고발이 들어와 재판을 앞두고 있다':'철도 거품이 꺼지고 은행이 무너졌다. 채권자들이 '+bHe('antoine')+'를 고소했다'}. 법정에서 ${bHe('antoine')}의 사람됨을 증언하고 보증을 서 달라고 한다. ${twice?'“너한테 두 번이나 신세 지는 건 정말 싫은데.”':'“너한테만은 부탁하고 싶지 않았는데.”'}`,[
-   {l:'증언하고 보증을 선다',s:'재산 -, 명성 -',a:'social',f:()=>{bfBrave();const m=Math.min(400,Math.round(s.money*.15));s.money-=m;bfSet('antoine','vouched');bfMem('m_vouch','antoine',`${bI('antoine')} 법정에 섰을 때 증언하고 보증을 섰다.`,{tone:'감사',their:twice?'그 사람은 두 번이나 나를 구했다. 첫 번째는 단추였다.':'그 사람이 증언대에 섰다. 나는 그 사람 얼굴을 볼 수 없었다.'});bfRel('antoine',{close:10,trust:10});say(`${bU('antoine')} 가벼운 벌금으로 풀려났다.`+fx({fame:-1}))}},
-   {l:'돈은 빌려주지만 증언은 못 한다',a:'safe',f:()=>{const m=Math.min(200,Math.round(s.money*.1));s.money-=m;bfMem('m_vouch','antoine',`${bI('antoine')} 법정에 섰을 때 돈은 빌려주었지만 증언은 하지 않았다.`,{tone:'씁쓸함',their:'그 사람은 돈을 주고 얼굴은 주지 않았다. 나라도 그랬을 것이다.'});
-     if(R()<.5){bfFate('antoine','재판에서 지고 재산을 잃었다');bfJob('antoine','몰락한 상인');say(`증인석은 비어 있었다. ${bU('antoine')} 재판에서 지고 가게를 잃었다. 당신이 빌려준 돈은 변호사 수임료로 다 들어갔다.`+` (재산 -${fmt(m)})`,'dark')}else say(`${bU('antoine')} 그 돈으로 이름난 변호사를 샀다. 벌금은 무거웠지만 가게는 지켰다. 고맙다는 편지는 오지 않았다.`+` (재산 -${fmt(m)})`)}},
+   {l:'증언하고 보증을 선다',s:bond?'보증금 '+fmt(bond)+' · 명성 -':'보증금을 마련할 수 없다',dis:!bond,a:'social',f:()=>{bfBrave();const m=bond;s.money-=m;bfSet('antoine','vouched');bfMem('m_vouch','antoine',`${bI('antoine')} 법정에 섰을 때 증언하고 보증을 섰다.`,{tone:'감사',their:twice?'그 사람은 두 번이나 나를 구했다. 첫 번째는 단추였다.':'그 사람이 증언대에 섰다. 나는 그 사람 얼굴을 볼 수 없었다.'});bfRel('antoine',{close:10,trust:10});say(`${bU('antoine')} 가벼운 벌금으로 풀려났다.`+fx({fame:-1}))}},
+   loan?{l:'돈은 빌려주지만 증언은 못 한다',s:'재산 -'+fmt(loan),a:'safe',f:()=>{const m=loan;s.money-=m;bfMem('m_vouch','antoine',`${bI('antoine')} 법정에 섰을 때 돈은 빌려주었지만 증언은 하지 않았다.`,{tone:'씁쓸함',their:'그 사람은 돈을 주고 얼굴은 주지 않았다. 나라도 그랬을 것이다.'});
+     if(R()<.5){bfFate('antoine','재판에서 지고 재산을 잃었다');bfJob('antoine','몰락한 상인');say(`증인석은 비어 있었다. ${bU('antoine')} 재판에서 지고 가게를 잃었다. 당신이 빌려준 돈은 변호사 수임료로 다 들어갔다.`+` (재산 -${fmt(m)})`,'dark')}else say(`${bU('antoine')} 그 돈으로 이름난 변호사를 샀다. 벌금은 무거웠지만 가게는 지켰다. 고맙다는 편지는 오지 않았다.`+` (재산 -${fmt(m)})`)}}:null,
+   !loan?{l:'돈 대신 법정에서 증언한다',a:'social',f:()=>{bfSet('antoine','stoodBy');bfRel('antoine',{trust:8});bfMem('m_vouch','antoine',bU('antoine')+' 법정에서 내 옆에 서 있었다. 보증금 대신 내 증언을 보탰다.');bfFate('antoine','가게를 내주고 벌금을 갚았다');bfJob('antoine','몰락한 상인');say(`보증을 서는 대신 장부를 한 줄씩 짚어 가며 증언했다. 가게는 벌금으로 넘어갔다. 법정을 나온 ${bI('antoine')} 당신 팔짱을 꼈다. “아무도 안 올 줄 알았어.”`+fx({rfam:-1,hap:2}))}}:null,
    {l:'법정 보증 부탁을 뿌리친다',a:'safe',f:()=>{bfCare();bfMem('m_vouch','antoine',`${bI('antoine')} 법정에 섰을 때 보증을 서 달라고 했지만 거절했다.`,{tone:'후회',their:'그 사람은 거절했다. 괜찮다고 했다. 정말 괜찮았는지는 나도 모른다.'});bfFate('antoine','재판에서 지고 재산을 모두 잃었다');bfJob('antoine','몰락한 상인');bfReg('r_ant','antoine',`법정에 선 ${bL('antoine')} 외면했다.`);say(`${bU('antoine')} “괜찮아. 나라도 거절했을 거야.”라고 했다. 석 달 뒤 ${bHe('antoine')}의 가게에 경매 딱지가 붙었다.`,'dark')}}])}});
 
 beat('gabriel','ga_after',{when:()=>bfAlive('gabriel')&&bfFl('gabriel','hid')&&bfHere()&&bfR('gabriel').cond==='normal'&&(bfRev()?bfW(1795.2,1800):bfW(1833.2,1838)),until:()=>bfRev()?T()>=1800:T()>=1838,run:async()=>{const Ga=bN('gabriel'),rv=bfRev();bfJob('gabriel',noble()?'몰락한 옛 귀족':'가게를 줄인 도매상');
@@ -8842,7 +8931,7 @@ async function bfLawEcho(){const B=bfS(),law=B.law;if(!law||law==='seize'||!bfMe
   if(!B.lawEcho&&T()>=end&&(T()<end+3)){B.lawEcho=1;const ln=bfLawN(law);
     if(bfAlive('etienne')&&s.cond!=='prison'){const txt=`“‘${ln}’, 없어졌어. 우리 약속, 하나는 지켜졌다.”`;bfLetter('etienne',txt,{wake:['m_promise']});bfMem('m_lawgone','etienne',`퐁뇌프에서 고른 ‘${ln}’이 없어졌다. ${bN('etienne')}에게서 쪽지가 왔다. ${txt}`,{tone:'희망',their:'그 법이 없어진 날, 맨 먼저 그 사람에게 쪽지를 썼다.'});bfRe('m_promise','퐁뇌프에서 한 약속 하나가 지켜졌다. 둘이 지킨 것은 아니었다.','희망');say(`${bN('etienne')}에게서 짧은 쪽지가 왔다. ${txt}`,'big')}
     else{bfRe('m_promise',`퐁뇌프에서 고른 ‘${ln}’이 없어졌다. 이 소식을 함께 들을 사람이 없었다.`,'그리움');say(`퐁뇌프에서 고른 ‘${ln}’이 없어졌다는 소식을 들었다. 함께 들을 사람이 없었다.`,'ev')}return true}
-  if(law==='debt'&&bfRev()&&B.lawEcho===1&&T()>=1797.6&&T()<1800){B.lawEcho=2;bfRe('m_promise','빚 때문에 사람을 가두는 감옥이 다시 문을 열었다. 지켜진 약속은 네 해를 가지 못했다.','씁쓸함');say('채무 구금이 되살아났다. 빚진 사람들이 다시 생트펠라지로 끌려갔다.','ev');return true}
+  if(law==='debt'&&bfRev()&&B.lawEcho===1&&T()>=tm(1797,9)&&T()<1800){B.lawEcho=2;bfRe('m_promise','빚 때문에 사람을 가두는 감옥이 다시 문을 열었다. 네 해 남짓 지켜진 약속이었다.','씁쓸함');say('채무 구금이 되살아났다. 빚진 사람들이 다시 생트펠라지로 끌려갔다.','ev');return true}
   return false}
 
 /* ---------- 해마다: 흐려지는 기억, 그들의 삶, 편지, 시대의 흔적 ---------- */
@@ -9386,7 +9475,7 @@ const SS_END=['그렇게 한 해가 갔다.','촛불이 꺼졌다.','눈이 내�
 const SS_GR=[n=>`${n}의 부고는 평범한 날 닿았다. 세상이 그토록 아무렇지 않을 수 있다는 것이 견딜 수 없었다.`,n=>`그날 밤 당신은 짐승처럼 울었다. ${n}의 이름이 목구멍에서 찢어진 소리로 몇 번이고 튀어나왔다.`,n=>`당신은 손에 든 잔을 떨어뜨렸다. 깨진 조각에 손가락을 베었는데 아프지 않았다.`,n=>`대답할 사람이 없는데도 당신은 자꾸 ${n}에게 말을 걸었다. 멈추면 정말로 끝나 버릴 것 같았다.`,n=>`세상이 한 사람만큼 작아졌다. 가슴에 ${jo(n,'이','가')} 있던 자리가 구멍처럼 남았다.`];
 const ssEst=()=>SS_CLASS[s.estate]?s.estate:'artisan';
 const ssGrp=()=>noble()?'noble':s.estate==='bourgeois'?'bourgeois':s.estate==='peasant'?'peasant':'artisan';
-function ssClassLines(y,a,n){const ph=slPh(a);const L0=(SS_CLASS[ssEst()][ph]||SS_CLASS[ssEst()].adl||[]).slice();const rev=T()>=1789.5&&y<1800&&a>=12?(SS_REV[ssGrp()]||[]).filter(t=>!/아시냐/.test(t)||T()>=1791):[];
+function ssClassLines(y,a,n){const ph=slPh(a);const L0=(SS_CLASS[ssEst()][ph]||SS_CLASS[ssEst()].adl||[]).filter(t=>y<1789||!t.includes('베르사유에 처음 올라간 날'));const rev=T()>=1789.5&&y<1800&&a>=12?(SS_REV[ssGrp()]||[]).filter(t=>!/아시냐/.test(t)||T()>=1791):[];
   const pool=rev.length&&R()<.6?rev:L0;return slP('cls'+ssEst()+ph+(pool===rev?'r':''),pool.length?pool:L0,n)}
 function ssSplit(t){const out=[];String(t).split(/(?<=[.!?”])\s+/).filter(Boolean).forEach(x=>{if(out.length&&(/^(하고|라고|라며|하며|이라고|라는|하는|하면서)/.test(x)||out[out.length-1].split('“').length>out[out.length-1].split('”').length))out[out.length-1]+=' '+x;else out.push(x)});return out}
 const ssLen=a=>a.join(' ').length;
@@ -9407,7 +9496,7 @@ function slExpand(c){const y=c.y,a=c.a;const core=ssSplit(c.x).filter(x=>!/·[^.
 /* ---------- 올해 쓰이는 중인 쪽 ---------- */
 /* ================= 기록 사이에 섞는 짧은 줄글 =================
    한 해 가운데 무작위 달에 신분과 나이에 맞는 일상 한 줄을, 또 다른 달에 가끔 벗의 일상 한 줄을 넣는다(reform2.js의 rfDaily가 부른다). */
-function mixClass(){if(!s||s.dead||s.age<1)return;const c=ssClassLines(s.year,s.age,1)[0];if(c)L(c,'story')}
+function mixClass(){if(!s||s.dead||s.cond!=='normal'||s.age<1)return;const c=ssClassLines(s.year,s.age,1)[0];if(c)L(c,'story')}
 function mixFriend(){try{if(!s||s.dead||s.age<1)return;
   if(s.age>=7&&R()<.6&&typeof BF_KEYS!=='undefined'){const ks=BF_KEYS.filter(k=>bfMet(k)&&bfAlive(k)&&bfR(k).cond==='normal'&&!bfR(k).cut&&(bfR(k).hate||0)<40);if(ks.length){const k=pick(ks);const ph=s.age<14?0:s.age<23?1:2;const t=stPick('mix'+k+ph,ST_BF[k][ph].map(x=>typeof x==='function'?x():x));if(t)L(t,'story')}}}catch(e){console.error(e)}}
 
@@ -9513,7 +9602,7 @@ function fnKind(){if(s.age<14)return 'child';
   if(reg===1)return 'regret';
   return kidsAlive().length?'happy':'plain'}
 function fnLast(){const st=noble()?'noble':s.estate==='bourgeois'?'bourg':'common';const k=fnKind();
-  if(k==='child'){const alive=(s.mo&&s.mo.alive)||(s.fa&&s.fa.alive);return FN_LAST.child[alive?'alive':'gone'][st]}
+  if(k==='child'){if(s.mo?.alive)return FN_LAST.child.alive[st];if(s.fa?.alive)return '아버지가 아이의 손을 밤새 놓지 않았다.';return FN_LAST.child.gone[st]}
   return FN_LAST[k][st]}
 {const _se=showEnd;showEnd=function(){_se();try{const w=$('#obWill');if(!w||!s)return;w.innerHTML='';w.appendChild(el('span','wl-k','마지막 말'));w.appendChild(el('span','wl',`“${fnLast()}”`));
   document.querySelectorAll('#end .ob-sec').forEach(x=>x.hidden=true)}catch(e){console.error(e)}}}
@@ -9922,7 +10011,7 @@ const RF2_OTH=/(말|소문|이야기|얘기|공고|공고문|벽보|통계|소�
 const RF2_SUBJ=/^[^.,]{0,24}?(들이|들은|들도|들까지|사람이|사람은|이웃이|이웃은|이웃집|선생이|신부가|신부는|의사가|청년이|처녀가|과부가|남자가|여자가|아이가|대농이|주인이|부부가|노인이|군의관이|관리가|감독관이|판사가|서기가|상인이|형제가|딸이|아들이|공작가의)\s(?!된|되)/;
 // 혼인·출산·징집처럼 별도 사건이 상태를 바꾸는 일은 주변 사람의 사연으로만 들려준다.
 const familyNews=new Set((
-  'chd-001 chd-003 dth-002 dth-021 dth-028 dth-040 dth-041 dth-042 dth-043 dth-053 dth-057 '+
+  'chd-001 chd-003 chd-111 epi-006 dth-002 dth-021 dth-028 dth-040 dth-041 dth-042 dth-043 dth-053 dth-057 '+
   'rev-075 rev-095 rev-096 rev-102 rev-104 rev-115 rev-128 soc-022 soc-042 soc-043 soc-158 soc-159 '+
   'urb-064 urb-069 urb-070 urb-071 urb-074 urb-146 urb-147'
 ).split(' '));
@@ -10835,7 +10924,7 @@ async function rvTick(){if(!rvOn()||sheetLive)return;s.rv=s.rv||{d:{},nx:0};cons
 
 /* ---------- 부고 화면: 이전으로 · 유언을 작성하기 ---------- */
 // 이전으로: 부고를 닫고 마지막 플레이 화면으로 돌아간다(기록과 탭을 둘러볼 수 있다). 아래의 버튼으로 다시 부고를 연다.
-function rf8BackPill(on){let b=$('#obBack');if(!b){b=el('button','shback');b.id='obBack';b.type='button';b.innerHTML='<span>부고로 돌아가기</span><small>Nécrologie</small>';b.onclick=()=>{rf8BackPill(false);showEnd()};document.body.appendChild(b)}b.hidden=!on}
+function rf8BackPill(on){let b=$('#obBack');if(!b){b=el('button','shback');b.id='obBack';b.type='button';b.innerHTML='<span>부고로 돌아가기</span><small>Nécrologie</small>';b.onclick=()=>{rf8BackPill(false);showEnd()};document.body.appendChild(b)}b.querySelector('span').textContent=s?.epilogue90?'후일담으로 돌아가기':'부고로 돌아가기';b.querySelector('small').textContent=s?.epilogue90?'Épilogue':'Nécrologie';b.hidden=!on}
 {const hb=$('#homeB');if(hb){hb.textContent='이전으로';hb.onclick=()=>{if(!s){$('#end').hidden=true;$('#title').hidden=false;return}
   $('#end').hidden=true;$('#title').hidden=true;document.body.classList.remove('covered');try{render();setTab(curTab||'daily')}catch(e){}rf8BackPill(true)}}}
 {const ab=$('#againB');if(ab){const a0=ab.onclick;ab.onclick=e=>{rf8BackPill(false);return a0&&a0(e)}}}
@@ -10883,9 +10972,9 @@ function relSync(){for(const r of s.rel||[]){if(r.kind==='fic')continue;const p=
 const RF9_DAYS=[
  [4,1,()=>L('4월, 당통과 데물랭이 체포된 지 사흘. 혁명재판소의 방청석은 매일 아침 가득 찼다. 당통의 목소리가 법정 창문 밖까지 들렸다고 한다.','hist')],
  [4,5,async()=>{L('4월 5일(제르미날 16일), 당통과 데물랭, 그리고 그 친구들이 혁명 광장의 단두대에 올랐다. 수레가 생토노레 거리를 지날 때 당통이 로베스피에르의 하숙집 쪽을 향해 무언가를 외쳤다고 한다.','hist');await rf9React('d0405')}],
- [4,13,()=>L('4월 13일, 카미유의 아내 뤼실 데물랭이 단두대에 올랐다. 스물셋이었다. 남편이 열하루 전에 간 길이었다.','hist')],
+ [4,13,()=>L('4월 13일, 카미유의 아내 뤼실 데물랭이 단두대에 올랐다. 스물셋이었다. 남편이 여드레 전에 간 길이었다.','hist')],
  [4,22,()=>L('4월 말, 조제핀 드 보아르네가 카름 감옥에 갇혔다. 남편 알렉상드르는 이미 그곳에 있었다.','hist')],
- [5,8,()=>L('5월 8일, 징세청부인 스물여덟 명이 처형되었다. 그 가운데 화학자 라부아지에가 있었다.','hist')],
+ [5,8,async()=>{await fireStory('lavoisier');L('5월 8일, 징세청부인 스물여덟 명이 처형되었다. 그 가운데 화학자 라부아지에가 있었다.','hist')}],
  [6,8,()=>L('6월 8일, 샹드마르스에서 최고존재의 제전이 열렸다. 로베스피에르가 맨 앞에서 횃불로 ‘무신론’의 허수아비에 불을 붙였다.','hist')],
  [6,10,()=>L('6월 10일(프레리알 22일), 피고는 변호인도 증인도 없이 재판받게 되었다. 대공포정치. 혁명 광장의 단두대는 문밖 트론 광장으로 옮겨졌다.','hist')],
  [6,26,()=>L('6월 26일, 플뢰뤼스에서 공화국 군대가 이겼다. 전선이 멀어지자 사람들은 공포가 왜 아직 필요한지 묻기 시작했다.','hist')],
@@ -10983,7 +11072,7 @@ const RF9_KEY=[[1789,1,/혹한/,'1789-1'],[1789,3,/진정서|삼부회 선거/,'
  [1792,11,/쇠 궤짝/,'1792-11'],[1792,12,/재판을 시작/,'1792-12'],[1793,1,/처형되었다/,'1793-1'],[1793,4,/공안위원회/,'1793-4'],[1793,5,/최고가격제/,'1793-5'],[1793,6,/지롱드파 의원/,'1793-6'],[1793,7,/마라/,'1793-7'],[1793,8,/총동원령/,'1793-8'],
  [1793,9,/공포를 의사일정/,'1793-9'],[1793,10,/마리 앙투아네트/,'1793-10'],[1793,11,/이성의 신전/,'1793-11'],[1794,3,/초석/,'1794-3a'],[1794,3,/에베르/,'1794-3b'],[1794,8,/혐의자들이 풀려/,'1794-8'],[1794,11,/자코뱅 클럽이 문을 닫/,'1794-11'],[1794,12,/최고가격제가 폐지/,'1794-12']];
 let rf9Tag='';{const _q9=Q;Q=async function(title,fr,text,opts){const i=await _q9(title,fr,text,opts);try{rf9Tag=(opts&&opts[i]&&opts[i].a)||''}catch(e){}return i}}
-async function rf9React(key){if(!s||s.dead||child()||s.age<12)return;const L0=RF9_RX[key];if(!L0)return;s.r9=s.r9||{};if(s.r9[key])return;s.r9[key]=1;
+async function rf9React(key){if(!s||s.dead||s.cond!=='normal'||child()||s.age<12)return;const L0=RF9_RX[key];if(!L0)return;s.r9=s.r9||{};if(s.r9[key])return;s.r9[key]=1;
   let n=0;for(const [k,f] of L0){if(n>=2)break;if(!rf9Ok(k))continue;let t='';try{t=f()}catch(e){continue}if(!t)continue;
     // 당신이 고른 태도와 그 사람의 성향
     const r=['danton','robespierre','desmoulins','saintjust'].includes(k)?rvR(k):bfR(k);const fp=r?(r.pol||0):0;const rad=/radical/.test(rf9Tag),roy=/royal|pious/.test(rf9Tag);
@@ -11194,7 +11283,7 @@ const rf11Rev=()=>s&&s.year>=1789&&s.year<=1794;
 const RF11_DROP=[[1790,8,/낭시/],[1790,9,/네케르가 사임/],[1791,4,/판테옹을/],[1791,7,/볼테르의 유해/],[1792,2,/설탕값/],[1794,4,/조제핀/],[1794,5,/라부아지에/]];
 for(const h of HIST){const y=Math.floor(h.mi/12),m=h.mi%12+1;let tx='';try{tx=typeof h.text==='function'?'':String(h.text||'')}catch(e){}
   if(RF11_DROP.some(([a,b,re])=>a===y&&b===m&&re.test(tx))){h.text=null;h.fn=null;h.mute=true}}
-for(let i=RF9_DAYS.length-1;i>=0;i--){const [m,d]=RF9_DAYS[i];if([[4,1],[4,22],[5,8],[7,17],[7,23],[7,25]].some(([a,b])=>a===m&&b===d))RF9_DAYS.splice(i,1)}
+for(let i=RF9_DAYS.length-1;i>=0;i--){const [m,d]=RF9_DAYS[i];if([[4,1],[4,22],[7,17],[7,23],[7,25]].some(([a,b])=>a===m&&b===d))RF9_DAYS.splice(i,1)}
 for(const id of ['roland','goethe']){const e=(typeof EV!=='undefined'?EV:[]).find(x=>x.id===id);if(e)e.c=()=>false}
 
 /* ---------- 5. 말다툼: 그 사람다운 장소와 선택지 ---------- */
@@ -12164,7 +12253,7 @@ function r18Lines(k,r,used=new Set()){const N=bN(k),Nu=jo(N,'은','는'),Ni=jo(N
   if(r.cond==='prison'){a=`${Nu} 감옥에서 소식을 들었다.`;b=T0==='warm'?`“나가면 제일 먼저 너한테 가려고 했는데.” 그날 밤 ${jo(bHe(k),'은','는')} 벽을 보고 누워 한 번도 돌아눕지 않았다.`:T0==='mid'?`소식을 전한 간수에게 고맙다는 말만 하고 오래 말이 없었다.`:`“그래.” 한마디뿐이었다. 그 뒤로 며칠 동안 아무것도 먹지 않았다.`}
   else if(s.cond==='emigre'){a=`부고는 몇 달이 지나서야 국경 너머에서 ${N}에게 닿았다.`;b=T0==='cold'?`${Nu} 편지를 끝까지 읽고 서랍에 넣었다.`:`“배웅도 못 했네. 너는 늘 나를 배웅해 줬는데.”`}
   return [a,b]}
-function r18Mourn(){if(!s||!s.dead||s.r18m)return;s.r18m=[];
+function r18Mourn(){if(!s||!s.dead||s.epilogue90||s.r18m)return;s.r18m=[];
   const used=new Set();for(const k of BF_KEYS){const r=bfR(k);if(!r||!r.alive)continue;let ab;try{ab=r18Lines(k,r,used)}catch(e){console.error(e);continue}if(!ab)continue;
     s.r18m.push({k,n:r.n,t:ab.join(' ')})}
   if(s.r18m.length)L(`살아 있는 오랜 벗 ${s.r18m.length}명이 당신을 애도했다.`,'sys');
@@ -12297,12 +12386,58 @@ R21.sort((a,b)=>a.a-b.a);
     s.r21.d[x.id]=s.year;s.r21.nx=MI()+3;await x.run(r);if(sheetLive)await done();return}
 }catch(e){console.error(e);if(sheetLive)sheetClose()}}}
 
-/* ---------- 황제 즉위 직후, 갑작스러운 죽음 ---------- */
+/* ---------- 1804년 여름, 살아 있는 사람들의 후일담 ---------- */
 H(1804,5,'5월 18일, 원로원이 제1통령 나폴레옹 보나파르트를 ‘프랑스인의 황제’로 선포하였다.');
 CAUSE.sudden='급사';
-const R21_SUDDEN=()=>s.age<14?['갑자기 높은 열이 오르더니 이틀 만에 숨을 거두었다.']:['황제 즉위를 알리는 축포가 울리던 날 저녁, 식탁에서 갑자기 쓰러져 다시 일어나지 못했다.','계단을 내려오다 가슴을 움켜쥐고 쓰러졌다. 의사가 왔을 때는 이미 늦었다.','센 강변을 걷다 뇌졸중으로 쓰러져 그날 밤 숨을 거두었다.','거리에서 달려드는 마차를 피하지 못해 그 자리에서 숨을 거두었다.'];
+function summer90(){
+  const where={
+    prison:'창살 사이로 여름 햇살이 한 뼘씩 길어진다. 문이 열리는 소리가 날 때마다 당신은 제 이름이 불리기를 기다린다.',
+    hiding:'덧문 너머에서 아이들이 새 황제의 이름을 외친다. 당신은 아직 낮에 나갈 수 없다. 그래도 해가 지면 바람을 쐴 수 있다.',
+    emigre:'고향 소식은 언제나 늦게 왔다. 프랑스에 황제가 생겼다는 편지를 접고, 당신은 돌아갈 길을 다시 헤아려 본다.',
+    deported:'먼 바다 건너 프랑스에는 황제가 생겼다 한다. 이곳의 하루는 여전히 밀물이 드는 시각에 맞춰 시작된다.',
+    army:'점호를 마친 병사들이 새 황제의 이름을 입에 올린다. 내일 어느 길로 떠날지는 아직 아무도 모른다.'
+  };
+  const work=job(),kids=kidsAlive(),love=otherLovers90(s.spouse?.n)[0];
+  const friend=relsAlive().filter(r=>!r.cut&&r.role==='친구'&&r.close>=50&&!r.ps81&&(r.hate||0)<30).sort((a,b)=>b.close-a.close)[0];
+  const life=where[s.cond]||(s.age<14?'어른들은 새 황제 이야기를 한다. 당신은 창밖으로 첫 매미 소리가 나는 쪽을 살핀다.'
+    :work?`문밖에서 ${jo(pname(work),'을','를')} 찾는 소리가 난다. 공화국이 제국으로 바뀌어도 아침마다 당신을 찾는 목소리는 그대로다.`
+    :s.pol>35?'한때 목이 쉬도록 공화국을 외쳤다. 이제 사람들은 황제 만세를 외친다. 당신은 두 손을 주머니에 넣고 그 소리를 듣는다.'
+    :s.pol< -35?'왕이 사라진 자리에 황제가 들어섰다. 당신은 낯선 문장이 새겨진 깃발 아래를 천천히 지나간다.'
+    :'황제를 선포한 벽보 한쪽이 비에 젖어 말려 올라갔다. 그 아래에는 방을 세놓는다는 종이가 새로 붙었다.');
+  const ties=[];
+  let line='내일은 창문을 활짝 열어 두어야겠다.';
+  if(wedNow()){
+    ties.push(`${jo(s.spouse.n,'과','와')} 혼례를 올리던 날을 떠올린다. 두 사람 다 오늘 같은 세상이 올 줄은 몰랐다.`);
+    line='그날 입었던 옷은 지금도 생각난다.'
+  }
+  if(kids.length){
+    ties.push(`언젠가 ${kids.length===1?'아이가':'아이들이'} 혁명 때 무얼 했느냐고 묻는다면, 어디부터 들려줄까.`);
+    line=s.flags.bastille?'그날 아침 바스티유로 가던 길부터 이야기해야지.':'우선 그때 빵 한 덩이가 얼마였는지부터 이야기해야지.'
+  }
+  if(love){
+    ties.push(`${love.secret?'남들 앞에서는 부를 수 없는 이름, ':''}${love.n}. 보고 싶다는 말 한마디를 오늘도 속으로 먼저 해 본다.`);
+    line='다음에 만나면 이번에는 먼저 말해야지.'
+  }else if(friend&&!kids.length&&!where[s.cond]){
+    ties.push(s.age<14?`${jo(friend.n,'과','와')} 놀다 시간이 가는 줄 몰랐던 지난여름이 생각난다.`
+      :friend.avoid90?`한때는 정치 얘기만 꺼내도 등을 돌리던 ${jo(friend.n,'과','와')} 이제는 다시 마주 앉을 수 있다.`
+      :`문득 ${friend.n} 생각이 난다. 만나면 물어볼 말이 참 많았는데, 정작 입에 맴도는 건 한마디다.`);
+    line=s.age<14?'이번 여름에는 어디까지 가 볼까?':friend.avoid90?'이번엔 내가 커피를 살 차례다.':'그동안 잘 지냈어?'
+  }else if(s.age<14&&!where[s.cond]){
+    ties.push('집 앞 모퉁이를 돌아가면 어디까지 길이 이어질까.');
+    line='이번 여름엔 저 끝까지 가 보고 싶어.'
+  }
+  if(where[s.cond]){line=({prison:'밖에 나가면 해가 질 때까지 걷고 싶다.',emigre:'돌아가는 길을 아직도 외우고 있다.',hiding:'언젠가 저 문을 대낮에 열고 나가리라.',deported:'오늘 바다는 고향 하늘과 같은 빛이었다.',army:'내일은 편지를 쓸 틈이 나겠지.'})[s.cond]}
+  return {story:[life,...ties].join(' '),line}
+}
+function finishSummer90(){
+  const ep=summer90();
+  L('1804년 여름. '+ep.story,'big');
+  while(r30Q.length)r30Show(r30Q.shift());clearTimeout(r30Tm);r30Tm=null;foldLog();
+  // dead is the terminal-state flag used by the clock and save slots. Only die() sets a cause.
+  s.epilogue90=ep;s.death=null;s.dead=true;s.endLog=1
+}
 {const _as21=advanceSeason;advanceSeason=async function(){await _as21();if(!s||s.dead)return;
-  if(T()>=tm(1804,6)){try{if(sheetLive)sheetClose()}catch(e){}die('sudden',pick(R21_SUDDEN()))}}}
+  if(T()>=tm(1804,6)){try{if(sheetLive)sheetClose()}catch(e){}finishSummer90()}}}
 
 /* ================= 개편 22: 혼인에는 순서가 있다 =================
    1. 혼인은 언제나 혼담(중매·청혼)을 거친 뒤에 올린다.
@@ -12961,7 +13096,7 @@ const g31Gone=ks=>ks.map(k=>G31_GONE[k]?G31_GONE[k]():'').filter(Boolean).join('
 const p95Ok=(k,a,b)=>{try{const r=bfR(k);return !!(bfRev()&&r&&r.alive&&r.cond==='normal'&&s.age>=18&&T()>=a&&T()<b)}catch(e){return false}};
 const p95Nm=k=>{const N=bN(k),He=bHe(k);return {N,Nu:jo(N,'은','는'),Ni:jo(N,'이','가'),Nw:jo(N,'과','와'),Nl:jo(N,'을','를'),He,Hu:jo(He,'은','는'),Hi:jo(He,'이','가')}};
 const p95EtOk=()=>!bfFl('etienne','exiled')&&bfF('etienne').fl.el95!=='leave';
-const p95AnBroke=()=>{const r=bfR('antoine');return !!(r&&(r.fate||[]).some(t=>/재산을 (모두 )?잃었다/.test(t)))};
+const p95AnBroke=()=>{const r=bfR('antoine');return !!(r&&(r.job==='몰락한 상인'||(r.fate||[]).some(t=>/재산을 (모두 )?잃었다|가게를 내주고 벌금을/.test(t))))};
 
 // 루이즈 1: 혁명력 3년 봄, 프레리알의 아낙들(1795년 5월)
 sd12('louise','p95_louise_1',()=>p95Ok('louise',1795.15,1795.45),async()=>{const {N,Nu,Ni,Nw,Nl,He,Hu,Hi}=p95Nm('louise');
@@ -13120,13 +13255,20 @@ const OC03={
   bfMem('oc03_etienne','etienne',`1803년, ${bI('etienne')} 아버지의 수첩을 들고 왔다. 그날 ${bHe('etienne')}는 아버지를, 그리고 자기 자신을 용서했다.`,{tone:'위로',their:'평생 남을 재판한 것은 나를 재판하지 않으려고였다. 그 사람 앞에서 처음으로 판결문 없이 울었다.'});
   if(bfM('m_et_father'))bfRe('m_et_father','그 임종의 방을, 1803년에 와서야 둘 다 용서했다.','위로')},
  antoine:async r=>{const A=bN('antoine'),owe=ri(4,9)*30;
+  if(p95AnBroke()){
+    await bfScene('세지 않은 돈','sans compter',`옛 가게 맞은편이다. ${bU('antoine')} 이제 남의 장부를 정리해 주고 삯을 받는다. 아이 하나가 구겨진 종이를 내민다. 아버지가 빚 때문에 붙잡혔는데 보증해 줄 사람이 없단다. ${bI('antoine')} 종이를 펴서 무릎에 올려놓는다.`,[
+      {l:'함께 보증인을 찾아 나선다',a:'social',f:()=>{bfRel('antoine',{trust:7});say('일곱 집에서 거절당했다. 여덟 번째 집에서 의자 셋을 내주고 보증서에 서명을 해 주었다. 앙투안은 당신을 보며 웃었다. “내 일일 때는 저 문까지가 그렇게 멀더라.”')}},
+      {l:'장부를 대신 마저 써 준다',a:'family',f:()=>{bfRel('antoine',{close:6});say('당신이 마지막 줄을 적을 때쯤 아이가 돌아왔다. 아이는 아버지의 손을 꼭 쥐고 있었다. 앙투안은 잉크가 마르도록 그쪽을 보았다.')}}]);
+    bfMem('oc03_antoine','antoine','가게를 잃은 뒤에도 앙투안은 남의 빚을 풀어 주러 다녔다. 그날 장부에 적지 않은 건 우리가 들인 시간이었다.',{tone:'위로',place:'생드니 거리'});
+    bfFate('antoine','장부를 대신 써 주며 생계를 이었다');bfJob('antoine','장부 대서인');return
+  }
   await bfScene('세지 않은 돈','sans compter',`생드니 거리의 가게. ${bI('antoine')} 장부를 펴 놓고 있다. 앞에 열두 살쯤 된 아이가 서 있다. 아버지가 빚 때문에 ${bfDebtJail()}에 갇혔다고 한다. 갚을 돈은 ${owe}프랑. ${bU('antoine')} 펜을 든 채 숫자를 한참 본다. 그러다 당신을 본다.`,[
    {l:'“네가 어떻게 할지 너는 이미 알잖아.”',a:'social',f:()=>{say(`${bU('antoine')} 금고에서 돈 한 줌을 세지도 않고 아이 손에 쥐여 주었다. 장부에도 적지 않았다. “세면 아까워져.” 아이가 간 뒤에야 손이 조금 떨렸다.`+fx({hap:4}))}},
-   {l:'절반은 내가 보태겠다고 한다',a:'family',f:()=>{say(`“절반은 무슨.” ${bU('antoine')} 금고째 들고 나와 아이와 감옥까지 가서 빚을 다 갚았다. 돌아오며 그가 말했다. “아버지 땐 아무도 이렇게 안 해 줬어. 이제 됐어.”`+fx({hap:4,money:-20}))}},
-   {l:'아무 말 없이 기다린다',a:'safe',f:()=>{say(`${bU('antoine')} 장부를 덮었다. 그리고 아이를 데리고 나갔다. 저녁에 돌아온 그는 얼마를 냈느냐는 물음에 처음으로 대답하지 못했다. “몰라. 안 셌어.” 그러고는 웃었다.`+fx({hap:3}))}}]);
+   {l:'절반은 내가 보태겠다고 한다',a:'family',f:()=>{say(`“절반은 무슨.” ${bU('antoine')} 금고째 들고 나와 아이와 감옥까지 가서 빚을 다 갚았다. 돌아오며 ${bI('antoine')} 말했다. “아버지 땐 아무도 이렇게 안 해 줬어. 이제 됐어.”`+fx({hap:4,money:-20}))}},
+   {l:'아무 말 없이 기다린다',a:'safe',f:()=>{say(`${bU('antoine')} 장부를 덮었다. 그리고 아이를 데리고 나갔다. 저녁에 돌아온 ${bU('antoine')} 얼마를 냈느냐는 물음에 처음으로 대답하지 못했다. “몰라. 안 셌어.” 그러고는 웃었다.`+fx({hap:3}))}}]);
   bfRel('antoine',{trust:6});bfFate('antoine',`빚 때문에 갇힌 남의 아버지를 세지 않은 돈으로 꺼내 주었다`);
-  bfMem('oc03_antoine','antoine',`1803년, ${bI('antoine')} 빚 때문에 갇힌 남의 아버지를 꺼내 주었다. 처음으로 세지 않고 내준 돈이었다.`,{tone:'기쁨',place:'생드니 거리',their:'평생 세었다. 세지 않으면 아버지처럼 될 것 같아서. 그 사람이 옆에 있으니 세지 않아도 무섭지 않았다.'});
-  if(bfM('m_debt'))bfRe('m_debt','그때 돌려보낸 돈을, 그 사람은 1803년에 다른 아이에게 세지 않고 내주었다.','위로')},
+  bfMem('oc03_antoine','antoine',`${s.year}년, ${bI('antoine')} 빚 때문에 갇힌 남의 아버지를 꺼내 주었다. 처음으로 세지 않고 내준 돈이었다.`,{tone:'기쁨',place:'생드니 거리',their:'평생 세었다. 세지 않으면 아버지처럼 될 것 같아서. 그 사람이 옆에 있으니 세지 않아도 무섭지 않았다.'});
+  if(bfM('m_debt'))bfRe('m_debt','오래전 빚 이야기를 편지로 보내 온 사람이 오늘은 남의 빚을 갚아 주었다.','위로')},
  gabriel:async r=>{const Ga=bN('gabriel');
   await bfScene('끝까지 그린 얼굴','l’autoportrait',`${bI('gabriel')} 이젤을 돌려 보인다. 자화상이다. 분칠도 레이스도 없는, 주름이 진 얼굴. 우스꽝스럽게 부풀린 데가 한 군데도 없다. 평생 처음 끝까지 그린 얼굴이라고 한다. “웃기진 않지? 아무도 안 알아보면 어떡하지.”`,[
    {l:'“너 같아. 그거면 돼.”',a:'social',f:()=>{say(`${bU('gabriel')} 한참 그림과 당신을 번갈아 보았다. “아무도 몰라봐도 괜찮겠다. 네가 알아봤으니까.” 그림은 살롱이 아니라 자기 방 벽에 걸렸다.`+fx({hap:4}))}},
@@ -13413,9 +13555,9 @@ const GAX=[
      say(`${bU('gabriel')} 한참 버티다 펜을 들었다. 당신이 철자를 고쳐 주었다. 다음 날 거리에서 ${bHe('gabriel')}를 ‘겁쟁이 귀족’이라고 부르는 소리가 들렸다. ${bU('gabriel')} 못 들은 척 걸었다. 살아서 걸었다.`)}},
    {l:'“내가 대신 칼을 잡을게.”라고 한다',a:'bold',f:()=>{const win=s.sk.arms+s.st.cour/2+ri(0,30)>55;bfMem('m_gx_duel','gabriel',win?`${G} 대신 결투에 나갔다. 상대의 손목을 스쳐 첫 피로 끝냈다.`:`${G} 대신 결투에 나갔다. 어깨를 찔렸다. ${he}는 구두를 벗어 든 채 숲길을 달려 의사를 데려왔다. 상처를 꿰매는 내내 내 손을 붙잡고 ‘이번에도 내가 네 뒤로 숨었어.’라는 말만 되풀이했다. 그 뒤로 한동안 ${he}는 거울을 들여다보지 못했다.`,{tone:win?'희망':'두려움',their:win?'그 아이가 내 칼을 대신 잡았다. 평생 갚지 못할 빚이다.':'그 아이 어깨에서 피가 흘렀다. 얼음이 깨지던 그 겨울처럼, 이번에도 다친 건 그 아이고 멀쩡한 건 나였다. 그 피는 내 몫이었다.'});bfRel('gabriel',{close:8,trust:10});
      say((win?`안개 속에서 칼끝이 상대의 손목을 스쳤다. 첫 피. 상대는 투덜대며 물러났다. ${bU('gabriel')} 달려와 당신을 끌어안았다. 향수 냄새가 너무 진했다.`:`칼이 어깨를 파고들었다. 정신을 차렸을 때 ${bU('gabriel')} 맨발로 의사를 끌고 숲길을 달려오고 있었다. 상처를 꿰매는 동안 침대 발치에 무릎 꿇고 있다가 겨우 말했다. “미안해. 얼음이 깨지던 날도, 오늘도… 다친 건 늘 너야.” 처음 듣는 낮은 목소리였다.`)+fx(win?{cour:3,arms:2}:{cour:2,hp:-8}))}}])}},
- {id:'gx_roi',when:()=>!child()&&bfW(1792.75,1793.06),run:async()=>{const G=bN('gabriel'),he=bHe('gabriel'),A=bfMet('antoine')?bN('antoine'):'',E=bfMet('etienne')?bN('etienne'):'',hunt=bfFl('gabriel','hunt');
+ {id:'gx_roi',when:()=>!child()&&bfW(tm(1792,12),tm(1793,2)),run:async()=>{const G=bN('gabriel'),he=bHe('gabriel'),A=bfMet('antoine')?bN('antoine'):'',E=bfMet('etienne')?bN('etienne'):'',hunt=bfFl('gabriel','hunt');
   const poor=A&&E?`${jo(A,'이','가')} 빵 한 덩이 외상 때문에 가게 주인한테 무릎 꿇던 거, ${E}네 아버지가 빚진 집 침대를 끌어내던 거`:A?`${jo(A,'이','가')} 빵 한 덩이 외상 때문에 무릎 꿇던 거`:E?`${E}네 아버지가 빚진 집 침대를 끌어내던 거`:'골목 아이들이 겨울마다 맨발이던 거';
-  await bfScene('왕의 재판','le procès du roi',`1792년 12월, 국민공회가 ‘루이 카페’를 재판한다. ${bU('gabriel')} 신문을 내려놓는다. “나는 그분을 ${hunt?'사냥터에서':'베르사유에서'} 몇 번 뵈었어. 자물쇠 만지길 좋아하던, 말이 서툰 사람이야.” 잠시 침묵. “공화파는 피로 법을 써. 나도 봤어. ${poor}. 그건 바뀌어야 해. 그래도 왕을 죽이지 않고 바꿀 수 있잖아.”`,[
+  await bfScene('왕의 재판','le procès du roi',`${s.year===1792?'1792년 12월, 국민공회가 ‘루이 카페’를 재판한다.':'지난달 시작된 ‘루이 카페’의 재판을 두고 온 파리가 떠든다.'} ${bU('gabriel')} 신문을 내려놓는다. “나는 그분을 ${hunt?'사냥터에서':'베르사유에서'} 몇 번 뵈었어. 자물쇠 만지길 좋아하던, 말이 서툰 사람이야.” 잠시 침묵. “공화파는 피로 법을 써. 나도 봤어. ${poor}. 그건 바뀌어야 해. 그래도 왕을 죽이지 않고 바꿀 수 있잖아.”`,[
    {l:'“네 말이 맞아. 헌법 아래의 왕이면 충분했어.”',a:'royal social',f:()=>{bfSet('gabriel','constit');bfMem('m_gx_roi','gabriel',`왕의 재판이 열리던 겨울, ${bI('gabriel')} 1791년 헌법이면 충분했다고 했다. 나도 그렇다고 했다.`,{tone:'씁쓸함',their:'그 아이도 같은 생각이었다. 그 겨울, 우리 같은 사람은 이제 어느 편에도 설 자리가 없다는 걸 둘 다 알았다.'});bfRel('gabriel',{close:6,trust:6});s.pol=clamp(s.pol-3,-100,100);
      say(`${bU('gabriel')} 쓸쓸히 웃었다. “왕당파는 날 배신자라 하고, 공화파는 귀족이라 해. 난 어디 서야 하지?” 그날 밤 ${he}는 왕의 옆얼굴을 그렸다. 우스꽝스럽지 않게, 정성 들여.`)}},
    {l:'“왕이 국경으로 도망쳤잖아. 믿을 수 없어.”라고 맞선다',a:'radical bold',f:()=>{bfMem('m_gx_roi','gabriel',`왕의 재판이 열리던 겨울, 입헌군주제를 말하는 ${bW('gabriel')} 다퉜다. 왕은 국경으로 도망치려 했다고 했다.`,{tone:'씁쓸함',their:'그 아이 말이 틀리지 않았다. 바렌의 왕은 내가 사냥터에서 본 왕과 다른 사람이었을까. 아니, 같은 사람이라서 더 슬펐다.'});bfRel('gabriel',{riv:6,resp:3});s.pol=clamp(s.pol+3,-100,100);
@@ -13527,7 +13669,7 @@ const ANX=[
      say(`여동생이 ${isM()?'외투':'숄'} 속으로 파고들었다. ${bU('antoine')} 그걸 오래 보다가 말했다. “귀족 되면 제일 먼저 이거 갚을 거야. 비단으로.” 그리고 다시 손가락을 꼽기 시작했다. 이번엔 ${isM()?'외투':'숄'} 값부터.`+fx({rloc:1}))}}])}},
  {id:'ax_father',when:()=>!child()&&bfW(1793.18,1793.7),run:async()=>{const A=bN('antoine'),he=bHe('antoine'),kn=bfKn('antoine','silence')>=2;bfKnow('antoine','silence',2);
   await bfScene('빚쟁이 감옥의 문','la contrainte par corps',`1793년 3월, 빚 때문에 사람을 가두는 법이 사라졌다. ${kn?'':`그제야 ${bI('antoine')} 털어놓는다. 아버지가 십 년 넘게 갇혀 있었다고. `}라포르스 감옥 문 앞, ${bU('antoine')} ${fW('antoine','새 드레스를','새 외투를')} 입고 첫마디를 연습한다. “‘아버지, 오래 기다리셨습니다.’ 너무 연극 같아?” 그러다 묻는다. “나를 알아보실까? 들어갈 땐 내가 이만했는데.”`,[
-   {l:'곁에 서서 함께 기다린다',a:'family',f:()=>{bfSet('antoine','fatherFree');bfMem('m_ax_father','antoine',`빚 때문에 갇히는 법이 사라진 봄, ${bW('antoine')} 라포르스 감옥 문 앞에서 아버지를 기다렸다. 아버지는 아들을 못 알아보고 지나쳤다. ${bI('antoine')} 뒤에서 아버지를 불렀다.`,{tone:'위로',place:'라포르스 감옥 앞',their:'아버지는 나를 못 알아봤다. 그 아이가 옆에 있어서 다행이었다. 혼자였으면 부르지 못했을 것이다.'});bfRel('antoine',{close:10,trust:10});bfFate('antoine','빚 감옥이 폐지되어 아버지가 풀려났다');
+   {l:'곁에 서서 함께 기다린다',a:'family',f:()=>{bfSet('antoine','fatherFree');bfMem('m_ax_father','antoine',`빚 때문에 갇히는 법이 사라진 봄, ${bW('antoine')} 라포르스 감옥 문 앞에서 아버지를 기다렸다. 아버지는 ${bL('antoine')} 못 알아보고 지나쳤다. ${bI('antoine')} 뒤에서 아버지를 불렀다.`,{tone:'위로',place:'라포르스 감옥 앞',their:'아버지는 나를 못 알아봤다. 그 아이가 옆에 있어서 다행이었다. 혼자였으면 부르지 못했을 것이다.'});bfRel('antoine',{close:10,trust:10});bfFate('antoine','빚 감옥이 폐지되어 아버지가 풀려났다');
      say(`허리 굽은 노인이 지나쳐 갔다. 연습한 대사는 나오지 않았다. ${bI('antoine')} 작게 불렀다. “아버지.” 노인이 돌아섰다. 처음으로 ${bI('antoine')} 우는 것을 보았다.`+fx({hap:2}),'big')}},
    {l:'멀찍이 떨어져 둘만의 자리를 비켜 준다',a:'safe',f:()=>{bfSet('antoine','fatherFree');bfMem('m_ax_father','antoine',`빚 감옥이 폐지된 봄, ${A}의 아버지가 풀려나는 날 멀찍이 떨어져 지켜보았다.`,{tone:'그리움',their:'그 아이는 멀리 서 있었다. 내가 우는 걸 보이고 싶지 않다는 걸 알았던 거다.'});bfRel('antoine',{trust:8,close:5});bfFate('antoine','빚 감옥이 폐지되어 아버지가 풀려났다');
      say(`길 건너 모퉁이에서 보았다. 굽은 남자가 나왔고, ${fW('antoine','새 드레스가','새 외투가')} 그 남자를 끌어안았다. 한참 뒤 두 사람이 나란히 걸어갔다. 지나가며 ${bU('antoine')} 당신 쪽으로 손을 한 번 들었다. 눈이 붉었다.`+fx({hap:1}))}},
@@ -13921,13 +14063,13 @@ const SH61={W:1080,H:1350,G:'#D9B166',T:'#F3E9D6',S:'#C9BBA2',BG:'#1E2F27',URL:'
 function sh61Img(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src})}
 function sh61Data(){const d=s.death||{},o={};
   o.name=`${s.given[0]} ${s.sur[0]}`;o.fr=s.given[1]?`${s.given[1]} ${s.sur[1]}`:'';
-  o.years=`${s.by}. ${s.bm+1}. ${s.bd||1} – ${s.year}`;
-  const wl=document.querySelector('#obWill .wl');o.will=(s.willText||(wl?wl.textContent:($('#obWill')||{}).textContent)||'').replace(/^[\s“"]+|[\s”"]+$/g,'');
+  o.years=s.epilogue90?`${s.by}년생 · ${s.age}세`:`${s.by}. ${s.bm+1}. ${s.bd||1} – ${s.year}`;
+  const wl=document.querySelector('#obWill .wl');o.will=s.epilogue90?.line||(s.willText||(wl?wl.textContent:($('#obWill')||{}).textContent)||'').replace(/^[\s“"]+|[\s”"]+$/g,'');
   o.born=[REGIONS[s.region].n,`${ESTATES[s.estate].n} 집안의 ${isM()?'아들':'딸'}${s.faithKind==='protestant'?' · 위그노':s.faithKind==='jewish'?' · 유대인':''}`];
-  o.cause=[d.cause==='ill'?(d.detail||'병'):(CAUSE[d.cause]||'알 수 없음'),`${s.year}년 ${s.age}세`];
+  o.cause=s.epilogue90?['1804년 여름','제1제정']:[d.cause==='ill'?(d.detail||'병'):(CAUSE[d.cause]||'알 수 없음'),`${s.year}년 ${s.age}세`];
   const k=s.kids.length,ka=kidsAlive().length;
-  o.fam=[s.spouse?s.spouse.n:s.exSpouse?'이혼':'혼인하지 않음',k?`자녀 ${k}명 · ${ka}명이 살아남음`:(s.spouse?(s.divorced?'갈라섬 · 자녀 없음':'자녀 없음'):'자녀 없음')];
-  const lv=(s.rel||[]).filter(r=>r.role==='연인').sort((a,b)=>(b.rom||0)-(a.rom||0))[0];
+  o.fam=s.epilogue90?[wedNow()?s.spouse.n:s.divorced?'이혼':s.spouse?'사별':'미혼',k?`자녀 ${k}명`:'자녀 없음']:[s.spouse?s.spouse.n:s.exSpouse?'이혼':'혼인하지 않음',k?`자녀 ${k}명 · ${ka}명이 살아남음`:(s.spouse?(s.divorced?'갈라섬 · 자녀 없음':'자녀 없음'):'자녀 없음')];
+  const lv=(s.rel||[]).filter(r=>r.role==='연인'&&(!s.epilogue90||(r.alive&&!r.cut))).sort((a,b)=>(b.rom||0)-(a.rom||0))[0];
   o.love=lv?[lv.n,`호감 ${Math.round(((lv.close||0)+(lv.trust||0)+(lv.rom||0))/3)} · 증오 ${Math.round(lv.hate||0)}`]:['없음','—'];
   const bestH=(s.hist||[]).reduce((b,h)=>{const p=POST[h.id];return !b||(p&&POST[b.id]&&p.t>POST[b.id].t)?h:b},null);
   o.job=[s.job?pname(job()):bestH?`전 ${bestH.n}`:'없음',`재산 ${fmt(s.money)} ${money()}`];
@@ -13948,7 +14090,7 @@ async function sh61Draw(){const {W,H,G,T:TX,S:SC,BG}=SH61;const o=sh61Data();
   const fit=(t,max)=>{if(c.measureText(t).width<=max)return t;while(t.length>1&&c.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'};
   c.textBaseline='alphabetic';
   // 머리표
-  c.font=`24px ${CG}`;c.fillStyle=G;const hw=sp('부고 · NÉCROLOGIE',W/2,125,6.2,'center');c.fillRect(W/2-hw/2-36,84,hw+72,2);c.fillRect(W/2-hw/2-36,141,hw+72,2);
+  c.font=`24px ${CG}`;c.fillStyle=G;const hw=sp(s.epilogue90?'후일담 · ÉPILOGUE':'부고 · NÉCROLOGIE',W/2,125,6.2,'center');c.fillRect(W/2-hw/2-36,84,hw+72,2);c.fillRect(W/2-hw/2-36,141,hw+72,2);
   // 타원 그림
   let im=await sh61Img('img/obit_share.jpg');if(!im&&typeof eraImgFile==='function'){const f=eraImgFile();if(f)im=await sh61Img(imgSrc(f))}
   const ox=W/2,oy=280,rx=150,ry=104;
@@ -13968,9 +14110,9 @@ async function sh61Draw(){const {W,H,G,T:TX,S:SC,BG}=SH61;const o=sh61Data();
   const L=120,CW=395,R2=L+CW+50,dot=(x,y,w)=>{c.save();c.strokeStyle='rgba(207,174,104,.4)';c.setLineDash([2,3]);c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.stroke();c.restore()};
   const cell=(x,y,k,v,sub,w)=>{w=w||CW;c.font=`20px ${KR}`;c.fillStyle=G;sp(k,x,y+28,4.8,'left');c.font=`25px ${KR}`;c.fillStyle=TX;c.fillText(fit(v,w),x,y+68);if(sub!=null){c.font=`20px ${KR}`;c.fillStyle=SC;c.fillText(fit(sub,w),x,y+104)}dot(x,y+126,w)};
   let y=708;
-  cell(L,y,'태 어 난 곳',o.born[0],o.born[1]);cell(R2,y,'사 인',o.cause[0],o.cause[1]);y+=128;
+  cell(L,y,'태 어 난 곳',o.born[0],o.born[1]);cell(R2,y,s.epilogue90?'시 대':'사 인',o.cause[0],o.cause[1]);y+=128;
   cell(L,y,'배 우 자 · 자 녀',o.fam[0],o.fam[1]);cell(R2,y,'연 인',o.love[0],o.love[1]);y+=128;
-  cell(L,y,'마 지 막 일',o.job[0],o.job[1]);cell(R2,y,'정 치 성 향',o.pol,null);
+  cell(L,y,s.epilogue90?'직 업':'마 지 막 일',o.job[0],o.job[1]);cell(R2,y,'정 치 성 향',o.pol,null);
   if(o.polOn){const bx=R2+2,bw=CW-4,by=y+86;const gr=c.createLinearGradient(bx,0,bx+bw,0);gr.addColorStop(0,'#2E4A7A');gr.addColorStop(.5,'#C9BFAE');gr.addColorStop(1,'#8E1F24');c.fillStyle=gr;c.fillRect(bx,by,bw,6);c.fillStyle=TX;c.fillRect(bx+bw*o.polV-2,by-9,4,24);
     c.font=`17px ${KR}`;c.fillStyle=SC;c.textAlign='left';c.fillText('왕당',R2,by+31);c.textAlign='center';c.fillText('중도',R2+CW/2,by+31);c.textAlign='right';c.fillText('급진',R2+CW,by+31);c.textAlign='left'}
   y+=128;
@@ -13980,16 +14122,38 @@ async function sh61Draw(){const {W,H,G,T:TX,S:SC,BG}=SH61;const o=sh61Data();
   c.textAlign='center';c.font=`22px ${CG}`;c.fillStyle=G;sp(SH61.URL,W/2,H-75,1.76,'center');
   return cv}
 function sh61Close(){const m=$('#sh61');if(m)m.remove()}
-async function sh61Open(){if(!s||!s.dead)return;const b=$('#shareB');if(b){b.disabled=true;b.textContent='부고를 그리는 중…'}
-  try{const cv=await sh61Draw();const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const fn=`부고_${s.given[0]}_${s.sur[0]}.png`.replace(/\s+/g,'_');
+async function sh61Open(){if(!s||!s.dead)return;const label=s.epilogue90?'후일담':'부고';const b=$('#shareB');if(b){b.disabled=true;b.textContent=label+' 그리는 중…'}
+  try{const cv=await sh61Draw();const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const fn=`${label}_${s.given[0]}_${s.sur[0]}.png`.replace(/\s+/g,'_');
     const file=blob&&typeof File==='function'?new File([blob],fn,{type:'image/png'}):null;
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'부고',text:SH61.URL});return}catch(e){if(e&&e.name==='AbortError')return}}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:label,text:SH61.URL});return}catch(e){if(e&&e.name==='AbortError')return}}
     const url=URL.createObjectURL(blob);sh61Close();const m=el('div','sh61');m.id='sh61';
-    m.innerHTML=`<div class="sh61-box"><img alt="부고 공유 카드" src="${url}"><p class="small">이미지를 길게 눌러 저장하거나 아래 버튼으로 내려받으세요.</p><div class="sh61-b"><a class="pill pri" download="${fn}" href="${url}">이미지 저장</a><button class="pill" type="button">닫기</button></div></div>`;
+    m.innerHTML=`<div class="sh61-box"><img alt="${label} 공유 카드" src="${url}"><p class="small">이미지를 길게 눌러 저장하거나 아래 버튼으로 내려받으세요.</p><div class="sh61-b"><a class="pill pri" download="${fn}" href="${url}">이미지 저장</a><button class="pill" type="button">닫기</button></div></div>`;
     m.querySelector('button').onclick=sh61Close;m.onclick=e=>{if(e.target===m)sh61Close()};document.body.appendChild(m)}
   catch(e){console.error(e);alert('공유 이미지를 만들지 못했습니다.')}
-  finally{if(b){b.disabled=false;b.textContent='부고 공유하기'}}}
-{const _se61=showEnd;showEnd=function(){const r0=_se61.apply(this,arguments);try{const bx=document.querySelector('#end .end-btns');if(bx&&!$('#shareB')){const b=el('button','pill','부고 공유하기');b.id='shareB';b.type='button';b.onclick=sh61Open;const h=$('#homeB');bx.insertBefore(b,h||null)}}catch(e){console.error(e)}return r0}}
+  finally{if(b){b.disabled=false;b.textContent=label+' 공유하기'}}}
+function shareButton90(){
+  const bx=$('#end .end-btns');let b=$('#shareB');
+  if(!b){b=el('button','pill');b.id='shareB';b.type='button';b.onclick=sh61Open;bx.insertBefore(b,$('#homeB'))}
+  b.textContent=s.epilogue90?'후일담 공유하기':'부고 공유하기'
+}
+{const showObituary=showEnd;showEnd=function(){
+  if(!s?.dead)return;
+  const ep=s.epilogue90;
+  $('#end .ob-k').textContent=ep?'후일담 · Épilogue':'부고 · Nécrologie';
+  $('#willB').hidden=!!ep;
+  if(!ep)showObituary.apply(this,arguments);
+  else{
+    recordLife([ep.story],'후일담');save();rf8BackPill(false);
+    $('#willBox')?.remove();endPortrait90();
+    document.querySelectorAll('#end .ob-sec').forEach(x=>x.hidden=true);
+    $('#obName').textContent=`${s.given[0]} ${s.sur[0]}`;
+    if(s.given[1])$('#obName').appendChild(el('small','',`${s.given[1]} ${s.sur[1]}`));
+    $('#obYears').textContent=`1804년 여름 · ${s.age}세`;
+    const w=$('#obWill');w.textContent=ep.story;w.appendChild(el('span','wl',`“${ep.line}”`));
+    $('#end').hidden=false;$('#end').scrollTop=0;document.body.classList.add('covered')
+  }
+  shareButton90()
+}}
 /* ================= 개편 62: 롤랑 부인 · 마라, 벗들의 다툼과 어린 날 =================
    혁명의 사람들(RV)에 롤랑 부인(귀족 생)과 마라(평민 생)를 더한다. 당통처럼 실존 인물로 관계 목록에 들어온다.
    벗 장면은 FX62 사슬로 따로 돌며, 모든 장면에 주인공이 함께 있다. */
@@ -15232,7 +15396,7 @@ const R81_LIFE={
    {l:'배웅하지 않는다',a:'safe',f:()=>{r.far81=k==='antoine'||k==='louise'?0:1;bfRel(k,{close:-2});bfFate(k,`${where.replace(/로$/,'')}로 옮겨 갔다`);say(`${jo(N,'은','는')} 당신 없이 떠났다.`)}}])},
  async loan(k){s.loanMI=MI();const r=bfR(k),N=bN(k);r.ln81=s.year;const base={louise:.08,etienne:.07,jules:.05,antoine:.15,gabriel:.25}[k];const amt=Math.round(clamp(s.money*base,20,3000));
   const why={louise:'밀가루 값이 또 올라 화덕을 못 땔 지경이라고 한다.',etienne:'인쇄소에 밀린 돈을 못 내면 원고를 압수당한다고 한다.',jules:'본당의 가난한 집 아이들 겨울옷 값이 모자란다고 한다.',antoine:'좋은 물건이 싸게 나왔는데 딱 그만큼이 모자란다고 한다. 장부를 펼쳐 보이며.',gabriel:'카드 빚이다. 아버지께는 말 못 한다고, 처음으로 목소리가 작았다.'}[k];
-  await bfScene(`${N}의 부탁`,'le prêt',`${jo(N,'이','가')} 머뭇거리다 ${amt} ${money()}를 빌려 달라고 한다. ${why}`,[
+  await bfScene(`${N}의 부탁`,'le prêt',`${jo(N,'이','가')} 머뭇거리다 ${fmt(amt)} ${jo(money(),'을','를')} 빌려 달라고 한다. ${why}`,[
    {l:'부탁한 돈을 빌려준다',a:'social',f:()=>{s.loan81=s.loan81||[];s.loan81.push({k,amt,y:s.year,due:s.year+ri(1,3)});bfRel(k,{trust:5,close:2});r81Led(k,'g','급할 때 돈을 빌려줬잖아');say(`${jo(N,'은','는')} 돈을 받아 들고 고개를 숙였다.${k==='antoine'?' “차용증 쓸게. 이자는 연 5푼.” 당신이 됐다고 해도 끝내 썼다.':''}`+fx({money:-amt}))}},
    {l:'그냥 준다',a:'family',f:()=>{bfRel(k,{trust:6,close:4});r81Led(k,'g','그때 돈을 그냥 줬잖아');const fm=fx({money:-amt});say((k==='gabriel'?`${jo(N,'은','는')} “갚을게.”라고 했다. 당신이 됐다고 하자 표정이 묘하게 굳었다. 받는 쪽이 되는 게 처음인 얼굴이었다.`:k==='antoine'?`${jo(N,'은','는')} 돈을 한참 보다가 결국 차용증을 써서 당신 손에 쥐여 주었다. “공짜는 안 받아.”`:`${jo(N,'은','는')} 할 말을 찾지 못했다.`)+fm)}},
    {l:'돈 사정을 대며 거절한다',a:'safe greedy',f:()=>{bfRel(k,{close:-4});r81Led(k,'h','급할 때 돈 한 푼 안 빌려줬잖아');say(`${jo(N,'은','는')} 괜찮다고, 물어본 내가 잘못이라고 했다.`)}}])}};
@@ -15264,19 +15428,27 @@ async function r81Gap(){if(!r81Can()||!rich()||!r80Ok('louise')||bfR('louise').c
 {const _rq=rfQuarrel;rfQuarrel=async function(){const b=Object.assign({},s.qr||{});await _rq.apply(this,arguments);try{for(const k in (s.qr||{}))if(s.qr[k]===s.year&&b[k]!==s.year){const r=bfR(k);if(r&&!r.cut&&(r.ps81||0)<1){r.ps81=1;r.ps81y=s.year}}}catch(e){}}}
 async function r81Pol(){if(!r81Can()||!RF_QWIN())return;
   for(const k of BF_KEYS){const r=bfR(k);if(!r||!r.alive||r.cut||r.cond!=='normal'||!(r.ps81>=1))continue;const diff=Math.abs((r.pol||0)-s.pol);
-    if(diff<28){if(R()<.5){r.ps81--;r.ps81y=s.year;if(!r.ps81)L(`정치 이야기가 잦아들자 ${jo(bN(k),'과','와')} 다시 예전처럼 앉아 수다를 떨었다.`,'story')}continue}
-    if(r.ps81>=3||s.year-(r.ps81y||0)<1||R()>.5)continue;r81Cnt++;const N=bN(k);
-    if(r.ps81===1){await bfScene('서로를 피하는 날들','l’évitement',`그 말다툼 뒤로 ${jo(N,'이','가')} 당신을 피한다. 카페에서 마주쳐도 다른 탁자에 앉는다. 인사는 하지만 눈은 마주치지 않는다.`,[
+    if(diff<28){if(R()<.5){r.ps81--;r.ps81y=s.year;if(!r.ps81)r.sec81=0;if(!r.ps81)L(`정치 이야기가 잦아들자 ${jo(bN(k),'과','와')} 다시 예전처럼 앉아 수다를 떨었다.`,'story')}continue}
+    if(r.ps81>=3||s.year-(r.ps81y||0)<1||MI()-(s.polScene90||0)<12||R()>.5)continue;r81Cnt++;s.polScene90=MI();const N=bN(k);
+    if(r.ps81===1){
+      const again=r.avoid90;r.avoid90='distance';
+      const scene=again==='sorry'?['이번에는 내가',`${jo(N,'이','가')} 맞은편에 앉는다. “지난번엔 네가 먼저 미안하다고 했지. 오늘은 내가 먼저 왔어.” 한동안 우리 사이에 신문 한 장이 펴져 있다.`]
+        :again==='letters'?['편지 밖에서',`편지로는 그렇게 할 말이 많았는데. ${jo(N,'과','와')} 마주 앉자 둘 다 입이 떨어지지 않는다.`]
+        :again?['두 잔의 커피',`카페에 들어서니 ${N} 앞에 커피가 두 잔이다. “오늘은 앉을 거지?” 두 잔에서 나란히 김이 오른다.`]:[
+        ['서로를 피하는 날들',`그 말다툼 뒤로 ${jo(N,'이','가')} 당신을 피한다. 카페에서 마주쳐도 다른 탁자에 앉는다. 인사는 하지만 눈은 마주치지 않는다.`],
+        ['비어 있는 의자',`늘 함께 앉던 창가다. ${jo(N,'은','는')} 당신을 보고도 빈 의자에 올려 둔 외투를 치우지 않는다.`],
+        ['짧아진 인사',`전에는 ${jo(N,'과','와')} 마주치면 커피 한 잔으로도 아침이 다 갔다. 요즘은 인사 한마디면 끝이다. 오늘도 그냥 지나칠까.`]][stPick('avoid90',[1,2,3])-1];
+      await bfScene(scene[0],'l’évitement',scene[1],[
 
-       {l:'먼저 사과한다',a:'family',f:()=>{bfRel(k,{close:3,trust:4});r.ps81=1;r.ps81y=s.year;r81Led(k,'g','그때 먼저 사과해 줬잖아');say(stPick('apology81_'+k,[`“내가 말이 지나쳤어.” ${jo(N,'은','는')} 한참 있다가 “나도.”라고 했다. 생각이 바뀐 건 아무것도 없었다. 그래도 됐다.`,`말을 거두자 ${jo(N,'이','가')} 건너편 의자를 당겨 주었다. 이번에는 마주 앉았다.`,`먼저 미안하다고 했다. ${jo(N,'은','는')} 잠자코 듣더니 잔에 물을 채워 주었다.`]))}},
-       !lit()?{l:'정치 이야기는 빼고 만나자고 한다',a:'safe',f:()=>{bfRel(k,{close:2});r.ps81y=s.year;say(`${jo(N,'은','는')} 잠시 망설이다 고개를 끄덕였다. 그날은 날씨와 빵값 이야기만 했다. 그래도 같은 탁자였다.`)}}:null,
-       lit()?{l:'몰래 편지를 쓴다',a:'study',f:()=>{bfRel(k,{close:3});r.ps81=2;r.sec81=1;r.ps81y=s.year;say(`정치 이야기는 한 줄도 없는 편지를 썼다. 답장이 왔다. 역시 정치 이야기는 없었다. 밖에서는 모르는 척하고, 편지로만 이어지는 사이가 되었다.`)}}:null,
+       {l:again==='sorry'?'나도 미안했다고 한다':'먼저 사과한다',a:'family',f:()=>{bfRel(k,{close:3,trust:4});r.ps81=0;r.sec81=0;r.ps81y=s.year;r.avoid90='sorry';r81Led(k,'g','그때 내게 사과해 줬잖아');say(again==='sorry'?'둘이 동시에 신문을 접으려다 손이 부딪혔다. 먼저 웃은 쪽은 당신이었다.':stPick('apology81_'+k,[`“내가 말이 지나쳤어.” ${jo(N,'은','는')} 한참 있다가 “나도.”라고 했다. 생각이 바뀐 건 아무것도 없었다. 그래도 됐다.`,`말을 거두자 ${jo(N,'이','가')} 건너편 의자를 당겨 주었다. 이번에는 마주 앉았다.`,`먼저 미안하다고 했다. ${jo(N,'은','는')} 잠자코 듣더니 잔에 물을 채워 주었다.`]))}},
+       !lit()?{l:'정치 이야기는 빼고 만나자고 한다',a:'safe',f:()=>{bfRel(k,{close:2});r.ps81=0;r.sec81=0;r.ps81y=s.year;say(`${jo(N,'은','는')} 잠시 망설이다 고개를 끄덕였다. 그날은 날씨와 빵값 이야기만 했다. 그래도 같은 탁자였다.`)}}:null,
+       lit()?{l:'몰래 편지를 쓴다',a:'study',f:()=>{bfRel(k,{close:3});r.ps81=2;r.sec81=1;r.avoid90='letters';r.ps81y=s.year;say(`정치 이야기는 한 줄도 없는 편지를 썼다. 답장이 왔다. 역시 정치 이야기는 없었다. 밖에서는 모르는 척하고, 편지로만 이어지는 사이가 되었다.`)}}:null,
        {l:'멀어지는 대로 내버려 둔다',a:'safe',f:()=>{r.ps81=2;r.ps81y=s.year;bfRel(k,{close:-3});say(`둘은 그렇게 멀어졌다.`)}}])}
     else{const place=s.pol>=40||r.pol>=40?'구 집회':'살롱';
       await bfScene('등을 돌리다','la rupture publique',`${place}에서 ${jo(N,'이','가')} 공개적으로 당신과 반대편에 섰다. 사람들 앞에서 당신의 이름을 들어 ${(r.pol||0)>s.pol?'미지근한 자들':'피에 굶주린 자들'}을 비난했다.${r.sec81?' 지난주까지 편지를 주고받던 사이였다.':''}`,[
        {l:'맞서서 받아친다',a:'bold',f:()=>{r.ps81=3;r.ps81y=s.year;bfRel(k,{close:-8,hate:10,riv:6});r81Led(k,'h','사람들 앞에서 나를 망신 줬잖아');say(`당신도 지지 않았다. 박수와 야유가 반반이었다. ${jo(N,'은','는')} 끝까지 당신 쪽을 보지 않았다.`+fx({fame:1}))}},
        {l:'반박하지 않고 조용히 그 자리를 나온다',a:'safe',f:()=>{r.ps81=3;r.ps81y=s.year;bfRel(k,{close:-5});say(`당신은 일어나 나왔다. 등 뒤에서 ${N}의 목소리가 잠깐 멈췄다.`)}},
-       {l:'사람들 앞에서 손을 내민다',a:'bold social',f:()=>{if(R()<.35+(r.trust||0)/250){r.ps81=1;r.ps81y=s.year;bfRel(k,{trust:6,close:4});r81Led(k,'g','그날 사람들 앞에서 손을 내밀어 줬잖아');say(`장내가 조용해졌다. ${jo(N,'은','는')} 한참 당신 손을 보다가 잡았다. 누군가 휘파람을 불었다.`)}else{r.ps81=3;r.ps81y=s.year;bfRel(k,{close:-4,hate:4});say(`${jo(N,'은','는')} 당신 손을 보고도 잡지 않았다. 웃음소리가 났다. 당신은 손을 거두었다.`+fx({hap:-3}))}}}])}
+       {l:'사람들 앞에서 손을 내민다',a:'bold social',f:()=>{if(R()<.35+(r.trust||0)/250){r.ps81=0;r.sec81=0;r.ps81y=s.year;bfRel(k,{trust:6,close:4});r81Led(k,'g','그날 사람들 앞에서 손을 내밀어 줬잖아');say(`장내가 조용해졌다. ${jo(N,'은','는')} 한참 당신 손을 보다가 잡았다. 누군가 휘파람을 불었다.`)}else{r.ps81=3;r.ps81y=s.year;bfRel(k,{close:-4,hate:4});say(`${jo(N,'은','는')} 당신 손을 보고도 잡지 않았다. 웃음소리가 났다. 당신은 손을 거두었다.`+fx({hap:-3}))}}}])}
     return}}
 async function r81Thermidor(){if(!r81Can()||T()<1794.6||T()>1797.5)return;
   for(const k of BF_KEYS){const r=bfR(k);if(!r||!r.alive||r.cond!=='normal'||r.th81||!bfMet(k))continue;if(!((r.ps81||0)>=2||(r.cut&&r.cut>=1792&&r.cut<=1795)))continue;
@@ -15321,7 +15493,15 @@ function r81Taste(){if(child()||s.age<16)return;const pol0=s.flags.pol81;s.flags
   // 8. 나이에 따라
   const al=BF_KEYS.filter(r80Ok);if(al.length){const k=pick(al),A=N(k),st=r81Age();
     if(st==='teen'){const T8={robespierre:'막시밀리앙과 도서관에서 마지막까지 남았다. 사서가 창문을 닫고 나서야 둘은 책을 덮었다.',desmoulins:'카미유가 공책 여백에 그린 선생님의 옆얼굴을 보고 웃음을 참느라 한동안 고개를 들지 못했다.',louise:`빵집 다락에서 ${jo(A,'과','와')} 둘만 아는 비밀을 하나씩 털어놓았다.`,etienne:`${jo(A,'과','와')} 금서를 한 장씩 뜯어 몰래 돌려 읽었다.`,jules:`종탑 꼭대기 들보에 ${jo(A,'과','와')} 이름 머리글자를 새겼다.`,antoine:`${jo(A,'과','와')} 둘이 모은 동전을 깡통에 넣어 마룻장 밑에 숨겼다.`,gabriel:`${N('gabriel')}네 정원 담장의 개구멍을 둘만 알았다.`};if(T8[k])lines.push(['t8'+k+s.year,T8[k]])}
-    else if(st==='young'){const r=bfR(k);if(r.job&&R()<.5){r.riv=clamp((r.riv||0)+3,0,100);lines.push(['y8'+s.year,`${jo(A,'이','가')} ${r.job} 일로 자리를 잡았다는 소식에 축하 편지를 쓰다가 몇 번을 고쳐 썼다.`])}}
+    else if(st==='young'){
+      const r=bfR(k),key='work90_'+k+'_'+r.job;
+      if(r.job&&!T81[key]&&R()<.5){
+        const t=r.job==='몰락한 상인'?`${jo(A,'이','가')} 가게를 잃었다는 소식에 위로 편지를 쓰기 시작했다. 한참을 망설이다 마지막에 한 줄만 남겼다. “저녁 먹으러 와.”`
+          :r.job==='사교계의 멋쟁이'||r.job==='궁정에 드나드는 젊은 귀족'?`요즘 살롱에 가면 다들 ${A}의 옷깃을 흉내 낸다. 정작 본인은 벌써 다른 옷깃을 달았다.`
+          :`${jo(A,'이','가')} 보내온 글 끝에 처음 보는 서명이 붙었다. ‘${r.job} ${A}.’ 당신은 그 줄을 한 번 더 읽었다.`;
+        lines.push([key,t])
+      }
+    }
     else if(st==='mid'){bfR(k).trust=clamp((bfR(k).trust||0)+2,0,100);lines.push(['m8'+s.year,`${jo(A,'과','와')} 일 년에 한 번 보기도 어려워졌다. 대신 만나면 젊을 때 못 한 이야기를 했다.`])}
     else{const dead=BF_KEYS.filter(x=>bfMet(x)&&!bfAlive(x));if(dead.length){const D=N(pick(dead));bfR(k).close=clamp(bfR(k).close+3,0,100);lines.push(['o8'+s.year,`${jo(A,'과','와')} 먼저 간 ${D} 이야기를 하며 저녁을 보냈다. 남은 사람끼리 더 자주 만나자고 했다.`])}}}
   if(bfHere()&&lines.length&&R()<.7){const x=pick(lines);T81[x[0]]=s.year;L(x[1],'story')}
@@ -15495,7 +15675,7 @@ async function r83Dun(){if(!r83Can83())return;const h=r83H();
   const d=(s.debt83||[]).find(x=>x.age>=3&&x.amt>0);if(!d)return;
   if(d.who==='대금업자'){const pw=r83Pawnable();d.age=1;
     await bfScene('빚 독촉','les huissiers',`대금업자가 집행관을 앞세워 왔다. 빚은 이자가 붙어 ${fmt(d.amt)} ${money()}가 되었다. “오늘은 가구를 가져가겠소.”`,[
-      {l:'가진 돈을 다 내준다',a:'safe',f:()=>{const p=Math.min(s.money,d.amt);s.money-=p;d.amt-=p;if(d.amt<=0)s.debt83.splice(s.debt83.indexOf(d),1);say(`가진 돈을 다 털었다.${d.amt>0?` 그래도 ${fmt(d.amt)}가 남았다.`:' 빚은 끝났다.'}`)}},
+      {l:'가진 돈을 다 내준다',a:'safe',f:()=>{const p=Math.min(Math.max(0,s.money),d.amt);s.money-=p;d.amt-=p;if(d.amt<=0)s.debt83.splice(s.debt83.indexOf(d),1);say(`가진 돈을 다 털었다.${d.amt>0?` 그래도 ${fmt(d.amt)}가 남았다.`:' 빚은 끝났다.'}`)}},
       {l:'한 달만 말미를 달라고 무릎을 꿇는다',a:'social',f:()=>{d.amt=Math.round(d.amt*1.1);say('집행관이 혀를 찼다. 대금업자는 이자를 한 푼 더 얹고 한 달을 주었다.'+fx({hap:-3,rloc:-1}))}},{l:'가구와 물건을 내준다',a:'safe',f:()=>{if(pw.length){const k=pw[0],n=r73Item(k).n;r73Gone(k,'압류당했다');d.amt=Math.max(0,d.amt-Math.round(rf2Price(r73Item(k))*.5));say(`집행관이 ${jo(n,'을','를')} 들고 나갔다. 의자와 침대보도 함께였다.`+fx({hap:-3}))}else{d.amt=Math.round(d.amt*.7);say(`집행관이 살림살이를 수레에 실었다. 대금업자의 장부에 남은 빚은 ${fmt(d.amt)} ${money()}였다.`+fx({hap:-4,hp:-1}))}if(d.amt<=0)s.debt83.splice(s.debt83.indexOf(d),1)}}]);return}
   if(d.k&&d.age>=4&&!d.told){d.told=1;bfRel(d.k,{trust:-4});L(d.k==='gabriel'?`${jo(bN(d.k),'은','는')} 그 돈 이야기를 한 번도 꺼내지 않았다. 그런데 살롱 사람들이 다 알고 있었다.`:d.k==='antoine'?`${jo(bN(d.k),'이','가')} 장부를 펼쳐 보였다. 당신 이름 옆에 이자가 차곡차곡 적혀 있었다.`:`${jo(bN(d.k),'이','가')} 지나가듯 그 돈 이야기를 했다. 웃었지만 눈은 아니었다.`,'story');return}
   if(d.who==='친척'&&d.age>=4&&!d.told){d.told=1;L('명명일 잔치에서 친척들이 당신 빚 이야기를 했다. 들으라는 듯이.'+fx({rfam:-3}),'ev')}}
@@ -15547,7 +15727,7 @@ async function r83NatClaim(){if(!r83Can83()||!s.nat83||s.natc83||T()<1815)return
     {l:'법대로 버틴다',a:'bold',f:()=>{say('헌장은 국유재산 매입을 인정했다. 땅은 지켰지만 귀족 살롱의 문은 닫혔다.'+fx({rhigh:-4}))}},
     {l:'땅을 돌려준다',a:'family',f:()=>{s.land=Math.max(0,s.land-Math.round(s.nat83*.09));s.nat83=0;say('땅을 돌려주었다. 옛 주인은 감사 편지를 보냈고, 동네 사람들은 당신을 바보라고 했다.'+fx({rhigh:4,faith:1}))}}])}
 /* ---------- 진행 ---------- */
-{const _ny83=npcYear;npcYear=async function(){await _ny83.apply(this,arguments);if(!s||s.dead)return;try{r83GoldYear()}catch(e){console.error(e)}
+{const _ny83=npcYear;npcYear=async function(){await _ny83.apply(this,arguments);if(!s||s.dead)return;try{r83GoldYear();r86CareYear()}catch(e){console.error(e)}
   for(const f of [r83ShortScene,r83Dun,r83Dowry,r83School,r83Doctor,r83NatClaim]){if(!s||s.dead)return;try{await f()}catch(e){console.error('r83',e)}}}}
 
 /* ================= 개편 84-0: 벗 탭 순서 관계 · 개요 · 기억 ================= */
@@ -15610,9 +15790,9 @@ function r84NurseYear(){for(const k of s.kids)if(k.alive&&k.nur84&&k.nur84<s.yea
 // ---------- 천연두 접종 ----------
 async function r84Inoc(){if(!r84Ok())return;const k=kidsAlive().find(k=>!k.inoc84&&s.year-k.y>=1&&s.year-k.y<=6&&!k.inq84);if(!k)return;k.inq84=1;r84n++;const P=r84P();const vac=T()>=1800.5;
   if(vac){const c=Math.round(5*P);await bfScene('우두 접종','la vaccine',`영국 의사 제너의 우두법이 들어왔다. 구청 앞 천막에서 아이들 팔에 소 고름을 넣었다. 소처럼 뿔이 난다는 소문도 돌았다.`,[
-    {l:`${k.n}${jo(k.n,'을','를').slice(k.n.length)} 데리고 천막 앞 줄에 선다 (${fmt(c)})`,a:'safe',f:()=>{s.money-=c;k.inoc84=1;say(`아이 팔에 작은 물집이 잡혔다가 딱지가 되어 떨어졌다. 그것으로 끝이었다.`+fx({vfam:1}))}},
-    {l:'뿔 소문이 꺼림칙해 한 해 미룬다',a:'safe',f:()=>{k.inq84=0;say('한 해만 더 지켜보기로 했다.')}},
-    {l:'옆집 아이 팔에 물집이 아무는 걸 보고 정한다',a:'safe',f:()=>{k.inoc84=R()<.7?1:0;say(k.inoc84?'옆집 아이는 멀쩡했다. 다음 달 당신도 아이를 데려갔다.':'옆집 아이가 열이 났다는 말에 마음을 접었다.')}}])}
+    {l:`${k.n}${jo(k.n,'을','를').slice(k.n.length)} 데리고 천막 앞 줄에 선다 (${fmt(c)})`,a:'safe',dis:s.money<c,f:()=>{s.money-=c;k.inoc84=1;say(`아이 팔에 작은 물집이 잡혔다가 딱지가 되어 떨어졌다. 그것으로 끝이었다.`+fx({vfam:1}))}},
+    {l:s.money<c?'접종비를 마련할 때까지 미룬다':'뿔 소문이 꺼림칙해 한 해 미룬다',a:'safe',f:()=>{k.inq84=0;say('한 해만 더 지켜보기로 했다.')}},
+    {l:'옆집 아이의 경과를 본 뒤 결정한다',a:'safe',f:()=>{if(s.money<c){k.inq84=0;say('옆집 아이가 마당에서 뛰노는 모습을 보았다. 접종비를 모으면 우리 아이도 데리고 가기로 했다.');return}k.inoc84=R()<.7?1:0;if(k.inoc84)s.money-=c;say(k.inoc84?'옆집 아이는 멀쩡했다. 다음 달 당신도 아이를 데려갔다.':'옆집 아이가 열이 났다는 말에 마음을 접었다.')}}])}
   else{const c=Math.round(60*P);await bfScene('천연두 접종','l’inoculation',`천연두가 해마다 아이들을 데려갔다. 왕도 접종을 받았다는 인두법은, 앓는 사람의 고름을 아이 살갗에 일부러 넣는 것이었다. 백 명에 한둘은 그 접종으로 죽었다.`,[
     {l:`의사에게 ${k.n}의 인두 접종을 맡긴다 (${fmt(c)})`,a:'safe',dis:s.money<c,f:()=>{s.money-=c;if(R()<.015){k.alive=false;k.dy=s.year;say(`접종 뒤 아이가 열에 들떴다. 열흘 만에 숨을 거두었다. 당신이 고른 일이었다.`+fx({hap:-10}),'big')}else{k.inoc84=1;say(`${jo(k.n,'은','는')} 일주일 앓고 일어났다. 얼굴에는 자국 두어 개만 남았다.`+fx({vfam:1}))}}},
     {l:'천연두가 마을에 돌 때 정하기로 한다',a:'safe',f:()=>say('아직은 때가 아니라고 생각했다.')},
@@ -15867,20 +16047,33 @@ async function r86SpYear(){const p=r86Sp();if(!p||!r86Ok()||!spouseHome())return
 async function r86Care(){if(!r86Ok()||s.age<25)return;const P=['fa','mo'].map(k=>[k,s[k]]).find(([k,p])=>p&&p.alive&&p.age>=66&&!p.care86);if(!P)return;const [pk,p]=P;p.care86=1;r86n++;
   const who=pk==='fa'?'아버지':'어머니',c=Math.round(80*r86P()),sib=(s.sibs||0)>0;
   await bfScene('늙은 '+who,'les vieux jours',`${jo(who,'이','가')} ${p.age}세다. ${pick(['계단을 오르다 넘어졌다고 한다.','요즘 자꾸 같은 이야기를 되풀이한다.','혼자 밥을 짓다 불을 낼 뻔했다고 한다.'])} 누가 모실지 정해야 한다.`,[
-   {l:`${jo(who,'을','를')} 우리 집에 모셔 온다`,a:'family',f:()=>{p.care86=2;s.care86=(s.care86||0)+Math.round(c*.6);say(`${who}의 짐은 상자 하나였다. 아이들이 할아버지 할머니 곁에 붙어 옛날이야기를 졸랐다.`.replace('할아버지 할머니',pk==='fa'?'할아버지':'할머니')+fx({hap:2,rfam:4,vfam:3}))}},
-   {l:`해마다 생활비를 부친다 (${fmt(c)}/년)`,a:'safe',f:()=>{p.care86=3;s.care86=(s.care86||0)+c;say(`매달 우편 마차에 돈을 실어 보냈다. ${who}의 답장은 늘 “괜찮다.”였다.`+fx({rfam:2}))}},
+   {l:`${jo(who,'을','를')} 우리 집에 모셔 온다`,a:'family',f:()=>{p.care86=2;p.cost90=Math.round(c*.6);s.care86=(s.care86||0)+p.cost90;say(`${who}의 짐은 상자 하나였다. 그날 저녁, 둘이 그 상자에서 옛날 옷을 한 벌씩 꺼내 보았다.`+fx({hap:2,rfam:4,vfam:3}))}},
+   {l:`해마다 생활비를 부친다 (${fmt(c)}/년)`,a:'safe',f:()=>{p.care86=3;p.cost90=c;s.care86=(s.care86||0)+c;say(`매달 우편 마차에 돈을 실어 보냈다. ${who}의 답장은 늘 “괜찮다.”였다.`+fx({rfam:2}))}},
    sib?{l:'형제에게 맡기고 가끔 들여다본다',a:'safe',f:()=>{p.care86=4;say(`형제가 모시기로 했다. 명절마다 찾아가면 ${jo(who,'은','는')} 당신 손을 오래 놓지 않았다.`+fx({rfam:-2}))}}
-      :{l:'수녀원 양로원에 모신다',a:'pious safe',f:()=>{p.care86=4;s.money-=Math.round(c*1.5);say(`수녀들이 ${who}의 방을 볕 드는 쪽으로 내주었다. 찾아갈 때마다 묵주 알을 굴리며 당신 이름을 불렀다.`+fx({rfam:-1,faith:1,money:-Math.round(c*1.5)}))}}])}
-function r86CareYear(){const c=s.care86||0;if(!c)return;const alive=['fa','mo'].some(k=>s[k]&&s[k].alive&&[2,3].includes(s[k].care86));if(!alive){s.care86=0;return}s.money-=c;if(s.ledger&&s.ledger.b83)s.ledger.b83['부모 봉양']=-c}
+      :{l:'수녀원 양로원에 모신다',a:'pious safe',dis:s.money<Math.round(c*1.5),f:()=>{p.care86=4;say(`수녀들이 ${who}의 방을 볕 드는 쪽으로 내주었다. 찾아갈 때마다 묵주 알을 굴리며 당신 이름을 불렀다.`+fx({rfam:-1,faith:1,money:-Math.round(c*1.5)}))}}])}
+function r86CareYear(){
+  // Older saves only stored a combined cost. Split it in the original 3:5 ratio once.
+  const parents=[s.fa,s.mo].filter(p=>p&&[2,3].includes(p.care86));
+  const weight=p=>p.care86===2?3:5;
+  const missing=parents.filter(p=>p.cost90==null);
+  const rem=Math.max(0,(s.care86||0)-parents.reduce((n,p)=>n+(p.cost90||0),0));
+  const total=missing.reduce((n,p)=>n+weight(p),0);
+  let left=rem;
+  missing.forEach((p,i)=>{p.cost90=i===missing.length-1?left:Math.round(rem*weight(p)/total);left-=p.cost90});
+  const c=s.care86=parents.reduce((n,p)=>n+(p.alive?p.cost90:0),0);
+  if(!c)return;
+  s.money-=c;if(s.money<0)r83Short(-s.money);
+  if(s.ledger?.b83){s.ledger.b83['부모 봉양']=c;s.ledger.life+=c;s.ledger.net-=c}
+}
 // ---------- 유산 다툼 ----------
 async function r86Heir(){if(!r83Can83()||!(s.sibs>0)||s.her86)return;const fa=s.fa;if(!fa||fa.alive||fa.dy!==s.year)return;s.her86=1;const t=T(),eq=t>=1791.2;
   await bfScene('유산 나누기','la succession',`아버지 장례가 끝나자 공증인 사무실에 형제들이 모였다. ${eq?'새 법은 형제가 똑같이 나누라고 한다.':'관습은 맏이에게 몫을 몰아준다.'} 누이 하나는 지참금으로 이미 받았다며 빠지라는 말이 나온다.`,[
    {l:'법대로 똑같이 나누자고 한다',a:'safe',f:()=>say('공증인이 장부를 정확히 반으로 갈랐다. 형제들은 고개를 끄덕였지만 술잔은 나누지 않았다.'+fx({vjus:2,rfam:1}))},
    {l:'집안의 땅만큼은 내가 지키겠다고 버틴다',a:'greedy bold',f:()=>{const g=Math.round(300*r86P());s.money+=g;say(`당신 몫이 늘었다. 그날 이후 형제 하나는 명절에도 오지 않았다.`+fx({money:0,rfam:-6})+` (재산 +${fmt(g)})`)}},
-   {l:'누이 몫을 내 몫에서 떼어 준다',a:'family',f:()=>{const g=Math.round(150*r86P());s.money-=g;say(`누이가 공증인 앞에서 울었다. 나중에 그 누이의 아이가 당신을 제일 따랐다.`+fx({rfam:5,vfam:2})+` (재산 -${fmt(g)})`)}}])}
+   {l:'누이 몫을 내 몫에서 떼어 준다',a:'family',dis:s.money<Math.round(150*r86P()),f:()=>{const g=Math.round(150*r86P());s.money-=g;say(`누이가 공증인 앞에서 울었다. 나중에 그 누이의 아이가 당신을 제일 따랐다.`+fx({rfam:5,vfam:2})+` (재산 -${fmt(g)})`)}}])}
 // ---------- 끼우기 ----------
 {const _ny86=npcYear;npcYear=async function(){await _ny86.apply(this,arguments);if(!s||s.dead)return;r86n=0;
-  try{r86Kids();r86Grow();r86Army();r86CareYear()}catch(e){console.error(e)}
+  try{r86Kids();r86Grow();r86Army()}catch(e){console.error(e)}
   for(const f of [r86Conscript,r86Care,r86SpYear,r86Pol]){if(!s||s.dead)return;try{await f();if(sheetLive)await done()}catch(e){console.error(e)}}}}
 {const _nm86=npcMonth;npcMonth=async function(){const v=await _nm86.apply(this,arguments);try{if(s&&!s.dead&&!child())r86SpMonth()}catch(e){console.error(e)}return v}}
 
