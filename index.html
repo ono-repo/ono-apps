@@ -15709,6 +15709,101 @@ let r85Cur=null;
 {const _tick85=r12RomTick;r12RomTick=async function(){const before=JSON.stringify((s&&s.rm12&&s.rm12.d)||{});const _bs=bfScene;
   bfScene=async function(t,fr,x,opts){try{if(Array.isArray(opts)&&opts.length<3&&s&&s.rm12){const d=s.rm12.d;const now=RM12.find(e=>d[e.id]===s.year&&!JSON.parse(before)[e.id]);if(now&&R85_RM3[now.id]){opts=opts.concat([R85_RM3[now.id](now.k)])}}}catch(e){console.error(e)}return _bs.call(this,t,fr,x,opts)};
   try{return await _tick85.apply(this,arguments)}finally{bfScene=_bs}}}
+
+/* ================= 개편 86: 가족 이야기 (아이 기질·진로·징집·정치·혼인, 배우자 성격·사이, 늙은 부모 봉양·유산 다툼) ================= */
+let r86n=0;const r86Ok=()=>s&&!s.dead&&!child()&&s.cond==='normal'&&r86n<1;const r86P=()=>{try{return econ().price||1}catch(e){return 1}};
+const r86Age=k=>s.year-k.y;const r86Son=k=>k.sex==='M';const r86Ch=k=>r86Son(k)?'아들':'딸';
+// ---------- 아이 기질 ----------
+const R86_KT={
+ smart:{n:'영리한',t:k=>`${jo(k.n,'은','는')} 교리 문답을 한 번 듣고 다 외웠다. 신부가 이 아이는 공부를 시켜야 한다고 했다.`,g:['{n}이(가) 혼자 글자를 깨쳐 간판을 읽고 다녔다.','{n}이(가) 장터 상인의 셈이 틀렸다고 짚어 내 어른들을 놀라게 했다.']},
+ stub:{n:'고집 센',t:k=>`${jo(k.n,'은','는')} 싫은 건 끝까지 싫다고 했다. 회초리를 들어도 울지 않았다.`,g:['{n}이(가) 저녁을 굶고도 끝내 잘못했다는 말을 하지 않았다.','{n}이(가) 이웃 아이와 싸우고 와서는 자기가 옳았다고 사흘을 우겼다.']},
+ kind:{n:'다정한',t:k=>`${jo(k.n,'은','는')} 길 잃은 고양이를 품에 안고 들어왔다. 자기 빵을 반으로 나눠 먹였다.`,g:['{n}이(가) 아픈 당신 머리맡에 들꽃을 꽂아 두었다.','{n}이(가) 동생에게 제 몫의 사과를 양보했다.']},
+ frail:{n:'병약한',t:k=>`${jo(k.n,'은','는')} 겨울마다 기침을 달고 살았다. 남들보다 키도 작았다.`,g:['{n}이(가) 또 열이 올라 밤새 곁을 지켰다.','{n}이(가) 창가에 앉아 뛰노는 아이들을 오래 바라보았다.']},
+ wild:{n:'장난꾸러기',t:k=>`${jo(k.n,'은','는')} 하루도 조용한 날이 없었다. 옆집 닭을 쫓고 성당 종을 몰래 쳤다.`,g:['{n}이(가) 지붕에 올라갔다가 이웃이 사다리를 들고 왔다.','{n}이(가) 미사 중에 개구리를 풀어 놓았다. 신부가 당신을 쳐다보았다.']},
+ shy:{n:'수줍은',t:k=>`${jo(k.n,'은','는')} 손님이 오면 치마폭 뒤로 숨었다. 대신 혼자 그림을 오래 그렸다.`,g:['{n}이(가) 숯으로 벽에 당신 얼굴을 그려 놓았다. 꽤 닮았다.','{n}이(가) 처음으로 이웃 아이와 손을 잡고 놀았다.']}};
+const r86Fill=(t,k)=>t.replace(/\{n\}이\(가\)/g,jo(k.n,'이','가')).replace(/\{n\}/g,k.n);
+function r86Kids(){for(const k of s.kids){if(!k.alive)continue;const a=r86Age(k);
+  if(!k.tr86&&a>=5){k.tr86=pick(Object.keys(R86_KT));L(R86_KT[k.tr86].t(k),'story')}
+  else if(k.tr86&&a>=6&&a<16&&R()<.12)L(r86Fill(stPick('kt'+k.tr86,R86_KT[k.tr86].g),k),'story');
+  if(k.tr86==='frail'&&a<12&&R()<.04){k.alive=false;k.dy=s.year;say(`몸이 약하던 ${jo(k.n,'이','가')} 겨울을 넘기지 못했다.`+fx({hap:-10}),'big')}}}
+// ---------- 진로 (16세) ----------
+function r86Job(k){const E=s.estate,p=k.path83,S=r86Son(k),tr=k.tr86;
+  if(S){if(p==='col')return tr==='smart'?pick(['변호사 사무실 서기','의학생']):pick(['공증인 서기','세관 사무원']);if(p==='app')return pick(['목수 직인','인쇄공 직인','제빵 직인']);
+    if(noble())return T()<1789?pick(['보병 소위 후보생','신학교 학생']):T()<1800?'망명지의 떠돌이 청년':'제국 행정관 견습';
+    return {peasant:'아버지 밭일',artisan:'가게 일',bourgeois:'상점 점원'}[E]||'날품팔이'}
+  if(p==='col')return pick(['수녀원 학교 졸업생','가정교사']);if(p==='app')return pick(['재봉사 견습','모자 가게 견습']);
+  return {peasant:'집안일과 들일',artisan:'가게 일',bourgeois:'집안 살림',epee:'혼처 기다리기',robe:'혼처 기다리기',hobereau:'혼처 기다리기'}[E]||'집안일'}
+function r86Grow(){for(const k of s.kids){if(!k.alive)continue;const a=r86Age(k);
+  if(a>=16&&!k.job86){k.job86=r86Job(k);L(`${jo(k.n,'이','가')} 열여섯이 되었다. ${k.job86.endsWith('기다리기')?'이제 혼처를 기다린다.':/일$|살림$|들일$/.test(k.job86)?`${jo(k.job86,'을','를')} 거들기 시작했다.`:`${jo(k.job86,'이','가')} 되어 제 밥벌이를 시작했다.`}`,'story')}
+  if(a>=17&&k.pol86==null){k.pol86=clamp((s.pol||0)+ri(-50,50),-100,100)}
+  if(r86Son(k)&&!k.mar83&&!k.mar86&&a>=24&&a<=34&&!k.army86&&R()<.2){k.mar86=s.year;const w=pick(F_NAMES)[0];L(`${jo(k.n,'이','가')} ${jo(w,'과','와')} 혼인했다. 잔치는 작았지만 춤은 밤새 이어졌다.`,'story')}
+  if(!r86Son(k)&&!k.mar83&&!k.mar86&&a>=25&&a<=30&&R()<.25){k.mar86=s.year;L(`${jo(k.n,'이','가')} 이웃 고을 사람과 혼인해 집을 떠났다. 떠나는 날 대문 앞에서 오래 돌아보았다.`,'story')}
+  if((k.mar83||k.mar86)&&a<45&&R()<.25){s.gk86=(s.gk86||0)+1;if(s.gk86===1)say(`${jo(k.n,'이','가')} 아이를 낳았다. 첫 손주였다. 작은 손이 당신 손가락을 꼭 쥐었다.`+fx({hap:6}),'big');else if(R()<.4)L(`${k.n}의 집에 아이가 또 태어났다. 손주가 ${s.gk86}명이 되었다.`,'story')}}}
+// ---------- 아들의 징집 ----------
+const r86Draft=()=>{const t=T();return (t>=1793.15&&t<1794)||(t>=1798.7&&t<1814.3)};
+async function r86Conscript(){if(!r86Ok()||!r86Draft())return;const k=kidsAlive().find(k=>r86Son(k)&&r86Age(k)>=18&&r86Age(k)<=25&&!k.army86&&!k.ex86);if(!k)return;r86n++;
+  const t=T(),rep=t>=1800,c=Math.round((t>=1810?4000:2000)*r86P()),lev=t<1794?'국민 총동원령':'징집법';
+  await bfScene(`${k.n}의 징집`,'la conscription',`${lev}이 떨어졌다. 구청 앞에 명단이 붙었다. 그 가운데 ${k.n}의 이름이 있다.${rep?' 돈 있는 집은 대리인을 사서 보낸다.':''}`,[
+   {l:`${jo(k.n,'을','를')} 군대에 보낸다`,a:'radical family',f:()=>{k.army86=s.year;say(`${jo(k.n,'은','는')} 새 군복을 입고 북을 따라 떠났다. 모퉁이를 돌 때 한 번 손을 흔들었다.`+fx({hap:-4,pol:2,rpeople:2}))}},
+   rep?{l:`대리인을 사서 보낸다 (${fmt(c)})`,a:'safe',dis:s.money<c,f:()=>{s.money-=c;k.ex86=1;say(`가난한 농가의 청년이 ${k.n} 대신 이름을 올렸다. 그 청년의 어머니가 돈을 세는 손을 당신은 오래 기억했다.`+fx({rpeople:-2}))}}
+      :{l:`${jo(k.n,'을','를')} 외가 다락에 숨긴다`,a:'bold family',f:()=>{if(R()<.7){k.ex86=1;say(`${jo(k.n,'은','는')} 두 해를 다락에서 보냈다. 끝내 들키지 않았다.`+fx({sus:4}))}else{k.army86=s.year;say(`헌병이 다락 문을 열었다. ${jo(k.n,'은','는')} 끌려갔고 당신 이름은 감시 명부에 올랐다.`+fx({sus:10,hap:-5}))}}},
+   {l:k.tr86==='frail'?'아이의 병약함을 군의관에게 보인다':'군의관에게 뒷돈을 찔러 준다',a:'safe',f:()=>{const ok=k.tr86==='frail'?R()<.85:R()<.45;if(ok){k.ex86=1;say(k.tr86==='frail'?'군의관은 기침 소리를 듣자마자 손을 내저었다.':'군의관이 ‘평발’이라고 적었다. 봉투는 소리 없이 사라졌다.'+fx({money:-Math.round(200*r86P())}))}else{k.army86=s.year;say('군의관은 고개를 저었다. 다음 주 아들은 떠났다.'+fx({hap:-5,money:k.tr86==='frail'?0:-Math.round(200*r86P())}))}}}])}
+function r86Army(){for(const k of s.kids){if(!k.alive||!k.army86)continue;if(r86Draft()||atWar()){if(R()<.09){k.alive=false;k.dy=s.year;say(`${pick(['라인 강','이탈리아','에스파냐','러시아 원정길'])}에서 편지가 왔다. ${jo(k.n,'이','가')} 전사했다고 했다. 유품은 단추 하나였다.`+fx({hap:-14}),'big')}else if(R()<.25)L(`${k.n}의 편지가 왔다. 글씨가 삐뚤빼뚤했다. “어머니 아버지, 잘 먹고 있어요. 걱정 마세요.” 거짓말인 걸 알았다.`.replace('어머니 아버지',isM()?'아버지':'어머니'),'story')}
+  else{k.army86=0;say(`${jo(k.n,'이','가')} 제대해 돌아왔다. 키가 더 컸고 말수가 줄었다. 밤마다 잠꼬대를 했다.`+fx({hap:6}))}}}
+// ---------- 다 큰 자식과 정치 ----------
+async function r86Pol(){if(!r86Ok())return;const k=kidsAlive().find(k=>k.pol86!=null&&Math.abs(k.pol86-(s.pol||0))>=60&&!k.pq86);if(!k||R()>.35)return;k.pq86=s.year;r86n++;const left=k.pol86>(s.pol||0);
+  await bfScene('식탁의 논쟁','la dispute',`저녁 식탁에서 ${jo(k.n,'이','가')} 숟가락을 내려놓았다. “${left?'아버지 어머니 세대는 너무 겁이 많아요. 세상은 바뀌어야 해요.':'그 혁명이 우리한테 뭘 줬는데요? 질서가 먼저예요.'}”`,[
+   {l:`${k.n}의 말을 끝까지 듣는다`,a:'family',f:()=>{k.pol86=Math.round((k.pol86+(s.pol||0))/2);say('밤늦도록 이야기했다. 결론은 나지 않았지만 아이가 처음으로 어른처럼 보였다.'+fx({hap:2,vfam:2}))}},
+   {l:'“이 집에선 그런 말 하지 마라.”라고 자른다',a:'safe',f:()=>{k.cold86=1;say(`${jo(k.n,'은','는')} 말없이 방으로 들어갔다. 그 뒤로 식탁에서 정치 이야기는 나오지 않았다. 다른 이야기도 줄었다.`+fx({hap:-3,rfam:-1}))}},
+   {l:'옛날 당신이 그 나이 때 이야기를 들려준다',a:'social',f:()=>{say(`당신의 젊은 날 이야기에 ${jo(k.n,'이','가')} 웃음을 터뜨렸다. “그때는 엄청 과격했네요.” 분위기가 풀렸다.`+fx({hap:3}))}}])}
+// ---------- 배우자 성격과 사이 ----------
+const R86_ST={
+ warm:{n:'다정한',l:['{s}이(가) 늦게 돌아온 당신을 위해 수프를 데워 두었다.','{s}이(가) 당신 외투의 해진 팔꿈치를 몰래 기워 두었다.','{s}이(가) 잠든 당신 이마에 담요를 끌어 올려 주었다.']},
+ thrift:{n:'알뜰한',l:['{s}이(가) 장부를 펴 놓고 이번 달 양초값을 따졌다.','{s}이(가) 낡은 시트를 잘라 아이 옷을 만들었다.','{s}이(가) 시장에서 반 수를 깎고 돌아와 의기양양했다.']},
+ jeal:{n:'질투 많은',l:['{s}이(가) 당신 외투에서 낯선 향수 냄새가 난다며 한참 캐물었다.','{s}이(가) 당신이 누구에게 편지를 쓰는지 어깨너머로 보았다.','{s}이(가) 이웃과 오래 이야기한 당신을 흘겨보았다.']},
+ pious:{n:'신앙심 깊은',l:['{s}이(가) 새벽 미사에 다녀와 식구들 이마에 성수를 찍어 주었다.','{s}이(가) 금요일마다 고기 없는 식탁을 차렸다.','{s}이(가) 당신 대신 고해성사를 해 주고 싶다고 농담했다.']},
+ gay:{n:'명랑한',l:['{s}이(가) 설거지를 하며 거리 노래를 흥얼거렸다. 아이들이 따라 불렀다.','{s}이(가) 당신의 굳은 얼굴을 보고 일부러 우스운 흉내를 냈다.','{s}이(가) 일요일 오후 갱게트에 가자고 당신 팔을 잡아끌었다.']},
+ cold:{n:'무뚝뚝한',l:['{s}이(가) 하루 종일 세 마디만 했다. 그중 하나는 “빵.”이었다.','{s}이(가) 당신 생일을 잊었다. 다음 날 말없이 케이크 한 조각을 놓아두었다.','{s}이(가) 아픈 당신 곁을 말없이 밤새 지켰다. 아침엔 아무 말도 하지 않았다.']}};
+function r86Sp(){const p=s.spouse;if(!p||!p.alive)return null;if(!p.tr86){p.tr86=pick(Object.keys(R86_ST));p.cl86=55}return p}
+const r86SpN=()=>`${r84Spouse()} ${s.spouse.n.split(' ')[0]}`;
+const r86SFill=t=>t.replace(/\{s\}이\(가\)/g,jo(r86SpN(),'이','가'));
+function r86SpMonth(){const p=r86Sp();if(!p||R()>.07)return;L(r86SFill(stPick('sp'+p.tr86,R86_ST[p.tr86].l)),'story');p.cl86=clamp(p.cl86+(p.tr86==='jeal'?-1:p.tr86==='cold'?0:1),0,100)}
+async function r86SpYear(){const p=r86Sp();if(!p||!r86Ok())return;
+  if(s.st.hap<20)p.cl86=clamp(p.cl86-2,0,100);if(BF_KEYS.some(k=>{try{return bfR(k).role==='연인'&&bfAlive(k)}catch(e){return false}}))p.cl86=clamp(p.cl86-4,0,100);
+  const t=T();
+  if(p.cl86<=15&&t>=1792.7&&t<1816.4&&!p.dv86){p.dv86=1;r86n++;await bfScene('갈라설 것인가','le divorce',`${jo(r86SpN(),'과','와')} 말을 섞지 않은 지 몇 달째다. 새 법은 부부가 이혼할 수 있게 했다. 구청 서기가 서류를 내밀었다.`,[
+    {l:'구청에서 이혼 서류에 서명한다',a:'bold',f:()=>{p.div86=s.year;s.exSpouse=p;s.spouse=null;s.married=false;say(`서명은 한 줄이었다. 그렇게 오래 산 집에서 한 사람의 짐이 빠져나갔다.`+fx({hap:-3,rfam:-6,cour:2}),'big')}},
+    {l:'아이들을 봐서 한 지붕 아래 산다',a:'family safe',f:()=>{say('식탁은 조용했다. 아이들이 그 침묵 속에서 자랐다.'+fx({hap:-3}))}},
+    {l:'둘이서 옛날에 살던 동네를 다시 걸어 본다',a:'family',f:()=>{p.cl86=clamp(p.cl86+25,0,100);say(`처음 만난 골목에 갔다. ${jo(r86SpN(),'이','가')} 먼저 웃었다. 무엇이 그렇게 멀어지게 했는지 둘 다 기억나지 않았다.`+fx({hap:5}))}}]);return}
+  if(R()>.25)return;r86n++;const good=p.cl86>=50;
+  if(good)await bfScene('혼인 기념일','l’anniversaire',`혼인한 지 ${s.year-(p.y86||(p.y86=s.year-ri(3,10)))}년째 되는 날이다. ${jo(r86SpN(),'이','가')} 아침부터 무언가 숨기는 눈치다.`,[
+    {l:'몰래 사 둔 리본을 건넨다',a:'family',f:()=>{p.cl86=clamp(p.cl86+8,0,100);say('리본을 받은 얼굴이 처음 만난 날처럼 붉어졌다.'+fx({hap:4,money:-5}))}},
+    {l:'둘이서 강가 선술집에 간다',a:'social',f:()=>{p.cl86=clamp(p.cl86+6,0,100);say('싸구려 포도주 한 병을 둘이 다 비웠다. 돌아오는 길에 노래를 불렀다. 둘 다 음치였다.'+fx({hap:5,money:-8}))}},
+    {l:'날짜를 깜빡 잊고 일하러 나간다',a:'work',f:()=>{p.cl86=clamp(p.cl86-8,0,100);say(`저녁에 돌아오니 식탁에 식은 케이크가 있었다. ${jo(r86SpN(),'은','는')} 아무 말도 하지 않았다.`+fx({hap:-2,money:10}))}}]);
+  else await bfScene('부부 싸움','la querelle',`${p.tr86==='jeal'?'당신이 늦게 들어온 날이었다. ':p.tr86==='thrift'?'돈 문제였다. ':''}${jo(r86SpN(),'이','가')} 접시를 탁 내려놓았다. “당신은 이 집에 관심이 없어.”`,[
+    {l:'먼저 잘못했다고 고개를 숙인다',a:'family',f:()=>{p.cl86=clamp(p.cl86+10,0,100);say('한참 뒤 등 뒤에서 작은 목소리가 들렸다. “나도 말이 심했어.”'+fx({hap:1}))}},
+    {l:'문을 쾅 닫고 선술집으로 간다',a:'bold',f:()=>{p.cl86=clamp(p.cl86-10,0,100);say('새벽에 돌아왔다. 문은 잠겨 있지 않았다. 그게 더 무서웠다.'+fx({hap:-3,hp:-1,money:-4}))}},
+    {l:'아이들을 재우고 나서 차분히 이야기하자고 한다',a:'social',f:()=>{p.cl86=clamp(p.cl86+5,0,100);say('촛불 하나를 사이에 두고 늦게까지 이야기했다. 다 풀리지는 않았지만 조금은 풀렸다.'+fx({hap:2}))}}])}
+// ---------- 늙은 부모 봉양 ----------
+async function r86Care(){if(!r86Ok()||s.age<25)return;const P=['fa','mo'].map(k=>[k,s[k]]).find(([k,p])=>p&&p.alive&&p.age>=66&&!p.care86);if(!P)return;const [pk,p]=P;p.care86=1;r86n++;
+  const who=pk==='fa'?'아버지':'어머니',c=Math.round(80*r86P()),sib=(s.sibs||0)>0;
+  await bfScene('늙은 '+who,'les vieux jours',`${jo(who,'이','가')} ${p.age}세다. ${pick(['계단을 오르다 넘어졌다고 한다.','요즘 자꾸 같은 이야기를 되풀이한다.','혼자 밥을 짓다 불을 낼 뻔했다고 한다.'])} 누가 모실지 정해야 한다.`,[
+   {l:`${jo(who,'을','를')} 우리 집에 모셔 온다`,a:'family',f:()=>{p.care86=2;s.care86=(s.care86||0)+Math.round(c*.6);say(`${who}의 짐은 상자 하나였다. 아이들이 할아버지 할머니 곁에 붙어 옛날이야기를 졸랐다.`.replace('할아버지 할머니',pk==='fa'?'할아버지':'할머니')+fx({hap:2,rfam:4,vfam:3}))}},
+   {l:`해마다 생활비를 부친다 (${fmt(c)}/년)`,a:'safe',f:()=>{p.care86=3;s.care86=(s.care86||0)+c;say(`매달 우편 마차에 돈을 실어 보냈다. ${who}의 답장은 늘 “괜찮다.”였다.`+fx({rfam:2}))}},
+   sib?{l:'형제에게 맡기고 가끔 들여다본다',a:'safe',f:()=>{p.care86=4;say(`형제가 모시기로 했다. 명절마다 찾아가면 ${jo(who,'은','는')} 당신 손을 오래 놓지 않았다.`+fx({rfam:-2}))}}
+      :{l:'수녀원 양로원에 모신다',a:'pious safe',f:()=>{p.care86=4;s.money-=Math.round(c*1.5);say(`수녀들이 ${who}의 방을 볕 드는 쪽으로 내주었다. 찾아갈 때마다 묵주 알을 굴리며 당신 이름을 불렀다.`+fx({rfam:-1,faith:1,money:-Math.round(c*1.5)}))}}])}
+function r86CareYear(){const c=s.care86||0;if(!c)return;const alive=['fa','mo'].some(k=>s[k]&&s[k].alive&&[2,3].includes(s[k].care86));if(!alive){s.care86=0;return}s.money-=c;if(s.ledger&&s.ledger.b83)s.ledger.b83['부모 봉양']=-c}
+// ---------- 유산 다툼 ----------
+async function r86Heir(){if(!r86Ok()||!(s.sibs>0)||s.her86)return;const fa=s.fa;if(!fa||fa.alive||fa.dy!==s.year)return;s.her86=1;r86n++;const t=T(),eq=t>=1791.2;
+  await bfScene('유산 나누기','la succession',`아버지 장례가 끝나자 공증인 사무실에 형제들이 모였다. ${eq?'새 법은 형제가 똑같이 나누라고 한다.':'관습은 맏이에게 몫을 몰아준다.'} 누이 하나는 지참금으로 이미 받았다며 빠지라는 말이 나온다.`,[
+   {l:'법대로 똑같이 나누자고 한다',a:'safe',f:()=>say('공증인이 장부를 정확히 반으로 갈랐다. 형제들은 고개를 끄덕였지만 술잔은 나누지 않았다.'+fx({vjus:2,rfam:1}))},
+   {l:'집안의 땅만큼은 내가 지키겠다고 버틴다',a:'greedy bold',f:()=>{const g=Math.round(300*r86P());s.money+=g;say(`당신 몫이 늘었다. 그날 이후 형제 하나는 명절에도 오지 않았다.`+fx({money:0,rfam:-6})+` (재산 +${fmt(g)})`)}},
+   {l:'누이 몫을 내 몫에서 떼어 준다',a:'family',f:()=>{const g=Math.round(150*r86P());s.money-=g;say(`누이가 공증인 앞에서 울었다. 나중에 그 누이의 아이가 당신을 제일 따랐다.`+fx({rfam:5,vfam:2})+` (재산 -${fmt(g)})`)}}])}
+// ---------- 끼우기 ----------
+{const _ny86=npcYear;npcYear=async function(){await _ny86.apply(this,arguments);if(!s||s.dead)return;r86n=0;
+  try{r86Kids();r86Grow();r86Army();r86CareYear()}catch(e){console.error(e)}
+  for(const f of [r86Heir,r86Conscript,r86Care,r86SpYear,r86Pol]){if(!s||s.dead)return;try{await f();if(sheetLive)await done()}catch(e){console.error(e)}}}}
+{const _nm86=npcMonth;npcMonth=function(){const v=_nm86.apply(this,arguments);try{if(s&&!s.dead&&!child())r86SpMonth()}catch(e){console.error(e)}return v}}
 </script>
 </body>
 </html>
