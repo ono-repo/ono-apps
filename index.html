@@ -15879,6 +15879,14 @@ function r87Card(H,t,sub){const c=el('section','card');const hd=el('div','ch');h
     if(s.gk86)ul.appendChild(Object.assign(el('li'),{innerHTML:`<span>손주</span><b>${s.gk86}명</b>`}));c.appendChild(ul)}
   const rs=(s.rum87||[]).filter(x=>x.kn&&x.h>0);if(rs.length){const c=r87Card(H,'도는 소문','les on-dit');const ul=el('ul','basket');
     rs.forEach(x=>{const li=el('li');li.innerHTML=`<span>${x.t}</span><b style="white-space:nowrap;padding-left:8px" class="${R87_RUM[x.k].good?'':'neg'}">${x.h>=70?'파다함':x.h>=45?'퍼지는 중':'수군거림'}</b>`;ul.appendChild(li)});c.appendChild(ul)}}catch(e){console.error(e)}}}
+/* ================= 개편 88: 이웃·세상 소식 (생활사 자료 가운데 남의 이야기) · 가브리엘 짝사랑 ================= */
+R85_CRUSH.gabriel=['가브리엘이 살롱에서 당신 이야기만 나오면 말이 빨라졌다. 누가 “그 사람 좋아해요?” 하고 묻자 부채를 너무 세게 펴다가 살이 하나 부러졌다.'];
+const R88_OTH=e=>RF2_OTH.test(e.t)||RF2_SUBJ.test(e.t.split('.')[0])||/^1[78]\d\d년/.test(e.t);
+function r88Pool(){if(typeof LIFE_DATA==='undefined')return [];s.cd=s.cd||{};return LIFE_DATA.filter(e=>{const k='n:'+e.id;if(s.cd[k]>s.year||(e.o&&s.done[k]))return false;if(!R88_OTH(e))return false;try{return dataOk(e)}catch(x){return false}})}
+function r88News(){if(!s||s.dead||s.age<8||s.cond==='prison'||R()>.14)return;const dp=r88Pool();if(!dp.length)return;
+  const tot=dp.reduce((a,e)=>a+(e.w||1),0);let r=R()*tot,e=dp[dp.length-1];for(const x of dp){r-=(x.w||1);if(r<=0){e=x;break}}
+  const k='n:'+e.id;s.cd[k]=s.year+12;if(e.o)s.done[k]=1;L(e.t,'ev')}
+{const _nm88=npcMonth;npcMonth=function(){const v=_nm88.apply(this,arguments);try{r88News()}catch(e){console.error(e)}return v}}
 </script>
 </body>
 </html>
