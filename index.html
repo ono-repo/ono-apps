@@ -1434,7 +1434,7 @@ function otherLovers90(nm){
 }
 function part90(r){
   if(r.core&&s.aff78?.k===r.core&&!s.aff78.end)r78End('part');
-  r.role='친구';r.secret=0;r.affair=0;r.rom=0;delete r.letter90;delete r.vow22;delete r.promise;delete r.conf91;
+  r.role='친구';r.secret=0;r.affair=0;r.rom=0;delete r.letter90;delete r.walk91;delete r.defer91;delete r.vow22;delete r.promise;delete r.conf91;
   relFx(r,{close:-12,trust:-4})
 }
 async function answerMatch90(nm){
@@ -3713,22 +3713,33 @@ async function relEvent(r){if(s.cond!=='normal'||r.cut||!r.alive||(r.cond&&r.con
       if(i===0){const r2=await roll(md([[s.st.dex>=50||s.st.edu>=55,1,'실력'],[s.st.soc>=50,1,'사교'],[!!patron(),1,'후원자']]).m,{label:'경쟁'});say(r2.v>=4?`${r.n}${bat(r.n)?'을':'를'} 눌렀다.`+fx({rguild:4,fame:1})+relFx(r,{riv:6,resp:5}):`${r.n}에게 밀렸다.`+fx({rguild:-2})+relFx(r,{riv:3}))}
       else if(i===1)say(`${r.n}${bat(r.n)?'과':'와'} 술잔을 나누었다. 앙금이 조금 풀렸다.`+relFx(r,{riv:-20,close:12,trust:5}));else say(`${r.n}${bat(r.n)?'과':'와'} 일을 반씩 나누어 맡기로 했다. 이름은 덜 났지만 다툼도 없었다.`+fx({rguild:1})+relFx(r,{riv:-8,resp:4}));await done()}return}
   if(r.role==='연인'){
+    if((r.hate||0)>=40)return;
     const parent=s.fa?.alive?(s.mo?.alive?'부모님':'아버지'):s.mo?.alive?'어머니':'';
     const joined=wedNow()||r.letter90==='yes'||r.secret;
-    const t=joined&&wedNow()?`${r.n}에게서 서명 없는 쪽지가 왔다. “오늘은 인사도 못 하고 지나쳤네. 내일 해 질 녘, 그 길에서 기다릴게.”`
-      :joined?`${r.n}에게서 짤막한 쪽지가 왔다. “내일 해 질 녘에 그 길을 걸을까?”`
-      :r.letter90==='wait'?`${jo(r.n,'이','가')} 편지 끝에 덧붙였다. “이번에는 네 생각을 듣고 싶어.”`:`${jo(r.n,'이','가')} 몰래 편지를 보냈다. 마지막 줄에 마음을 고백하는 말이 적혀 있다.`;
-    const i=await Q(joined?'해 질 녘의 약속':'연정','amour',t,[
-      {l:joined?'약속한 길에서 만난다':'마음을 받아들인다',s:'친밀 +',a:'family'},
+    const later=joined?(r.walk91||0):0,postponed=r.defer91;
+    const plans=[
+      ['해 질 녘의 약속','해 질 녘에 그 길을 걸을까?','약속한 길에서 만난다','골목이 끝나자 둘 다 말없이 한 바퀴 더 돌았다.'],
+      ['비가 그친 뒤','비가 그치면 다리 밑으로 나올래?','다리 밑에서 비를 피하며 기다린다','물에 비친 두 그림자가 배 한 척 지날 때마다 흩어졌다가 다시 붙었다.'],
+      ['가게가 닫힐 무렵','가게들 문 닫을 때 맞춰서 나와. 오늘은 내가 보여 줄 게 있어.','문 닫는 가게 앞에서 기다린다','덧문 안쪽에 새 두 마리가 그려져 있었다. 마지막 가게가 문을 닫아야 한 쌍이 됐다.'],
+      ['다른 길로','저번 길은 사람이 너무 많더라. 오늘은 강을 따라 걸을래?','조금 일찍 강둑에 나간다','물살을 거슬러 걸었다. 돌아올 때는 배 한 척과 앞서거니 뒤서거니 했다.']
+    ],[meeting,invite,go,detail]=plans[later%plans.length];
+    if(joined)r.walk91=later+1;
+    const t=joined?`${lit()?`${r.n}에게서 ${wedNow()||r.secret?'서명 없는 ':''}쪽지가 왔다.`:`${jo(r.n,'이','가')} 스쳐 지나가며 속삭였다.`} “${postponed?(later%2?'지난번엔 바빴지? ':'이번에는 얼굴을 보고 싶어. '):''}${invite}”`
+
+      :!lit()?`${jo(r.n,'이','가')} 머뭇거리다 입을 열었다. “${r.letter90==='wait'?'이번에는 네 생각을 듣고 싶어.':'나랑 둘이 만나 줄래?'}”`:r.letter90==='wait'?`${jo(r.n,'이','가')} 편지 끝에 덧붙였다. “이번에는 네 생각을 듣고 싶어.”`:`${jo(r.n,'이','가')} 몰래 편지를 보냈다. 마지막 줄에 마음을 고백하는 말이 적혀 있다.`;
+    const i=await Q(joined?meeting:'연정','amour',t,[
+      {l:joined?go:'마음을 받아들인다',s:'친밀 +',a:'family'},
       {l:joined?'만나서 작별을 고한다':'벗으로 남자고 답한다',a:'safe'},
-      {l:joined?'이번에는 답장만 보낸다':parent?parent+'께 편지를 보여 드린다':'답을 서두르지 않고 편지를 간직한다',a:'family'}]);
+      {l:joined?(postponed?'한동안 약속을 잡기 어렵다고 전한다':lit()?'이번에는 답장만 보낸다':'오늘은 어렵다고 속삭인다'):!lit()?'생각할 시간을 달라고 한다':parent?parent+'께 편지를 보여 드린다':'답을 서두르지 않고 편지를 간직한다',a:'family'}]);
     if(i===0){
-      r.letter90='yes';if(wedNow()){r.affair=1;r.secret=1}
-      say((joined?`${jo(r.n,'과','와')} 나란히 걸었다. 골목이 끝나자 둘 다 말없이 한 바퀴 더 돌았다.`:`${jo(r.n,'과','와')} 성당 뒤 산책길에서 만나기 시작했다.`)+fx({rfam:!joined&&noble()?-2:0})+relFx(r,{close:joined?5:15,trust:joined?3:8}))
+      r.defer91=false;r.letter90='yes';if(wedNow()){r.affair=1;r.secret=1}
+      say((joined?`${jo(r.n,'과','와')} 나란히 걸었다. ${detail}`:`${jo(r.n,'과','와')} 성당 뒤 산책길에서 만나기 시작했다.`)+fx({rfam:!joined&&noble()?-2:0})+relFx(r,{close:joined?5:15,trust:joined?3:8}))
     }else if(i===1){part90(r);say(joined?`${jo(r.n,'과','와')} 마지막으로 걸었다. 갈림길에서 각자 다른 길로 접어들었다.`:`${r.n}에게 오랜 벗으로 남고 싶다고 답했다.`)}
-    else if(joined)say((wedNow()?'봉투에 이름은 쓰지 않았다. 둘만 알아볼 수 있게 종이 끝을 두 번 접었다.':'짧은 답장을 보냈다. 이튿날 편지 한 귀퉁이에 그려 보낸 꽃과 꼭 같은 꽃이 문 앞에 놓여 있었다.')+relFx(r,{close:2}));
+    else if(joined){r.defer91=true;
+      const reply=postponed&&later%2===0?'그날은 둘 다 더 할 말을 찾지 못했다.':postponed?'“그럼 한동안은 기다릴게.” 짧은 대답이었다.':!lit()?'고개를 끄덕이는 것만 보고 서로 갈 길을 갔다.':(wedNow()||r.secret)?'봉투에 이름은 쓰지 않았다. 둘만 알아볼 수 있게 종이 끝을 두 번 접었다.':'짧은 답장을 보냈다. 이튿날 편지 한 귀퉁이에 그려 보낸 꽃과 꼭 같은 꽃이 문 앞에 놓여 있었다.';
+      say(reply+relFx(r,{close:2}))}
     else{r.letter90='wait';
-      say(parent?parent+'께 편지를 보여 드렸다. “집안 내력은 알아보마. 그런데 네 마음은 어떠냐?”'+fx({rfam:1,vfam:1})+relFx(r,{close:5}):'등불을 끄기 전에 한 번 더 읽었다. 답장은 마음이 정해지면 쓰기로 했다.')}
+      say(!lit()?'대답을 미루고 그날 밤 내내 무슨 말을 해야 좋을지 생각했다.'+relFx(r,{close:2}):parent?parent+'께 편지를 보여 드렸다. “집안 내력은 알아보마. 그런데 네 마음은 어떠냐?”'+fx({rfam:1,vfam:1})+relFx(r,{close:5}):'등불을 끄기 전에 한 번 더 읽었다. 답장은 마음이 정해지면 쓰기로 했다.')}
     await done();return}
 
 
@@ -5675,9 +5686,9 @@ EV.push(
    ['샤토브리앙의 『아탈라』를 읽고 눈물을 흘렸다.',{edu:1,faith:1},()=>s.year>=1801],
    ['조르주 상드의 『앵디아나』를 읽었다. 부인들이 남장 소설가를 두고 수군거렸다.',{edu:1,pol:1},()=>s.year>=1832]]),
  C('nob_novel',()=>(nfa()||bl())&&lit()&&s.year>=1761&&s.age<=45&&!s.flags.heloise,1.2,99,'신엘로이즈','La Nouvelle Héloïse',
-   '루소의 『쥘리, 또는 신엘로이즈』가 나왔다. 대본소에서는 한 권을 한 시간 단위로 빌려준다. 귀부인들이 무도회에 가려다 마차를 돌리고 밤새 읽었다는 이야기가 돈다.',[
-   {l:'밤새 읽는다',s:'학식 +, 정념',a:'study',f:()=>{s.flags.heloise=true;meet('루소(책으로)');say('새벽 네 시에 마지막 장을 덮었다. 쥘리의 죽음에 숨이 막힐 만큼 울었다. 루소에게 편지를 쓰고 싶어졌다.'+fx({edu:3,hp:-1,pol:2}),'big')}},
-   {l:'고해 신부가 금한 책이다',s:'',a:'pious',f:()=>{s.flags.heloise=true;say('책을 덮고 『준주성범』을 읽었다.'+fx({faith:3}))}},
+   ()=>s.year>1762?'대본소에서 책등이 다 닳은 루소의 『쥘리, 또는 신엘로이즈』를 발견했다. 여러 손을 거쳤는지 첫 장에만도 세 사람의 이름이 적혀 있다.':'루소의 『쥘리, 또는 신엘로이즈』가 나왔다. 대본소에서는 한 권을 한 시간 단위로 빌려준다. 귀부인들이 무도회에 가려다 마차를 돌리고 밤새 읽었다는 이야기가 돈다.',[
+   {l:'밤새 읽는다',s:'학식 +, 정념',a:'study',f:()=>{s.flags.heloise=true;meet('루소(책으로)');say(`새벽 네 시에 마지막 장을 덮었다. 쥘리의 죽음에 숨이 막힐 만큼 울었다. ${T()<tm(1778,7)?'루소에게 편지를 쓰고 싶어졌다.':'앞서 이 책을 읽은 이들도 이 대목에서 멈췄을까.'}`+fx({edu:3,hp:-1,pol:2}),'big')}},
+   {l:'신앙에 어긋날까 책을 덮는다',s:'',a:'pious',f:()=>{s.flags.heloise=true;say('책을 덮고 『준주성범』을 읽었다.'+fx({faith:3}))}},
    {l:'대본소에서 한 시간만 빌려 읽는다',s:'',a:'study safe',f:()=>{s.flags.heloise=true;say('대본소에서 한 시간 값으로 빌려 앞부분만 읽었다. 결말은 친구에게서 들었다.'+fx({edu:1,money:-5}))}}]),
  S('nob_seasons',()=>(wife()||nfa()&&widow())&&(epee()||robe())&&(T()<1789.5||T()>=1800),1.3,0,[
    ['부활절 무렵 시골 성(샤토)으로 내려갔다. 마차에 짐이 아홉 수레였다.',{hp:2}],
@@ -15882,13 +15893,15 @@ async function r83ShortScene(){await r83ShortBody();if(sheetLive)await done()}
 async function r83ShortBody(){const def=s.def83;s.def83=0;if(!def)return;const h=r83H();
   if(!r83Can83()){say('살림이 모자라 끼니를 거르는 날이 많았다.'+fx({hp:-4}));h.arr=(h.arr||0)+1;return}
   const pw=r83Pawnable();
-  const i=await Q('살림이 모자라다','les dettes',`올해 살림이 ${fmt(def)} ${money()} 모자란다. ${r83Lives()?`집세 ${fmt(r83Rent())}도 아직 못 냈다.`:''} 어떻게 메울까?`,[
-    {l:'끼니를 줄여 허리띠를 졸라맨다',s:'건강 −, 집세가 밀린다',a:'safe'},{l:'돈을 빌린다',s:'빌릴 곳을 고른다',a:'social'},
+  const tight=(h.short91||0)%3;h.short91=tight+1;
+  const gap=`${fmt(def)} ${money()}`,rent=r83Lives()&&r83Rent()>0?` 집세 ${fmt(r83Rent())}도 아직 못 냈다.`:'';
+  const i=await Q('살림이 모자라다','les dettes',[`올해 살림이 ${gap} 모자란다.${rent} 어떻게 메울까?`,`불필요한 지출을 다 지워 봐도 ${gap}만큼 모자란다.${rent}`,`남은 동전을 세어 보았다. 이번에도 ${gap} 부족하다.${rent}`][tight],[
+    {l:['끼니를 줄여 허리띠를 졸라맨다','저녁 한 끼를 건너뛴다','묽은 수프로 며칠을 버틴다'][tight],s:rent?'건강 −, 집세가 밀린다':'건강 −',a:'safe'},{l:`${gap} 빌릴 곳을 찾는다`,s:'빌릴 곳을 고른다',a:'social'},
     pw.length?{l:`${r73Item(pw[0]).n}을(를) 전당포에 맡긴다`.replace(/(\S+)을\(를\)/,(m,w)=>jo(w,'을','를')),s:`몽드피에테 · 찾을 때 이자 20%`,a:'safe'}:null].filter(Boolean));
-  if(i===0){h.arr=(h.arr||0)+1;say(stPick('starve83',['빵을 반으로 나눠 먹고 땔감 없이 겨울을 났다.','하루 한 끼로 버텼다. 식구들이 말이 없어졌다.','외상 장부에 이름을 올리고 묽은 수프로 버텼다.'])+fx({hp:-4,hap:-2}));return}
+  if(i===0){h.arr=(h.arr||0)+1;say(['빵 한 덩이를 둘로 갈랐다. 더 큰 쪽은 내일 아침 몫이다.','저녁을 거른 날에는 잠이 오지 않았다. 창 너머로 불이 한 집씩 꺼졌다.','냄비에 물을 한 국자 더 부었다. 숟가락에 건더기가 좀처럼 걸리지 않았다.'][tight]+fx({hp:-4,hap:-2}));return}
   if(i===2){const k=pw[0],it=r73Item(k),v=Math.max(1,Math.round(rf2Price(it)*.3));s.own72=s.own72||{};s.own72[k]={st:'pawn',v};const rest=def-v;h.arr=0;
     say(`몽드피에테 창구에 ${jo(it.n,'을','를')} 맡기고 번호표를 받았다.`+(rest>0?` 그래도 ${fmt(rest)}가 모자라 끼니를 줄였다.`+fx({hp:-2}):''));return}
-  const fk=BF_KEYS.filter(k=>r80Ok(k)&&bfR(k).close>=45&&k!=='jules').sort((a,b)=>bfR(b).close-bfR(a).close)[0];
+  const fk=BF_KEYS.filter(k=>warm91(k)&&bfR(k).close>=45&&k!=='jules').sort((a,b)=>bfR(b).close-bfR(a).close)[0];
   const opts=[{l:'동네 대금업자',s:'연 25% · 못 갚으면 가구를 압류한다',a:'greedy'}];if(fk)opts.push({l:bfR(fk).n,s:fk==='antoine'?'벗 · 이자 연 5%':'벗 · 이자 없음',a:'social'});if(r83Kin())opts.push({l:'친척',s:'이자 없음 · 집안 체면이 깎인다',a:'family'});
   const j=await Q('빌릴 곳','le prêteur',turn91('borrow',['누구에게 빌릴까?',`부족한 ${fmt(def)} ${jo(money(),'을','를')} 메우려면 누구를 찾아갈까?`,'돈을 갚을 날까지 생각해 본다. 어느 문을 두드릴까?']),opts);h.arr=0;const pick83=opts[j].l;
   if(j===0){r83Debt('대금업자',def,.25);say(`골목 안쪽 대금업자가 장부를 펼쳤다. 이자는 연 25푼. 서명하는 손이 떨렸다.`)}
@@ -16019,10 +16032,10 @@ async function r84Birth(){const n=s.kids.length,was=s.kc84==null?n:s.kc84;s.kc84
 function r84NurseYear(){for(const k of s.kids)if(k.alive&&k.nur84&&k.nur84<s.year){const y=k.nur84;k.nur84=0;if(R()<.18){k.alive=false;k.dy=s.year;say(`유모 집에서 편지가 왔다. ${jo(k.n,'이','가')} 열병으로 죽었다고 했다. 얼굴도 다 기억나지 않는 아이였다.`+fx({hap:-6}),'big')}else say(`${jo(k.n,'이','가')} 유모 집에서 돌아왔다. 낯선 사람을 보듯 울었다. 부르고뉴 사투리로 옹알이를 했다.`+fx({hap:1}))}}
 // ---------- 천연두 접종 ----------
 async function r84Inoc(){if(!r84Ok())return;const k=kidsAlive().find(k=>!k.inoc84&&s.year-k.y>=1&&s.year-k.y<=6&&!k.inq84);if(!k)return;k.inq84=1;r84n++;const P=r84P();const vac=T()>=1800.5;
-  if(vac){const c=Math.round(5*P);await bfScene('우두 접종','la vaccine',`영국 의사 제너의 우두법이 들어왔다. 구청 앞 천막에서 아이들 팔에 소 고름을 넣었다. 소처럼 뿔이 난다는 소문도 돌았다.`,[
+  if(vac){const c=Math.round(5*P);await bfScene('우두 접종','la vaccine',`${jo(k.n,'을','를')} 데리고 접종소에 갈지 정할 때다. ${k.asked91?'지난번에 결정을 미룬 뒤로 이웃집 아이들도 하나둘씩 접종을 받고 돌아왔다.':s.year===1800?'영국 의사 제너의 우두법이 들어왔다. 접종한 아이에게 뿔이 난다는 소문도 돈다.':'이웃들은 아직도 아이 머리에 뿔이 난다는 소문을 믿는 눈치다.'}`,[
     {l:`${k.n}${jo(k.n,'을','를').slice(k.n.length)} 데리고 천막 앞 줄에 선다 (${fmt(c)})`,a:'safe',dis:s.money<c,f:()=>{s.money-=c;k.inoc84=1;say(`아이 팔에 작은 물집이 잡혔다가 딱지가 되어 떨어졌다. 그것으로 끝이었다.`+fx({vfam:1}))}},
-    {l:s.money<c?'접종비를 마련할 때까지 미룬다':'뿔 소문이 꺼림칙해 한 해 미룬다',a:'safe',f:()=>{k.inq84=0;say('한 해만 더 지켜보기로 했다.')}},
-    {l:'옆집 아이의 경과를 본 뒤 결정한다',a:'safe',f:()=>{if(s.money<c){k.inq84=0;say('옆집 아이가 마당에서 뛰노는 모습을 보았다. 접종비를 모으면 우리 아이도 데리고 가기로 했다.');return}k.inoc84=R()<.7?1:0;if(k.inoc84)s.money-=c;say(k.inoc84?'옆집 아이는 멀쩡했다. 다음 달 당신도 아이를 데려갔다.':'옆집 아이가 열이 났다는 말에 마음을 접었다.')}}])}
+    {l:s.money<c?'접종비를 마련할 때까지 미룬다':'뿔 소문이 꺼림칙해 한 해 미룬다',a:'safe',f:()=>{k.inq84=0;k.asked91=true;say('한 해만 더 지켜보기로 했다.')}},
+    {l:'옆집 아이의 경과를 본 뒤 결정한다',a:'safe',f:()=>{if(s.money<c){k.inq84=0;k.asked91=true;say('옆집 아이가 마당에서 뛰노는 모습을 보았다. 접종비를 모으면 우리 아이도 데리고 가기로 했다.');return}k.inoc84=R()<.7?1:0;if(k.inoc84)s.money-=c;say(k.inoc84?'옆집 아이는 멀쩡했다. 다음 달 당신도 아이를 데려갔다.':'옆집 아이가 열이 났다는 말에 마음을 접었다.')}}])}
   else{const c=Math.round(60*P);await bfScene('천연두 접종','l’inoculation',`${k.n}의 또래가 또 천연두로 세상을 떠났다. ${T()>=tm(1774,7)?'루이 16세도 받았다는 인두 접종을':'인두 접종을'} 권하는 이가 있었다. 접종을 받고 앓다가 목숨을 잃는 아이도 있었다.`,[
     {l:`의사에게 ${k.n}의 인두 접종을 맡긴다 (${fmt(c)})`,a:'safe',dis:s.money<c,f:()=>{s.money-=c;if(R()<.015){k.alive=false;k.dy=s.year;say(`접종 뒤 아이가 열에 들떴다. 열흘 만에 숨을 거두었다. 당신이 고른 일이었다.`+fx({hap:-10}),'big')}else{k.inoc84=1;say(`${jo(k.n,'은','는')} 일주일 앓고 일어났다. 얼굴에는 자국 두어 개만 남았다.`+fx({vfam:1}))}}},
     {l:'천연두가 마을에 돌 때 정하기로 한다',a:'safe',f:()=>say('아직은 때가 아니라고 생각했다.')},
