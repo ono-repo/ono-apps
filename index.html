@@ -869,19 +869,16 @@ body:has(.v96pick){overflow:hidden}
 .v96pick .ps-bar .pill,#tVilla .pill,.v96hint{white-space:normal;letter-spacing:0;min-height:38px;padding:7px 11px;font:inherit;font-size:.88rem;line-height:1.45}
 .v96hint{display:block;color:var(--rouge);border:1px solid var(--line);word-break:keep-all}
 #tVilla{word-break:keep-all;overflow-wrap:anywhere}
-#tVilla .v96hero{padding:6px}
-body:has(#tVilla:not([hidden])) #top.villa-art{
-  background:linear-gradient(180deg,rgba(250,244,229,.48),rgba(250,244,229,.72) 36%,rgba(250,244,229,.64) 54%,rgba(250,244,229,.18)),var(--villa-art) center 54%/cover no-repeat!important
+#top.villa-view :is(#decree,#subline .mut){display:none}
+#top.villa-view .topbar{padding-top:16px;row-gap:16px}
+#top.villa-view.villa-art{
+  background:linear-gradient(180deg,rgba(250,244,229,.13),rgba(250,244,229,.32) 30%,rgba(250,244,229,.08) 66%),var(--villa-art) center 54%/cover no-repeat!important
 }
-body:has(#tVilla:not([hidden])) #top.villa-art :is(.agebar,.decree){text-shadow:0 0 4px #fff9ea,0 0 8px #fff9ea}
-body:has(#tVilla:not([hidden])) #top.villa-art :is(#subline,#subline .mut){color:#382c21}
-.v96strip,.v96row,.v96plot{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
-.v96strip{justify-content:space-between;padding:10px 11px 7px;line-height:1.15}
-.v96strip h2{margin:0 0 2px;font-size:1.28rem;font-family:var(--fd);font-weight:600}
-.v96strip .fr{color:var(--mut);font-family:var(--fr);font-size:1.04rem;font-style:italic}
-#tVilla .v96style{border:0;background:none;color:var(--rouge);font-weight:600;padding:5px}
-#tVilla .v96style.pri{color:#f7efe0;background:var(--wine);padding:7px 10px}
-.v96hero .v96small{padding:0 10px 8px}
+#top.villa-view .agebar{color:var(--ink);text-shadow:0 0 1px #fff9ea,0 0 2px #fff9ea,0 0 4px #fff9ea,0 0 8px #fff9ea}
+#top.villa-view #subline{color:inherit}
+#top.villa-view .prog{background:var(--card)}
+@media(max-width:640px){#top.villa-view .ctl{width:100%}#top.villa-view .spd{flex:1}#top.villa-view .spd button{flex:1}}
+.v96row,.v96plot{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
 .v96row{margin:9px 0}
 .v96row .pill{flex:1 1 auto}
 .v96row .v96state,.v96row>strong{margin-right:auto;font-size:.9rem;color:var(--rouge)}
@@ -906,7 +903,7 @@ body:has(#tVilla:not([hidden])) #top.villa-art :is(#subline,#subline .mut){color
 .v96plot .pill{max-width:48%}
 #tVilla .pill[disabled]{opacity:.55}
 #tVilla .pill.pri[disabled]{opacity:1}
-@media(max-width:355px){.v96pick .ps-grid{gap:10px}.v96pick .ps-h h2{font-size:1.25rem}.v96strip{padding:8px 6px}.v96strip h2{font-size:1.1rem}#tVilla .pill{padding:6px;font-size:.83rem}.v96gauges{gap:6px}}
+@media(max-width:355px){.v96pick .ps-grid{gap:10px}.v96pick .ps-h h2{font-size:1.25rem}#tVilla .pill{padding:6px;font-size:.83rem}.v96gauges{gap:6px}}
 body:has(#tVilla:not([hidden])) #toast:not(.res){pointer-events:none;z-index:31;width:min(490px,calc(100vw - 32px));bottom:calc(78px + env(safe-area-inset-bottom,0px));padding:10px 14px;font-size:.9rem;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:385px){
   #top .ctl{max-width:100%;gap:5px}
@@ -8665,9 +8662,12 @@ const STATC={hp:'var(--green)',edu:'var(--teal)',soc:'var(--pink)',dex:'var(--ye
 function statusText(){if(inSchool()&&s.cond==='normal')return schoolStatus();if(child())return s.age<7?'어린아이':'아이';
   const c={prison:'수감 중',hiding:s.flags.refractaire?'징집 기피자로 숨어 지냄':'은신 중',emigre:`망명 중 · ${s.emiPlace||''}`}[s.cond];if(c)return c;
   const j=job();if(j)return pname(j);return s.flags.retired?'은퇴':noble()&&s.land?'지대로 사는 지주':'일 없음'}
+function renderSubline(){
+  const nm=`${s.given[0]} ${s.sur[0]}`;
+  $('#subline').innerHTML=`<b>${nm}</b> · ${ym()}<span class="mut"> · 1년 ≈ ${secPerYear()}초</span>`;
+}
 function render(){if(!s)return;document.documentElement.style.setProperty('--era',eraColor());$('#decree').textContent=era().h||'';
-  $('#age').textContent=s.age;const nm=`${s.given[0]} ${s.sur[0]}`;
-  $('#subline').innerHTML=`<b>${nm}</b> · ${ym()} · <span class="mut">1년 ≈ ${secPerYear()}초</span>`;
+  $('#age').textContent=s.age;renderSubline();
   if(curTab!=='daily')renderTab(curTab);drawProg(0)}
 function polPos(p){return (p+100)/2}
 function polSpark(w,h){const pts=(s.polHist||[]).slice(-40).concat([[s.year,s.pol]]);if(pts.length<2)return '';const n=pts.length;
@@ -8758,7 +8758,7 @@ async function step(){if(!running||busy)return;busy=true;try{await advanceSeason
   schedule()}
 const PLAY='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>',PAUSE='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="2" width="3.4" height="12" rx="1" fill="currentColor"/><rect x="9.6" y="2" width="3.4" height="12" rx="1" fill="currentColor"/></svg>';
 function setPaused(p){paused=p;$('#pp').innerHTML=p?PLAY:PAUSE;$('#pp').setAttribute('aria-label',p?'재생':'일시정지');if(p)freeze();else schedule()}
-function setSpeed(v){speed=v;document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===v)));if(s)$('#subline').innerHTML=`<b>${s.given[0]} ${s.sur[0]}</b> · ${ym()} · <span class="mut">1년 ≈ ${secPerYear()}초</span>`;if(running&&!paused&&!busy){freeze();schedule()}try{localStorage.setItem(KEY+'_spd',v)}catch(e){}}
+function setSpeed(v){speed=v;document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===v)));if(s)renderSubline();if(running&&!paused&&!busy){freeze();schedule()}try{localStorage.setItem(KEY+'_spd',v)}catch(e){}}
 
 /* ================= 저장 ================= */
 function save(){try{if(s&&!s.dead)localStorage.setItem(KEY,JSON.stringify(s));else localStorage.removeItem(KEY)}catch(e){}}
@@ -8920,6 +8920,11 @@ function buildInfo(pin){if(!s)return;
 let curTab='daily';
 const TABS={profile:'#tProfile',rel:'#tRel',daily:'#tDaily',life:'#tLife',era:'#tEra',villa:'#tVilla'};
 function setTab(t){if(!TABS[t]||t==='villa'&&!villa96.owned())return;curTab=t;Object.entries(TABS).forEach(([k,q])=>{$(q).hidden=k!==t});document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.t===t||t==='villa'&&b.dataset.t==='era')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  const villa=t==='villa',next=$('#nextB');
+  $('#top').classList.toggle('villa-view',villa);
+  next.classList.toggle('cb',!villa);
+  if(villa)$('#menu').prepend(next);
+  else if(next.parentNode===$('#menu'))$('#moreB').before(next);
   const last=$('#nav button[data-t="era"]');
   last.lastChild.nodeValue=t==='villa'?'별장':'정치';
   last.setAttribute('aria-label',t==='villa'?'별장 · 다시 누르면 정치':t==='era'&&s&&villa96.owned()?'정치 · 다시 누르면 별장':'정치');
@@ -11641,7 +11646,7 @@ const RF7_DEADOK=/세상을 떠|죽|숨을 거|처형|단두대|전사|무덤|�
   try{let j=0;for(let i=n0;i<s.log.length&&j<hs.length;i++){const e=s.log[i];if(e.k!=='hist')continue;while(j<hs.length){const h=hs[j];const tx=typeof h.text==='function'?null:h.text;j++;if(!h.text)continue;if(tx&&tx!==e.t)continue;
       e.m=h.mi%12;e.y=Math.floor(h.mi/12);e.a=Math.max(0,Math.floor((h.mi-(s.by*12+s.bm))/12));break}}}catch(e){console.error(e)}}}
 // 사건 창 머리의 날짜와 화면 위쪽의 날짜를 맞춘다
-{const _so=sheetOpen;sheetOpen=function(t,fr){_so(t,fr);try{$('#age').textContent=s.age;$('#subline').innerHTML=`<b>${s.given[0]} ${s.sur[0]}</b> · ${ym()} · <span class="mut">1년 ≈ ${secPerYear()}초</span>`}catch(e){}rf7SheetBar()}}
+{const _so=sheetOpen;sheetOpen=function(t,fr){_so(t,fr);try{$('#age').textContent=s.age;renderSubline()}catch(e){}rf7SheetBar()}}
 // 사건 결과 카드는 일상 탭이 아닐 때만
 {const _to=toast;toast=function(t){if(typeof curTab!=='undefined'&&curTab==='daily'&&!rf7ToastForce)return;return _to(t)}}
 let rf7ToastForce=false;
@@ -18371,7 +18376,7 @@ const villa96=(()=>{
         go();save();render();
         const now=$('#tVilla').children[index];
         if(now&&index>0)window.scrollBy(0,now.getBoundingClientRect().top-y);
-        if(v.journal[0]!==prev&&index>1){
+        if(v.journal[0]!==prev&&index>0){
           toast(v.journal[0].t);
           clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true},2700)
         }
@@ -18384,22 +18389,25 @@ const villa96=(()=>{
       },!here||done||s.money<price)
     }
     const funds=h=>small(h,'가진 돈 '+fmt(s.money)+' '+money()+' · 표시된 가격은 '+money()+' 기준');
-    const hero=put(h,'section','card v96hero');
     const top=$('#top');
     top.classList.toggle('villa-art',v.style!==null);
     if(v.style!==null)top.style.setProperty('--villa-art','url("img/'+artFile(v.style)+'")');
     else top.style.removeProperty('--villa-art');
-    const strip=put(hero,'div','v96strip'),label=put(strip,'div');
-    put(label,'h2','','이에르 별장');put(label,'span','fr','Hyères · Provence');
-    const style=btn(strip,v.style===null?'실내 고르기':'실내 바꾸기  ›',()=>picker(v),false,v.style===null);
-    style.classList.add('v96style');style.title='실내 장식과 도안 출처';
-    if(v.style===null){small(hero,'실내를 고르면 별장의 살림과 정원을 돌볼 수 있습니다.');return}
+    function household(){
+      const home=cardIn(h,'별장 살림','La maison');
+      const controls=row(home);
+      const style=btn(controls,v.style===null?'실내 고르기':'실내 바꾸기',()=>picker(v),false,v.style===null);
+      style.classList.add('v96style');style.title='실내 장식과 도안 출처';
+      if(v.style===null)small(home,'실내를 고르면 별장의 살림과 정원을 돌볼 수 있습니다.');
+      else action(controls,here?'본가로 돌아가기':'별장에 머물기',()=>{stay(v,!here);if(v.here)story(v)},!freeNow(),!here);
+      return home
+    }
+    if(v.style===null){household();return}
     const daily=cardIn(h,'별장 일상','Journal de la bastide');
     daily.classList.add('logc');
     const bar=row(daily);
     const status=r?(rev()?short(r)+' 피신 중':jo(short(r),'과','와')+(love(r)?' 동거 중':' 함께')):'혼자 지내는 중';
     put(bar,'span','v96state',seasons[season()]+' · '+(here?status:'빈집 '+v.away+'개월'));
-    action(bar,here?'본가로 돌아가기':'별장에 머물기',()=>{stay(v,!here);if(v.here)story(v)},!freeNow(),!here);
     if(!freeNow())small(daily,'구금, 망명 또는 전쟁 복무 등으로 지금은 머물 수 없습니다.');
     else if(!here)small(daily,'집을 비운 지 여섯 달째부터 석 달마다 살림 수치가 떨어집니다. 밭은 계속 자랍니다.');
     const entries=put(daily,'div','v96entries');
@@ -18413,7 +18421,7 @@ const villa96=(()=>{
       if(v.journal.length>ui.limit)action(more,'지난 일상 더 보기',()=>ui.limit+=10);
       if(ui.limit>4)action(more,'접기',()=>ui.limit=4)
     }
-    const home=cardIn(h,'별장 살림','La maison');
+    const home=household();
     const gauges=put(home,'div','v96gauges');
     for(const [k,name] of [['comfort','안락함'],['beauty','아름다움'],['clean','청결함']]){
       const box=put(gauges,'div');put(box,'span','',name);put(box,'b','',v[k]);
