@@ -605,11 +605,7 @@ h3,h3.sec{font-family:var(--fd);font-weight:600;font-size:1.12rem;border:0}
 /* ---------- 다섯 벗: 기억 탭 ---------- */
 .bfc .bfrow .pt span{font-family:var(--fd);font-style:italic;color:var(--gold)}
 .bfmem .lab{margin-top:14px}
-ul.bk,ul.bq,ul.bl{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}
-ul.bk li{font-size:.9rem;padding-left:14px;position:relative;line-height:1.55}
-ul.bk li::before{content:'';position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;border:1px solid var(--gold)}
-ul.bk li.clue::before{background:color-mix(in srgb,var(--gold) 50%,transparent)}
-ul.bk li.truth::before{background:var(--gold)}ul.bk li.truth{font-weight:500}
+ul.bq,ul.bl{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}
 ul.bq li{font-size:.88rem;color:var(--mut);font-style:italic}ul.bq li.ans{font-style:normal;color:var(--fg)}ul.bq li small{color:var(--mut)}
 ul.bl li{font-size:.86rem;line-height:1.5;border-bottom:1px dotted var(--line);padding-bottom:5px}
 ul.bms{list-style:none;margin:4px 0;padding:0 0 0 14px;border-left:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));display:grid;gap:12px}
@@ -8774,7 +8770,6 @@ const BF={
    inner:{desire:'남들의 눈에 특별한 사람으로 남는 것',fear:'평범하게 잊히는 것',shame:'얼음이 깨지던 날 달아난 일',bond:'푸른 리본',lie:'나는 겉멋만 든 겁쟁이다'},
    sec:{dog:[()=>`얼음이 깨지던 날 ${bU('gabriel')} 달아났다.`,()=>`${bU('gabriel')} 그날 일을 한 번도 잊은 적이 없었다.`,()=>`${bI('gabriel')} 목숨을 걸고 남을 숨겨 준 것은 그날의 자신을 용서하지 못해서였다.`]}}
 };
-const bfSecT=(k,sec,i)=>{const x=BF[k].sec[sec][i];return typeof x==='function'?x():x};
 function bfMake(k){const T0=BF[k];const sex=T0.sex();const r={kind:'fic',core:k,fid:'c_'+k,n:T0.name(sex),sex,role:'친구',by:s.by+(k==='gabriel'?1:k==='antoine'?-1:0),estate:T0.estate(),job:null,home:T0.home(),tr:T0.tr,v:T0.v,pol:T0.pol,po:0,eng:k==='etienne'?80:30,
   fac:null,grp:null,close:45,trust:40,resp:30,riv:k==='gabriel'?25:5,hate:0,alive:true,cond:'normal',fate:[],y:s.year,w:T0.w(),inf:0,mar:null,kids:0,cler:false,refr:false};
   s.rel=s.rel||[];s.rel.push(r);bfF(k);r.bd=relBond(r);return r}
@@ -9218,9 +9213,6 @@ function bfMemEl(m,k){const li=el('li','bm'+(m.w<35?' faded':''));const ag=m.a!=
   const th=typeof m.their==='object'&&m.their?m.their[k]:m.their;if(m.tk&&th)li.appendChild(el('p','bm-th',`${bN(k)}의 기억: “${th}”`));
   if(m.w<35)li.appendChild(el('p','bm-fade','흐릿해진 기억이다. 편지나 물건, 다시 만나는 일이 있으면 떠오를지도 모른다.'));return li}
 function bfPage(r,box){const k=r.core,B=bfS();
-  box.appendChild(el('div','lab',`${bHe(k)}에 대해 아는 것`));const kn=el('ul','bk');
-  for(const sec in BF[k].sec){const t=bfKn(k,sec);for(let i=0;i<t;i++)kn.appendChild(el('li',i===2?'truth':i===1?'clue':'seen',bfSecT(k,sec,i)))}
-  if(!kn.children.length)box.appendChild(el('p','small mut','아직 잘 모른다. 함께 보낸 시간이 쌓이면 알게 되는 것들이 있다.'));else box.appendChild(kn);
   const ms=B.mem.filter(m=>m.k.includes(k));box.appendChild(el('div','lab',`함께한 시간 · ${ms.length}`));const ul=el('ul','bms');ms.forEach(m=>ul.appendChild(bfMemEl(m,k)));box.appendChild(ul);
   const qs=[];if(qs.length){box.appendChild(el('div','lab','알지 못하는 것'));const ql=el('ul','bq');qs.forEach(q=>{const li=el('li',q.ans?'ans':'',q.t);if(q.ans)li.appendChild(el('small',null,` — ${q.ans}`));ql.appendChild(li)});box.appendChild(ql)}
   const ob=B.obj.filter(o=>o.from===k);if(ob.length){box.appendChild(el('div','lab','당신이 간직한 것'));const c=el('div','chips');ob.forEach(o=>c.appendChild(el('span','chip',o.t+(o.lost?` (${o.lost})`:''))));box.appendChild(c)}
@@ -9233,10 +9225,58 @@ let bfLastPP=null;
   if(!isMem)return;seg.querySelectorAll('button').forEach(x=>{if(x!==b)x.setAttribute('aria-pressed','false')});
   let n=seg.nextSibling;while(n){const nx=n.nextSibling;const keep=n.tagName==='BUTTON'||(n.tagName==='P'&&n.classList.contains('center'));if(!keep)n.remove();n=nx}
   const box=el('div','bfmem');bfPage(r,box);seg.after(box)}}
-const bfStatus=r=>{if(!r.alive)return `${r.dead}년 세상을 떠남`;const c={prison:'감옥에 있다',deported:'먼 유형지에 있다',emigre:'망명 중',hiding:'숨어 지낸다'}[r.cond];return `${s.year-r.by}세 · ${c||r.job||''}`};
+// 개편 93. 벗 목록을 그릴 때만 현재 수치로 요약한다. 관계 판정과 저장값은 그대로 둔다.
+function bfBondLine(r){
+  const {close=0,trust=0,riv=0,hate=0}=r;
+  const young=child(),rom=young?0:rf7Rom(r),lover=!young&&r.role==='연인';
+  const dear=close>=75&&trust>=65;
+  if(!r.alive){
+    if(r.cut||hate>=40)return '끝내 화해하지 못한 벗';
+    if(lover)return '먼저 떠난 연인';
+    return dear?'마음 깊이 남은 벗':'추억 속의 벗'
+  }
+  if(r.cut)return '서로 등을 돌린 사이';
+  if(bfHateLove(hate,rom))return '애증하는 사이';
+  if(r.ps81>=2)return r.sec81?'남몰래 편지를 주고받는 사이':'정견이 갈려 멀어진 사이';
+  if(hate>=40){
+    if(close>=60||trust>=60)return '미워도 정이 남은 사이';
+    return riv>=55?'서로를 못마땅해하는 맞수':'앙금이 깊은 사이'
+  }
+  if(lover){
+    if(riv>=55)return '질투로 애를 태우는 연인';
+    if(trust<35)return '마음을 다 열지 못한 연인';
+    if(hate>=25)return '서운함이 쌓인 연인';
+    if(r.secret||r.affair)return '남몰래 사랑하는 사이';
+    return dear?'서로에게 기댈 수 있는 연인':'서로 아끼는 연인'
+  }
+  if(rom>=60){
+    if(riv>=55)return '끌림과 질투가 뒤섞인 사이';
+    return trust<35?'끌리면서도 경계하는 사이':'우정과 사랑 사이'
+  }
+  if(hate>=25)return close>=60?'가깝지만 서운함이 남은 사이':'서로 눈치를 보는 사이';
+  if(riv>=55)return close>=60&&trust>=50?'서로를 아끼는 맞수':'서로에게 지기 싫은 사이';
+  if(rom>=30)return '조금씩 마음이 끌리는 사이';
+  if(dear)return close>=90&&trust>=85?'눈빛만 봐도 통하는 단짝':'속마음을 터놓는 사이';
+  if(trust>=65)return '서로 믿고 의지하는 사이';
+  if(close>=60&&trust<35)return '가까워도 속내는 감추는 사이';
+  if(riv>=30)return close>=60?'친해도 지기는 싫은 사이':'은근히 서로를 의식하는 사이';
+  if(close>=75)return '허물없이 지내는 사이';
+  if(close<30||trust<35)return '서로 거리를 두는 사이';
+  if(close>=55&&trust>=50)return young?'늘 붙어 다니는 단짝':'편하게 속을 털어놓는 사이';
+  if(close>=55)return '죽이 잘 맞는 사이';
+  if(close>=50)return '제법 말이 통하는 사이';
+  return '서로 알아 가는 사이'
+}
+const bfHateLove=(hate,rom)=>hate>=40&&rom>=60;
+function bfStatus(r){
+  if(!r.alive)return r.dead?`${r.dead}년 세상을 떠남`:'세상을 떠남';
+  const condition={prison:'감옥에 있다',deported:'먼 유형지에 있다',emigre:'망명 중',hiding:'숨어 지낸다'}[r.cond];
+  return [`${s.year-r.by}세`,condition||r.job].filter(Boolean).join(' · ')
+}
 {const _rm=relMore;relMore=function(H){_rm(H);try{const ks=BF_KEYS.filter(bfMet);if(!ks.length||relFilter!=='all')return;const c=el('section','card bfc');const h=el('div','ch');h.innerHTML='<h2>오래된 벗</h2><span class="fr">les amis d’enfance</span>';c.appendChild(h);
-  ks.forEach(k=>{const r=bfR(k);const b=el('button','prow bfrow'+(r.alive?'':' dead'));b.type='button';const t=el('div','pt');const n=bfS().mem.filter(m=>m.k.includes(k)).length;
-    t.innerHTML=`<b>${r.n}</b><span>${BF[k].motif}</span><small>${bfStatus(r)} · 기억 ${n}</small>`;b.appendChild(t);b.appendChild(el('span','pic b-'+(r.alive?'love':'mid'),r.alive?'❦':'✟'));b.onclick=()=>personPage(r);c.appendChild(b)});
+  ks.forEach(k=>{const r=bfR(k);const b=el('button','prow bfrow'+(r.alive?'':' dead'));b.type='button';const t=el('div','pt');
+    t.append(el('b',null,r.n),el('span',null,bfBondLine(r)),el('small',null,bfStatus(r)));
+    b.appendChild(t);b.appendChild(el('span','pic b-'+(r.alive?'love':'mid'),r.alive?'❦':'✟'));b.onclick=()=>personPage(r);c.appendChild(b)});
   H.insertBefore(c,H.firstChild)}catch(e){console.error(e)}}}
 
 
@@ -12964,7 +13004,7 @@ function r22Pass(k,th){if(typeof RM12==='undefined')return;s.rm12=s.rm12||{d:{},
 async function r22Tick(){if(!s||s.dead||sheetLive||child()||s.age<16||s.cond!=='normal')return;s.r22=s.r22||{nx:0};if(MI()<s.r22.nx)return;
   for(const k of R22_K()){const r=r22R(k);if(!r||!r.alive||r.cond!=='normal')continue;const rom=rf7Rom(r);
     // 분노와 사랑
-    if((r.rift24?!r.hl24:!r.hl22)&&(r.hate||0)>=40&&rom>=60&&!(hasLover()&&r.role!=='연인')){if(r.rift24)r.hl24=s.year;else r.hl22=s.year;s.r22.nx=MI()+3;await r22HateLove(k);return}
+    if((r.rift24?!r.hl24:!r.hl22)&&bfHateLove(r.hate,rom)&&!(hasLover()&&r.role!=='연인')){if(r.rift24)r.hl24=s.year;else r.hl22=s.year;s.r22.nx=MI()+3;await r22HateLove(k);return}
     if(r.cut||(r.hate||0)>=40)continue;
     // 연인이 된 뒤의 무도회
     if(r.role==='연인'&&!r.lovY)r.lovY=s.year;
