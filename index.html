@@ -9225,47 +9225,57 @@ let bfLastPP=null;
   if(!isMem)return;seg.querySelectorAll('button').forEach(x=>{if(x!==b)x.setAttribute('aria-pressed','false')});
   let n=seg.nextSibling;while(n){const nx=n.nextSibling;const keep=n.tagName==='BUTTON'||(n.tagName==='P'&&n.classList.contains('center'));if(!keep)n.remove();n=nx}
   const box=el('div','bfmem');bfPage(r,box);seg.after(box)}}
-// 개편 93. 벗 목록을 그릴 때만 현재 수치로 요약한다. 관계 판정과 저장값은 그대로 둔다.
+// 개편 94. 목록에 보이는 문구만 고른다. 동점은 관계 탭에 표시되는 순서대로.
+// 로맨스 30부터는 한 자리를 고정하되, 문구의 강도는 실제 수치로 판정한다.
+function bfBondPair(scores){
+  const keys=['close','trust','riv','rom','hate'];
+  const rank=k=>k==='rom'&&scores.rom>=30?Infinity:scores[k];
+  keys.sort((a,b)=>rank(b)-rank(a));
+  return keys.slice(0,2).sort().join('+')
+}
 function bfBondLine(r){
   const {close=0,trust=0,riv=0,hate=0}=r;
   const young=child(),rom=young?0:rf7Rom(r),lover=!young&&r.role==='연인';
-  const dear=close>=75&&trust>=65;
   if(!r.alive){
     if(r.cut||hate>=40)return '끝내 화해하지 못한 벗';
     if(lover)return '먼저 떠난 연인';
-    return dear?'마음 깊이 남은 벗':'추억 속의 벗'
+    return close>=75&&trust>=65?'마음 깊이 남은 벗':'추억 속의 벗'
   }
   if(r.cut)return '서로 등을 돌린 사이';
-  if(bfHateLove(hate,rom))return '애증하는 사이';
-  if(r.ps81>=2)return r.sec81?'남몰래 편지를 주고받는 사이':'정견이 갈려 멀어진 사이';
-  if(hate>=40){
-    if(close>=60||trust>=60)return '미워도 정이 남은 사이';
-    return riv>=55?'서로를 못마땅해하는 맞수':'앙금이 깊은 사이'
+  const pair=bfBondPair({close,trust,riv,rom,hate});
+  // 열 가지 조합마다 문구 세 개. 절교와 사별은 위에서 별도로 처리한다.
+  switch(pair){
+    case 'close+trust':
+      if(close>=75&&trust>=65)return '속마음을 터놓는 사이';
+      return close>=55&&trust>=40?'죽이 잘 맞는 사이':'서로 알아 가는 사이';
+    case 'close+riv':
+      if(riv>=55&&close>=50)return '친해도 지기는 싫은 사이';
+      return riv>=30?'은근히 서로를 의식하는 사이':'장난이 잘 통하는 사이';
+    case 'riv+trust':
+      if(riv>=55&&trust>=45)return '서로를 인정하는 맞수';
+      return trust>=45?'겨루면서도 응원하는 사이':'서로의 실력을 가늠하는 사이';
+    case 'close+hate':
+      if(hate>=40&&close>=45)return '미워도 정이 남은 사이';
+      return close>=45?'가까운 만큼 서운한 사이':'마음에 앙금이 남은 사이';
+    case 'hate+trust':
+      if(trust<45)return '서로의 진심을 의심하는 사이';
+      return hate>=40?'화가 나도 믿음은 남은 사이':'쓴소리도 믿고 듣는 사이';
+    case 'hate+riv':
+      if(hate>=40&&riv>=30)return '서로를 못마땅해하는 맞수';
+      return hate>=25?'사소한 일에도 부딪히는 사이':'은근히 신경 쓰이는 사이';
+    case 'close+rom':
+      if(lover)return '늘 곁에 있고 싶은 연인';
+      return rom>=60?'우정과 사랑 사이':'둘이 있는 시간이 설레는 사이';
+    case 'rom+trust':
+      if(lover)return '서로에게 기댈 수 있는 연인';
+      return rom>=60?'마음을 맡기고 싶은 사이':'믿음이 설렘으로 번지는 사이';
+    case 'riv+rom':
+      if(riv<30)return '서로의 눈길을 기다리는 사이';
+      return rom>=60?'끌림과 질투가 뒤섞인 사이':'다른 이와 웃으면 샘이 나는 사이';
+    case 'hate+rom':
+      if(bfHateLove(hate,rom))return '다투다 입을 맞추고 싶은 사이';
+      return hate>=40?'밀어내도 마음이 쓰이는 사이':'설렘과 서운함이 엇갈리는 사이'
   }
-  if(lover){
-    if(riv>=55)return '질투로 애를 태우는 연인';
-    if(trust<35)return '마음을 다 열지 못한 연인';
-    if(hate>=25)return '서운함이 쌓인 연인';
-    if(r.secret||r.affair)return '남몰래 사랑하는 사이';
-    return dear?'서로에게 기댈 수 있는 연인':'서로 아끼는 연인'
-  }
-  if(rom>=60){
-    if(riv>=55)return '끌림과 질투가 뒤섞인 사이';
-    return trust<35?'끌리면서도 경계하는 사이':'우정과 사랑 사이'
-  }
-  if(hate>=25)return close>=60?'가깝지만 서운함이 남은 사이':'서로 눈치를 보는 사이';
-  if(riv>=55)return close>=60&&trust>=50?'서로를 아끼는 맞수':'서로에게 지기 싫은 사이';
-  if(rom>=30)return '조금씩 마음이 끌리는 사이';
-  if(dear)return close>=90&&trust>=85?'눈빛만 봐도 통하는 단짝':'속마음을 터놓는 사이';
-  if(trust>=65)return '서로 믿고 의지하는 사이';
-  if(close>=60&&trust<35)return '가까워도 속내는 감추는 사이';
-  if(riv>=30)return close>=60?'친해도 지기는 싫은 사이':'은근히 서로를 의식하는 사이';
-  if(close>=75)return '허물없이 지내는 사이';
-  if(close<30||trust<35)return '서로 거리를 두는 사이';
-  if(close>=55&&trust>=50)return young?'늘 붙어 다니는 단짝':'편하게 속을 털어놓는 사이';
-  if(close>=55)return '죽이 잘 맞는 사이';
-  if(close>=50)return '제법 말이 통하는 사이';
-  return '서로 알아 가는 사이'
 }
 const bfHateLove=(hate,rom)=>hate>=40&&rom>=60;
 function bfStatus(r){
