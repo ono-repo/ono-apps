@@ -150,7 +150,7 @@ main{display:grid;gap:16px;margin-top:16px}
 .node:disabled:not(.on){opacity:.55;cursor:default}
 
 /* life record */
-#log{display:grid}
+#log,.v96entries{display:grid}
 .logmore{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .logmore:has(#logMore[hidden]):has(#logLess[hidden]){display:none}
 .le{display:grid;grid-template-columns:3.6em 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
@@ -437,7 +437,7 @@ h3.sec{border:0;font-size:.95rem;margin:16px 0 8px;display:flex;align-items:cent
 .econ{border:0;margin:0;padding:2px 6px;justify-content:center}
 /* 인생 기록: 연표 */
 #log{position:relative}
-#log .le{border-bottom:0;position:relative;padding-left:4px}
+#log .le,.v96entries .le{border-bottom:0;position:relative;padding-left:4px}
 #log .le.yr b{font-family:var(--fd);font-size:1.1rem;color:var(--rouge)}
 /* 하단 바 */
 .nav{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -840,7 +840,8 @@ details.fold>.cgrid{margin-top:8px}
 .sc-box .sc-row .pill:hover{background:rgba(239,228,203,.22)}.sc-box .sc-row .pill.pri:hover{background:rgba(217,188,122,.42)}
 .sc-box>.pill{position:relative;z-index:1;background:transparent;color:#EFE4CB;border:1px solid rgba(217,188,122,.7);box-shadow:none}
 .ach-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.ach-l li{padding:4px 0;border-bottom:1px solid var(--line)}
-.fold95{margin:10px 0 5px;border-top:1px solid var(--line);padding:8px 0 0;font-size:.92rem}
+.fold95{margin:10px 0 5px;border-top:1px solid var(--line);padding:8px 0 0}
+.fold95,.fold95 summary{font-size:.92rem}
 .fold95 summary{color:var(--accent,var(--fg));cursor:pointer;font-weight:600;line-height:1.65;overflow-wrap:anywhere}
 .fold95[open] summary{margin-bottom:8px}
 .fold95 .acts{margin-top:6px}
@@ -858,17 +859,15 @@ details.fold>.cgrid{margin-top:8px}
 body:has(.v96pick){overflow:hidden}
 .v96pick .ps-in{padding:max(20px,env(safe-area-inset-top)) 15px 0;max-width:660px}
 .v96pick .ps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.v96pick .ps-it{display:block;aspect-ratio:auto;min-width:0;color:#35291d;font-family:var(--fd);line-height:1.4;font-size:.94rem;padding:4px}
+.v96pick .ps-it{display:block;aspect-ratio:auto;min-width:0;padding:4px}
 .v96pick .ps-it img{width:100%;height:auto;aspect-ratio:1.62;object-fit:cover;object-position:50% 58%}
-.v96pick .ps-it[aria-pressed=true]{background:#ecd49e;box-shadow:0 0 0 2px #1e2f27,0 0 0 4px #d9bc7a}
 .v96pick .ps-bar{padding-bottom:max(13px,env(safe-area-inset-bottom))}
 .v96pick .ps-cred{min-height:4.5em;color:#e5d8bb;line-height:1.5}
 .v96pick .ps-cred a{color:#f1d497;text-underline-offset:3px}
 .v96pick .ps-d,.v96pick .ps-cred{word-break:keep-all;overflow-wrap:anywhere}
-.v96pick .ps-d{font-size:.9rem}
-.v96pick .ps-bar .pill,#tVilla .pill,.v96hint{white-space:normal;letter-spacing:0;min-height:38px;padding:7px 11px;font:inherit;font-size:.88rem;line-height:1.45}
-.v96hint{display:block;color:var(--rouge);border:1px solid var(--line);word-break:keep-all}
-#tVilla{word-break:keep-all;overflow-wrap:anywhere}
+.v96pick .ps-bar .pill,#tVilla .pill,#tVilla .seg button,.v96hint{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.v96hint{display:block}
+#tVilla .card:not(.logc){word-break:keep-all;overflow-wrap:anywhere}
 #top.villa-view :is(#decree,#subline .mut){display:none}
 #top.villa-view .topbar{padding-top:16px;row-gap:16px}
 #top.villa-view.villa-art{
@@ -878,32 +877,35 @@ body:has(.v96pick){overflow:hidden}
 #top.villa-view #subline{color:inherit}
 #top.villa-view .prog{background:var(--card)}
 @media(max-width:640px){#top.villa-view .ctl{width:100%}#top.villa-view .spd{flex:1}#top.villa-view .spd button{flex:1}}
-.v96row,.v96plot{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
-.v96row{margin:9px 0}
+.v96row,.v96plot{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.v96row{margin:10px 0}
 .v96row .pill{flex:1 1 auto}
-.v96row .v96state,.v96row>strong{margin-right:auto;font-size:.9rem;color:var(--rouge)}
-.v96row .v96state+.pill,.v96row>strong+.pill{flex:0 1 auto}
-#tVilla .le{grid-template-columns:3.3em 1fr;gap:10px}
-#tVilla .le .ag{white-space:pre-line;line-height:1.45;font-size:.84rem}
-#tVilla .le .tx{font-size:.96rem;line-height:1.68}
-#tVilla .le.garden .tx,#tVilla .le.big .tx{color:var(--rouge)}
-#tVilla .le.sys .tx{color:var(--mut)}
-#tVilla .v96small{white-space:pre-line;margin:5px 0;font-size:.84rem;line-height:1.56}
-.v96gauges,.v96tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.v96gauges{gap:14px;font-size:.9rem;text-align:center;padding:7px 0}
+.v96row>strong{margin-right:auto}
+.v96row>strong+.pill{flex:0 1 auto}
+.v96entries .ag{white-space:pre-line}
+#tVilla .fold95{font-size:inherit}
+#tVilla .opt.row{flex-wrap:nowrap}
+#tVilla .opt.row small{white-space:pre-line;text-wrap:balance}
+.v96small{margin:6px 0}
+.v96gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;text-align:center;padding:7px 0}
 .v96gauges b{display:block;font:normal 1.5rem/1.3 var(--fd);color:var(--rouge)}
 .v96track{height:4px;background:var(--line);margin:4px 0}
 .v96track i{display:block;height:100%;background:var(--gold)}
-#tVilla .v96tabs .pill{padding:6px}
-.v96room{padding:12px 14px;margin:12px 0 6px;background:color-mix(in srgb,var(--gold) 8%,transparent);border-left:2px solid var(--gold);font-size:.93rem}
+#tVilla .fac-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tVilla .fac-grid .fac small{white-space:normal;overflow:visible}
 .v96room p{margin:4px 0}
-.v96plot{padding:9px 0;border-top:1px solid var(--line);justify-content:space-between;font-size:.94rem}
+.v96plot{padding:9px 0;border-top:1px solid var(--line);justify-content:space-between}
 .v96plot>div{flex:1 1 44%;min-width:0}
 #tVilla .v96plot .v96small{margin:2px 0}
 .v96plot .pill{max-width:48%}
 #tVilla .pill[disabled]{opacity:.55}
 #tVilla .pill.pri[disabled]{opacity:1}
-@media(max-width:355px){.v96pick .ps-grid{gap:10px}.v96pick .ps-h h2{font-size:1.25rem}#tVilla .pill{padding:6px;font-size:.83rem}.v96gauges{gap:6px}}
+@media(max-width:365px){
+  #tVilla .fac-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tVilla .seg button{padding-inline:5px}
+  .v96pick .ps-grid{gap:10px}
+  .v96gauges{gap:6px}
+}
 body:has(#tVilla:not([hidden])) #toast:not(.res){pointer-events:none;z-index:31;width:min(490px,calc(100vw - 32px));bottom:calc(78px + env(safe-area-inset-bottom,0px));padding:10px 14px;font-size:.9rem;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:385px){
   #top .ctl{max-width:100%;gap:5px}
@@ -8918,8 +8920,10 @@ function buildInfo(pin){if(!s)return;
 
 /* ================= 하단 메뉴: 프로필 · 관계 · 일상 · 생활 · 시대 ================= */
 let curTab='daily';
+// 별장 소유·매매와 선물은 유지한다. 방문과 살림 진행을 재개할 때만 true로 바꾼다.
+const VILLA_VISITS_ENABLED=false;
 const TABS={profile:'#tProfile',rel:'#tRel',daily:'#tDaily',life:'#tLife',era:'#tEra',villa:'#tVilla'};
-function setTab(t){if(!TABS[t]||t==='villa'&&!villa96.owned())return;curTab=t;Object.entries(TABS).forEach(([k,q])=>{$(q).hidden=k!==t});document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.t===t||t==='villa'&&b.dataset.t==='era')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+function setTab(t){if(!TABS[t]||t==='villa'&&!villa96.canEnter())return;curTab=t;Object.entries(TABS).forEach(([k,q])=>{$(q).hidden=k!==t});document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.t===t||t==='villa'&&b.dataset.t==='era')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const villa=t==='villa',next=$('#nextB');
   $('#top').classList.toggle('villa-view',villa);
   next.classList.toggle('cb',!villa);
@@ -8927,7 +8931,7 @@ function setTab(t){if(!TABS[t]||t==='villa'&&!villa96.owned())return;curTab=t;Ob
   else if(next.parentNode===$('#menu'))$('#moreB').before(next);
   const last=$('#nav button[data-t="era"]');
   last.lastChild.nodeValue=t==='villa'?'별장':'정치';
-  last.setAttribute('aria-label',t==='villa'?'별장 · 다시 누르면 정치':t==='era'&&s&&villa96.owned()?'정치 · 다시 누르면 별장':'정치');
+  last.setAttribute('aria-label',t==='villa'?'별장 · 다시 누르면 정치':t==='era'&&s&&villa96.canEnter()?'정치 · 다시 누르면 별장':'정치');
   closePanel();if(s)renderTab(t);window.scrollTo({top:0,behavior:'auto'})}
 function showPolitics(){try{eraSub='pol'}catch(e){}setTab('era')}function showInfo(){setTab('profile')}
 function hostClear(q){const h=$(q);h.innerHTML='';return h}
@@ -8949,7 +8953,7 @@ function bootStart(){$('#bY').innerHTML=Array.from({length:41},(_,i)=>`<option v
     es.onchange=()=>{const tg=$('#inGiven').value.trim(),ts=$('#inSur').value.trim();if(tg&&tg!==pre.given){pre.given=tg;pre.givenFr=''}const keep=ts&&ts!==pre.sur;pre.estate=es.value;if(keep){pre.sur=ts;pre.surFr=''}else{const nm=rollName(pre.sex,pre.estate,'paris');pre.sur=nm.f[0];pre.surFr=nm.f[1]}fillPre()}}}
   document.querySelectorAll('.nf-sex button').forEach(b=>b.onclick=()=>{if(pre.sex===b.dataset.x)return;pre.sex=b.dataset.x;const g=rollName(pre.sex,pre.estate,'paris').g;pre.given=g[0];pre.givenFr=g[1];fillPre()});
   $('#goB').onclick=()=>{const g=$('#inGiven').value.trim(),sr=$('#inSur').value.trim();start(true,{hard:true,sex:pre.sex,estate:pre.estate,year:+$('#bY').value,month:+$('#bM').value,day:+$('#bD').value,given:g||pre.given,givenFr:(!g||g===pre.given)?pre.givenFr:'',sur:sr||pre.sur,surFr:(!sr||sr===pre.sur)?pre.surFr:''})};
-  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='era'&&curTab==='era'&&villa96.owned())villa96.enter();else setTab(b.dataset.t)});document.body.classList.add('covered');rollPre()}
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='era'&&curTab==='era'&&villa96.canEnter())villa96.enter();else setTab(b.dataset.t)});document.body.classList.add('covered');rollPre()}
 bootStart();
 
 /* ================= 5차 화면: 양피지 · 동판화 · 메달 초상 =================
@@ -9608,7 +9612,7 @@ function bfYear(){const B=bfS();if(!BF_KEYS.some(bfMet))return;
   // 당신의 혼례에 오지 않은 사람(끝내 이유를 모른다)
   if(s.married&&!B.lwed&&bfAlive('louise')){B.lwed=1;if(R()<.45){bfAsk('q_lou_wed','louise',`${bU('louise')} 왜 당신의 혼례에 오지 않았을까?`);L(`혼례 날 ${bU('louise')} 오지 않았다. 나중에 물으니 “일이 있었어.”라고만 했다.`,'ev')}}
   // 당신이 보낸 편지에 답장이 온다
-  for(const k of BF_KEYS){const r=bfR(k);if(!r||!r.alive)continue;if(s.acts&&s.acts['let_'+r.fid]===s.year&&!(s.villa96?.here&&s.villa96.guest===k)){const t=BF_REPLY[k]();bfLetter(k,t);L(`${bN(k)}의 답장. ${t}`,'ev');const ms=B.mem.filter(m=>m.k.includes(k));if(ms.length)bfWake(pick(ms).id)}}
+  for(const k of BF_KEYS){const r=bfR(k);if(!r||!r.alive)continue;if(s.acts&&s.acts['let_'+r.fid]===s.year&&!(villa96.atHome()&&s.villa96.guest===k)){const t=BF_REPLY[k]();bfLetter(k,t);L(`${bN(k)}의 답장. ${t}`,'ev');const ms=B.mem.filter(m=>m.k.includes(k));if(ms.length)bfWake(pick(ms).id)}}
   // 시대의 흔적
   for(const [id,c,t] of BF_AMB){if(B.amb[id])continue;let ok=false;try{ok=c()}catch(e){}if(ok){B.amb[id]=1;L(t(),'ev');break}}}
 
@@ -10917,10 +10921,11 @@ function rf2Shop(box){s.own=s.own||{};
   box.appendChild(el('p','mut','사치는 사교와 체면을 올리지만 돈이 든다. 공포정치 때는 혐의를 산다.'));
   RF2_SHOP.filter(it=>{try{return !it.c||it.c()}catch(e){return false}}).forEach(it=>{const pr=rf2Price(it),own=!it.rep&&s.own[it.k],used=it.rep&&s.acts['shop_'+it.k]===s.year;
     const b=el('button','opt row');b.type='button';const sp=el('span');sp.appendChild(el('span','ol',it.n));sp.appendChild(el('small',null,own?`${s.own[it.k]}년에 샀다`:it.rep?'한 해에 한 번':Object.keys(it.fx).map(k=>FXN[k]||({relite:'평판(상류층)',rloc:'평판(이웃)'})[k]||k).join(' · ')+' +'));b.appendChild(sp);
+    if(it.k==='villa'&&!VILLA_VISITS_ENABLED)sp.lastChild.textContent+=' · 현재 방문 불가';
     b.appendChild(el('em',null,own?'소유':used?'올해 함':`${fmt(pr)}`));b.disabled=own||used||s.money<pr||sheetLive||busy||s.cond!=='normal';
     b.onclick=()=>{if(busy||sheetLive||s.money<pr||!it.rep&&s.own[it.k])return;s.money-=pr;if(it.rep)s.acts['shop_'+it.k]=s.year;else s.own[it.k]=s.year;
       const f=Object.assign({},it.fx);if(T()>=1793.4&&T()<1794.6&&pr>=60)f.sus=(f.sus||0)+3;
-      const tx=typeof it.t==='function'?it.t():it.t;L(tx+` (재산 -${fmt(pr)})`+fx(f),'ev');if(pr>=150)rf2React('lux');render();save();if(it.k==='villa')villa96.acquire();else toast(tx)};box.appendChild(b)})}
+      const tx=typeof it.t==='function'?it.t():it.t;L(tx+` (재산 -${fmt(pr)})`+fx(f),'ev');if(pr>=150)rf2React('lux');render();save();if(it.k==='villa'&&VILLA_VISITS_ENABLED)villa96.acquire();else toast(tx)};box.appendChild(b)})}
 function rf2FacBody(W){W.innerHTML='';const list=ACTS.filter(a=>{try{return !a.hide&&a.c()}catch(e){return false}});
   const grid=el('div','fac-grid');RF2_FAC.forEach(([k,n,fr])=>{const sub=k==='shop'?null:list.filter(a=>rf2FacOf(a)===k);if(sub&&!sub.length)return;
     const b=el('button','fac'+(rf2Fac===k?' on':''));b.type='button';b.innerHTML=`<b>${n}</b><small>${fr}</small>`;b.setAttribute('aria-pressed',String(rf2Fac===k));
@@ -15607,7 +15612,7 @@ const R72_GIFTS=[
  {k:'watch',l:'브레게 금 회중시계',p:240,s:'금줄 달린 시계',t:['watch','lux','mimic']},
  {k:'sword',l:'은 손잡이 장식 검',p:180,s:'신사의 허리에 차는 것',t:['sword','lux','mimic']},
  {k:'jewel',l:'진주 목걸이',p:400,s:'굵은 진주 한 줄',t:['jewel','lux','big']},
- {k:'villa',l:'이에르의 별장',p:25000,s:'프로방스의 정원이 딸린 집',c:R72_VILLA,t:['mansion','lux','big']}];
+ {k:'villa',l:'이에르의 별장',p:25000,s:'프로방스의 정원이 딸린 집'+(VILLA_VISITS_ENABLED?'':' · 현재 방문 불가'),c:R72_VILLA,t:['mansion','lux','big']}];
 const r72Val=(x,v)=>typeof x==='function'?x(v):x;
 const r72Tags=g=>r72Val(g.t)||[];
 const r72Key=r=>r&&(r.core||(['robespierre','desmoulins'].includes(r.pid)?r.pid:null));
@@ -16013,7 +16018,7 @@ function r77Build(x){const ok=s.cond==='normal';const opts=[];const add=(l,sub,g
     intro=`${it.n}. ${st==='pawn'?'지금은 전당포에 맡겨 두었다.':st==='hid'?'마룻장 밑에 숨겨 두었다.':r79Look(k)}${r73SaleWhy(k)?' '+r73SaleWhy(k)+'.':''}`;
     if(st==='pawn'){const v=Math.round((r73St(k).v||0)*1.2);add(`전당포에서 찾아온다`,`${fmt(v)} ${money()}`,()=>r73Act(k,'redeem'),s.money<v)}
     else{
-      if(k==='villa')add('이에르 별장 열기','정치 탭에서도 한 번 더 눌러 열 수 있다.',()=>villa96.enter());
+      if(k==='villa'&&villa96.canEnter())add('이에르 별장 열기','정치 탭에서도 한 번 더 눌러 열 수 있다.',()=>villa96.enter());
       if(u&&st!=='hid'&&(!u.c||u.c()))add(u.l,r77Used(k)?'올해 이미 했다':'한 해에 한 번',()=>r77Do(k,u),r77Used(k));
       add('판다',`${fmt(r73Sale(k))} ${money()}`+(k==='villa'?' · 정원과 수집품도 함께 넘긴다.':''),()=>r73Act(k,'sell'));
       if(!['villa','portrait','opera','carriage'].includes(k))add('전당포에 맡긴다',`${fmt(Math.round(rf2Price(it)*.3))} ${money()}`,()=>r73Act(k,'pawn'));
@@ -17937,7 +17942,8 @@ function workUI95(card){
    모든 경과는 게임 안의 달로 센다. 창을 다시 열거나 테르미도르의 하루가 지나도 거듭 자라지 않는다. */
 const villa96=(()=>{
   const owned=()=>!!s?.own?.villa&&r73St('villa').st!=='pawn';
-  const freeNow=()=>owned()&&!s.dead&&s.cond==='normal'&&!(soldier()&&atWar());
+  const canEnter=()=>VILLA_VISITS_ENABLED&&owned();
+  const freeNow=()=>canEnter()&&!s.dead&&s.cond==='normal'&&!(soldier()&&atWar());
   const atHome=()=>!!(freeNow()&&s.villa96?.here);
   const seasons=['봄','여름','가을','겨울'], season=(at=MI())=>seasonOf(at%12);
   const quarterId=(at=MI())=>Math.floor((at+1)/3);
@@ -18076,6 +18082,11 @@ const villa96=(()=>{
   }
   function advance(){
     if(!s||s.dead||!owned())return;
+    // 재개 시 닫혀 있던 기간을 한꺼번에 진행하지 않는다.
+    if(!VILLA_VISITS_ENABLED){
+      if(s.villa96)s.villa96.last=MI();
+      return
+    }
     const v=house();reconcile(v);
     for(let at=v.last+1;at<=MI();at++){
       v.last=at;
@@ -18303,7 +18314,7 @@ const villa96=(()=>{
   }
   addCredits();
   function enter(){
-    if(!owned()||s.dead||busy||sheetLive)return;
+    if(!canEnter()||s.dead||busy||sheetLive)return;
     setTab('villa');
     if(house().style===null)picker(house())
   }
@@ -18311,15 +18322,16 @@ const villa96=(()=>{
     const v=house();if(!v)return;
     if(r)v.from=who(r);
     save();
+    if(!canEnter())return;
     queueMicrotask(()=>{if(s?.villa96===v){$('#toast').hidden=true;enter()}})
   }
   function hint(){
-    if(!owned())return;
+    if(!canEnter())return;
     const b=btn($('#eraHost'),'정치를 한 번 더 누르면 이에르 별장이 열립니다',enter);
     b.classList.add('v96hint');$('#eraHost').prepend(b)
   }
   function picker(v){
-    if(busy||sheetLive||$('.v96pick'))return;
+    if(!canEnter()||busy||sheetLive||$('.v96pick'))return;
     setPaused(true);
     let choice=v.style;
     const w=put(document.body,'div','porsel v96pick');
@@ -18338,7 +18350,7 @@ const villa96=(()=>{
     }
     const back=btn(bar,choice===null?'나중에':'취소',close);
     const confirm=btn(bar,choice===null&&freeNow()?'꾸미고 머물기':'이 방으로 정하기',()=>{
-      if(choice===null||v!==s.villa96||!owned())return;
+      if(choice===null||v!==s.villa96||!canEnter())return;
       const first=v.style===null;
       if(choice!==v.style){
         v.style=choice;note(v,'실내를 골랐다. '+jo(styles[choice][1],'이','가')+' 눈에 든다.','big');
@@ -18359,6 +18371,7 @@ const villa96=(()=>{
     choices[choice??0].focus({preventScroll:true})
   }
   function renderHome(){
+    if(!canEnter())return;
     const h=hostClear('#tVilla'),v=house();if(!v)return;
     reconcile(v);
     const ui=view(v),r=person(v.guest),here=v.here;
@@ -18370,7 +18383,7 @@ const villa96=(()=>{
     }
     function action(h,label,go,off=false,pri=false){
       const b=btn(h,label,()=>{
-        if(!b.isConnected||!owned()||s.dead||v!==s.villa96||busy||sheetLive)return;
+        if(b.disabled||!b.isConnected||!canEnter()||s.dead||v!==s.villa96||busy||sheetLive)return;
         const anchor=b.closest('section.card'),y=anchor?.getBoundingClientRect().top;
         const prev=v.journal[0],index=[...$('#tVilla').children].indexOf(anchor);
         go();save();render();
@@ -18382,8 +18395,16 @@ const villa96=(()=>{
         }
       },off,pri);return b
     }
-    function buy(h,price,fn,done=false,label='구입'){
-      return action(h,done?'보유':label+' · '+fmt(price),()=>{
+    function option(h,title,detail,caption,go,off){
+      const b=action(h,'',go,off);
+      b.className='opt row';
+      const text=put(b,'span');
+      put(text,'span','ol',title);put(text,'small','',detail);
+      put(b,'em','',caption);
+      return b
+    }
+    function buy(h,title,detail,price,fn,done=false,label='구입'){
+      return option(h,title,detail,done?'보유':label+' · '+fmt(price),()=>{
         if(!atHome()||s.money<price||done)return;
         s.money-=price;fn()
       },!here||done||s.money<price)
@@ -18405,9 +18426,8 @@ const villa96=(()=>{
     if(v.style===null){household();return}
     const daily=cardIn(h,'별장 일상','Journal de la bastide');
     daily.classList.add('logc');
-    const bar=row(daily);
     const status=r?(rev()?short(r)+' 피신 중':jo(short(r),'과','와')+(love(r)?' 동거 중':' 함께')):'혼자 지내는 중';
-    put(bar,'span','v96state',seasons[season()]+' · '+(here?status:'빈집 '+v.away+'개월'));
+    put(daily,'div','lab',seasons[season()]+' · '+(here?status:'빈집 '+v.away+'개월'));
     if(!freeNow())small(daily,'구금, 망명 또는 전쟁 복무 등으로 지금은 머물 수 없습니다.');
     else if(!here)small(daily,'집을 비운 지 여섯 달째부터 석 달마다 살림 수치가 떨어집니다. 밭은 계속 자랍니다.');
     const entries=put(daily,'div','v96entries');
@@ -18417,7 +18437,7 @@ const villa96=(()=>{
       put(put(a,'div','lb'),'div','tx',e.t)
     }
     if(v.journal.length>4){
-      const more=row(daily);
+      const more=put(daily,'div','logmore');
       if(v.journal.length>ui.limit)action(more,'지난 일상 더 보기',()=>ui.limit+=10);
       if(ui.limit>4)action(more,'접기',()=>ui.limit=4)
     }
@@ -18452,11 +18472,16 @@ const villa96=(()=>{
     }
     if(!here){small(home,'이에르에 머무는 동안 동거와 돌봄, 방 꾸미기와 밭일을 할 수 있습니다.');return}
     const interior=cardIn(h,'방과 수집실','Les pièces');
-    const tabs=put(interior,'div','v96tabs');
-    rooms.forEach(([name],i)=>action(tabs,name,()=>ui.room=i,false,i===ui.room));
-    const [name,fr,t,item]=rooms[ui.room];
-    const room=put(interior,'div','v96room');
-    put(room,'strong','',name+' · '+fr);put(room,'p','',t);
+    const tabs=put(interior,'div','fac-grid');
+    rooms.forEach(([name,fr],i)=>{
+      const b=action(tabs,'',()=>ui.room=i);
+      b.className='fac'+(i===ui.room?' on':'');
+      b.setAttribute('aria-pressed',String(i===ui.room));
+      put(b,'b','',name);put(b,'small','',fr)
+    });
+    const [,,t,item]=rooms[ui.room];
+    const room=put(interior,'div','fac-acts v96room');
+    put(room,'p','',t);
     small(room,has(v,ui.room)?'들여놓은 살림 · '+item:'상점에서 들일 수 있는 살림 · '+item);
     const cabinet=fold(interior,'art','쿤스트카머 · '+v.objects.length+' / '+art.length+'점');
     if(v.display!==null){
@@ -18497,12 +18522,12 @@ const villa96=(()=>{
       const seed=fold(yard,'seeds', (ui.plot+1)+'번 밭 · 씨앗과 묘목');
       funds(seed);small(seed,'꽃과 과수는 해마다 다시 수확합니다. 채소는 익은 뒤 네 달 안에 거두세요.');
       const seeds=Object.entries(plants).sort(([,a],[,b])=>Number(b.sow.includes(season()))-Number(a.sow.includes(season())));
+      const list=put(seed,'div','acts');
       for(const [k,a] of seeds){
-        const line=put(seed,'div','v96plot'),left=put(line,'div');
-        put(left,'strong','',a.n+' · '+a.type);
-        small(left,seasonLabel(a.sow)+' 심기 · '+a.need+'개월 이상\n'+seasonLabel(a.bloom)+' 수확');
-        if(!a.sow.includes(season()))btn(line,'철이 아님',null,true);
-        else buy(line,a.cost,()=>{
+        const title=a.n+' · '+a.type;
+        const detail=seasonLabel(a.sow)+' 심기 · '+a.need+'개월 이상\n'+seasonLabel(a.bloom)+' 수확';
+        if(!a.sow.includes(season()))option(list,title,detail,'철이 아님',null,true);
+        else buy(list,title,detail,a.cost,()=>{
           const i=ui.plot;
           v.plots[i]={k,grown:0,ready:0,water:watered?quarterId():null};
           ui.open.delete('seeds');note(v,(i+1)+'번 밭에 '+jo(a.n,'을','를')+' 심었다. 흙을 덮고 손바닥으로 가볍게 눌렀다.','garden')
@@ -18519,21 +18544,24 @@ const villa96=(()=>{
       })
     }
     const shop=cardIn(h,'아이템 상점','Le marché');
-    const categories=row(shop);
-    ['가구와 살림','예술품과 진기한 물건'].forEach((title,i)=>action(categories,title,()=>ui.shop=i,false,ui.shop===i));
+    const categories=put(shop,'div','seg');
+    ['가구와 살림','예술품과 진기한 물건'].forEach((title,i)=>{
+      const b=action(categories,title,()=>ui.shop=i);
+      b.classList.remove('pill');
+      b.setAttribute('aria-pressed',String(ui.shop===i))
+    });
     funds(shop);
     const stock=fold(shop,'shop',ui.shop?'회화와 진기한 물건 둘러보기':'방에 어울리는 물건 둘러보기');
+    const goods=put(stock,'div','acts');
     if(ui.shop)art.forEach(([title,medium,cost],i)=>{
-      const a=put(stock,'div','v96plot'),left=put(a,'div');put(left,'strong','',title);small(left,medium+' · 아름다움 +4');
-      buy(a,cost,()=>{
+      buy(goods,title,medium+' · 아름다움 +4',cost,()=>{
         v.objects.push(i);v.display=i;change(v,0,4);ui.open.add('art');
         note(v,'쿤스트카머에 새로 들인 「'+title+'」. '+art[i][3])
       },v.objects.includes(i))
     });
     else rooms.forEach(([room,,,item,cost,gain],i)=>{
-      const a=put(stock,'div','v96plot'),left=put(a,'div');put(left,'strong','',item);
-      small(left,room+' · '+gain.map((n,j)=>n?['안락함','아름다움','청결함'][j]+' +'+n:'').filter(Boolean).join(' · '));
-      buy(a,cost,()=>{
+      const detail=room+' · '+gain.map((n,j)=>n?['안락함','아름다움','청결함'][j]+' +'+n:'').filter(Boolean).join(' · ');
+      buy(goods,item,detail,cost,()=>{
         v.furniture.push(i);ui.room=i;change(v,...gain);
         note(v,room+'에 '+jo(item,'을','를')+' 들였다.','big')
       },has(v,i))
@@ -18550,14 +18578,13 @@ const villa96=(()=>{
     if(r)choices.push(['table',jo(short(r),'과','와')+' 저녁 먹기','친밀 +3 · 신뢰 +2',()=>relFx(r,{close:3,trust:2}),()=>draw(v,'supper')]);
     if(love(r))choices.push(['kiss','둘만의 밤','친밀 +2 · 행복 +2',()=>{relFx(r,{close:2});happy(2)},()=>draw(v,'lover')]);
     if(v.objects.length)choices.push(['study','소장품 감상','행복 +2',()=>happy(2),()=>draw(v,'art')]);
+    const list=put(acts,'div','acts fac-acts');
     choices.forEach(([k,l,benefit,fx,line])=>{
-      const a=put(acts,'div','v96plot'),left=put(a,'div');
-      put(left,'strong','',l);small(left,benefit);
       const ready=due(v,k);
-      action(a,ready?'하기':'마침',()=>{mark(v,k);fx();note(v,typeof line==='function'?line():line)},!ready)
+      option(list,l,benefit,ready?'하기':'마침',()=>{mark(v,k);fx();note(v,typeof line==='function'?line():line)},!ready)
     })
   }
-  return {owned,atHome,hint,renderHome,enter,acquire,advance}
+  return {owned,canEnter,atHome,hint,renderHome,enter,acquire,advance}
 })();
 {const prior=advanceSeason;advanceSeason=async function(){
   const before=s,result=await prior.apply(this,arguments);
