@@ -858,11 +858,11 @@ details.fold>.cgrid{margin-top:8px}
 body:has(.v96pick){overflow:hidden}
 .v96pick .ps-in{padding:max(20px,env(safe-area-inset-top)) 15px 0;max-width:660px}
 .v96pick .ps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.v96pick .ps-it{display:block;aspect-ratio:auto;min-width:0;color:#35291d;font-family:var(--fd);line-height:1.4;font-size:.94rem;padding:4px 4px 5px}
-.v96pick .ps-it img{width:100%;height:auto;aspect-ratio:1.62;object-fit:cover;object-position:50% 58%;margin-bottom:5px}
+.v96pick .ps-it{display:block;aspect-ratio:auto;min-width:0;color:#35291d;font-family:var(--fd);line-height:1.4;font-size:.94rem;padding:4px}
+.v96pick .ps-it img{width:100%;height:auto;aspect-ratio:1.62;object-fit:cover;object-position:50% 58%}
 .v96pick .ps-it[aria-pressed=true]{background:#ecd49e;box-shadow:0 0 0 2px #1e2f27,0 0 0 4px #d9bc7a}
 .v96pick .ps-bar{padding-bottom:max(13px,env(safe-area-inset-bottom))}
-.v96pick .ps-cred{min-height:3.4em;color:#e5d8bb;font-style:normal}
+.v96pick .ps-cred{min-height:4.5em;color:#e5d8bb;line-height:1.5}
 .v96pick .ps-cred a{color:#f1d497;text-underline-offset:3px}
 .v96pick .ps-d,.v96pick .ps-cred{word-break:keep-all;overflow-wrap:anywhere}
 .v96pick .ps-d{font-size:.9rem}
@@ -870,7 +870,11 @@ body:has(.v96pick){overflow:hidden}
 .v96hint{display:block;color:var(--rouge);border:1px solid var(--line);word-break:keep-all}
 #tVilla{word-break:keep-all;overflow-wrap:anywhere}
 #tVilla .v96hero{padding:6px}
-.v96hero img{display:block;width:100%;max-height:340px;aspect-ratio:1.89;object-fit:cover;object-position:50% 58%;border:1px solid var(--gold)}
+body:has(#tVilla:not([hidden])) #top.villa-art{
+  background:linear-gradient(180deg,rgba(250,244,229,.48),rgba(250,244,229,.72) 36%,rgba(250,244,229,.64) 54%,rgba(250,244,229,.18)),var(--villa-art) center 54%/cover no-repeat!important
+}
+body:has(#tVilla:not([hidden])) #top.villa-art :is(.agebar,.decree){text-shadow:0 0 4px #fff9ea,0 0 8px #fff9ea}
+body:has(#tVilla:not([hidden])) #top.villa-art :is(#subline,#subline .mut){color:#382c21}
 .v96strip,.v96row,.v96plot{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
 .v96strip{justify-content:space-between;padding:10px 11px 7px;line-height:1.15}
 .v96strip h2{margin:0 0 2px;font-size:1.28rem;font-family:var(--fd);font-weight:600}
@@ -17996,12 +18000,12 @@ const villa96=(()=>{
     v.guest=id;v.shelter=rev()
   }
   const styles=[
-    ["청금빛 침실", "푸른 비단과 금빛 술 장식", "피에르 랑송", "18170907", "64038800"],
-    ["올리브빛 거울", "두 조각상과 벽난로", "작자 미상", "18170495", "64038589"],
-    ["물빛 응접실", "타원 거울과 하늘빛 벽판", "작자 미상", "18170915", "64572994"],
-    ["호박빛 천개", "금빛 원형 장식과 갈색 휘장", "작자 미상", "18171991", "64462928"],
-    ["비취색 휘장", "녹색 주름과 꽃다발", "작자 미상", "18170901", "64326590"],
-    ["백조의 방", "연푸른 휘장과 물새 그림", "피에르 랑송", "18170895", "64572982"]
+    ["Wall Elevation of Bedroom Alcove", "푸른 비단과 금빛 술 장식", "Pierre Ranson", "18170907", "64038800"],
+    ["Elevation of Salon Chimney Wall", "두 조각상과 벽난로", "Unknown artist", "18170495", "64038589"],
+    ["Elevation of the Wall of a Salon", "타원 거울과 하늘빛 벽판", "Unknown artist", "18170915", "64572994"],
+    ["Design for Elevation of Alcove Wall of Bedroom", "금빛 원형 장식과 갈색 휘장", "Unknown artist", "18171991", "64462928"],
+    ["Elevation of the Wall of a Bedroom with Alcove", "녹색 주름과 꽃다발", "Unknown artist", "18170901", "64326590"],
+    ["Wall Elevation of a Bedroom Alcove", "연푸른 휘장과 물새 그림", "Pierre Ranson", "18170895", "64572982"]
   ];
   const pets={bird:{name:'카나리아',action:'새장 손질하기'},cat:{name:'고양이',action:'실타래로 놀아 주기'},dog:{name:'개',action:'돌담길 산책하기'}};
   // 생육에는 여러 철이 걸린다. 여러해살이 꽃과 나무는 따고 나서도 다음 철에 다시 열린다.
@@ -18272,22 +18276,25 @@ const villa96=(()=>{
     const b=put(h,'button','pill'+(primary?' pri':''),label);
     b.type='button';b.disabled=off;b.onclick=go;return b
   }
+  const artFile=i=>'hyeres-'+(i+1)+'.jpg';
   function artImage(h,i){
-    const a=put(h,'img');a.alt=styles[i][1];a.src='img/hyeres-'+(i+1)+'.jpg';return a
+    const a=put(h,'img');a.alt=styles[i][1];a.src='img/'+artFile(i);return a
   }
   function credits(h,i){
-    const [,desc,by,id,page]=styles[i];
+    const [,,,id,page]=styles[i];
     h.replaceChildren();
     const link=(t,url)=>{const a=put(h,'a','',t);a.href=url;a.target='_blank';a.rel='noopener noreferrer'};
-    put(h,'span','',desc+' · '+by+' · 1780년경');put(h,'br');
-    link('쿠퍼 휴잇 소장품','https://collection.cooperhewitt.org/objects/'+id);
-    h.append('  ·  ');link('퍼블릭 도메인 ↗','https://commons.wikimedia.org/?curid='+page)
+    put(h,'span','',credLine(artFile(i)));put(h,'br');
+    link('Cooper Hewitt','https://collection.cooperhewitt.org/objects/'+id);
+    h.append('  ·  ');link('Public Domain ↗','https://commons.wikimedia.org/?curid='+page)
   }
   function addCredits(){
-    styles.forEach(([name,,by,,page],i)=>IMG_CREDITS.push({
-      file:'hyeres-'+(i+1)+'.jpg',title:'이에르 별장 · '+name,artist:by+' · Cooper Hewitt',
-      date:'1780년경',license:'Public Domain Mark',source:'https://commons.wikimedia.org/?curid='+page
-    }))
+    styles.forEach(([title,,artist,,page],i)=>{
+      const file=artFile(i);
+      const credit={file,title,artist,date:'ca. 1780',license:'Public Domain Mark',source:'https://commons.wikimedia.org/?curid='+page};
+      IMG_CREDITS.push(credit);
+      IMGS[file]=credit
+    })
   }
   addCredits();
   function enter(){
@@ -18317,7 +18324,8 @@ const villa96=(()=>{
     const inside=put(w,'div','ps-in'),head=put(inside,'div','ps-h');
     put(head,'h2','','이에르의 별장');put(head,'span','fr','Hyères');
     put(inside,'p','ps-d',v.from&&person(v.from)&&choice===null?short(person(v.from))+'에게 선물한 별장입니다. 실내를 골라 주세요.':'별장에 들어설 때 마주할 방을 골라 주세요.');
-    const grid=put(inside,'div','ps-grid'),cred=put(inside,'div','ps-cred','쿠퍼 휴잇 소장 · 1780년경 실내 장식 도안');
+    const grid=put(inside,'div','ps-grid'),cred=put(inside,'div','ps-cred');
+    cred.lang='en';cred.setAttribute('aria-live','polite');
     const bar=put(inside,'div','ps-bar');
     function close(){
       w.remove();inert.forEach(x=>x.inert=false);
@@ -18333,13 +18341,13 @@ const villa96=(()=>{
       }
       close()
     },choice===null,true);
-    const choices=styles.map(([title],i)=>{
+    const choices=styles.map((_,i)=>{
       const b=btn(grid,'',()=>{
         choice=i;choices.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));
         confirm.disabled=false;credits(cred,i)
       });
       b.className='ps-it';b.setAttribute('aria-pressed',String(i===choice));
-      artImage(b,i);put(b,'span','',title);return b
+      artImage(b,i);return b
     });
     if(choice!==null)credits(cred,choice);
     w.onkeydown=e=>{if(e.key==='Escape')back.click()};
@@ -18377,10 +18385,13 @@ const villa96=(()=>{
     }
     const funds=h=>small(h,'가진 돈 '+fmt(s.money)+' '+money()+' · 표시된 가격은 '+money()+' 기준');
     const hero=put(h,'section','card v96hero');
-    if(v.style!==null)artImage(hero,v.style);
+    const top=$('#top');
+    top.classList.toggle('villa-art',v.style!==null);
+    if(v.style!==null)top.style.setProperty('--villa-art','url("img/'+artFile(v.style)+'")');
+    else top.style.removeProperty('--villa-art');
     const strip=put(hero,'div','v96strip'),label=put(strip,'div');
     put(label,'h2','','이에르 별장');put(label,'span','fr','Hyères · Provence');
-    const style=btn(strip,v.style===null?'실내 고르기':styles[v.style][0]+'  ›',()=>picker(v),false,v.style===null);
+    const style=btn(strip,v.style===null?'실내 고르기':'실내 바꾸기  ›',()=>picker(v),false,v.style===null);
     style.classList.add('v96style');style.title='실내 장식과 도안 출처';
     if(v.style===null){small(hero,'실내를 고르면 별장의 살림과 정원을 돌볼 수 있습니다.');return}
     const daily=cardIn(h,'별장 일상','Journal de la bastide');
