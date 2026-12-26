@@ -853,6 +853,63 @@ details.fold>.cgrid{margin-top:8px}
 .school95 .fac-grid .fac small{max-width:100%}
 .school95 .fac-grid .fac{min-width:0}
 .fold95,.school95{word-break:keep-all;overflow-wrap:anywhere}
+/* 이에르 · 실내 장식 도안 선택과 별장 일지 */
+.v96pick.porsel{z-index:10000;overscroll-behavior:contain}
+body:has(.v96pick){overflow:hidden}
+.v96pick .ps-in{padding:max(20px,env(safe-area-inset-top)) 15px 0;max-width:660px}
+.v96pick .ps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.v96pick .ps-it{display:block;aspect-ratio:auto;min-width:0;color:#35291d;font-family:var(--fd);line-height:1.4;font-size:.94rem;padding:4px 4px 5px}
+.v96pick .ps-it img{width:100%;height:auto;aspect-ratio:1.62;object-fit:cover;object-position:50% 58%;margin-bottom:5px}
+.v96pick .ps-it[aria-pressed=true]{background:#ecd49e;box-shadow:0 0 0 2px #1e2f27,0 0 0 4px #d9bc7a}
+.v96pick .ps-bar{padding-bottom:max(13px,env(safe-area-inset-bottom))}
+.v96pick .ps-cred{min-height:3.4em;color:#e5d8bb;font-style:normal}
+.v96pick .ps-cred a{color:#f1d497;text-underline-offset:3px}
+.v96pick .ps-d,.v96pick .ps-cred{word-break:keep-all;overflow-wrap:anywhere}
+.v96pick .ps-d{font-size:.9rem}
+.v96pick .ps-bar .pill,#tVilla .pill,.v96hint{white-space:normal;letter-spacing:0;min-height:38px;padding:7px 11px;font:inherit;font-size:.88rem;line-height:1.45}
+.v96hint{display:block;color:var(--rouge);border:1px solid var(--line);word-break:keep-all}
+#tVilla{word-break:keep-all;overflow-wrap:anywhere}
+#tVilla .v96hero{padding:6px}
+.v96hero img{display:block;width:100%;max-height:340px;aspect-ratio:1.89;object-fit:cover;object-position:50% 58%;border:1px solid var(--gold)}
+.v96strip,.v96row,.v96plot{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.v96strip{justify-content:space-between;padding:10px 11px 7px;line-height:1.15}
+.v96strip h2{margin:0 0 2px;font-size:1.28rem;font-family:var(--fd);font-weight:600}
+.v96strip .fr{color:var(--mut);font-family:var(--fr);font-size:1.04rem;font-style:italic}
+#tVilla .v96style{border:0;background:none;color:var(--rouge);font-weight:600;padding:5px}
+#tVilla .v96style.pri{color:#f7efe0;background:var(--wine);padding:7px 10px}
+.v96hero .v96small{padding:0 10px 8px}
+.v96row{margin:9px 0}
+.v96row .pill{flex:1 1 auto}
+.v96row .v96state,.v96row>strong{margin-right:auto;font-size:.9rem;color:var(--rouge)}
+.v96row .v96state+.pill,.v96row>strong+.pill{flex:0 1 auto}
+#tVilla .le{grid-template-columns:3.3em 1fr;gap:10px}
+#tVilla .le .ag{white-space:pre-line;line-height:1.45;font-size:.84rem}
+#tVilla .le .tx{font-size:.96rem;line-height:1.68}
+#tVilla .le.garden .tx,#tVilla .le.big .tx{color:var(--rouge)}
+#tVilla .le.sys .tx{color:var(--mut)}
+#tVilla .v96small{white-space:pre-line;margin:5px 0;font-size:.84rem;line-height:1.56}
+.v96gauges,.v96tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.v96gauges{gap:14px;font-size:.9rem;text-align:center;padding:7px 0}
+.v96gauges b{display:block;font:normal 1.5rem/1.3 var(--fd);color:var(--rouge)}
+.v96track{height:4px;background:var(--line);margin:4px 0}
+.v96track i{display:block;height:100%;background:var(--gold)}
+#tVilla .v96tabs .pill{padding:6px}
+.v96room{padding:12px 14px;margin:12px 0 6px;background:color-mix(in srgb,var(--gold) 8%,transparent);border-left:2px solid var(--gold);font-size:.93rem}
+.v96room p{margin:4px 0}
+.v96plot{padding:9px 0;border-top:1px solid var(--line);justify-content:space-between;font-size:.94rem}
+.v96plot>div{flex:1 1 44%;min-width:0}
+#tVilla .v96plot .v96small{margin:2px 0}
+.v96plot .pill{max-width:48%}
+#tVilla .pill[disabled]{opacity:.55}
+#tVilla .pill.pri[disabled]{opacity:1}
+@media(max-width:355px){.v96pick .ps-grid{gap:10px}.v96pick .ps-h h2{font-size:1.25rem}.v96strip{padding:8px 6px}.v96strip h2{font-size:1.1rem}#tVilla .pill{padding:6px;font-size:.83rem}.v96gauges{gap:6px}}
+body:has(#tVilla:not([hidden])) #toast:not(.res){pointer-events:none;z-index:31;width:min(490px,calc(100vw - 32px));bottom:calc(78px + env(safe-area-inset-bottom,0px));padding:10px 14px;font-size:.9rem;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:385px){
+  #top .ctl{max-width:100%;gap:5px}
+  #top .ctl .cb{padding:6px 8px}
+  #top .spd button{padding:6px 2px}
+}
+
 </style>
 </head>
 <body>
@@ -904,6 +961,7 @@ details.fold>.cgrid{margin-top:8px}
       </div>
     </section>
     <section class="tab" id="tLife" data-t="life" hidden><div id="lifeHost"></div></section>
+    <section class="tab" id="tVilla" data-t="villa" hidden></section>
     <section class="tab" id="tEra" data-t="era" hidden>
       <div class="card polc" id="polCard"></div>
       <div id="eraHost"></div>
@@ -8846,8 +8904,11 @@ function buildInfo(pin){if(!s)return;
 
 /* ================= 하단 메뉴: 프로필 · 관계 · 일상 · 생활 · 시대 ================= */
 let curTab='daily';
-const TABS={profile:'#tProfile',rel:'#tRel',daily:'#tDaily',life:'#tLife',era:'#tEra'};
-function setTab(t){if(!TABS[t])return;curTab=t;Object.entries(TABS).forEach(([k,q])=>{$(q).hidden=k!==t});document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+const TABS={profile:'#tProfile',rel:'#tRel',daily:'#tDaily',life:'#tLife',era:'#tEra',villa:'#tVilla'};
+function setTab(t){if(!TABS[t]||t==='villa'&&!villa96.owned())return;curTab=t;Object.entries(TABS).forEach(([k,q])=>{$(q).hidden=k!==t});document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.t===t||t==='villa'&&b.dataset.t==='era')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  const last=$('#nav button[data-t="era"]');
+  last.lastChild.nodeValue=t==='villa'?'별장':'정치';
+  last.setAttribute('aria-label',t==='villa'?'별장 · 다시 누르면 정치':t==='era'&&s&&villa96.owned()?'정치 · 다시 누르면 별장':'정치');
   closePanel();if(s)renderTab(t);window.scrollTo({top:0,behavior:'auto'})}
 function showPolitics(){try{eraSub='pol'}catch(e){}setTab('era')}function showInfo(){setTab('profile')}
 function hostClear(q){const h=$(q);h.innerHTML='';return h}
@@ -8869,7 +8930,7 @@ function bootStart(){$('#bY').innerHTML=Array.from({length:41},(_,i)=>`<option v
     es.onchange=()=>{const tg=$('#inGiven').value.trim(),ts=$('#inSur').value.trim();if(tg&&tg!==pre.given){pre.given=tg;pre.givenFr=''}const keep=ts&&ts!==pre.sur;pre.estate=es.value;if(keep){pre.sur=ts;pre.surFr=''}else{const nm=rollName(pre.sex,pre.estate,'paris');pre.sur=nm.f[0];pre.surFr=nm.f[1]}fillPre()}}}
   document.querySelectorAll('.nf-sex button').forEach(b=>b.onclick=()=>{if(pre.sex===b.dataset.x)return;pre.sex=b.dataset.x;const g=rollName(pre.sex,pre.estate,'paris').g;pre.given=g[0];pre.givenFr=g[1];fillPre()});
   $('#goB').onclick=()=>{const g=$('#inGiven').value.trim(),sr=$('#inSur').value.trim();start(true,{hard:true,sex:pre.sex,estate:pre.estate,year:+$('#bY').value,month:+$('#bM').value,day:+$('#bD').value,given:g||pre.given,givenFr:(!g||g===pre.given)?pre.givenFr:'',sur:sr||pre.sur,surFr:(!sr||sr===pre.sur)?pre.surFr:''})};
-  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));document.body.classList.add('covered');rollPre()}
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='era'&&curTab==='era'&&villa96.owned())villa96.enter();else setTab(b.dataset.t)});document.body.classList.add('covered');rollPre()}
 bootStart();
 
 /* ================= 5차 화면: 양피지 · 동판화 · 메달 초상 =================
@@ -8964,7 +9025,8 @@ function renderTab(t){if(!s||tabBusy)return;tabBusy=true;const keepY=window.scro
     lifeTab(hostClear('#lifeHost'));
     for(const d of document.querySelectorAll('#lifeHost .fold95'))d.open=open.includes(d.className)
   }
-  if(t==='era'){$('#polCard').hidden=true;eraTab(hostClear('#eraHost'))}
+  if(t==='era'){$('#polCard').hidden=true;eraTab(hostClear('#eraHost'));villa96.hint()}
+  if(t==='villa')villa96.renderHome();
   }catch(e){console.error(e)}tabBusy=false;window.scrollTo(0,keepY)}
 // 일상 칸도 매 진행마다 갱신
 
@@ -9508,6 +9570,8 @@ const BF_AMB=[
  ['a_newbell',()=>bfRev()&&bfMet('jules')&&bfW(1802.3,1806),()=>`${bfPar()}의 문이 다시 열렸다. 깨진 성인상 자리에 누군가 들꽃을 꽂아 두었다.${bfAlive('jules')?'':` ${bU('jules')} 이 날을 보지 못했다.`}`],
  ['a_gabjail',()=>bfAlive('gabriel')&&bfR('gabriel').cond==='prison'&&!bfRev()&&s.year>=1833,()=>{bfR('gabriel').cond='normal';bfFate('gabriel','감옥에서 풀려났다');return `${bU('gabriel')} 감옥에서 풀려났다. 머리가 많이 셌다.`}]];
 const BF_REPLY={
+ robespierre:()=>rev()?'“말 한 줄이 사람을 해칠 때니, 이름은 생략하겠네.” 맨 아래에는 날짜만 반듯했다.':'“지난 편지에서 못다 한 말을 적었네. 자네 생각도 듣고 싶군.” 종이 양면에 빈틈이 없었다.',
+ desmoulins:()=>rev()?'“남에게 읽히지 말 것. 특히 인쇄공에게!” 추신이 본문보다 길었다.':'“내가 답장을 미룬 까닭을 열 가지 적었다가 아홉 가지를 지웠어. 남은 하나는 게으름이야.”',
  louise:()=>bfFl('louise','taught')?'“빵값이 또 올랐어. 골목 과부 셋이 겨울을 못 날 것 같아. 이름은 내가 다 알아. 너도 아프지 마.” 철자가 군데군데 틀렸다.':'대서인이 대신 쓴 편지. “빵값이 또 올랐어. 골목 과부 셋이 겨울을 못 날 것 같아. 너도 아프지 마.”',
  etienne:()=>bfRev()&&bfW(1792.7,1794.6)?'“형제애로. 너의 형제, 시민 '+bN('etienne')+'.” 편지는 공화국 이야기뿐이었다.':bfFl('etienne','rupture')&&!bfFl('etienne','thaw')?'답장은 오지 않았다.':'“멘토르의 말을 다시 읽었어. ‘좋은 왕은 백성을 위해 있다.’ 왕이 없어도 그 말은 맞는 것 같아.”',
  jules:()=>bfR('jules')&&bfR('jules').cond!=='normal'||(bfRev()&&bfW(1791,1801.6)&&bfFl('jules','refr'))?'이름 없는 쪽지 한 장. “살아 있어. 기도할게.”':'“너를 위해 기도해. 깃털은 아직 가지고 있어?”',
@@ -9525,7 +9589,7 @@ function bfYear(){const B=bfS();if(!BF_KEYS.some(bfMet))return;
   // 당신의 혼례에 오지 않은 사람(끝내 이유를 모른다)
   if(s.married&&!B.lwed&&bfAlive('louise')){B.lwed=1;if(R()<.45){bfAsk('q_lou_wed','louise',`${bU('louise')} 왜 당신의 혼례에 오지 않았을까?`);L(`혼례 날 ${bU('louise')} 오지 않았다. 나중에 물으니 “일이 있었어.”라고만 했다.`,'ev')}}
   // 당신이 보낸 편지에 답장이 온다
-  for(const k of BF_KEYS){const r=bfR(k);if(!r||!r.alive)continue;if(s.acts&&s.acts['let_'+r.fid]===s.year){const t=BF_REPLY[k]();bfLetter(k,t);L(`${bN(k)}의 답장. ${t}`,'ev');const ms=B.mem.filter(m=>m.k.includes(k));if(ms.length)bfWake(pick(ms).id)}}
+  for(const k of BF_KEYS){const r=bfR(k);if(!r||!r.alive)continue;if(s.acts&&s.acts['let_'+r.fid]===s.year&&!(s.villa96?.here&&s.villa96.guest===k)){const t=BF_REPLY[k]();bfLetter(k,t);L(`${bN(k)}의 답장. ${t}`,'ev');const ms=B.mem.filter(m=>m.k.includes(k));if(ms.length)bfWake(pick(ms).id)}}
   // 시대의 흔적
   for(const [id,c,t] of BF_AMB){if(B.amb[id])continue;let ok=false;try{ok=c()}catch(e){}if(ok){B.amb[id]=1;L(t(),'ev');break}}}
 
@@ -10835,9 +10899,9 @@ function rf2Shop(box){s.own=s.own||{};
   RF2_SHOP.filter(it=>{try{return !it.c||it.c()}catch(e){return false}}).forEach(it=>{const pr=rf2Price(it),own=!it.rep&&s.own[it.k],used=it.rep&&s.acts['shop_'+it.k]===s.year;
     const b=el('button','opt row');b.type='button';const sp=el('span');sp.appendChild(el('span','ol',it.n));sp.appendChild(el('small',null,own?`${s.own[it.k]}년에 샀다`:it.rep?'한 해에 한 번':Object.keys(it.fx).map(k=>FXN[k]||({relite:'평판(상류층)',rloc:'평판(이웃)'})[k]||k).join(' · ')+' +'));b.appendChild(sp);
     b.appendChild(el('em',null,own?'소유':used?'올해 함':`${fmt(pr)}`));b.disabled=own||used||s.money<pr||sheetLive||busy||s.cond!=='normal';
-    b.onclick=()=>{if(busy||sheetLive)return;s.money-=pr;if(it.rep)s.acts['shop_'+it.k]=s.year;else s.own[it.k]=s.year;
+    b.onclick=()=>{if(busy||sheetLive||s.money<pr||!it.rep&&s.own[it.k])return;s.money-=pr;if(it.rep)s.acts['shop_'+it.k]=s.year;else s.own[it.k]=s.year;
       const f=Object.assign({},it.fx);if(T()>=1793.4&&T()<1794.6&&pr>=60)f.sus=(f.sus||0)+3;
-      const tx=typeof it.t==='function'?it.t():it.t;L(tx+` (재산 -${fmt(pr)})`+fx(f),'ev');if(pr>=150)rf2React('lux');render();save();toast(tx)};box.appendChild(b)})}
+      const tx=typeof it.t==='function'?it.t():it.t;L(tx+` (재산 -${fmt(pr)})`+fx(f),'ev');if(pr>=150)rf2React('lux');render();save();if(it.k==='villa')villa96.acquire();else toast(tx)};box.appendChild(b)})}
 function rf2FacBody(W){W.innerHTML='';const list=ACTS.filter(a=>{try{return !a.hide&&a.c()}catch(e){return false}});
   const grid=el('div','fac-grid');RF2_FAC.forEach(([k,n,fr])=>{const sub=k==='shop'?null:list.filter(a=>rf2FacOf(a)===k);if(sub&&!sub.length)return;
     const b=el('button','fac'+(rf2Fac===k?' on':''));b.type='button';b.innerHTML=`<b>${n}</b><small>${fr}</small>`;b.setAttribute('aria-pressed',String(rf2Fac===k));
@@ -11610,7 +11674,7 @@ function rf7RomAdd(r,n){if(child()||romBan(r))return '';r.rom=clamp(rf7Rom(r)+n,
   if(!r.alive||child()||s.cond==='prison')return;
   const b=el('button','pill pri wide','✉ 편지 · 선물 보내기');b.type='button';
   b.onclick=()=>{const box=el('div','letter-ch');const sec=(t,list,gift)=>{box.appendChild(el('div','lab',t));list.forEach(o=>{const c=el('button','opt row');c.type='button';const sp=el('span');sp.appendChild(el('span','ol',o.l));sp.appendChild(el('small',null,o.s+(gift?` · ${o.p} ${money()}`:'')));c.appendChild(sp);
-      const gk='gift_'+(r.fid||r.pid);if(gift&&s.acts[gk]===s.year){sp.lastChild.textContent='올해는 이미 선물을 보냈다'}c.disabled=(o.lit&&!lit())||(gift&&(s.money<o.p||s.acts[gk]===s.year));c.onclick=()=>{s.acts['let_'+(r.fid||r.pid)]=s.year;if(gift){s.money-=o.p;s.acts[gk]=s.year}const t=o.f(r);L(t+(gift?` (재산 -${o.p})`:''),'ev');save();toast(t.replace(/\s*\([^()]*\)/g,''));personPage(r);render();rf7RomCheck()};box.appendChild(c)})};
+      const gk='gift_'+(r.fid||r.pid);if(gift&&s.acts[gk]===s.year){sp.lastChild.textContent='올해는 이미 선물을 보냈다'}c.disabled=(o.lit&&!lit())||(gift&&(s.money<o.p||s.acts[gk]===s.year));c.onclick=()=>{if(gift&&(s.money<o.p||s.acts[gk]===s.year||o.k==='villa'&&s.own?.villa))return;s.acts['let_'+(r.fid||r.pid)]=s.year;if(gift){s.money-=o.p;s.acts[gk]=s.year}const t=o.f(r);L(t+(gift&&!t.includes('별장 값은 그대로 돌아왔다')?` (재산 -${o.p})`:''),'ev');save();toast(t.replace(/\s*\([^()]*\)/g,''));personPage(r);render();if(o.k!=='villa'||!s.own?.villa)rf7RomCheck()};box.appendChild(c)})};
     sec('편지',RF7_LET);sec('선물 (한 해에 한 번)',RF7_GIFT,true);if(!lit())box.appendChild(el('p','mut small','글을 몰라 편지는 쓸 수 없다. 선물은 보낼 수 있다.'));b.replaceWith(box)};
   pin.appendChild(b)}catch(e){console.error(e)}}}
 
@@ -15482,7 +15546,7 @@ try{RF2_SHOP.push(
  {k:'quill',n:'백조 깃펜과 잉크병',p:12,c:()=>lit(),fx:{pen:1},t:'백조 깃펜 한 묶음과 유리 잉크병을 샀다. 펜촉 깎는 칼도 덤으로 받았다.'},
  {k:'violin',n:'바이올린',p:120,fx:{music:2},t:'현악기 장인의 공방에서 바이올린을 샀다. 처음 켜 본 소리는 고양이 울음 같았다.'},
  {k:'sword',n:'은 손잡이 장식 검',p:180,c:()=>noble()||rich(),fx:{soc:1,relite:1},t:()=>T()>=1790.5&&T()<1795?'은 손잡이 장식 검을 샀다. 칼집의 문장 자리는 비워 두었다.':'은 손잡이 장식 검을 샀다. 쓸 일은 없었지만 허리에 차면 걸음걸이가 달라졌다.'},
- {k:'villa',n:'교외의 별장',p:25000,c:R72_VILLA,fx:{relite:3,soc:2,fame:1},t:()=>T()<1789?'파리 교외 파시 언덕에 별장을 샀다. 정원 끝에서 센 강이 내려다보였다.':'파리 교외에 별장을 샀다. 원래 주인은 망명한 귀족이라고 했다.'})}catch(e){console.error(e)}
+ {k:'villa',n:'이에르의 별장',p:25000,c:R72_VILLA,fx:{relite:3,soc:2,fame:1},t:'프로방스의 이에르에 별장을 샀다. 돌담 너머로 귤나무와 염전이 보인다.'})}catch(e){console.error(e)}
 
 /* ---------- 소지품 카드 ---------- */
 function r72Items(){const out={buy:[],got:[],base:[]};
@@ -15524,7 +15588,7 @@ const R72_GIFTS=[
  {k:'watch',l:'브레게 금 회중시계',p:240,s:'금줄 달린 시계',t:['watch','lux','mimic']},
  {k:'sword',l:'은 손잡이 장식 검',p:180,s:'신사의 허리에 차는 것',t:['sword','lux','mimic']},
  {k:'jewel',l:'진주 목걸이',p:400,s:'굵은 진주 한 줄',t:['jewel','lux','big']},
- {k:'villa',l:'교외의 별장',p:25000,s:'정원이 딸린 집',c:R72_VILLA,t:['mansion','lux','big']}];
+ {k:'villa',l:'이에르의 별장',p:25000,s:'프로방스의 정원이 딸린 집',c:R72_VILLA,t:['mansion','lux','big']}];
 const r72Val=(x,v)=>typeof x==='function'?x(v):x;
 const r72Tags=g=>r72Val(g.t)||[];
 const r72Key=r=>r&&(r.core||(['robespierre','desmoulins'].includes(r.pid)?r.pid:null));
@@ -15561,26 +15625,27 @@ const R72_TX={
   love:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 받자마자 거울 앞으로 달려가 이리저리 비춰 보았다. “역시 너는 볼 줄 알아. 이게 바로 ‘스마트’야.”`,
   like:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 그것을 이리저리 뜯어보더니 고개를 끄덕였다. “나쁘지 않아. 너치고는.”`,
   dislike:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 끝으로 그것을 집어 들고 코를 찡그렸다. “이걸 나한테? 이건 좀… ‘베리 프렌치’다.”`,
-  villa:(N)=>`${N}에게 교외의 별장 열쇠를 건넸다. ${N}은(는) 소리를 지르며 당신을 끌어안았다. “우리 별장이 하나 더 생겼네! 여름엔 거기서 같이 지내자. 벽지는 내가 고를 거야.”`}};
+  villa:(N)=>`${N}에게 이에르의 별장 열쇠를 건넸다. ${N}은(는) 소리를 지르며 당신을 끌어안았다. “우리 집이라고? 여름엔 꼭 같이 가자. 어느 방을 고를지 벌써 궁금해.”`}};
 const R72_SP={
  etienne_flower:N=>`${N}에게 꽃다발을 보냈다. ${N}은(는) 꽃을 빈 잉크병에 꽂아 책상 한가운데에 두었다. 잉크 냄새와 꽃 냄새가 뒤섞였다. “글이 좀 덜 사나워지겠지.”`,
  robespierre_flower:N=>`${N}에게 꽃다발을 보냈다. 그는 꽃을 책상 위 물컵에 꽂아 두었다. 다음 편지 끝에 꽃 이름이 하나하나 적혀 있었다.`,
  robespierre_tart:N=>`${N}에게 과일 타르트를 보냈다. 그는 아무 말 없이 한 조각을 다 먹고, 조금 망설이다 한 조각을 더 집었다. 그가 그렇게 웃는 것을 처음 보았다.`,
- louise_villa:N=>`${N}에게 교외의 별장 열쇠를 보냈다. 열쇠는 이튿날 그대로 돌아왔다. “나는 빵집 위 다락방이 좋아. 그런 큰 집에선 잠이 안 올 거야. 마음만 받을게.”`,
- jules_villa:N=>`${N}에게 교외의 별장 열쇠를 보냈다. 열쇠는 짧은 쪽지와 함께 돌아왔다. ‘그, 그 돈이면 구빈원을 하나 세울 수 있어. 미안해.’`,
- antoine_villa:N=>`${N}에게 교외의 별장 열쇠를 보냈다. ${N}은(는) 열쇠를 들고 직접 찾아와 당신 손에 쥐여 주었다. “이건 못 받아. 이만한 걸 받으면 평생 갚아야 해. 우린 친구잖아.”`,
- etienne_villa:N=>`${N}에게 교외의 별장 열쇠를 보냈다. 열쇠는 봉투째 돌아왔다. ‘별장? 지금 파리에서 몇 집이 굶는지 알아? 넌 아직도 그쪽 사람이구나.’`,
- robespierre_villa:N=>`${N}에게 교외의 별장 열쇠를 보냈다. 그는 정중하게 돌려보냈다. ‘덕은 사치와 함께 살지 않소.’`};
+ desmoulins_villa:N=>`${N}에게 이에르의 별장 열쇠를 보냈다. 열쇠는 쪽지와 함께 돌아왔다. ‘집은 됐어. 언젠가 하룻밤 재워 주기만 해.’`,
+ louise_villa:N=>`${N}에게 이에르의 별장 열쇠를 보냈다. 열쇠는 이튿날 그대로 돌아왔다. “나는 빵집 위 다락방이 좋아. 그런 큰 집에선 잠이 안 올 거야. 마음만 받을게.”`,
+ jules_villa:N=>`${N}에게 이에르의 별장 열쇠를 보냈다. 열쇠는 짧은 쪽지와 함께 돌아왔다. ‘그, 그 돈이면 구빈원을 하나 세울 수 있어. 미안해.’`,
+ antoine_villa:N=>`${N}에게 이에르의 별장 열쇠를 보냈다. ${N}은(는) 열쇠를 들고 직접 찾아와 당신 손에 쥐여 주었다. “이건 못 받아. 이만한 걸 받으면 평생 갚아야 해. 우린 친구잖아.”`,
+ etienne_villa:N=>`${N}에게 이에르의 별장 열쇠를 보냈다. 열쇠는 봉투째 돌아왔다. ‘별장? 지금 파리에서 몇 집이 굶는지 알아? 넌 아직도 그쪽 사람이구나.’`,
+ robespierre_villa:N=>`${N}에게 이에르의 별장 열쇠를 보냈다. 그는 정중하게 돌려보냈다. ‘덕은 사치와 함께 살지 않소.’`};
 const R72_NEUTRAL=(N,g)=>`${N}에게 ${g}을(를) 보냈다. 고맙다는 짧은 답장이 왔다.`;
 function r72Give(r,g){const k=r72Key(r),N=r.n.split(' ')[0],gl=r72Val(g.l);const re=r72React(k,g);
-  const T0=R72_SP[k+'_'+g.k]||(R72_TX[k]&&(g.k==='villa'&&R72_TX[k].villa&&re==='love'?R72_TX[k].villa:R72_TX[k][re]))||R72_NEUTRAL;
+  const T0=R72_SP[k+'_'+g.k]||(g.k==='villa'&&re!=='love'?N=>N+'에게 이에르의 집을 선물하려 했지만 열쇠가 돌아왔다.':null)||(R72_TX[k]&&(g.k==='villa'&&R72_TX[k].villa&&re==='love'?R72_TX[k].villa:R72_TX[k][re]))||R72_NEUTRAL;
   let tx=T0(N,gl,r).replace(/(\S+)을\(를\)/g,(m,w)=>jo(w,'을','를')).replace(/(\S+)은\(는\)/g,(m,w)=>jo(w,'은','는'));
   tx+=relFx(r,R72_FX[re]);if(g.rom&&re!=='dislike'&&re!=='burden')tx+=rf7RomAdd(r,ri(g.rom[0],g.rom[1]));
   r.gifts=r.gifts||[];r.gifts.push({k:g.k,n:gl,y:s.year,re});if(r.gifts.length>12)r.gifts.shift();
-  if(g.k==='villa'){if(re==='love'){s.own=s.own||{};if(!s.own.villa)s.own.villa=s.year}else{s.money+=g.p;r.gifts.pop();tx+=' (별장 값은 그대로 돌아왔다)'}}
+  if(g.k==='villa'){if(re==='love'){s.own=s.own||{};if(!s.own.villa){s.own.villa=s.year;villa96.acquire(r)}}else{s.money+=g.p;r.gifts.pop();tx+=' (별장 값은 그대로 돌아왔다)'}}
   if(T()>=1793.4&&T()<1794.6&&r72Tags(g).includes('lux'))fx({sus:2});
   return tx}
-function r72Refresh(){if(!s)return;try{RF7_GIFT.length=0;R72_GIFTS.filter(g=>{try{return !g.c||g.c()}catch(e){return false}}).forEach(g=>RF7_GIFT.push({l:r72Val(g.l),p:g.p,s:r72Val(g.s),f:r=>r72Give(r,g)}))}catch(e){console.error(e)}}
+function r72Refresh(){if(!s)return;try{RF7_GIFT.length=0;R72_GIFTS.filter(g=>{try{return !(g.k==='villa'&&s.own?.villa)&&(!g.c||g.c())}catch(e){return false}}).forEach(g=>RF7_GIFT.push({k:g.k,l:r72Val(g.l),p:g.p,s:r72Val(g.s),f:r=>r72Give(r,g)}))}catch(e){console.error(e)}}
 r72Refresh();
 {const _pp72=personPage;personPage=function(r){r72Refresh();_pp72.apply(this,arguments);try{if(!r||!r.gifts||!r.gifts.length)return;const pin=$('#pin');if(!pin||pin.querySelector('.gifts72'))return;
   return;const p=el('p','mut small center gifts72',`당신이 준 선물: ${r.gifts.slice(-6).map(x=>`${x.n}(${x.y})`).join(' · ')}`);const g=pin.querySelector('.pf-stats');if(g)g.after(p);else pin.appendChild(p)}catch(e){console.error(e)}}}
@@ -15610,7 +15675,7 @@ const R72_ECHO={
  watch:N=>`${N}은(는) 당신이 준 금시계를 꺼내 보며 늦었다고 투덜댔다. 사실은 시계를 꺼내 보이고 싶었던 것이다.`,
  sword:N=>`${N}의 허리에 당신이 준 장식 검이 걸려 있었다. 칼은 한 번도 뽑힌 적이 없었다.`,
  jewel:N=>`${N}의 목에 당신이 준 진주가 걸려 있었다.`,
- villa:N=>`${N}이(가) 별장 정원에서 손을 흔들었다. 벽지는 벌써 세 번째로 바뀌어 있었다.`};
+ villa:N=>`${N}이(가) 이에르에서 나는 쓴귤을 어디서 구할 수 있느냐고 물었다.`};
 try{Object.keys(RF2_VISIT).forEach(k=>RF2_VISIT[k].push(()=>{const r=bfR(k);const g=(r&&r.gifts||[]).filter(x=>(x.re==='love'||x.re==='like')&&R72_ECHO[x.k]);if(!g.length)return '';
   const x=pick(g);return R72_ECHO[x.k](r.n.split(' ')[0]).replace(/(\S+)을\(를\)/g,(m,w)=>jo(w,'을','를')).replace(/(\S+)은\(는\)/g,(m,w)=>jo(w,'은','는')).replace(/(\S+)이\(가\)/g,(m,w)=>jo(w,'이','가'))}))}catch(e){console.error(e)}
 
@@ -15700,10 +15765,10 @@ const r73St=k=>((s.own72||{})[k]||{});
 function r73Sale(k){const it=r73Item(k);return it?Math.max(1,Math.round(rf2Price(it)*r73Factor(k))):0}
 function r73SaleWhy(k){const t=T();if(k==='wig'&&t>=1790)return '분 바른 가발은 이제 아무도 쓰지 않는다';if(R73_LUX.includes(k)&&t>=1789.5&&t<1794.6)return '망명 귀족들이 내놓은 사치품이 넘쳐 값이 바닥이다';
   if(R73_GOLD.includes(k)&&t>=1795&&t<1797)return '아시냐가 휴지 조각이라 금붙이 값이 오른다';if(R73_LUX.includes(k)&&t>=1794.6&&t<1800)return '테르미도르 뒤로 다시 사치가 유행한다';return ''}
-function r73Gone(k,how){delete s.own[k];s.own72=s.own72||{};delete s.own72[k];s.gone72=s.gone72||[];const it=r73Item(k);s.gone72.push({n:it?it.n:k,y:s.year,how});if(s.gone72.length>20)s.gone72.shift()}
+function r73Gone(k,how){delete s.own[k];if(k==='villa'){delete s.villa96;if(curTab==='villa')setTab('era')}s.own72=s.own72||{};delete s.own72[k];s.gone72=s.gone72||[];const it=r73Item(k);s.gone72.push({n:it?it.n:k,y:s.year,how});if(s.gone72.length>20)s.gone72.shift()}
 function r73Act(k,a){const it=r73Item(k);if(!it||busy||sheetLive||s.cond!=='normal')return;const N=it.n;s.own72=s.own72||{};let tx='';
-  if(a==='sell'){const v=r73Sale(k);s.money+=v;r73Gone(k,'팔았다');
-    tx=k==='villa'?`${N}을(를) 팔았다. 새 주인은 국유재산 투기로 돈을 번 사람이었다.`:R73_LUX.includes(k)&&r73Terror()?`${N}을(를) 고물상에게 넘겼다. 그는 값을 후려치며 어디서 났느냐고 물었다.`:`${N}을(를) 팔았다.`;
+  if(a==='sell'){if(!s.own?.[k])return;const v=r73Sale(k);s.money+=v;r73Gone(k,'팔았다');
+    tx=k==='villa'?`${N}을(를) 팔았다. 공증인 앞에서 이에르의 집과 살림을 넘겼다.`:R73_LUX.includes(k)&&r73Terror()?`${N}을(를) 고물상에게 넘겼다. 그는 값을 후려치며 어디서 났느냐고 물었다.`:`${N}을(를) 팔았다.`;
     tx+=` (재산 +${fmt(v)})`}
   else if(a==='pawn'){const v=Math.max(1,Math.round(rf2Price(it)*.3));s.money+=v;s.own72[k]={st:'pawn',v};tx=`몽드피에테 전당포 창구에 ${N}을(를) 맡겼다. 번호표 한 장을 받았다. (재산 +${fmt(v)})`}
   else if(a==='redeem'){const v=Math.round((r73St(k).v||0)*1.2);if(s.money<v)return;s.money-=v;delete s.own72[k];tx=`전당포에서 ${N}을(를) 되찾아 왔다. 이자까지 붙었다. (재산 -${fmt(v)})`}
@@ -15900,7 +15965,7 @@ const R77_USE={
  silver:{l:'손님을 은식기로 대접한다',t:'은식기를 꺼내 손님을 대접했다. 손님이 포크를 들어 문장을 살폈다.',f:{soc:1,relite:1}},
  carriage:{l:'마차로 나들이를 간다',t:'식구들을 마차에 태워 교외로 나갔다. 아이들이 창밖으로 손을 흔들었다.',f:{hap:2,rfam:1}},
  portrait:{l:'초상화를 올려다본다',t:'벽에 걸린 초상화를 올려다보았다. 그림 속의 당신은 지금보다 젊었다.',f:{hap:1}},
- villa:{l:'별장에서 한 철을 보낸다',t:'여름 한 철을 교외 별장에서 보냈다. 도시의 소식은 늦게 닿았다.',f:{hp:3,hap:2}}};
+ villa:null};
 const R77_BASE={
  '낡은 책 몇 권':{l:'다시 읽는다',t:'낡은 책을 다시 읽었다. 귀퉁이를 접어 둔 곳이 그대로였다.',f:{edu:1}},
  '장정한 책들':{l:'한 권 골라 읽는다',t:'서가에서 한 권을 골라 읽었다.',f:{edu:1}},
@@ -15929,8 +15994,9 @@ function r77Build(x){const ok=s.cond==='normal';const opts=[];const add=(l,sub,g
     intro=`${it.n}. ${st==='pawn'?'지금은 전당포에 맡겨 두었다.':st==='hid'?'마룻장 밑에 숨겨 두었다.':r79Look(k)}${r73SaleWhy(k)?' '+r73SaleWhy(k)+'.':''}`;
     if(st==='pawn'){const v=Math.round((r73St(k).v||0)*1.2);add(`전당포에서 찾아온다`,`${fmt(v)} ${money()}`,()=>r73Act(k,'redeem'),s.money<v)}
     else{
+      if(k==='villa')add('이에르 별장 열기','정치 탭에서도 한 번 더 눌러 열 수 있다.',()=>villa96.enter());
       if(u&&st!=='hid'&&(!u.c||u.c()))add(u.l,r77Used(k)?'올해 이미 했다':'한 해에 한 번',()=>r77Do(k,u),r77Used(k));
-      add('판다',`${fmt(r73Sale(k))} ${money()}`,()=>r73Act(k,'sell'));
+      add('판다',`${fmt(r73Sale(k))} ${money()}`+(k==='villa'?' · 정원과 수집품도 함께 넘긴다.':''),()=>r73Act(k,'sell'));
       if(!['villa','portrait','opera','carriage'].includes(k))add('전당포에 맡긴다',`${fmt(Math.round(rf2Price(it)*.3))} ${money()}`,()=>r73Act(k,'pawn'));
       if(r73Terror()&&R73_GOLD.includes(k))add('조국에 헌납한다','혐의 −',()=>r73Act(k,'donate'));
       if(r73Danger(k)&&k!=='villa'&&k!=='carriage')add(st==='hid'?'숨긴 곳에서 꺼낸다':'마룻장 밑에 숨긴다','가택수색 대비',()=>r73Act(k,st==='hid'?'unhide':'hide'));
@@ -16190,7 +16256,7 @@ r77Open=async function(x){if(!s||busy||sheetLive||s.dead||document.querySelector
   try{opts[i].go()}catch(e){console.error(e)}render();save()};
 
 /* 개편 79: 소지품 팝업에 산 해 대신 겉모습 한 줄 */
-const R79_LOOK={umbrella:'연둣빛 비단에 상아 손잡이가 달린 양산.',snuff:'뚜껑에 작은 풍경화가 그려진 에나멜 갑.',fan:'양치기 그림이 그려진 상아 살 부채.',wig:'분을 뿌려 하얗게 센 곱슬 가발.',silk:'빛을 받으면 물결무늬가 도는 리옹 비단 옷.',shawl:'잔잔한 솔방울 무늬가 짜인 부드러운 숄.',watch:'뚜껑에 이니셜이 새겨진 금빛 회중시계.',books:'붉은 가죽에 금박 글씨가 박힌 두툼한 책들.',silver:'손잡이마다 문장이 새겨진 은식기.',portrait:'금박 액자 속에서 당신이 점잖게 웃고 있다.',piano:'호두나무 몸체에 상아 건반이 반짝이는 피아노포르테.',carriage:'문짝에 칠을 새로 한 검은 마차.',teacup:'푸른 바탕에 금테를 두른 세브르 찻잔 한 쌍.',brooch:'작은 꽃 모양으로 세공한 은 브로치.',rosary:'손때가 묻어 반들반들한 회양목 알 묵주.',novels:'모서리가 닳은 소설책 몇 권.',quill:'하얀 백조 깃털에 잉크 얼룩이 밴 깃펜.',violin:'붉은 니스가 은은하게 빛나는 바이올린.',sword:'은 손잡이에 덩굴무늬가 감긴 가느다란 검.',villa:'포도 덩굴이 벽을 덮은 교외의 흰 별장.',
+const R79_LOOK={umbrella:'연둣빛 비단에 상아 손잡이가 달린 양산.',snuff:'뚜껑에 작은 풍경화가 그려진 에나멜 갑.',fan:'양치기 그림이 그려진 상아 살 부채.',wig:'분을 뿌려 하얗게 센 곱슬 가발.',silk:'빛을 받으면 물결무늬가 도는 리옹 비단 옷.',shawl:'잔잔한 솔방울 무늬가 짜인 부드러운 숄.',watch:'뚜껑에 이니셜이 새겨진 금빛 회중시계.',books:'붉은 가죽에 금박 글씨가 박힌 두툼한 책들.',silver:'손잡이마다 문장이 새겨진 은식기.',portrait:'금박 액자 속에서 당신이 점잖게 웃고 있다.',piano:'호두나무 몸체에 상아 건반이 반짝이는 피아노포르테.',carriage:'문짝에 칠을 새로 한 검은 마차.',teacup:'푸른 바탕에 금테를 두른 세브르 찻잔 한 쌍.',brooch:'작은 꽃 모양으로 세공한 은 브로치.',rosary:'손때가 묻어 반들반들한 회양목 알 묵주.',novels:'모서리가 닳은 소설책 몇 권.',quill:'하얀 백조 깃털에 잉크 얼룩이 밴 깃펜.',violin:'붉은 니스가 은은하게 빛나는 바이올린.',sword:'은 손잡이에 덩굴무늬가 감긴 가느다란 검.',villa:'포도 덩굴이 벽을 덮은 이에르의 별장.',
  'g:button':'반질반질하게 닳은 작은 은단추.','g:feather':'갈색 줄무늬가 있는 참새 깃털 한 가닥.','g:ribbon':'빛이 바랜 하늘빛 비단 리본.','g:godchild':'잉크가 번진 세례 증서 한 장.','g:leaf':'바스락거리는 마른 마로니에 잎.','g:portrait2':'두 사람이 나란히 그려진 작은 초상화.','g:r21_btn':'은단추들이 달그락거리는 작은 상자.','g:r21_rope':'삼으로 꼰 굵은 밧줄 한 오라기.','g:r21_tel':'여백에 글씨가 빼곡한 낡은 책.',
  '낡은 책 몇 권':'표지가 떨어져 나간 책 몇 권.','장정한 책들':'가죽으로 장정한 책들이 서가에 나란하다.','검':'칼집 가죽이 해진 오래된 검.','묵주':'나무 알이 닳은 묵주.','회중시계':'째깍거리는 낡은 회중시계.','마차와 말':'윤기 나는 갈색 말 두 필과 마차.','말 한 필':'갈기가 덥수룩한 말 한 필.','입은 옷 한 벌':'몇 번이나 기운 옷 한 벌.','땅문서':'붉은 밀랍 인장이 찍힌 누런 땅문서.','레지옹 도뇌르 훈장':'붉은 리본에 매달린 다섯 갈래 별 훈장.','법복':'소매가 넓은 검은 법복.','삼색 모표':'파랑·하양·빨강 리본을 접어 만든 모표.','성무일도서':'가죽 표지가 닳은 작은 기도서.','왕진 가방':'손잡이가 닳은 검은 가죽 왕진 가방.'};
 function r79Look(k){try{const st=r73St(k).st;if(st==='pawn')return '지금은 전당포에 맡겨 두었다.';if(st==='hid')return '마룻장 밑에 숨겨 두었다.'}catch(e){}return R79_LOOK[k]||''}
@@ -16572,6 +16638,7 @@ function r83Serv(){const h=r83H();return Math.round((r83Urb()?R83_US:R83_RS)[h.t
 const r83Spike=()=>s.year===1789||s.year===1795||s.year===1709;
 homeLabel=(function(_h){return function(){try{if(r83Lives())return r83Name(r83H().t)+(r83H().own?' (내 집)':'')}catch(e){}return _h.apply(this,arguments)}})(homeLabel);
 function residence92(){
+  if(villa96.atHome())return '프로방스 · 이에르 별장';
   return ['prison','abroad','forest','camp'].includes(sceneKind())?homeLabel():quartier()+' · '+homeLabel()
 }
 function moved92(tier,district){
@@ -16636,7 +16703,7 @@ function r83Nat(c){s.money-=c;s.nat83=(s.nat83||0)+c;s.natY83=s.year;s.land=(s.l
 function r83GoldYear(){if(!(s.gold83>0))return;if(T()>=1793.5&&T()<1794.6&&R()<.2){const lost=Math.round(s.gold83/2);s.gold83-=lost;L(`가택수색에서 숨겨 둔 금붙이 일부가 들켰다. 혁명위원회가 압수하고 당신 이름을 적어 갔다. (금붙이 -${fmt(lost)})`+fx({sus:12}),'dark')}}
 /* ---------- 모자란 살림 ---------- */
 function r83Kin(){return (s.fa&&s.fa.alive)||(s.mo&&s.mo.alive)||(s.sibs||0)>0}
-function r83Pawnable(){return Object.keys(s.own||{}).filter(k=>r73Item(k)&&!['pawn','hid'].includes(r73St(k).st)).sort((a,b)=>rf2Price(r73Item(b))-rf2Price(r73Item(a)))}
+function r83Pawnable(){return Object.keys(s.own||{}).filter(k=>k!=='villa'&&r73Item(k)&&!['pawn','hid'].includes(r73St(k).st)).sort((a,b)=>rf2Price(r73Item(b))-rf2Price(r73Item(a)))}
 function r83Debt(who,amt,rate,k){s.debt83=s.debt83||[];s.debt83.push({who,amt:Math.round(amt),rate,y:s.year,age:0,k:k||null})}
 async function r83ShortScene(){await r83ShortBody();if(sheetLive)await done()}
 async function r83ShortBody(){const def=s.def83;s.def83=0;if(!def)return;const h=r83H();
@@ -17011,6 +17078,7 @@ function r85Fill(t,N,gl){return t.replace(/\{N\}/g,N).replace(/\{g\}/g,gl).repla
   let tx=_g85(r,g);if(!k)return tx;
   // 벗마다 다른 반응: 공통 문장(답장)이나 없는 반응을 벗 고유 문장으로 바꾼다
   const head=tx.split(' (')[0],tail=tx.slice(head.length);let mine=null;
+  if(g.k==='villa'&&re!=='love')return tx;
   if(R85_ROMG.includes(g.k)&&R85_ROMTX[k]&&R85_ROMTX[k][g.k]&&!R72_SP[k+'_'+g.k])mine=R85_ROMTX[k][g.k];
   else if(re==='neutral'&&R85_NEU[k])mine=stPick('gn85'+k,R85_NEU[k]);
   else if(!(R72_TX[k]&&R72_TX[k][re])&&R85_TX[k]&&R85_TX[k][re])mine=R85_TX[k][re];
@@ -17844,6 +17912,630 @@ function workUI95(card){
   }else details.appendChild(el('p','small mut','지금은 일을 쉴 수밖에 없다.'));
   card.appendChild(details)
 }
+
+/* 개편 96 · La bastide d’Hyères
+   본가와 생업의 주소는 유지하고 별장의 체류·살림·수장 기록은 한 채에 귀속한다.
+   모든 경과는 게임 안의 달로 센다. 창을 다시 열거나 테르미도르의 하루가 지나도 거듭 자라지 않는다. */
+const villa96=(()=>{
+  const owned=()=>!!s?.own?.villa&&r73St('villa').st!=='pawn';
+  const freeNow=()=>owned()&&!s.dead&&s.cond==='normal'&&!(soldier()&&atWar());
+  const atHome=()=>!!(freeNow()&&s.villa96?.here);
+  const seasons=['봄','여름','가을','겨울'], season=(at=MI())=>seasonOf(at%12);
+  const quarterId=(at=MI())=>Math.floor((at+1)/3);
+  const fresh=()=>({since:s.own.villa,style:null,here:false,guest:null,pet:null,aff:0,comfort:54,beauty:51,clean:78,
+    last:MI(),away:0,plots:[null,null,null],stock:{},furniture:[],objects:[],display:null,used:{},journal:[],seen:{},turn:0,from:null});
+  function house(){
+    if(!owned())return null;
+    if(!s.villa96||s.villa96.since!==s.own.villa)s.villa96=fresh();
+    return s.villa96
+  }
+  const friends=[...BF5,...RF_RD],refuge=['gabriel','jules','antoine'];
+  const core=r=>r.core||(friends.includes(r.pid)?r.pid:'');
+  const who=r=>core(r)||(r.fid?'f:'+r.fid:r.pid?'p:'+r.pid:'n:'+r.n+'-'+r.by);
+  const short=r=>r.n.split(' ')[0];
+  const person=id=>id&&(s.rel||[]).find(r=>who(r)===id);
+  const love=r=>r?.role==='연인';
+  function eligible(r){
+    if(!r||!r.alive||r.cut)return false;
+    const k=core(r);
+    if(rev()?!refuge.includes(k):!friends.includes(k)&&!love(r))return false;
+    if(!r.cond||r.cond==='normal')return true;
+    return rev()&&r.cond==='hiding'&&!(k==='gabriel'&&s.gb92?.st==='go')
+  }
+  function note(v,t,kind='story',at=MI()){
+    v.journal.unshift({t,at,kind});
+    if(v.journal.length>90)v.journal.length=90
+  }
+  function change(v,co=0,be=0,cl=0){
+    for(const [k,n] of [['comfort',co],['beauty',be],['clean',cl]])v[k]=clamp(v[k]+n,0,100)
+  }
+  const due=(v,k)=>v.used[k]!==quarterId();
+  const mark=(v,k)=>{v.used[k]=quarterId()};
+  const happy=(n=1)=>{if(s.st.hap!=null)s.st.hap=clamp(s.st.hap+n,0,100)};
+  function reconcile(v){
+    if(!freeNow()&&v.here){
+      v.here=false;v.guest=null;v.away=0;
+      note(v,'정원 열쇠를 이웃에게 맡겼다. 당분간 이에르에는 갈 수 없다.','sys')
+    }
+    const r=person(v.guest);
+    if(v.guest&&!eligible(r)){
+      note(v,r&&!r.alive?jo(short(r),'이','가')+' 쓰던 잔을 꺼냈다가 그대로 찬장에 두었다.':r?jo(short(r),'은','는')+' 짐을 꾸려 떠났다. 손님방의 덧문을 닫았다.':'손님방을 정리했다.','sys');
+      v.guest=null
+    }
+    if(v.guest&&rev()!==v.shelter){
+      v.shelter=rev();
+      note(v,rev()?'서로 이름을 부를 때도 목소리가 낮아졌다. 당분간 손님이 있다는 말을 마을에 하지 않기로 했다.':'현관 앞에서부터 이름을 불러 보았다. 이제는 누구의 방문도 숨길 필요가 없다.')
+    }
+  }
+  function stay(v,yes){
+    if(v.here===yes||!freeNow())return;
+    v.here=yes;v.away=0;v.guest=null;
+    const t=yes?'이에르에 도착했다. 열쇠를 두 번 돌리니 묵직한 현관문이 열렸다.':'침구를 덮고 덧문을 잠갔다. '+(v.pet?'기르는 '+pets[v.pet].name+'도 데리고 ':'')+'본가로 돌아갔다.';
+    note(v,t,'big');L(t,'story')
+  }
+  function invite(v,id){
+    const r=person(id);
+    if(id&&!eligible(r)||!v.here||v.guest===id)return;
+    if(!id){const old=person(v.guest);if(old)note(v,jo(short(old),'과','와')+' 돌담 모퉁이에서 헤어졌다. 오늘부터는 혼자 지낸다.')}
+    else{
+      const n=short(r);
+      const line=rev()?shelterLines[core(r)]:love(r)?'침실의 옷장 한쪽을 비웠다. 저녁이 되기도 전에 두 사람의 옷이 뒤섞였다.':'서로 다른 시각에 일어나도 좋도록 문간에 열쇠를 하나 더 걸었다.';
+      note(v,jo(n,'이','가')+(rev()?' 피신해 왔다. ':' 짐을 풀었다. ')+line,'big');
+      L('이에르의 별장에서 '+jo(n,'과','와')+(rev()?' 눈을 피해 지내기로 했다.':' 함께 살기 시작했다.'),'story')
+    }
+    v.guest=id;v.shelter=rev()
+  }
+  const styles=[
+    ["청금빛 침실", "푸른 비단과 금빛 술 장식", "피에르 랑송", "18170907", "64038800"],
+    ["올리브빛 거울", "두 조각상과 벽난로", "작자 미상", "18170495", "64038589"],
+    ["물빛 응접실", "타원 거울과 하늘빛 벽판", "작자 미상", "18170915", "64572994"],
+    ["호박빛 천개", "금빛 원형 장식과 갈색 휘장", "작자 미상", "18171991", "64462928"],
+    ["비취색 휘장", "녹색 주름과 꽃다발", "작자 미상", "18170901", "64326590"],
+    ["백조의 방", "연푸른 휘장과 물새 그림", "피에르 랑송", "18170895", "64572982"]
+  ];
+  const pets={bird:{name:'카나리아',action:'새장 손질하기'},cat:{name:'고양이',action:'실타래로 놀아 주기'},dog:{name:'개',action:'돌담길 산책하기'}};
+  // 생육에는 여러 철이 걸린다. 여러해살이 꽃과 나무는 따고 나서도 다음 철에 다시 열린다.
+  const plants={
+    rose:{n:'다마스크 장미',type:'꽃',cost:8,need:3,bloom:[0,1],sow:[0,2,3],item:'장미 꽃잎',use:'꽃잎으로 세숫물을 향기롭게 했다.',gain:[4,5,0]},
+    lavender:{n:'라벤더',type:'꽃',cost:6,need:2,bloom:[1],sow:[0,2],item:'라벤더 다발',use:'마른 꽃을 베 주머니에 넣어 시트 사이에 끼웠다.',gain:[5,0,6]},
+    orange:{n:'쓴귤나무',type:'과수',cost:35,need:9,bloom:[3],sow:[0,2],item:'쓴귤',use:'껍질을 얇게 저며 설탕에 졸였다. 두고 먹을 단지가 하나 늘었다.',gain:[7,0,0]},
+    fig:{n:'무화과나무',type:'과수',cost:26,need:7,bloom:[1,2],sow:[0,2,3],item:'무화과',use:'무화과를 갈대 발 위에 널어 말렸다. 꿀이 배어 나왔다.',gain:[6,0,0]},
+    lettuce:{n:'상추',type:'채소',cost:2,need:2,bloom:[0,1,2,3],sow:[0,2],item:'상추',use:'우물물에 씻은 잎에 올리브유와 포도 식초를 둘렀다.',gain:[3,0,3]},
+    bean:{n:'강낭콩',type:'채소',cost:4,need:2,bloom:[1,2],sow:[0,1],item:'풋강낭콩',use:'꼬투리의 질긴 줄을 벗기고 푹 삶아 마늘 기름에 볶았다.',gain:[4,0,3]},
+    pea:{n:'완두',type:'채소',cost:3,need:3,bloom:[0,1],sow:[0,2,3],item:'완두',use:'완두를 꼬투리째 들고 와 잘게 썬 양파와 함께 익혔다.',gain:[5,0,0]}
+  };
+  const rooms=[
+    ['응접실','Salon','벽난로 옆 낮은 의자 두 개가 창을 향한다.','곡선 다리 안락의자',130,[9,4,0]],
+    ['침실','Chambre','안쪽 벽감에 침상을 들이고 휘장을 둘렀다.','누빈 인도산 면 이불',85,[11,3,0]],
+    ['서재','Cabinet de travail','빛이 왼쪽 어깨 너머로 드는 작은 필사실이다.','접이식 호두나무 서안',115,[7,6,0]],
+    ['식당','Salle à manger','식기를 놓는 찬장과 긴 식탁이 마주 섰다.','무스티에 채색 도기',75,[4,9,0]],
+    ['부엌','Cuisine','숯불을 담는 작은 화구가 창 아래로 이어진다.','뚜껑 달린 구리 솥',42,[5,0,7]],
+    ['세면실','Cabinet de toilette','물병과 세숫대야, 빗을 두는 작은 방이다.','물받이와 도기 물통',64,[3,4,10]]
+  ];
+  const art=[
+    ['청색 옷의 여인','타원형 세밀화',175,'잔붓으로 진주 목걸이에 빛을 한 점씩 얹었다. 뒷면에는 머리카락 한 올이 끼어 있었다.'],
+    ['툴롱의 정박지','캔버스에 유채',290,'바람을 등지고 항구로 들어오는 돛배들. 부두에서 세관원이 기다리는 모습까지 그려져 있다.'],
+    ['뮤즈의 흉상','석고 본뜨기',110,'대리석 원작에서 본을 뜬 석고상이다. 옆에서 보면 귀밑에 거푸집 이음매가 보인다.'],
+    ['장미와 은잔','꽃 정물화',210,'시들기 시작한 꽃잎 하나가 화병 아래에 떨어졌다. 물방울 속에 창문이 거꾸로 맺혔다.'],
+    ['금세공 앵무조개','조개와 금도금 황동',260,'마르세유에서 온 상인이 건넨 조개다. 장인은 껍데기의 나선을 따라 받침을 감아 올렸다.'],
+    ['별자리를 새긴 천구의','채색 종이와 황동',330,'종이 열두 쪽을 구에 발라 별자리를 이었다. 금속 고리를 돌리자 남쪽 하늘이 모습을 드러냈다.']
+  ];
+  const has=(v,i)=>v.furniture.includes(i);
+  const seasonLabel=arr=>arr.map(i=>seasons[i]).join('·');
+  const yearOf=at=>Math.floor(at/12);
+  function garden(v,at){
+    const q=season(at),newSeason=at%3===2;
+    v.plots.forEach((p,i)=>{
+      if(!p)return;
+      const a=plants[p.k],veg=a.type==='채소';
+      if(p.ready){
+        if(veg?at-p.ready>=4:!a.bloom.includes(q)){
+          if(veg)v.plots[i]=null;
+          else p.ready=0;
+          note(v,a.n+(veg?' 수확을 놓쳤다. 밭을 비우고 흙을 뒤집었다.':'의 철이 저물었다. 다음 해를 기다린다.'),'sys',at)
+        }
+        return
+      }
+      if(q===3&&p.k!=='orange'&&p.k!=='pea'&&p.k!=='lettuce')return;
+      const dry=q===1&&!veg&&p.water!==quarterId(at);
+      if(!dry||newSeason)p.grown=Math.min(a.need,p.grown+1);
+      // 겨울 작물의 12월과 이듬해 1·2월은 같은 수확기다.
+      const cycle=yearOf(at+(p.k==='orange'?1:0));
+      if(p.grown>=a.need&&p.harvest!==cycle&&a.bloom.includes(q)){
+        p.ready=at;
+        note(v,(i+1)+'번 밭 · '+jo(a.n,'을','를')+' 거둘 때가 됐다.','garden',at)
+      }
+    })
+  }
+  function gather(v,i){
+    const p=v.plots[i];if(!p?.ready)return;
+    const a=plants[p.k],count=p.water===quarterId()?2:1;
+    v.stock[p.k]=(v.stock[p.k]||0)+count;
+    p.harvest=yearOf(p.ready+(p.k==='orange'?1:0));p.ready=0;
+    if(a.type==='채소')v.plots[i]=null;
+    note(v,a.item+' '+count+'바구니를 거뒀다. '+(a.type==='채소'?'빈 이랑에 다른 씨앗을 뿌릴 수 있다.':'뿌리는 남겨 두었다.'),'garden')
+  }
+  function advance(){
+    if(!s||s.dead||!owned())return;
+    const v=house();reconcile(v);
+    for(let at=v.last+1;at<=MI();at++){
+      v.last=at;
+      garden(v,at);
+      if(!v.here){
+        v.away++;
+        if(v.away>3&&v.away%3===0){
+          change(v,-(has(v,1)?1:3),-2,-(has(v,5)?3:6));
+          if(v.away===6||v.away%12===0)note(v,draw(v,'away'),'sys',at)
+        }
+        continue
+      }
+      if(at%3===2){
+        change(v,-(has(v,0)?0:1),v.plots.some(p=>p?.ready)?1:-1,-(has(v,5)?1:3));
+        if(v.pet&&v.used.pet!==quarterId(at)-1)v.aff=Math.max(0,v.aff-1);
+        if(v.comfort>=70&&v.beauty>=60&&v.clean>=55)happy();
+      }
+      if(at===MI()&&!r30Quiet()&&!s.dead)story(v)
+    }
+  }
+
+  const shelterLines={
+    gabriel:'여행 가방에는 옷이 한 벌뿐이었다. 현관에서 떼어 낸 황동 문패를 그 밑에 깔았다.',
+    jules:'쥘은 짐을 내려놓기도 전에 뒷문이 어디로 통하는지부터 물었다.',
+    antoine:'앙투안은 길에서 세 번이나 마차를 갈아탔다고 했다. 손에 꼭 쥐고 온 건 문고리만 한 치즈였다.'
+  };
+  // 별장에 둔 일기. 계절과 동거인별로 읽던 자리를 저장한다.
+  const scenes={
+    away:[
+      '이웃의 편지가 왔다. 북서풍이 불 때마다 덧문이 돌벽을 친다고 한다.',
+      '이에르에서 부쳐 온 열쇠에 녹이 묻어났다. 빈집에도 손이 가는 법이다.',
+      '문지방까지 담쟁이가 뻗어 왔다고 한다. 올봄에 잘랐어야 했다.',
+      '집을 살펴본 이웃이 작은 생쥐 자국을 그려 보냈다. 아래에 제법 큰 놈이라고 적었다.'
+    ],
+    spring:[
+      '성벽 아래 쓴귤꽃이 벌어졌다. 바람이 골목으로 불 때마다 설탕에 절인 꽃을 파는 집 앞에 선 듯했다.',
+      '밭둑의 돌을 들추자 달팽이가 한데 모여 있었다. 새로 난 잎에는 벌써 작은 창이 뚫렸다.',
+      '제비가 처마 밑의 빈 둥지를 고친다. 마당에 물을 뿌려 진흙을 만들어 두었다.',
+      '어린 완두를 까는 동안 해가 우물 반대편으로 넘어갔다. 껍질만 한 대접이다.',
+      '가포강 쪽에서 온 나귀의 등에 뽕잎이 수북하다. 산기슭 집집마다 누에를 칠 때다.',
+      '무화과나무 끝에 손톱만 한 잎이 났다. 가지를 꺾은 자리에 흰 젖이 맺혔다.',
+      '꿀벌이 세면실까지 들어왔다. 거울 앞에서 한참 맴돌기에 창을 활짝 열었다.',
+      '이웃집에서 쓴귤꽃을 증류했다. 귀한 첫물을 조금 얻어 손수건 귀에 뿌렸다.'
+    ],
+    summer:[
+      '해가 중천에 오르기 전에 덧문을 닫는다. 얇은 틈새마다 하얀 줄이 생겼다.',
+      '염전에서 소금을 긁어모으는 나무 갈퀴들이 한쪽으로 기운다. 멀리서 보니 한 사람의 동작 같다.',
+      '질그릇 물병을 젖은 천에 싸서 바람길에 걸었다. 저녁까지도 물이 시원했다.',
+      '매미가 울음을 그친 짧은 사이, 아래층의 괘종이 반 시를 쳤다.',
+      '바싹 마른 수로로 밤늦게 물이 돌았다. 등잔을 들고 내려가 이웃에게 물길을 넘겨주었다.',
+      '장꾼이 멜론을 쪼개 건넸다. 칼끝에 남은 즙을 엄지로 훑어 먹었다.',
+      '돌계단에 맨발을 댔다가 펄쩍 뛰었다. 그늘을 찾아 벽에 등을 대고 돌아왔다.',
+      '모기장 안으로 모기 한 마리를 들였다. 초가 다 닳도록 둘이서 밤을 지새웠다.'
+    ],
+    autumn:[
+      '비가 그치자 돌담 틈에서 백리향 냄새가 올라왔다. 밑창에 붉은 흙이 한 치씩 붙었다.',
+      '포도 수레가 모퉁이를 돌다 한 송이를 떨궜다. 뒤를 따르던 아이가 얼른 주워 품에 숨겼다.',
+      '올리브 밑에 천을 깐 사람들이 장대로 가지를 두드렸다. 비가 쏟아지는 것 같은 소리였다.',
+      '새 포도주가 익는 동안 저장고에 혼자 들어가지 말라며 이웃이 문에 끈을 걸어 두었다.',
+      '말린 무화과 사이에 월계수 잎을 끼워 항아리에 넣었다. 마지막 두 알은 입으로 갔다.',
+      '쏟아진 비에 밭둑이 무너졌다. 떠내려간 돌을 아래 밭에서 한 짐씩 날랐다.',
+      '마당에 널어 둔 삼베에 소나무 씨앗가 들어앉았다. 털어도 날개만 떨어진다.',
+      '기름방 앞에 자루가 줄을 섰다. 문턱의 고양이 털에서까지 풋올리브 향이 났다.'
+    ],
+    winter:[
+      '북서풍이 밤새 지붕 기와를 들썩였다. 아침에는 포르크롤섬이 손에 잡힐 듯 가까웠다.',
+      '쓴귤을 따던 일꾼이 장갑을 벗었다. 손바닥에 쥔 열매 하나가 유난히 크다.',
+      '드물게 서리가 내렸다. 이웃들은 해가 뜨기도 전에 레몬나무에 친 갈대 발부터 살폈다.',
+      '올리브 장작은 좀처럼 불이 붙지 않는다. 한 번 붙은 뒤로는 숯이 자정까지 붉었다.',
+      '초를 아끼려고 잠자리를 부엌 불가로 옮겼다. 아침에 머리에서 수프 냄새가 났다.',
+      '차가운 침대보 사이로 뚜껑 달린 놋쇠 화로를 밀었다. 발이 닿을 자리에는 조금 더 오래 두었다.',
+      '새 기름을 얹은 구운 빵을 나눠 받았다. 목 뒤가 따끔한 것이 좋은 기름이라고 했다.',
+      '꼬인 노끈을 풀어 귤 상자를 열었다. 먼 길을 떠날 열매는 하나씩 종이에 싸여 있다.'
+    ],
+    coast:[
+      '이에르 구시가지에 오르다 뒤를 돌아보았다. 지앙반도로 이어지는 모래톱이 실처럼 가늘었다.',
+      '바다 건너 포르크롤에서 온 배가 닻을 내렸다. 어부가 삯 대신 여관 부엌에 생선을 들였다.',
+      '툴롱 가는 짐꾼에게 편지를 맡겼다. 받은 날짜를 적을 자리를 봉투 한 귀퉁이에 남겼다.',
+      '염전 옆 좁은 길에서 소금 수레와 마주쳤다. 나귀가 물러설 뜻이 없어 내가 담 위에 올라섰다.',
+      '우물가에서 들은 프로방스 말을 그대로 써 보았다. 읽어 주니 물 긷던 사람들이 손뼉을 쳤다.',
+      '장터 끝에서 이웃이 멸치와 마늘을 절구에 찧고 있었다. 기름은 실처럼 가늘게 부어야 한단다.',
+      '성채 터에서 기와를 세어 보다가 우리 집을 찾았다. 여기서 보니 정원이 집보다 크다.',
+      '어부가 그물을 꿰매는 동안 찢어진 모자챙을 내밀었다. 둘 다 같은 실로 기워졌다.',
+      '새벽에 출발한 숯장수가 정오가 다 되어 산길을 내려왔다. 웃을 때만 이가 하얗게 보였다.',
+      '장날에 올리브나무 국자를 샀다. 손가락을 맞춰 보니 파인 자리가 꼭 내 손 같았다.'
+    ],
+    house:[
+      '벽시계를 감고 해시계와 맞췄다. 마당을 한 바퀴 돌고 오니 벌써 둘이 다르다.',
+      '편지를 접고 모래를 털었더니 말리지 못한 글자 하나가 반대편에 옮겨 찍혔다.',
+      '계단 한가운데는 반질반질하다. 발을 가장자리에 놓아 보니 나무가 한결 조용하다.',
+      '화덕에 남은 열로 양파를 구웠다. 검은 껍질 아래 속은 잼처럼 달았다.',
+      '마르세유 비누를 실로 잘라 창가에 말렸다. 떨어진 부스러기도 모아 주머니에 넣었다.',
+      '초가 한쪽으로만 탔다. 가위로 심지를 다듬고 보니 책 귀퉁이에 검댕이 묻었다.',
+      '석회 바른 부엌 벽에서 지난 주인의 키 재는 눈금을 발견했다. 맨 위에 작은 왕관이 그려져 있다.',
+      '장롱 서랍을 빼다가 단춧구멍만 한 비밀 칸을 찾았다. 안에는 정말 단추뿐이었다.',
+      '서재 창에 앉은 도마뱀이 파리를 잡았다. 오늘은 창을 열어 두기로 했다.',
+      '비축해 둔 식초에 타라곤을 담갔다. 병목에 천을 묶고 만든 달을 적었다.'
+    ],
+    old:[
+      '소금 창고 앞에서 세리가 수레 짐을 헤아렸다. 바다 곁에 살면서도 소금값은 늘 말거리다.',
+      '영주에게 낼 몫을 놓고 포도밭 사람들이 언쟁을 벌였다. 늙은 공증인이 두툼한 묶음을 풀었다.',
+      '본당 신부가 읽던 혼인 예고에 아는 이름이 나왔다. 앞줄의 아주머니들이 일제히 돌아봤다.',
+      '왕의 문장을 단 역마가 지나가자 짐꾼들이 길을 비켰다. 급보를 실은 가방이 말 옆구리에서 뛰었다.'
+    ],
+    revolution:[
+      '시청 앞에 새로 붙인 법령을 누군가 프로방스 말로 옮겨 읽었다. 끝자리까지 같은 뜻으로 전해졌을까.',
+      '툴롱에서 온 신문이 식탁을 돌았다. 다음 집에 넘길 때쯤에는 기름 자국이 바다처럼 번져 있었다.',
+      '문고리에 삼색 천을 매단 집이 늘었다. 가게 주인이 남은 천 조각을 저울 밑에 밀어 넣었다.',
+      '새 도장을 마련할 때까지 옛 인장 위에 종이를 덧붙인다고 한다. 풀 냄새가 나는 증서가 돌아왔다.'
+    ],
+    siege:[
+      '툴롱 쪽에서 포성이 들렸다. 선반에 세워 둔 접시를 모두 내려 포개 놓았다.',
+      '툴롱으로 갈 군량 수레가 길을 메웠다. 나귀 방울 소리가 한밤중까지 이어졌다.',
+      '툴롱을 빠져나온 식구들이 우물가에 앉았다. 빈 물통을 가득 채워 건넸다.'
+    ],
+    after:[
+      '토지 경계를 재러 온 사람이 긴 쇠사슬을 팽팽히 당겼다. 담 아래 묵은 표석이 드러났다.',
+      '기름 장수는 새 단위로 값을 적고 익숙한 옛 단위로 한 번 더 불렀다. 두 번 다 받아 적었다.',
+      '프랑으로 셈을 마치고도 이웃은 리브르로 얼마냐고 묻는다. 장부를 한 장 되넘겼다.',
+      '마을 서기가 지난날의 서류를 묶었다. 지워 낸 문장과 새 도장 사이로 이 집의 이름이 보였다.'
+    ],
+    alone:[
+      '식탁을 창가로 끌어당겼다. 한 자리만 차리니 바다 쪽을 온전히 내다볼 수 있다.',
+      '저녁을 두 번 먹었다. 한 번은 배가 고파서, 한 번은 남은 수프가 더 맛있어 보여서.',
+      '책을 소리 내어 읽다 마음에 들지 않는 결말을 고쳐 읽었다. 아무도 이의를 달지 않았다.',
+      '닻을 내리는 배가 몇 척인지 세다 잠들었다. 무릎의 책은 한 쪽도 넘어가지 않았다.',
+      '집 안의 의자를 하나하나 옮겨 앉아 보았다. 햇빛이 가장 늦게 떠나는 자리를 찾았다.'
+    ],
+    together:[
+      '마당 탁자가 한쪽으로 기울었다. 둘이서 같은 쪽 다리에 나무토막을 괴다가 포도주를 쏟았다.',
+      '누가 우물물을 길을지 카드 한 판에 걸었다. 무승부가 세 번 나서 결국 양동이를 하나씩 들었다.',
+      '저녁 설거지를 나누었다. 한 사람이 씻고 다른 사람이 닦으니 그릇보다 이야기가 먼저 바닥났다.',
+      '한 사람은 사다리를 붙들고 한 사람은 기와를 고쳤다. 위에서 보이는 바다가 궁금해 자리를 바꿨다.'
+    ],
+    supper:[
+      '둘이서 생선 한 마리를 나눴다. 서로 좋은 쪽을 밀어 주다 접시가 한 바퀴 돌았다.',
+      '두 사람이 따로 간을 보아 수프가 짰다. 물을 붓다 보니 내일 먹을 것까지 생겼다.',
+      '식탁을 마당에 내다 놓았다. 식사 끝에 떨어진 과자 부스러기를 개미가 지고 갔다.',
+      '한 접시에 담은 올리브를 차례로 집어 먹었다. 마지막 한 알을 누가 가져갈지 눈치를 살폈다.',
+      '불을 줄인 등잔 곁에서 낮에 들은 이야기를 주고받았다. 식은 스튜는 한 번 더 데웠다.'
+    ],
+    lover:[
+      '아침에 눈을 뜨니 옆자리만 비어 있었다. 베개에 남은 온기가 가시기 전에 따뜻한 잔 두 개가 들어왔다.',
+      '머리를 묶어 주겠다는 말에 등을 돌렸다. 목덜미에 입술이 닿았다. 리본은 한참 뒤에야 묶였다.',
+      '둘이서 시트를 개다가 흰 천 한가운데서 입을 맞췄다. 맞춘 귀퉁이가 번번이 어긋났다.',
+      '식탁 아래로 양말 신은 발이 찾아왔다. 모른 체 한 발짝 물러서니 의자째 따라왔다.',
+      '벽난로 앞 의자 하나에 둘이 앉았다. 팔걸이가 삐걱이자 서로 먼저 일어나라며 웃었다.',
+      '밤늦게 눈을 떴다. 어둠 속에서 손을 더듬어 찾자 잠든 손이 한 번 꼭 쥐어 왔다.'
+    ],
+    hide:[
+      '마차가 대문에서 멎자 맞은편 숟가락이 허공에 멈췄다. 길을 묻는 손님이었다.',
+      '식탁의 잔 두 개를 내려다보다 하나를 치웠다. 부엌 문으로 누가 들어올지 모른다.',
+      '두 사람이 함께 읽던 편지를 촛불에 태웠다. 가장자리부터 말리더니 이름이 사라졌다.',
+      '노크가 두 번, 한 박자 쉬고 한 번. 둘만 아는 신호를 정해 두었다.'
+    ],
+    louise:['루이즈가 해진 시트를 가운데부터 갈랐다. 멀쩡한 양 끝을 맞대어 꿰매자 한 해는 더 쓸 만해졌다.','루이즈는 장터에서 사 온 살구를 크기순으로 놓았다. 가장 달아 보이는 두 알은 이미 우리 입에 있었다.','루이즈가 마당에 의자를 내놓았다. 한 시간도 안 되어 이웃 셋의 사정을 알고 돌아왔다.','루이즈가 내 소맷단을 걷어 올려 주었다. “이제 자기도 손 좀 써 봐.” 빨랫감이 한 광주리였다.'],
+    etienne:['에티엔은 수로를 마을 공동으로 고치자는 청원문을 썼다. 이웃은 삽을 두 자루 가져왔다.','에티엔이 책 가장자리에 반론을 빼곡히 적었다. 저자 이름을 보니 지난달의 에티엔이었다.','땔감 값을 흥정하던 에티엔이 숯꾼의 품삯 이야기를 듣고는 도리어 값을 얹어 주었다.','에티엔이 식탁에 콩알을 늘어놓았다. 오늘은 마을 회의의 표결을 설명하겠단다.'],
+    gabriel:['가브리엘은 문짝을 칠할 색을 사흘 고민했다. 마지막에 고른 색은 칠하기 전의 색과 꼭 같았다.','가브리엘이 둥근 돌을 잔뜩 모아 왔다. 물수제비로 진 어제의 패배를 설욕하겠다며 소매를 걷었다.','가브리엘이 내 목깃을 고쳐 주었다. 정작 제 옷은 단추가 한 칸씩 밀려 있었다.','가브리엘은 은수저 없이도 품위 있게 먹을 수 있다고 했다. 복숭아 물이 팔꿈치까지 흘렀다.'],
+    jules:['쥘은 처마에서 떨어진 새끼 새를 밀짚 모자에 담아 올렸다. 모자는 둥지가 빌 때까지 거기 두기로 했다.','쥘이 참나무 아래 납작한 돌에 앉았다. 한참 뒤에 가 보니 내 자리도 낙엽을 쓸어 두었다.','쥘이 수프를 한 그릇 따로 덜었다. 산길로 돌아가는 숯꾼이 오늘도 끼니를 거를까 봐서다.','잠이 오지 않아 부엌으로 갔다. 쥘이 말없이 의자에 올려 둔 발을 내렸다. 한 시간쯤 나란히 앉아 있었다.'],
+    antoine:['앙투안이 장부의 마지막 줄을 손으로 가렸다. “네 몫은 벌써 내 쪽에 넣었어.”','앙투안은 노점 세 곳을 돌아 가장 단 멜론을 골랐다. 값을 치르고는 내 팔에 안겨 주었다.','앙투안이 내 신발 밑창을 갈아 왔다. 품삯을 물으니 먼저 산책이나 하자며 문을 열었다.','장꾼의 됫박이 작다던 앙투안이 주머니에서 제 됫박을 꺼냈다. 그걸 들고 다닌다는 데 더 놀랐다.'],
+    robespierre:['막시밀리앙이 면도한 뒤 세면대를 닦았다. 물방울을 남기지 않겠다는 듯 한참 들여다보았다.','막시밀리앙은 소작인의 편지를 세 번 고쳤다. 마지막에는 어려운 말이 하나도 남지 않았다.','막시밀리앙이 산책 시간을 정했다. 빗방울이 떨어지자 우산을 펴고 정확히 그 시각에 나갔다.','창밖에서 들린 낯선 웃음소리를 따라갔다. 막시밀리앙이 풀밭에서 이웃집 개와 구르고 있었다.'],
+    desmoulins:['카미유가 부엌 문에 격문을 붙였다. 국에 든 양파의 수가 지나치다는 내용이었다.','카미유가 저녁 내내 찾던 깃펜은 제 귀에 꽂혀 있었다. 귀를 가리키자 반대쪽을 더듬었다.','카미유가 미완성 원고 뒷장에 이 집의 지도를 그렸다. 부엌이 절반을 넘게 차지한다.','카미유는 우물의 메아리에 말을 걸었다. 끝까지 자기 말에 동의하는 상대를 만났다고 했다.'],
+    bird:['카나리아가 물그릇에서 날개를 털었다. 옆에 놓아 둔 편지에 작은 비가 내렸다.','새장 문에 수수 이삭을 매달았다. 고개가 양쪽으로 바삐 오간다.','휘파람 끝을 새가 받았다. 내가 한 번 틀리니 고개를 기울인다.','모이 껍질을 불어 내다가 얼굴에 다 뒤집어썼다. 새는 그사이 횃대를 옮겼다.'],
+    cat:['고양이가 서랍 속에서 잤다. 검은 옷에 붙은 털을 떼는 동안 흰옷에 자리를 잡았다.','창틀의 고양이와 담 위 도마뱀이 꼼짝 않고 서로를 노려본다. 내가 재채기하자 둘 다 사라졌다.','자다 깬 고양이가 내 발등에 턱을 얹었다. 심부름은 조금 미루기로 했다.','밀랍에 발자국이 찍혔다. 이 집에서 제일 작은 인장이다.'],
+    dog:['개가 산책길에 주운 솔방울을 현관에 늘어놓았다. 신발을 벗을 자리가 없다.','먼 길을 다녀온 것처럼 개가 반겨 준다. 우물에 다녀왔을 뿐인데.','개가 우물 속에 대고 한참을 짖었다. 아래 사는 녀석도 못지않게 끈질기다.','개가 식탁 밑에서 코를 곤다. 국자 긁는 소리가 날 때만 잠깐 조용해진다.'],
+    worn:['창틀에 손을 대니 손바닥이 거멓다. 손을 씻은 뒤에도 창을 닫으려면 다시 만져야 했다.','이불을 털었더니 창으로 들어온 볕이 한동안 뿌옇게 흐려졌다.','계단 아래에서 퀴퀴한 냄새가 났다. 묵은 짚을 걷어 낼 때가 왔다.'],
+    garden:['새벽에 밭을 돌았다. 어제 손가락으로 낸 물길이 작은 강처럼 구불거린다.','밭 한쪽에 금 간 토기 조각을 세우고 심은 것의 이름을 써넣었다.','마른 풀을 흙에 덮어 보았다. 한낮에도 그 아래는 촉촉했다.','낮은 돌담이 볕을 머금었다가 저녁 무렵 밭 쪽으로 온기를 돌려준다.'],
+    art:['아침과 저녁에 수집실의 같은 자리에 서 보았다. 어느 빛이 더 나은지 아직 판단이 서지 않는다.','수집 목록에 산 곳과 날짜를 적었다. 값을 적을 칸은 아주 작게 그었다.','수집실에 들인 물건에 번호표를 달았다. 번호를 보지 않고도 들여온 날이 다 떠오른다.']
+  };
+  function draw(v,k){
+    const pool=scenes[k],i=v.seen[k]??((v.since+MI()+k.length)%pool.length);
+    v.seen[k]=(i+1)%pool.length;
+    return pool[i]
+  }
+  function story(v){
+    const r=person(v.guest),q=season(),nature=['spring','summer','autumn','winter'][q];
+    const eraKey=pre89()?'old':rev()?'revolution':'after';
+    const personal=r?(scenes[core(r)]?core(r):'together'):'alone';
+    const extra=[v.pet,v.plots.some(Boolean)&&'garden',v.objects.length&&'art',v.clean<32&&'worn'].filter(Boolean);
+    // 13회가 한 바퀴라서 월별·분기별 진행 모두 같은 철에 같은 소재가 고정되지 않는다.
+    const cycle=[nature,personal,'house','extra','coast',r?(love(r)?'lover':'together'):'alone',nature,'extra',v.guest&&rev()?'hide':eraKey,personal,'coast','extra',eraKey];
+    let k=cycle[v.turn++%cycle.length];
+    if(k==='extra'){
+      const slot=v.seen.slot||0;v.seen.slot=slot+1;
+      k=extra.length?extra[slot%extra.length]:(slot%2?'house':nature)
+    }
+    if(s.year===1793&&s.month>=8&&s.month<=11&&!v.seen.siegeDone){k='siege';v.seen.siegeDone=1}
+    note(v,draw(v,k))
+  }
+
+  // 화면에서만 쓰는 펼침 상태는 세이브에 남기지 않는다.
+  const views=new WeakMap();
+  function view(v){
+    if(!views.has(v))views.set(v,{open:new Set(),limit:4,room:0,shop:0,plot:0});
+    return views.get(v)
+  }
+  function put(parent,tag,cls,t){
+    const x=el(tag,cls,t);parent.appendChild(x);return x
+  }
+  const row=h=>put(h,'div','v96row');
+  const small=(h,t)=>put(h,'p','mut v96small',t);
+  function btn(h,label,go,off=false,primary=false){
+    const b=put(h,'button','pill'+(primary?' pri':''),label);
+    b.type='button';b.disabled=off;b.onclick=go;return b
+  }
+  function artImage(h,i){
+    const a=put(h,'img');a.alt=styles[i][1];a.src='img/hyeres-'+(i+1)+'.jpg';return a
+  }
+  function credits(h,i){
+    const [,desc,by,id,page]=styles[i];
+    h.replaceChildren();
+    const link=(t,url)=>{const a=put(h,'a','',t);a.href=url;a.target='_blank';a.rel='noopener noreferrer'};
+    put(h,'span','',desc+' · '+by+' · 1780년경');put(h,'br');
+    link('쿠퍼 휴잇 소장품','https://collection.cooperhewitt.org/objects/'+id);
+    h.append('  ·  ');link('퍼블릭 도메인 ↗','https://commons.wikimedia.org/?curid='+page)
+  }
+  function addCredits(){
+    styles.forEach(([name,,by,,page],i)=>IMG_CREDITS.push({
+      file:'hyeres-'+(i+1)+'.jpg',title:'이에르 별장 · '+name,artist:by+' · Cooper Hewitt',
+      date:'1780년경',license:'Public Domain Mark',source:'https://commons.wikimedia.org/?curid='+page
+    }))
+  }
+  addCredits();
+  function enter(){
+    if(!owned()||s.dead||busy||sheetLive)return;
+    setTab('villa');
+    if(house().style===null)picker(house())
+  }
+  function acquire(r){
+    const v=house();if(!v)return;
+    if(r)v.from=who(r);
+    save();
+    queueMicrotask(()=>{if(s?.villa96===v){$('#toast').hidden=true;enter()}})
+  }
+  function hint(){
+    if(!owned())return;
+    const b=btn($('#eraHost'),'정치를 한 번 더 누르면 이에르 별장이 열립니다',enter);
+    b.classList.add('v96hint');$('#eraHost').prepend(b)
+  }
+  function picker(v){
+    if(busy||sheetLive||$('.v96pick'))return;
+    setPaused(true);
+    let choice=v.style;
+    const w=put(document.body,'div','porsel v96pick');
+    w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','이에르 별장 실내 장식');
+    const inert=[...document.body.children].filter(x=>x!==w&&x.tagName!=='SCRIPT'&&!x.inert);
+    inert.forEach(x=>x.inert=true);
+    const inside=put(w,'div','ps-in'),head=put(inside,'div','ps-h');
+    put(head,'h2','','이에르의 별장');put(head,'span','fr','Hyères');
+    put(inside,'p','ps-d',v.from&&person(v.from)&&choice===null?short(person(v.from))+'에게 선물한 별장입니다. 실내를 골라 주세요.':'별장에 들어설 때 마주할 방을 골라 주세요.');
+    const grid=put(inside,'div','ps-grid'),cred=put(inside,'div','ps-cred','쿠퍼 휴잇 소장 · 1780년경 실내 장식 도안');
+    const bar=put(inside,'div','ps-bar');
+    function close(){
+      w.remove();inert.forEach(x=>x.inert=false);
+      if(s?.villa96===v){save();render();$('#tVilla .v96style')?.focus({preventScroll:true})}
+    }
+    const back=btn(bar,choice===null?'나중에':'취소',close);
+    const confirm=btn(bar,choice===null&&freeNow()?'꾸미고 머물기':'이 방으로 정하기',()=>{
+      if(choice===null||v!==s.villa96||!owned())return;
+      const first=v.style===null;
+      if(choice!==v.style){
+        v.style=choice;note(v,'실내를 골랐다. '+jo(styles[choice][1],'이','가')+' 눈에 든다.','big');
+        if(first&&freeNow()){stay(v,true);story(v)}
+      }
+      close()
+    },choice===null,true);
+    const choices=styles.map(([title],i)=>{
+      const b=btn(grid,'',()=>{
+        choice=i;choices.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));
+        confirm.disabled=false;credits(cred,i)
+      });
+      b.className='ps-it';b.setAttribute('aria-pressed',String(i===choice));
+      artImage(b,i);put(b,'span','',title);return b
+    });
+    if(choice!==null)credits(cred,choice);
+    w.onkeydown=e=>{if(e.key==='Escape')back.click()};
+    choices[choice??0].focus({preventScroll:true})
+  }
+  function renderHome(){
+    const h=hostClear('#tVilla'),v=house();if(!v)return;
+    reconcile(v);
+    const ui=view(v),r=person(v.guest),here=v.here;
+    function fold(h,k,title){
+      const d=put(h,'details','fold95');
+      put(d,'summary','',title);d.open=ui.open.has(k);
+      d.ontoggle=()=>{if(d.isConnected)d.open?ui.open.add(k):ui.open.delete(k)};
+      return d
+    }
+    function action(h,label,go,off=false,pri=false){
+      const b=btn(h,label,()=>{
+        if(!b.isConnected||!owned()||s.dead||v!==s.villa96||busy||sheetLive)return;
+        const anchor=b.closest('section.card'),y=anchor?.getBoundingClientRect().top;
+        const prev=v.journal[0],index=[...$('#tVilla').children].indexOf(anchor);
+        go();save();render();
+        const now=$('#tVilla').children[index];
+        if(now&&index>0)window.scrollBy(0,now.getBoundingClientRect().top-y);
+        if(v.journal[0]!==prev&&index>1){
+          toast(v.journal[0].t);
+          clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true},2700)
+        }
+      },off,pri);return b
+    }
+    function buy(h,price,fn,done=false,label='구입'){
+      return action(h,done?'보유':label+' · '+fmt(price),()=>{
+        if(!atHome()||s.money<price||done)return;
+        s.money-=price;fn()
+      },!here||done||s.money<price)
+    }
+    const funds=h=>small(h,'가진 돈 '+fmt(s.money)+' '+money()+' · 표시된 가격은 '+money()+' 기준');
+    const hero=put(h,'section','card v96hero');
+    if(v.style!==null)artImage(hero,v.style);
+    const strip=put(hero,'div','v96strip'),label=put(strip,'div');
+    put(label,'h2','','이에르 별장');put(label,'span','fr','Hyères · Provence');
+    const style=btn(strip,v.style===null?'실내 고르기':styles[v.style][0]+'  ›',()=>picker(v),false,v.style===null);
+    style.classList.add('v96style');style.title='실내 장식과 도안 출처';
+    if(v.style===null){small(hero,'실내를 고르면 별장의 살림과 정원을 돌볼 수 있습니다.');return}
+    const daily=cardIn(h,'별장 일상','Journal de la bastide');
+    daily.classList.add('logc');
+    const bar=row(daily);
+    const status=r?(rev()?short(r)+' 피신 중':jo(short(r),'과','와')+(love(r)?' 동거 중':' 함께')):'혼자 지내는 중';
+    put(bar,'span','v96state',seasons[season()]+' · '+(here?status:'빈집 '+v.away+'개월'));
+    action(bar,here?'본가로 돌아가기':'별장에 머물기',()=>{stay(v,!here);if(v.here)story(v)},!freeNow(),!here);
+    if(!freeNow())small(daily,'구금, 망명 또는 전쟁 복무 등으로 지금은 머물 수 없습니다.');
+    else if(!here)small(daily,'집을 비운 지 여섯 달째부터 석 달마다 살림 수치가 떨어집니다. 밭은 계속 자랍니다.');
+    const entries=put(daily,'div','v96entries');
+    for(const e of v.journal.slice(0,ui.limit)){
+      const a=put(entries,'div','le '+e.kind);
+      put(a,'span','ag',yearOf(e.at)+'년\n'+(e.at%12+1)+'월');
+      put(put(a,'div','lb'),'div','tx',e.t)
+    }
+    if(v.journal.length>4){
+      const more=row(daily);
+      if(v.journal.length>ui.limit)action(more,'지난 일상 더 보기',()=>ui.limit+=10);
+      if(ui.limit>4)action(more,'접기',()=>ui.limit=4)
+    }
+    const home=cardIn(h,'별장 살림','La maison');
+    const gauges=put(home,'div','v96gauges');
+    for(const [k,name] of [['comfort','안락함'],['beauty','아름다움'],['clean','청결함']]){
+      const box=put(gauges,'div');put(box,'span','',name);put(box,'b','',v[k]);
+      const track=put(box,'div','v96track');put(track,'i').style.width=v[k]+'%'
+    }
+    small(home,'계절이 바뀔 때 안락함 70 · 아름다움 60 · 청결함 55 이상이면 행복이 오릅니다.');
+    const d=fold(home,'guest',r?r.n+' · '+(rev()?'피신 중':love(r)?'연인':'벗'):'함께 살 사람 고르기');
+    small(d,rev()?'혁명기에는 가브리엘, 쥘, 앙투안 중 한 명만 이곳에 숨을 수 있습니다.':'만난 벗이나 연인 한 명과 지냅니다. 본가로 돌아가면 함께 지내던 이도 떠납니다.');
+    const options=row(d);
+    if(r)action(options,'혼자 살기',()=>invite(v,null),!here);
+    for(const other of (s.rel||[]).filter(eligible)){
+      action(options,other.n+(other===r?' ✓':love(other)?' · 연인':''),()=>invite(v,who(other)),!here||other===r,other===r)
+    }
+    if(!options.childElementCount)small(d,'지금 초대할 수 있는 사람이 없습니다.');
+    const pet=fold(home,'pet',v.pet?pets[v.pet].name+' · 친밀도 '+v.aff:'함께 기를 동물 고르기');
+    if(v.pet){
+      small(pet,'한 철에 한 번 돌볼 수 있습니다. 본가에도 함께 갑니다.');
+      action(row(pet),due(v,'pet')?pets[v.pet].action:'이번 철 돌봄 완료',()=>{
+        mark(v,'pet');v.aff=Math.min(100,v.aff+8);happy();note(v,draw(v,v.pet))
+      },!here||!due(v,'pet'))
+    }else{
+      small(pet,'한 마리만 맞이할 수 있습니다. 정한 뒤에는 바꿀 수 없습니다.');
+      const a=row(pet);
+      for(const [k,p] of Object.entries(pets))action(a,p.name,()=>{
+        if(v.pet)return;v.pet=k;v.aff=10;
+        note(v,jo(p.name,'을','를')+' 식구로 맞았다. '+draw(v,k),'big')
+      },!here)
+    }
+    if(!here){small(home,'이에르에 머무는 동안 동거와 돌봄, 방 꾸미기와 밭일을 할 수 있습니다.');return}
+    const interior=cardIn(h,'방과 수집실','Les pièces');
+    const tabs=put(interior,'div','v96tabs');
+    rooms.forEach(([name],i)=>action(tabs,name,()=>ui.room=i,false,i===ui.room));
+    const [name,fr,t,item]=rooms[ui.room];
+    const room=put(interior,'div','v96room');
+    put(room,'strong','',name+' · '+fr);put(room,'p','',t);
+    small(room,has(v,ui.room)?'들여놓은 살림 · '+item:'상점에서 들일 수 있는 살림 · '+item);
+    const cabinet=fold(interior,'art','쿤스트카머 · '+v.objects.length+' / '+art.length+'점');
+    if(v.display!==null){
+      const [title,medium,,description]=art[v.display];
+      const show=put(cabinet,'div','v96room');
+      put(show,'strong','','전시 중 · '+title);small(show,medium);put(show,'p','',description);
+      const a=row(cabinet);
+      v.objects.forEach(i=>action(a,art[i][0],()=>{
+        v.display=i;note(v,'쿤스트카머 창가에 놓인 작품을 바꿨다. '+art[i][3])
+      },i===v.display,i===v.display))
+    }else small(cabinet,'회화와 조각, 진기한 자연물과 과학 기구를 모읍니다. 상점에서 작품을 구해 이곳에 전시하세요.');
+    const yard=cardIn(h,'작은 정원','Le potager');
+    const watered=!due(v,'water');
+    const tools=row(yard);put(tools,'strong','',seasons[season()]+' · '+(s.month+1)+'월');
+    action(tools,watered?'이번 철 물을 줌':'물길 내기',()=>{
+      mark(v,'water');v.plots.forEach(p=>{if(p)p.water=quarterId()});
+      note(v,'수로의 판자를 들었다. 가느다란 물줄기가 세 이랑 끝까지 흘렀다.','garden')
+    },watered||!v.plots.some(Boolean));
+    small(yard,'물길을 내면 여름 가뭄을 견디고 그 철의 수확이 두 배가 됩니다.');
+    v.plots.forEach((p,i)=>{
+      const a=p&&plants[p.k],line=put(yard,'div','v96plot');
+      const left=put(line,'div');
+      put(left,'strong','',(i+1)+'번 밭 · '+(p?a.n:'빈 이랑'));
+      if(p){
+        const state=p.ready?'수확 가능':p.harvest===yearOf(MI()+(p.k==='orange'?1:0))?'다음 해를 기다리는 중':
+          p.grown>=a.need?'제철을 기다리는 중':(season()===3&&!['orange','pea','lettuce'].includes(p.k)?'겨울잠 · ':'자라는 중 · ')+p.grown+'/'+a.need+'개월';
+        small(left,state+' · '+seasonLabel(a.bloom)+' 수확');
+        if(p.ready)action(line,'수확하기',()=>gather(v,i),false,true);
+        else action(line,ui.clear===i?'정말 뽑기':'뽑기',()=>{
+          if(ui.clear===i){v.plots[i]=null;ui.clear=null;note(v,jo(a.n,'을','를')+' 뽑아 밭을 비웠다.','garden')}
+          else ui.clear=i
+        });
+        if(ui.clear===i)action(line,'취소',()=>ui.clear=null)
+      }else action(line,ui.plot===i&&ui.open.has('seeds')?'고르는 중':'심기',()=>{ui.plot=i;ui.open.add('seeds');ui.clear=null},false,ui.plot===i&&ui.open.has('seeds'))
+    });
+    if(v.plots.includes(null)){
+      if(v.plots[ui.plot])ui.plot=v.plots.indexOf(null);
+      const seed=fold(yard,'seeds', (ui.plot+1)+'번 밭 · 씨앗과 묘목');
+      funds(seed);small(seed,'꽃과 과수는 해마다 다시 수확합니다. 채소는 익은 뒤 네 달 안에 거두세요.');
+      const seeds=Object.entries(plants).sort(([,a],[,b])=>Number(b.sow.includes(season()))-Number(a.sow.includes(season())));
+      for(const [k,a] of seeds){
+        const line=put(seed,'div','v96plot'),left=put(line,'div');
+        put(left,'strong','',a.n+' · '+a.type);
+        small(left,seasonLabel(a.sow)+' 심기 · '+a.need+'개월 이상\n'+seasonLabel(a.bloom)+' 수확');
+        if(!a.sow.includes(season()))btn(line,'철이 아님',null,true);
+        else buy(line,a.cost,()=>{
+          const i=ui.plot;
+          v.plots[i]={k,grown:0,ready:0,water:watered?quarterId():null};
+          ui.open.delete('seeds');note(v,(i+1)+'번 밭에 '+jo(a.n,'을','를')+' 심었다. 흙을 덮고 손바닥으로 가볍게 눌렀다.','garden')
+        },false,'심기')
+      }
+    }
+    const store=Object.keys(v.stock).filter(k=>v.stock[k]);
+    if(store.length){
+      put(yard,'h3','','수확 바구니');
+      store.forEach(k=>{
+        const a=plants[k],z=put(yard,'div','v96plot');
+        put(z,'span','',a.item+' × '+v.stock[k]);
+        action(z,'사용하기',()=>{v.stock[k]--;change(v,...a.gain);note(v,a.use,'garden')})
+      })
+    }
+    const shop=cardIn(h,'아이템 상점','Le marché');
+    const categories=row(shop);
+    ['가구와 살림','예술품과 진기한 물건'].forEach((title,i)=>action(categories,title,()=>ui.shop=i,false,ui.shop===i));
+    funds(shop);
+    const stock=fold(shop,'shop',ui.shop?'회화와 진기한 물건 둘러보기':'방에 어울리는 물건 둘러보기');
+    if(ui.shop)art.forEach(([title,medium,cost],i)=>{
+      const a=put(stock,'div','v96plot'),left=put(a,'div');put(left,'strong','',title);small(left,medium+' · 아름다움 +4');
+      buy(a,cost,()=>{
+        v.objects.push(i);v.display=i;change(v,0,4);ui.open.add('art');
+        note(v,'쿤스트카머에 새로 들인 「'+title+'」. '+art[i][3])
+      },v.objects.includes(i))
+    });
+    else rooms.forEach(([room,,,item,cost,gain],i)=>{
+      const a=put(stock,'div','v96plot'),left=put(a,'div');put(left,'strong','',item);
+      small(left,room+' · '+gain.map((n,j)=>n?['안락함','아름다움','청결함'][j]+' +'+n:'').filter(Boolean).join(' · '));
+      buy(a,cost,()=>{
+        v.furniture.push(i);ui.room=i;change(v,...gain);
+        note(v,room+'에 '+jo(item,'을','를')+' 들였다.','big')
+      },has(v,i))
+    });
+    const acts=cardIn(h,'별장 활동','Les occupations');
+    small(acts,'한 철에 각 한 번씩 할 수 있습니다.');
+    const choices=[
+      ['clean','대청소','청결함 +25',()=>change(v,0,0,25),'라벤더를 띄운 물로 바닥을 훔쳤다. 발바닥에 닿는 돌이 산뜻하다.'],
+      ['fix','덧문과 침구 손질','안락함 +15',()=>change(v,15),'덧문의 경첩을 조이고 침구의 양털을 고루 폈다. 바람 불어도 잠을 깨지 않겠다.'],
+      ['flowers','꽃과 가지로 꾸미기','아름다움 +12',()=>change(v,0,12),'올리브 가지를 꽂은 병 하나로 식탁에 그늘이 생겼다.'],
+      ['walk','구시가지 산책','행복 +2',()=>happy(2),()=>draw(v,'coast')],
+      ['rest','느긋한 오후','행복 +1',()=>happy(),()=>draw(v,'house')]
+    ];
+    if(r)choices.push(['table',jo(short(r),'과','와')+' 저녁 먹기','친밀 +3 · 신뢰 +2',()=>relFx(r,{close:3,trust:2}),()=>draw(v,'supper')]);
+    if(love(r))choices.push(['kiss','둘만의 밤','친밀 +2 · 행복 +2',()=>{relFx(r,{close:2});happy(2)},()=>draw(v,'lover')]);
+    if(v.objects.length)choices.push(['study','소장품 감상','행복 +2',()=>happy(2),()=>draw(v,'art')]);
+    choices.forEach(([k,l,benefit,fx,line])=>{
+      const a=put(acts,'div','v96plot'),left=put(a,'div');
+      put(left,'strong','',l);small(left,benefit);
+      const ready=due(v,k);
+      action(a,ready?'하기':'마침',()=>{mark(v,k);fx();note(v,typeof line==='function'?line():line)},!ready)
+    })
+  }
+  return {owned,atHome,hint,renderHome,enter,acquire,advance}
+})();
+{const prior=advanceSeason;advanceSeason=async function(){
+  const before=s,result=await prior.apply(this,arguments);
+  if(before===s)villa96.advance();
+  return result
+}}
+
 </script>
 </body>
 </html>
