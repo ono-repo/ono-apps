@@ -840,6 +840,19 @@ details.fold>.cgrid{margin-top:8px}
 .sc-box .sc-row .pill:hover{background:rgba(239,228,203,.22)}.sc-box .sc-row .pill.pri:hover{background:rgba(217,188,122,.42)}
 .sc-box>.pill{position:relative;z-index:1;background:transparent;color:#EFE4CB;border:1px solid rgba(217,188,122,.7);box-shadow:none}
 .ach-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.ach-l li{padding:4px 0;border-bottom:1px solid var(--line)}
+.fold95{margin:10px 0 5px;border-top:1px solid var(--line);padding:8px 0 0;font-size:.92rem}
+.fold95 summary{color:var(--accent,var(--fg));cursor:pointer;font-weight:600;line-height:1.65;overflow-wrap:anywhere}
+.fold95[open] summary{margin-bottom:8px}
+.fold95 .acts{margin-top:6px}
+.fold95 .r73box{display:flex;flex-wrap:wrap;gap:6px}
+.review95{display:flex;flex-wrap:wrap;gap:6px}
+.review95 .opt.row{flex:1 0 auto;width:auto;justify-content:center;padding:7px}
+.review95 .opt.row em,.review95 small{display:none}
+.school95 .fac-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.school95 .fac-grid .fac b{word-break:keep-all;font-size:.89rem}
+.school95 .fac-grid .fac small{max-width:100%}
+.school95 .fac-grid .fac{min-width:0}
+.fold95,.school95{word-break:keep-all;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1167,9 +1180,15 @@ const PL=[
  ['w4','letters',4,'아카데미 회원',null,'académicien',3000,{edu:70,fame:45},()=>T()<1793.5||T()>=1795.75]
 ];
 const POST={};PL.forEach(([id,tr,t,n,nf,fr,pay,need,ok])=>POST[id]={id,tr,t,n,nf,fr,pay,need:need||{},ok:ok||(()=>true)});
-function pname(p){return (isM()||!p.nf)?p.n:p.nf}
+function pname(p){if(p.id==='st2x')return polyName95()+' 학생';
+  if(p.id==='l2'&&T()>=1790.75&&T()<1804.2)return '법정 대리인';
+  if(p.id==='m2'&&isM()&&T()>=1803.2)return '보건관';
+  return (isM()||!p.nf)?p.n:p.nf}
 function canSex(p){return isM()||!!p.nf}
 function meets(p,quiet){const n=p.need;if(!canSex(p)||!p.ok())return false;
+  if(p.id==='a3'&&T()>=1781.4&&T()<1790.46&&!family95(SCH()).line)return false;
+  if(p.id==='l2'&&!SCH().degreeLaw95&&(s.best.law||0)<2&&(T()<1790.67||T()>=1804.25))return false;
+  if(p.tr==='church'&&p.t>1&&isM()&&s.age<24)return false;
   if(p.tr==='law'&&!isM())return false;if(!NOLIT.has(p.tr)&&!lit())return false;
   if(s.faithKind!=='catholic'&&(p.tr==='church'||(T()<1789.5&&(p.tr==='law'||(p.tr==='army'&&p.t>=3)))))return false;
   for(const k of ['edu','soc','dex','str','cour','faith','fame'])if(n[k]&&(k in s.st?s.st[k]:s[k])<n[k])return false;
@@ -1179,7 +1198,7 @@ function needText(p){const n=p.need,o=[];for(const k of ['edu','soc','dex','str'
   if(n.sk)for(const k in n.sk)o.push(`${FXN[k]||k} ${n.sk[k]}`);if(n.kn)for(const k in n.kn)o.push(`${FXN[k]||k} ${n.kn[k]}`);
   if(n.cost)o.push(`비용 ${fmt(n.cost)}`);if(n.money)o.push(`재산 ${fmt(n.money)}`);if(n.land)o.push(`지대 수입 ${fmt(n.land)}`);return o.join(', ')}
 function takeJob(id,pre=''){const p=POST[id];if(s.job)closeJob();if(p.need.cost)s.money-=p.need.cost;s.job=id;s.jobSince=s.year;
-  s.hist.push({id,n:pname(p),y0:s.year,y1:null,age:s.age});if(!s.hist.slice(0,-1).some(h=>POST[h.id]?.tr===p.tr)&&!(id==='r1'&&inSchool('seminary')))Object.assign(s.hist[s.hist.length-1],{start92:MI(),due92:MI()+1});
+  s.hist.push({id,n:pname(p),y0:s.year,y1:null,age:s.age,since95:MI()});if(!s.hist.slice(0,-1).some(h=>POST[h.id]?.tr===p.tr)&&!(id==='r1'&&inSchool('seminary')))Object.assign(s.hist[s.hist.length-1],{start92:MI(),due92:MI()+1});
   s.best[p.tr]=Math.max(s.best[p.tr]||0,p.t);
   say(`${pre}${jo(pname(p),'이','가')} 되었다.`+(p.need.cost?` (재산 -${fmt(p.need.cost)})`:''),'big')}
 function closeJob(){const h=s.hist[s.hist.length-1];if(h&&h.y1==null)h.y1=s.year}
@@ -1312,7 +1331,7 @@ async function advanceSeason(){
   }
   if(quarter()&&s.cond==='normal'&&!child()&&!s.job&&!inSchool()&&!s.flags.retired&&s.flags.adult&&s.age<55&&s.season===0&&!(noble()&&s.land>=300)&&R()<.6)await careerChoice(false);
   if(child()&&quarter())await childhood();
-  await schoolTick();await firstWork92();if(s.dead)return;
+  await schoolTick();workEcho95();await firstWork92();if(s.dead)return;
   if(s.age>=14&&!s.flags.adult)await comingOfAge();
   if(s.dead)return;
   await randomEvent(monthly()?.42:.72);if(s.dead)return;
@@ -1347,13 +1366,13 @@ function economy(pl,ptxt){const j=job();const away=s.cond!=='normal';
   if(pay&&j.tr==='craft'&&j.t>=3)pay*=1+(s.sk.trade+s.sk.craft-60)/400;if(j&&j.tr==='farm'&&s.year>=1790)pay*=1.12;
   const sp=s.spouse&&s.spouse.alive?s.spouse.pay:0;
   r40Seig();const land=s.cond==='emigre'?0:s.land, dues=s.cond==='emigre'?0:s.dues;
-  const inc=pay+land+dues+sp;
+  const business=officeIncome95(),inc=pay+land+dues+sp+business;
   const kids=kidsAlive().filter(k=>s.year-k.y<15).length;
   const need=110*E.price*(1+(s.spouse&&s.spouse.alive?.35:0)+.2*kids)*(s.cond==='emigre'?1.6:1);
   let life=Math.max(need,inc*(noble()?.92:.78));if(pl==='절약')life*=.8;if(trait('쾌활'))life*=1.06;
   if(s.cond==='prison')life=need*.7;
-  const net=Math.round(inc-life);s.money+=net;s.ledger={y:s.year,pay:Math.round(pay),sp:Math.round(sp),land,dues,life:Math.round(life),net,pl};
-  const parts=[pay?`벌이 +${fmt(pay)}`:'',sp?`배우자 +${fmt(sp)}`:'',land?`지대 +${fmt(land)}`:'',dues?`영주 공납 +${fmt(dues)}`:'',`생활비 -${fmt(life)}`].filter(Boolean);
+  const net=Math.round(inc-life);s.money+=net;s.ledger={y:s.year,business,pay:Math.round(pay),sp:Math.round(sp),land,dues,life:Math.round(life),net,pl};
+  const parts=[business?'영업 순수입 '+fmt(business):'',pay?`벌이 +${fmt(pay)}`:'',sp?`배우자 +${fmt(sp)}`:'',land?`지대 +${fmt(land)}`:'',dues?`영주 공납 +${fmt(dues)}`:'',`생활비 -${fmt(life)}`].filter(Boolean);
   L(`한 해 살림 ${net>=0?'+':''}${fmt(net)} ${money()} (${parts.join(', ')}).${slack}`,'sys');
   if(s.money<0&&typeof r83Short==='function'&&!child()&&s.age>=18&&r83Short(-s.money)){}else if(s.money<0){s.money=0;say(price(s.year)>=1.4?'빵값이 치솟아 끼니를 거르는 날이 많았다.'+fx({hp:-4}):'빚과 가난에 시달렸다.'+fx({hp:-2}))}}
 
@@ -2424,7 +2443,7 @@ const ACTS=[
  {k:'buy',n:'땅을 사들인다',s:'수익률 4%',c:()=>free()&&s.money>=4000&&!(T()>=1790.75&&T()<1800),inter:async()=>{const a=Math.round(s.money*.4/1000)*1000;const i=await Q('토지 매입','achat de terres',`공증인이 ${fmt(a)} ${money()}짜리 농지를 소개하였다.`,[{l:'농지 땅문서에 서명한다',s:`연 지대 +${fmt(a*.04)}`,a:'greedy'},{l:'토지 매입을 접는다',s:'',a:'safe'},{l:'절반만 사고 나머지는 이웃에 넘긴다',s:`연 지대 +${fmt(a*.02)}`,a:'social'}]);if(i===0){s.money-=a;s.land+=Math.round(a*.04);say('땅문서에 서명하였다.')}else if(i===2){s.money-=Math.round(a/2);s.land+=Math.round(a*.02);say('땅의 절반만 사들이고 나머지는 이웃 농부에게 넘겼다.'+fx({rloc:2}))}await done()}},
  {k:'hide',n:'몸을 숨긴다',s:'공포정치가 끝날 때까지 은신. 철마다 돈이 든다',c:()=>free()&&T()>=1793.25&&T()<1794.5&&s.sus>=20,f:()=>{s.cond='hiding';s.condSince=T();loseJob();say('친지의 다락방으로 숨어들었다.','big')}},
  {k:'emig',n:'국경을 넘어 망명한다',s:'재산 절반을 잃고 일을 버린다',c:()=>free()&&T()>=1789.25&&T()<1799.75&&(noble()||s.sus>=25||s.flags.refractory||s.pol<-40),inter:async()=>{const {m,why}=md([[s.st.cour>=50,1,'의지'],[s.sk.ride>=40,1,'말을 잘 탐'],[s.st.str>=55,1,'산길을 걸을 힘'],[s.st.hp<30,-1,'병약'],[!!patron(),1,'후원자의 통행증']]);const r=await roll(m,{label:'국경 넘기',why});if(r.v>=3)await emigrate();else if(r.v===1&&T()>=1792.5){say('국경에서 붙잡혔다.','big');s.cond='prison';s.prisonKind='terror';s.condSince=T();fx({sus:25})}else say('국경 경비가 삼엄해 되돌아왔다.'+fx({sus:5}));await done()}},
- {k:'career',n:'진로를 바꾼다',s:'조건을 갖춘 다른 일로 옮긴다',c:()=>free()&&s.age<60&&!soldier()&&!deputy(),inter:async()=>{await careerChoice(false)}},
+ {k:'career',n:'진로를 바꾼다',s:'조건을 갖춘 다른 일로 옮긴다',c:()=>free()&&!inSchool()&&s.age<60&&!soldier()&&!deputy(),inter:async()=>{await careerChoice(false)}},
  {k:'match',n:'중매를 넣는다',s:'혼담이 들어온다',c:()=>free()&&s.age>=16&&s.age<55&&!(s.spouse&&s.spouse.alive)&&!wedMourn()&&!priest()&&!nun(),inter:async()=>{await forceMarriage()}},
  {k:'retire',n:'일에서 물러난다',s:'일을 그만두고 지대로 산다',c:()=>free()&&s.job&&s.age>=50&&!soldier(),f:()=>{loseJob('% 자리에서 물러나 노년을 보내기로 했다.');s.flags.retired=true}},
  {k:'gamble',n:'도박판에 앉는다',s:'재산이 오르내린다',c:()=>free()&&s.money>=200&&(noble()||urban()),inter:async()=>{const st=Math.round(s.money*.1);const r=await roll(0,{label:'파로 도박'});if(r.v>=5)say('판돈을 쓸어 담았다.'+fx({money:st*2}));else if(r.v<=2)say('가진 돈을 꽤 잃었다.'+fx({money:-st*2}));else say('본전치기였다.')}}
@@ -3323,16 +3342,17 @@ const COL={
  milit:[t=>t>=1753.5?'파리 왕립 사관학교(에콜 밀리테르)':null,t=>t<1787.8?'파리 왕립 사관학교(에콜 밀리테르)':null,null,null,null],
  brienne:[null,t=>t>=1776.2?'브리엔 왕립 사관 예비학교(미님회)':null,null,null,null],
  fleche:['라플레슈 예수회 콜레주',t=>t<1776.2?'라플레슈 왕립 콜레주(사관학교 예비반)':'라플레슈 왕립 콜레주(교리 신부회)',null,t=>t>=1808.4?'라플레슈 군사 프리타네':null,'라플레슈 왕립 군사 프리타네']};
-const colEra=t=>t<1762.5?0:t<1792.5?1:t<1796?-1:t<1802.5?2:t<1815.5?3:4;
+const colEra=t=>t<1762.5?0:t<(1792+8/12)?1:t<1796?-1:t<1803?2:t<1815.5?3:4;
 function collegeName(t=T()){const x=SCH(),e=colEra(t);
+  if(x.home&&x.st==='college')return '가정 수업';
   if(e<0)return x.school==='llg'?'평등 콜레주(옛 루이르그랑)':'(학교가 문을 닫아) 가정교사 수업';
-  const c=x.school&&COL[x.school];let n=c&&c[e];if(typeof n==='function')n=n(t);if(n)return n;
+  const n=college95(x.school,t);if(n)return n;
   return ['예수회 콜레주','콜레주','중앙학교(에콜 상트랄)','리세','왕립 콜레주'][e]}
 // 여학교
 const CONV={abbaye:'아베오부아 수녀원 기숙학교',pentemont:'팡트몽 수녀원 기숙학교',visit:'성모방문회 수녀원 기숙학교',ursul:'생자크 거리 우르술라회 수녀원 기숙학교',stcyr:'생시르 생루이 왕립학교',
  campan:'생제르맹앙레 캉팡 부인 학교',pensionF:'여자 기숙 학원(팡시오나)',ecouen:'에쿠앙 레지옹 도뇌르 여학교',oiseaux:'우아조 수녀원 기숙학교(노트르담 수녀회)'};
 const CONV_REL=new Set(['abbaye','pentemont','visit','ursul','stcyr']);
-function convName(t=T()){const k=SCH().school;if(!k)return '수녀원 기숙학교';if(CONV_REL.has(k)&&t>=1792.6&&t<1801)return '(수녀원이 해산되어) 여자 사설 학원';return CONV[k]||'수녀원 기숙학교'}
+function convName(t=T()){const k=SCH().school;if(!k)return '수녀원 기숙학교';if(CONV_REL.has(k)&&k!=='stcyr'&&t>=1792.6&&t<1801)return '(수녀원이 해산되어) 여자 사설 학원';return CONV[k]||'수녀원 기숙학교'}
 // 첫 배움터
 function petName(t=T()){const x=SCH(),cl=t>=1792.6&&t<1803;
   switch(x.pk){case 'tutor':return '집안 가정교사(아베)';case 'gouv':return '집안 가정교사(구베르낭트)';case 'pension':return '기숙 학원(메트르 드 팡시옹)';
@@ -3341,18 +3361,18 @@ function petName(t=T()){const x=SCH(),cl=t>=1792.6&&t<1803;
    case 'charite':return cl&&t<1801?'구역 여자 초등학교':'애덕의 딸회 무료 학교';case 'charity':return '본당 자선학교';default:return '작은 학교'}}
 const STAGE_N={none:'',petite:'작은 학교',college:'콜레주',convent:'수녀원 기숙학교',univ:'대학',seminary:'신학교',done:'학업 마침'};
 const FAC_N={poly:'이공과학교',law:'법학부',med:'의학부',theo:'신학부',arts:'인문학부',mil:'사관학교'};
-function schoolName(){const x=SCH();return x.st==='petite'?petName():x.st==='college'?collegeName():x.st==='convent'?convName():x.st==='univ'?FAC_N[x.fac]:STAGE_N[x.st]}
+function schoolName(){const x=SCH();return x.st==='petite'?petName():x.st==='college'?collegeName():x.st==='convent'?convName():x.st==='univ'?faculty95(x.fac):STAGE_N[x.st]}
 function schoolStatus(){const x=SCH();if(!inSchool())return '';return `${schoolName()}${x.st==='college'&&x.ext&&colEra(T())>=0?' 통학생':''} · 성적 ${x.grade} (${gradeLabel()})`}
 const wpk=a=>wpick(a.filter(x=>x[1]>0));
 
 /* ---------- 성적의 바탕: 재능 · 학식 · 그 과목 지식 · 노력 · 건강 · 운 ---------- */
 function examKey(){const x=SCH(),t=T();if(x.st==='petite')return x.pk==='tutor'?'klat':x.pk==='gouv'?'klett':'pen';
-  if(x.st==='college'){if(s.age>=16&&colEra(t)!==2)return 'kphil';const e=colEra(t);return e===2?(R()<.5?'ksci':'khist'):e===3&&R()<.4?'ksci':'klat'}
-  if(x.st==='convent')return R()<.6?'klett':'klang';if(x.st==='seminary')return 'ktheo';if(['mil','poly'].includes(x.fac))return 'ksci';return x.fac==='med'?'kmed':x.fac==='law'?'klaw':'klat'}
+  if(x.st==='college')return pick(syllabus95(x));
+  if(x.st==='convent')return pick(syllabus95(x));if(x.st==='seminary')return 'ktheo';if(['mil','poly'].includes(x.fac))return 'ksci';return x.fac==='med'?'kmed':x.fac==='law'?'klaw':'klat'}
 const SUBJ_N={klat:'라틴어',kphil:'철학',ksci:'수학',khist:'역사',klett:'프랑스어 작문',klang:'이탈리아어',ktheo:'신학',kmed:'해부학',klaw:'로마법',pen:'글씨'};
 function effort(){return (s.plan==='학업'?12:s.plan==='근면'?4:s.plan==='수련'?2:s.plan==='교제'?-3:0)+(trait('계몽')?5:0)+(trait('신중')?2:0)+(trait('쾌활')?-4:0)+(trait('야심')?2:0)}
 // perf: 이번 시험에서 보인 실력. 성적은 이 실력 쪽으로 움직인다.
-function examPerf(k){const kn=k?((s.kn&&s.kn[k])||(s.sk&&s.sk[k])||0):0,tal=s.talent||50,ef=effort(),hp=s.st.hp<35?-10:s.st.hp<50?-3:0,gift=k&&s.gift===k?8:0,luck=ri(-15,15);
+function examPerf(k){const kn=k?value95(k):0,tal=s.talent||50,ef=effort(),hp=s.st.hp<35?-10:s.st.hp<50?-3:0,gift=k&&s.gift===k?8:0,luck=ri(-15,15);
   return {v:tal*.4+s.st.edu*.3+kn*.3+ef+hp+gift+luck,tal,ef,hp,gift,luck}}
 function examWhy(p,d){if(p.hp<=-10)return pick(['병치레로 시험 준비를 제대로 못 했다.','열이 내리지 않은 채 시험장에 앉았다.']);if(p.gift&&d>=0)return '';
   if(p.luck>=11)return pick(['운 좋게 아는 문제만 나왔다.','마침 전날 밤 외운 대목이 나왔다.']);if(p.luck<=-11)return pick(['시험날 머리가 하얘져 아는 것도 틀렸다.','답안에 잉크를 엎질러 반을 다시 썼다.','하필 건너뛴 대목에서 문제가 나왔다.']);
@@ -3390,7 +3410,7 @@ function pickCollege(){const t=T(),e=colEra(t),E=s.estate,x=SCH();
   return wpk(tbl)}
 function enterCollege(o={}){const x=SCH(),t=T(),e=colEra(t);x.st='college';x.y0=s.year;x.home=false;x.school=o.school||pickCollege();
   x.ext=!!o.ext||(e===2&&!['juilly','stbarbe'].includes(x.school))||(s.estate==='bourgeois'&&!o.board&&R()<.55);
-  x.grade=Math.round(x.grade*.5+initGrade('klat')*.5);const nm=collegeName();
+  x.grade=Math.round(x.grade*.5+initGrade(syllabus95(x)[0])*.5);const nm=collegeName();
   const mil=['milit','brienne'].includes(x.school);
   if(e<0){x.home=true;return say(`콜레주들이 문을 닫아 집에서 ${x.tutor||'가정교사'}에게 라틴어와 수학을 계속 배웠다.`+fx({edu:3}));}
   if(mil)return say(`${nm}에 들어갔다. 기숙사에서 제복과 침상 번호를 받았다. 새벽 북소리에 맞추어 일어났다.`+fx({edu:3,cour:2,vord:2}),'big');
@@ -3399,7 +3419,7 @@ function enterCollege(o={}){const x=SCH(),t=T(),e=colEra(t);x.st='college';x.y0=
 function pickConvent(){const t=T(),E=s.estate;
   if(t<1792.6)return wpk(E==='epee'?[['abbaye',2],['pentemont',2],['visit',1]]:E==='robe'?[['visit',2],['ursul',1],['pentemont',1],['abbaye',.8]]:E==='hobereau'?[['ursul',2],['visit',1]]:[['ursul',3],['visit',1]]);
   if(t<1795.5)return null;
-  return wpk([['campan',t<1814.3?(noble()?2:.6):0],['ecouen',t>=1807.4&&t<1814.3&&R()<.2?1:0],['oiseaux',t>=1818?1.5:0],['abbaye',t>=1808&&noble()?1:0],['pensionF',noble()?1:3]])}
+  return wpk([['campan',t<1807.7?(noble()?2:.6):0],['ecouen',t>=1807.7&&t<1814.3&&s.fa.legion95?1:0],['oiseaux',t>=1818?1.5:0],['abbaye',t>=1808&&noble()?1:0],['pensionF',noble()?1:3]])}
 // 개편 92. 학교를 나와도 입학 당시의 이름과 직접 해 본 과제를 남긴다.
 const lessons92={
  letters:{name:'작문과 낭독',skill:'klett',fields:['law','notary','letters','dipl','state','church','court'],tasks:[
@@ -3426,37 +3446,239 @@ const lessons92={
  med:{name:'병상 실습',skill:'kmed',fields:['med','pharm'],tasks:['병실을 돌며 환자의 호흡과 맥을 기록했다. 어제 적은 수첩을 곁에 놓으니 차이가 보였다.','붕대를 다시 감았다. 침상 끝에 앉은 환자가 이제 손끝이 저리지 않다고 했다.']},
  theo:{name:'본당 실습',skill:'ktheo',fields:['church','letters'],tasks:['강론을 읽어 보였다. 라틴어 구절을 덜어 내고 그 자리에 마을 일을 한 가지 넣었다.','병문안을 따라갔다. 문 밖에 선 식구들이 무슨 말을 기다리는지도 배웠다.']}
 };
-async function chooseSchool92(){
-  const x=SCH(),t=T(),e=colEra(t),male=isM(),rich=noble()||s.estate==='bourgeois';
-  let opts=[];
-  function offer(id,route,place,note,ext=false){
-    const l=lessons92[route];opts.push({id,route,place,ext,l:place,s:note+' · '+l.name,a:'study work'})
+// 개편 95. 학교의 운영 시기와 지원 자격을 먼저 가리고, 그 안에서 가계·성적·선택을 반영한다.
+// 집안의 증빙 유무, 성적 기준과 금액은 게임용 모형. 입학 전에 가족 재산이 지급되지 않는다.
+function family95(x){
+  if(!x.papers95){
+    const poor=s.estate==='peasant'||s.estate==='artisan';
+    x.papers95={line:noble()&&(s.estate==='epee'||R()<(s.estate==='hobereau'?.75:.2)),
+      means:!poor,poor,stipend:s.estate==='hobereau'}
   }
-  if(male&&rich&&e>=0){
-    const list=e===2?['harcourt','mazarin','lisieux']:['llg','harcourt','mazarin'];
-    for(const [i,id] of list.entries()){
-      let n=COL[id][e];if(typeof n==='function')n=n(t);
-      const ext=i>0||e===2;
-      offer(id,['letters','geo','count'][i],n,ext?'통학':'기숙',ext)
+  if(!isM()&&T()>=1807.7&&T()<1814.3&&s.fa.legion95==null){
+    s.fa.legion95=!!(s.fa.alive&&s.fa.age>=30&&R()<.045);
+    if(s.fa.legion95)L('입학 서류를 정리하다 아버지의 레지옹 도뇌르 수훈 증서를 찾았다.','ev')
+  }
+  return x.papers95
+}
+function college95(k,t=T()){
+  const e=colEra(t);
+  if(k==='llg'&&t>=(1792+8/12)&&t<1797)return '평등 콜레주(옛 루이르그랑)';
+  if(k==='llg'&&t>=1797&&t<1803)return '프리타네 프랑세(옛 루이르그랑)';
+  if(k==='llg'&&t>=1803&&t<1805)return '파리 리세(옛 루이르그랑)';
+  if(k==='llg'&&t>=1805&&t<1814.3)return '리세 앵페리알(옛 루이르그랑)';
+  if(k==='llg'&&t>=1814.3)return '왕립 루이르그랑 콜레주';
+  if(k==='harcourt'&&e===3&&t<1804.7)return '팡테옹 리세';
+  if(k==='harcourt'&&t>=1814.3&&t<1820.7)return '왕립 앙리 4세 콜레주';
+  if(k==='mazarin'&&t>=1803&&t<1805)return '쇼세당탱 리세';
+  const n=COL[k]?.[e];return typeof n==='function'?n(t):n
+}
+function stCyr95(x){
+  return !isM()&&s.estate==='hobereau'&&s.faithKind==='catholic'&&s.age>=7&&s.age<=12&&T()<1790.5&&family95(x).line
+}
+function admissions95(x){
+  const t=T(),e=colEra(t),cat=s.faithKind==='catholic',p=family95(x),rows=[];
+  const add=(id,route,note,test='',ext=false,place=null)=>{
+    const n=place||(isM()?college95(id):CONV[id]);
+    if(n)rows.push({id,route,place:n,test,ext,l:n,s:note+' · '+lessons92[route].name,a:'study work'})
+  };
+  if(isM()){
+    if(e===2&&s.age>=12){
+      add('harcourt','geo','통학 · 제1부 그림과 박물학','',true);
+      add('mazarin','letters','통학 · 고전어와 도서관','',true);
+      add('lisieux','count','통학 · 제도와 셈','',true)
+    }else if(e>=0&&e!==2){
+      if(p.means&&(t>=1789.67||cat)){
+        add('llg','letters','기숙 · 작문과 공개 변론','placement');
+        add('harcourt','geo','통학 · 도형과 자연철학','placement',true);
+        add('mazarin','count','통학 · 기초 산술과 서간','placement',true)
+      }
+      if((p.poor||p.stipend)&&(t>=1789.67||cat))
+        add('llg','letters',e>=3?'국비 기숙 · 추천과 선발':'장학 재단 · 추천서와 라틴어','grant');
+      if(p.line&&cat&&t>=1776.25&&t<1790.5&&s.age<=12)
+        add('brienne','geo',p.stipend?'왕실 급비 생도 · 가계와 귀족 증명':'자비 기숙 · 군사 예비교육','military');
+      if(p.line&&cat&&p.stipend&&t>=1753.5&&t<1776.25&&s.age<=12)
+        add('milit','geo','왕실 급비 · 가계와 귀족 증명','military')
     }
-    if(noble()&&e<=1&&t>=1776.2&&t<1787.8)offer('brienne','geo',COL.brienne[1](t),'군사 교육 · 기숙')
-  }else if(!male&&rich&&t<1792.6){
-    offer('visit','letters',CONV.visit,'기숙');offer('ursul','needle',CONV.ursul,'기숙');
-    offer(noble()?'pentemont':'pensionF','count',noble()?CONV.pentemont:CONV.pensionF,'기숙')
-  }else if(!male&&rich&&t>=1795.5){
-    offer('pensionF','letters',CONV.pensionF,'서간문 반');offer('pensionF','count',CONV.pensionF,'살림 장부 반');
-    const id=pickConvent();if(id&&id!=='pensionF')offer(id,'needle',CONV[id],'기숙')
   }else{
-    const place=rich?'가정 수업':petName();
-    offer(null,'count',place,'셈을 배운다');
-    offer(null,male?(rich?'geo':'hands'):'needle',place,'손으로 익힌다');
-    if(!rich||!male)offer(null,'letters',place,'글을 배운다')
+    if(p.means&&cat&&t<1792.6){
+      if(stCyr95(x))add('stcyr','letters','가세가 기운 귀족 딸 · 부계 증명과 급비 선발','royalGirl');
+      add('visit','letters','기숙 · 서간과 예법','placement');
+      add('ursul','needle','기숙 · 재봉과 셈','placement');
+      if(noble())add('pentemont','count','기숙 · 외국어와 살림 장부','placement')
+    }
+    if(p.means&&(t<1792.6||t>=1795.5)){
+      add('pensionF','count','사립 기숙 · 장부와 펜글씨','placement');
+      if(t>=1795&&t<1807.7)add('campan','letters','사립 기숙 · 낭독과 연극','placement');
+      if(t>=1818&&cat)add('oiseaux','needle','기숙 · 자수와 음악','placement')
+    }
+    if(t>=1807.7&&t<1814.3&&s.fa.legion95)
+      add('ecouen','needle','수훈자 딸 · 증서와 선발','honor')
   }
-  const i=await Q('배움터를 고르다','les études',rich&&opts[0].id?
-    '어디서 무엇을 배울까. 방과 후에 더 익힌 솜씨는 나중에 일자리를 구할 때 보여 줄 수 있다.':
-    '수업이 끝나고 한 가지를 더 배울 시간이 있다. 어떤 일을 해 볼까.',opts);
-  const o=opts[i];x.route92=o.route;x.place92=o.place;
-  await done();return o
+  const place=x.home?'집에서 계속 배운다':petName();
+  for(const [route,note] of [['count','셈을 배운다'],[isM()?(p.means?'geo':'hands'):'needle','손으로 익힌다'],['letters','글을 배운다']])
+    add(null,route,note,'',false,place);
+  return rows
+}
+async function chooseSchool92(localOnly=false){
+  const x=SCH(),p=family95(x),t=T(),opts=admissions95(x).filter(o=>!localOnly||!o.id);
+  const note=isM()?(colEra(t)===2?'중앙학교의 제1부는 열두 살부터다. 열네 살에는 수학, 열여섯 살에는 입법 강의도 열린다.':
+    colEra(t)<0?'대부분의 콜레주가 문을 닫았다. 동네나 집에서 공부를 잇는다.':
+    t<1789.67&&s.faithKind!=='catholic'?'가톨릭 세례 증서가 없어 집이나 사설 글방에서 진도를 나간다.':
+    p.poor?'집에서 기숙비를 대기는 어렵다. 장학 자리를 알아보거나 일손을 보태며 배울 수 있다.':
+    t>=1776.25&&t<1790.5?'이 집안이 군사 예비학교에 낼 귀족 증명은 '+(p.line?'갖춰져 있다.':'갖춰지지 않았다.'):'기숙비는 집에서 부담한다. 통학생은 수업 뒤 집으로 돌아온다.'):
+    (t>=1792.6&&t<1802?'수도회가 해산했다. 사설 학원과 집에서 배우는 길이 남았다.':'이 시기 여자에게는 남자 콜레주와 대학의 정규 등록이 허용되지 않는다.')+
+    (t>=1807.7&&t<1814.3&&!s.fa.legion95?' 에쿠앙은 수훈자 딸만 지원할 수 있다.':'');
+  const i=await Q('배움터를 고르다','les études',(localOnly?'집에 남아 배울 일을 고른다.':note)+' 수업에서 익힌 솜씨는 나중에 일자리를 구할 때 쓸 수 있다.',opts);
+  const o=opts[i];await done();
+  if(o.test){
+    const exam=o.test==='placement',mil=o.test==='military',royal=mil&&p.stipend;
+    const q=o.test==='royalGirl'?'왕실 계보관이 아버지 쪽 가계와 집안 사정을 확인했다. 이제 읽고 쓰는 솜씨를 보일 차례다.':mil?'귀족 증명과 세례 증서를 대조했다. 교관이 모래판에 보루의 모서리를 그렸다.':
+      o.test==='honor'?'아버지의 훈장 증서를 접수했다. 살림을 맡을 수 있는지 몇 가지를 더 묻는다.':
+      exam?'맡길 반을 정하려고 짧은 과제를 내주었다.':'한 자리의 비용을 대 줄 증서가 왔다. 추천서와 함께 어느 과제를 낼까.';
+    const k=mil?'karith':o.route==='needle'?'sew':o.route==='letters'&&isM()&&t<1792?'klat':'pen';
+    const a=await Q(o.place,exam?'classement':'admission',q,[
+      {l:mil?'보루의 두 변을 재고 각을 옮긴다':k==='sew'?'옷감 가장자리를 감친다':k==='klat'?'라틴어 문장의 어순을 풀어 읽는다':'편지 한 통을 정서한다',s:FXN[k]||'필사',a:'study'},
+      {l:mil?'측량 순서를 말로 설명한다':'읽은 대목을 내 말로 설명한다',s:'학식과 말솜씨',a:'social'},
+      {l:'이번에는 집에서 더 준비한다',a:'safe'}]);
+    const ability=a?Math.round((s.st.edu+value95('orat'))/2):value95(k);
+    const score=x.grade+Math.round(ability*.35)+effort()+(x.prizes?6:0)+ri(-8,8);
+    const ok=a<2&&(exam||score>=(o.test==='grant'?61:55));
+    if(a<2)fx({[a?'orat':k]:2});
+    if(!ok){
+      x.retry95=s.age<12;
+      say((a===2?'원서를 거두었다.':'이번 명단에는 이름이 없었다.')+(x.retry95?' 열두 살에 다시 지원할 수 있다.':' 배운 솜씨로 견습 자리를 알아보기로 했다.'));
+      await done();return chooseSchool92(true)
+    }
+    x.scholar=o.test==='grant'||royal||o.test==='royalGirl';
+    x.entry95=x.scholar?'장학생':o.test==='honor'?'수훈자 자녀':mil?'자비 생도':score>=65?'상급반 배정':'기초반 배정';
+    if(score>=65)addGrade(3);
+    say('수업 명부에 이름을 올렸다. · '+x.entry95);await done()
+  }
+  x.route92=o.route;x.place92=o.place;
+  return o
+}
+async function schoolAt10(){
+  const x=SCH();if(x.st!=='petite')return;
+  const o=await chooseSchool92();
+  if(!o.id){
+    if(isM()&&colEra(T())===2&&s.age<12)x.retry95=true;
+    if(isM()&&colEra(T())<0&&x.papers95.means){
+      Object.assign(x,{st:'college',home:true,school:null,y0:s.year,place92:'가정 수업'});
+      say('강의실이 닫혔다. 학교에서 쓰던 책을 빌려 집에서 진도를 나갔다.')
+    }
+    return
+  }
+  if(isM()){enterCollege({school:o.id,board:!o.ext,ext:o.ext});return}
+  Object.assign(x,{st:'convent',school:o.id,y0:s.year,home:false,ext:false,grade:Math.round(x.grade*.6+initGrade('klett')*.4)});
+  say(convName()+'에'+' 들어갔다. '+(o.id==='campan'?'낭독할 희곡과 지도를 받았다.':o.id==='ecouen'?'제복 치수를 재고 침상 번호를 받았다.':'기숙사 서랍에 필통과 바느질감을 넣었다.')+fx({edu:3,soc:1}),'big')
+}
+// 개편 95. 과목은 실제 지식·숙련을 참조한다. 보고서와 입시가 같은 성취도를 사용한다.
+const value95=k=>s.kn?.[KN_ALIAS[k]||k]??s.sk?.[k]??s.st?.[k]??0;
+const central95=x=>x.st==='college'&&colEra(T())===2&&['harcourt','lisieux','mazarin','plessis','montaigu','grassins'].includes(x.school);
+const polyName95=()=>T()<1795+8/12?'중앙공공사업학교':'이공과학교';
+const military95=()=>T()<1788?'파리 왕립 사관학교':T()<1808.5?'퐁텐블로 특별사관학교':'생시르 특별사관학교';
+function faculty95(f){
+  if(f==='law'&&T()>=1804&&T()<1808.25)return '법률학교';
+  if(f==='med'&&tMed92())return '보건학교';
+  if(f==='med'&&T()>=1803.2&&T()<1808.25)return '의학교';
+  if(f==='poly')return polyName95();
+  if(f==='mil')return military95();
+  if(f==='theo')return '신학교';
+  return FAC_N[f]||'학교'
+}
+function syllabus95(x){
+  if(x.st==='univ'||x.st==='seminary')return x.fac==='law'?['klaw','orat','pen']:x.fac==='med'?['kmed','heal','ksci']:x.fac==='mil'?['ksci','arms','ride']:x.fac==='poly'?['ksci','draw','karith']:['ktheo','klat','orat'];
+  if(x.st==='petite')return ['kread','karith',x.route92==='needle'?'sew':'pen'];
+  if(central95(x))return s.age>=16?['klaw','kphil','ksci']:s.age>=14?['ksci','karith','draw']:['draw','klat','kread'];
+  if(x.st==='convent')return x.school==='ecouen'||x.school==='ursul'?['sew','karith','pen']:x.school==='visit'||x.school==='stcyr'?['klett','manner','sew']:x.school==='campan'?['klett','orat','music']:x.school==='pentemont'?['klett','manner','karith']:x.route92==='count'?['karith','pen','klett']:['sew','klett','music'];
+  if(['milit','brienne','fleche'].includes(x.school))return ['ksci','ride','draw'];
+  return x.route92==='geo'?['ksci','draw','klat']:x.route92==='count'?['karith','pen','klat']:['klat','orat','kphil']
+}
+const subjects95={kread:'독해',karith:'산술',klett:'작문',klat:'라틴어',orat:'수사학',kphil:'철학',ksci:'수학',pen:'필사',draw:'제도',klaw:'법학',kmed:'의학',heal:'병상 실습',sew:'재봉',music:'음악',manner:'예법',ktheo:'신학',ride:'승마',arms:'군사 훈련'};
+function marks95(x){
+  const keys=syllabus95(x),avgSkill=keys.reduce((n,k)=>n+value95(k),0)/keys.length;
+  const marks=keys.map(k=>({k,n:subjects95[k],v:clamp(Math.round(x.grade+(value95(k)-avgSkill)*.45+(s.gift===k?3:0)),0,100)}));
+  const conduct=clamp(Math.round(50+s.st.cour*.3+effort()+(x.prizes||0)*2-(s.sus||0)*.1),0,100);
+  const avg=Math.round(marks.reduce((sum,m)=>sum+m.v,0)/marks.length);
+  const best=marks.reduce((a,b)=>b.v>a.v?b:a),low=marks.reduce((a,b)=>b.v<a.v?b:a);
+  const size=x.st==='petite'?24:x.st==='college'?38:30;
+  const rank=x.home||central95(x)?'':(1+Math.round((size-1)*clamp((90-avg)/70,0,1)))+' / '+size;
+  const note=best.v-low.v>=5?best.n+'에서 두각을 보인다. '+low.n+'에 시간을 더 쓰면 좋겠다.':avg>=65?'한 과목에 치우치지 않고 고루 뛰어나다.':'기초를 익히는 중이다. 배운 내용을 직접 써 볼 것.';
+  return {marks,avg,rank,conduct,note}
+}
+function report95(x){
+  const rec={...marks95(x),year:s.year,n:schoolName(),stage:x.st};
+  x.last95=rec;
+  if(x.st==='college'||x.st==='convent')x.secondary95=rec;
+  if(x.st==='univ'||x.st==='seminary')x.higher95=rec;
+  return rec
+}
+function reportUI95(card){
+  const x=SCH(),study=inSchool(),r=study?marks95(x):x.last95;
+  if(!r&&!x.degree95)return;
+  const summary=[x.degree95,x.entry95,study&&central95(x)?(s.age>=16?'제3부':s.age>=14?'제2부':'제1부'):'',s.flags.schBac?'문학 바칼로레아':'',x.prizes?'수상 '+x.prizes+'회':''].filter(Boolean);
+  if(summary.length)card.appendChild(el('p','small',summary.join(' · ')));
+  if(!r)return;
+  const details=el('details','fold95 study95');
+  details.appendChild(el('summary',null,(study?'성적표':r.year+'년 · '+r.n)+(r.rank?' · 예상 석차 '+r.rank:'')));
+  const ul=el('ul','basket');
+  for(const m of [...r.marks,{n:'품행',v:r.conduct}]){
+    const li=el('li');li.append(el('span',null,m.n),el('b',null,m.v+' · '+gradeLabel(m.v)));ul.appendChild(li)
+  }
+  details.append(ul,el('p','mut small',r.note));
+  details.appendChild(el('p','mut small','평균 '+r.avg+'점 · 진학과 구직 심사에서 평균과 관련 과목을 함께 본다.'));
+  if(study&&s.cond==='normal'){
+    const box=el('div','acts review95');
+    details.appendChild(el('p','mut small',s.acts.tutor95===s.year?'올해 복습을 마쳤다.':'복습할 과목 · 매년 하나를 고른다.'));
+    actButtons(r.marks.map(m=>({k:'tutor95',n:m.n,s:'',f:()=>{
+      if(!inSchool())return;
+      say((studyLine95(x)||'수업이 끝나고 남아 틀린 대목을 다시 풀었다.')+fx({[m.k]:4})+addGrade(2))
+    }})),box);details.appendChild(box)
+  }
+  card.insertBefore(details,card.querySelector('.facw'))
+}
+// 같은 학교에서도 남은 장면을 먼저 쓴다. 화면을 다시 그릴 때는 소모하지 않는다.
+const desks95={
+ stcyr:['면회실 철창 너머로 고향의 안부를 들었다. 종이 울릴 무렵에야 내 이야기를 꺼냈다.','둘씩 마주 서서 희곡을 읽었다. 밤에는 상대역의 대사가 더 선명했다.','어린 반의 수놓기를 거들다가 내 손가락에 바늘 자국이 났다.'],
+ egalite:['복도에 내건 새 교명 아래로 옛 글자의 금박이 비쳤다.','장학생 몫의 장작을 받아 자습실로 날랐다.','교사가 옛 교재의 연호 옆에 공화국의 해를 덧붙였다.'],
+ napoleon:['옛 수도원 돌계단을 올라가며 어제 외운 격변화를 되짚었다.','팡테옹 지붕이 보이는 창가에서 기하 시험을 치렀다.','운동장에 모인 아이들이 구령보다 한 박자 먼저 돌아섰다.'],
+ bonaparte:['쇼세당탱의 마차 소리가 잦아들어야 라틴어 받아쓰기를 시작할 수 있었다.','휴식 시간에 화단 둘레를 재고 자습실에서 넓이를 구했다.','통학생들이 떠난 뒤에도 자습실 창문은 환했다.'],
+ tutor:['가정교사가 깃펜을 새로 깎는 동안 동사 하나를 여섯 번 바꿔 읽었다.','난롯가에 지도를 폈다. 종이의 접힌 금이 강보다 훨씬 짙었다.','수업 끝에 번역한 문장을 식탁에서 다시 읽어야 했다.'],
+ petite:['잉크를 아끼느라 손가락으로 책상에 글자를 그렸다.','오늘은 창가에 앉았다. 오후까지도 종이의 줄이 똑똑히 보였다.','장날이라 빈자리가 많았다. 큰 소리로 읽을 차례가 금세 돌아왔다.'],
+ llg:['수사학 경연의 우승작이 복도에 걸렸다. 한 구절에 세 가지 번역이 달렸다.','상장을 받을 이름을 라틴어로 불렀다. 옆줄에서 발끝으로 박자를 셌다.','기숙사 쪽 창에서 몰래 넘기는 책장 소리가 들렸다.','종이 울렸는데도 논제를 바꿔 가며 계단에서 변론을 이어 갔다.'],
+ harcourt:['교실 창턱에 각도기를 세웠다. 종탑 꼭대기를 겨누려면 턱이 아팠다.','진자에 매단 추가 멈추기를 기다리다 점심 종을 들었다.','반듯하게 그린 도형이 증명 한 줄 앞에서 소용이 없었다.'],
+ mazarin:['센강에서 불어온 바람에 계산 쪽지가 회랑 끝으로 날아갔다.','둥근 지붕 아래에서 서로 다른 고향 말로 같은 문장을 읽었다.','마자랭 도서관이 문을 여는 날이면 식사를 서둘렀다.'],
+ brienne:['운동장에 그린 보루를 밟지 않으려 발을 모아 뛰었다.','눈이 녹자 겨우내 쌓은 방벽 밑에서 잃어버린 단추가 나왔다.','자와 컴퍼스에 생도 번호를 새겼다. 황동에 손끝이 까매졌다.'],
+ military:['행군로를 그린 뒤 거꾸로 돌려 보았다. 돌아올 길에 우물이 없었다.','말을 돌릴 때마다 안장 주머니의 자가 허벅지를 쳤다.','야외 훈련에서 돌아오자마자 젖은 도면부터 널었다.'],
+ visit:['면회일에 보낼 편지를 접었다. 성모방문회 수녀님은 끝인사를 한 줄 덜어 냈다.','식사 때 돌아가며 책을 읽었다. 숟가락 소리에 맞춰 숨을 골랐다.','흰 실로 글자 하나를 놓고 실밥이 보이지 않게 뒷면을 정리했다.'],
+ ursul:['우르술라회 교실에서는 셈을 마친 아이부터 자수틀을 꺼냈다.','바느질감에 기름이 튀지 않게 등잔 둘레에 빈 접시를 뒀다.','바늘을 잃어버린 탓에 반 전체가 무릎을 꿇고 마룻결을 훑었다.'],
+ pentemont:['면회실 문 너머로 외국어가 들렸다. 공책에 소리 나는 대로 옮겼다.','기숙사로 온 트렁크 하나가 침대보다 컸다. 하녀 둘이 복도에서 쩔쩔맸다.','식탁의 자리 순서를 그렸다. 손님 한 명이 늦자 전부 다시 그려야 했다.'],
+ campan:['캉팡 부인이 무대 맨 뒤에 섰다. 대사가 들리지 않으면 손수건을 들었다.','역사 수업에 쓸 지도를 직접 채색했다. 다 마르기 전에 국경이 번졌다.','희곡을 읽느라 저녁까지 목이 잠겼다.'],
+ ecouen:['에쿠앙의 긴 복도에는 같은 색 제복이 줄지어 걸려 있었다.','곱게 갠 옷감 위에 수선한 자리를 표시해 검사를 받았다.','식료품 장부를 대조하다 설탕값 한 줄을 발견했다. 잔칫날이었다.'],
+ oiseaux:['정원에 난 창을 열고 합창을 연습했다. 끝음을 놓친 아이들이 웃음을 터뜨렸다.','작은 자수본을 들여다보다 정원의 잎 모양을 그대로 옮겼다.','대문 밖 마차가 멎을 때마다 면회실 쪽으로 눈길이 갔다.'],
+ pensionF:['피아노 방을 쓸 차례표에 이름을 적었다. 복도에서도 선율을 다 외울 수 있었다.','가상의 살림을 꾸려 장부를 냈다. 촛값을 잊어 한 달 내내 어둠 속에 살 뻔했다.','잉크가 번진 청첩장을 뒤집어 빈 면에 저녁 메뉴를 써 보았다.'],
+ pantheon:['팡테옹 언덕에서 주운 돌 세 개를 박물학 강의에 가져갔다.','옛 수도원의 그늘에 놓인 석고상을 각도를 달리해 두 번 그렸다.','언덕길을 오르는 동안 종이통 안에서 마른 풀이 바스락댔다.'],
+ nations:['중앙학교 강의가 끝난 뒤 강 건너 루브르의 윤곽을 그렸다.','표본 서랍을 열자 접힌 쪽지에서 옛 지명이 나왔다.','강의실마다 시작 시각이 달라 빈 시간은 서가 사이에서 보냈다.'],
+ antoineStreet:['생탕투안 거리의 수레바퀴를 세어 가며 원근법을 연습했다.','표본을 구하러 시장에 갔다가 채소 이름을 한 줄 더 적어 왔다.','작도판을 든 채 좁은 문을 빠져나가다 뒷사람과 한참을 웃었다.'],
+ lycee:['북이 울리자 한 줄씩 교실로 들어갔다. 구두 소리가 오래 남았다.','자습실의 등잔을 끄기 전에 기하 문제의 보조선을 하나 더 그었다.','라틴어 시구를 외우던 목소리가 운동장에서는 구령으로 바뀌었다.'],
+ law:['같은 토지의 경계를 두 증서가 달리 적고 있었다. 한나절을 지명 하나에 썼다.','모의 법정에서 준비한 문장을 절반도 쓰지 못했다. 상대가 날짜부터 물었다.','도제 서기가 매듭을 푸는 사이 서류를 읽을 순서를 정했다.'],
+ med:['회진을 따라 계단을 오를 때마다 수첩에서 끼워 둔 쪽지가 빠졌다.','병상 번호를 고쳐 썼다. 창가에 있던 환자가 집으로 돌아갔다.','강의가 끝나도 맨 윗줄에서는 질문이 이어졌다.'],
+ theo:['같은 구절로 강론을 두 번 썼다. 두 번째에는 어려운 말을 덜어 냈다.','새벽 기도 뒤에 라틴어 한 줄을 낮게 되뇌었다.','본당 장부의 세례명을 읽다가 세 세대가 같은 이름을 쓴 집을 찾았다.'],
+ poly:['칠판을 다 쓰고도 끝나지 않은 풀이가 문짝까지 이어졌다.','같은 계단을 위에서 한 번, 옆에서 한 번 그렸다. 두 도면에서 한 단이 어긋났다.','먹물이 마른 도면을 빛에 비춰 보니 조그만 바늘구멍들이 일직선이었다.']
+};
+function studyLine95(x){
+  let k=x.st==='petite'?(x.home?'tutor':'petite'):x.st==='seminary'?'theo':x.st==='univ'?(x.fac==='mil'?'military':x.fac):x.school;
+  if(x.st==='college'){
+    if(x.home)k='tutor';
+    else if(central95(x))k=x.school==='mazarin'?'nations':x.school==='lisieux'?'antoineStreet':'pantheon';
+    else if(k==='milit'||k==='fleche')k='military';
+    else if(k==='llg'&&T()>=1792+8/12&&T()<1797)k='egalite';
+    else if(colEra(T())>=3)k=k==='harcourt'&&T()<1820.7?'napoleon':k==='mazarin'?'bonaparte':'lycee'
+  }
+  if(!desks95[k])k=x.st==='convent'?'pensionF':'petite';
+  const lines=desks95[k],counts=x.scenes95||(x.scenes95={}),i=counts[k]||0;
+  if(i>=lines.length)return '';
+  counts[k]=i+1;return lines[i]
 }
 function course92(x){
   return ['univ','seminary'].includes(x.st)?({mil:'geo',poly:'geo'}[x.fac]||x.fac):x.route92
@@ -3473,8 +3695,10 @@ function match92(p){
   return Object.keys(w).reverse().find(k=>w[k]>0&&lessons92[k]?.fields.includes(p.tr))
 }
 function portfolio92(H){
+  workUI95(r83Card(H,/^직업과 지위/));
   const x=SCH(),c=r83Card(H,/^교육/);if(!c)return;
-  if(x.route92&&inSchool()&&!x.work92?.[x.route92])
+  reportUI95(c);
+  if(x.route92&&inSchool()&&!['univ','seminary'].includes(x.st)&&!x.work92?.[x.route92])
     c.appendChild(el('p','small',`방과 후 수업 · ${lessons92[x.route92].name}`));
   for(const [k,n] of Object.entries(x.work92||{})){
     const l=lessons92[k];if(l)c.appendChild(el('p','small',`${l.name} 실습 ${n}회 · 관련 직종 지원 시 합격률 최대 +5%p`))
@@ -3483,6 +3707,7 @@ function portfolio92(H){
 
 // 같은 직종으로 승진하거나 돌아올 때는 신입 일거리를 반복하지 않는다.
 const tasks92=[
+ ['shop95','단골 두 집의 외상 전표가 한 장부에 섞였다.','주소부터 확인한다','골목 이름으로 두 집의 거래를 갈라 적었다.','영수증과 수량을 맞춘다','돌려받은 물건 한 점이 계산에서 빠져 있었다.','trade'],
  ['law notary','계약서 원본과 사본에 적힌 경계가 다르다.','증인에게 밭고랑의 위치를 묻는다','물길을 돌린 해에 경계도 옮겼다고 했다. 양쪽이 고친 줄에 나란히 서명했다.','원본을 한 줄씩 다시 대조한다','종이를 비스듬히 들자 지운 글씨가 보였다. 다른 필체로 고친 대목을 따로 베꼈다.','klaw'],
  ['med pharm','병자가 내민 약봉지 두 개에 같은 날이 적혀 있다.','누가 언제 약을 주었는지 듣는다','아침에 온 이웃이 이미 한 봉을 받아 갔다. 남은 약은 따로 봉했다.','조제 기록과 봉투를 맞춰 본다','동명이인의 처방이었다. 봉투에 사는 곳까지 덧적었다.','kmed'],
  ['army navy sea','점호를 마치니 보급표보다 한 끼가 모자란다.','교대하고 돌아온 사람부터 찾는다','야간 경계에 나간 사람을 빼고 센 모양이다. 돌아올 몫을 따뜻한 솥에 덜어 뒀다.','창고에서 지급표를 다시 센다','접힌 귀퉁이에 한 줄이 더 있었다. 다음부터는 나눠 줄 때마다 금을 그었다.','ksci'],
@@ -3494,96 +3719,212 @@ const tasks92=[
 ];
 async function firstWork92(){
   const h=s.hist?.[s.hist.length-1],p=job();
-  if(!p||!h?.due92||h.id!==s.job||s.dead||s.cond!=='normal'||sheetLive||inSchool()||MI()<h.due92)return;
+  if(!p||s.job==='st2x'||!h?.due92||h.id!==s.job||s.dead||s.cond!=='normal'||sheetLive||inSchool()||MI()<h.due92)return;
   delete h.due92;
   if(MI()-h.start92>8)return;
-  const task=s.job==='m1'&&!isM()?
+  const task=artsWork95[p.id]&&artSkill95(p.id)==='music'?
+    (/^ar(1v95|2s|3v95)$/.test(p.id)?
+      ['art','무대에 서니 반주가 한 박자 늦게 들리는 듯하다.','반주자와 눈을 맞춘다','고개를 들 때마다 박자가 맞았다.','지휘자의 손을 보며 들어간다','높은 음에서도 숨이 남았다.','music']:
+      ['art','연습 중에 연주자들이 서로 다른 곳에서 멈췄다.','각자 가진 악보를 나란히 놓는다','한 부에만 쉼표가 빠져 있었다.','마디마다 박자를 세어 본다','필사할 때 건너뛴 한 줄을 찾았다.','music']):
+    s.job==='m1'&&!isM()?
     ['med','산파가 산모를 보러 가며 가방을 맡겼다.','산모에게 진통이 언제 시작됐는지 묻는다','산파가 시간을 수첩에 적었다. 다음번에는 간격도 살피라고 했다.','깨끗한 천과 더운물을 준비한다','산파가 손을 씻고 젖은 천을 따로 거두는 순서를 보여 주었다.','kmed']:
     tasks92.find(a=>a[0].split(' ').includes(p.tr));if(!task)return;
+  s.nextDay95=Math.max(s.nextDay95||0,MI()+3);
   const [,question,a,aa,b,bb,skill]=task;
   const i=await Q(pname(p)+'의 일거리','au travail',question,[{l:a,a:'social work'},{l:b,a:'study work'}]);
   say((i?bb:aa)+fx(i?{[skill]:2}:{soc:2}));await done()
 }
-async function schoolAt10(){const x=SCH();if(x.st!=='petite')return;const t=T(),E=s.estate,tal=s.talent||50;
-  if(noble()||E==='bourgeois'){
-    const o=await chooseSchool92();
-    if(isM()){
-      enterCollege({school:o.id||'harcourt',board:!o.ext,ext:o.ext});return
-    }
-    const k=o.id;
-
-
-    if(!k){x.home=true;say('수녀원 학교가 문을 닫아 집에서 가정교사에게 배웠다.'+fx({edu:2,sew:1}));return}
-    x.st='convent';x.school=k;x.y0=s.year;x.home=false;x.grade=Math.round(x.grade*.6+initGrade('klett')*.4);const nm=convName();
-    say(k==='campan'?`${nm}에 들어갔다. 옛 왕비의 시녀였던 원장은 역사·지리·그림·음악·살림까지 가르쳤다.`+fx({edu:4,soc:3,manner:2}):k==='pensionF'?`${nm}에 들어갔다. 글씨와 문법, 피아노와 그림, 바느질을 배웠다.`+fx({edu:3,soc:2,music:1}):`${nm}에 맡겨졌다. 교리와 바느질, 예법과 셈을 배운다.`+fx({edu:3,faith:4,manner:1}));return}
-  // 도시 서민: 장학생
-  const cl=t>=1792.5&&t<1796,ce=colEra(t);
-  if(isM()&&!cl&&x.grade>=65&&R()<(tal>=70?.55:tal>=55?.35:.15)){const where=ce<=1?'루이르그랑 콜레주':ce===2?'중앙학교':'리세';
-    sheetOpen('장학생','boursier');shText(`${jo(x.pk==='freres'?'수사 선생':'본당 신부','이','가')} ${jo(s.fa.alive?'아버지':s.mo.alive?'어머니':'후견인','을','를')} 찾아왔다. ${tal>=70?'이렇게 머리 좋은 아이는 처음 본다며':'성실하고 셈이 빠르다며'} ${jo(ce<=1?'루이르그랑의 장학금 자리(부르스)':ce===2?'수업료 없는 중앙학교':'국가 장학금(부르스 나시오날)','을','를')} 알아보겠다고 한다.`,'q');
-    const i=await shButtons([{l:`${where}에 보낸다`,s:'집안 일손을 잃는다',a:'study'},{l:'집안일을 거들게 한다',s:'',a:'safe family'},{l:'저녁마다 신부에게 배우게 한다',s:'',a:'family study'}]);
-    if(i===0){enterCollege({school:ce<=1?'llg':ce===2?'harcourt':'llg',ext:ce===2,board:ce!==2});x.scholar=ce!==2;x.route92='letters';x.place92=collegeName();say(`장학생으로 들어갔다. 부잣집 아이들 사이에서 낡은 옷이 눈에 띄었다.`+fx({edu:2,soc:-1}),'big')}else if(i===1){x.st='done';say('학교를 그만두고 집안일을 거들었다.')}else{x.st='done';say('낮에는 집안일을 거들고, 저녁이면 본당 신부에게 라틴어를 배웠다.'+fx({edu:1}))}await done();return}
-  await chooseSchool92()
-}
-
-/* ---------- 학년말 시험(8월 상장 수여식) — 주사위 없이 재능·학식·노력·건강·운으로 ---------- */
 async function schoolExam(){const x=SCH();if(!inSchool())return;
   const k=examKey(),p=examPerf(k),imp=clamp(Math.round(p.v*1.3+5),0,100),d=clamp(Math.round((imp-x.grade)*.35+ri(-1,1)),-9,9);
-  addGrade(d);const why=examWhy(p,d),sub=SUBJ_N[k]||FXN[k]||'라틴어';
+  addGrade(d);const why=examWhy(p,d),sub=subjects95[k]||SUBJ_N[k]||FXN[k]||'라틴어';
+  if(!x.home&&!central95(x)&&imp>=82&&x.grade>=72&&R()<.45+(p.gift?.2:0)){x.prizes++;say((x.st==='univ'?'학위 시험':'학년말 시상식')+'에서 '+sub+' 우등상을 받았다.'+fx({fame:1,rfam:3}),'big')}
+  report95(x);
   const gtxt=p.gift&&d>=0?`${sub}만큼은 따를 아이가 없었다. `:'';
   const ef=fx(Object.assign({edu:d>=3?2:1},k&&KNK.has(k)?{[k]:d>=0?2:1}:{}));
-  if(imp>=82&&x.grade>=72&&R()<.45+(p.gift?.2:0)){x.prizes++;say(`${x.st==='univ'?'학위 시험':x.home?'가정교사의 시험':'상장 수여식'}에서 ${p.gift?sub:pick(['라틴어 작문','수사학','라틴어 번역','기하학','철학 논술','교리 문답',sub])} 1등상을 받았다. ${gtxt}${why}`+ef+fx({fame:2,cour:1,rfam:3}),'big');return}
   say(`학년말 시험 — ${gtxt}${why}${why||gtxt?' ':''}성적 ${gradeLabel()}(${x.grade}, ${d>0?'+':''}${d}).`+ef,d<=-5?'ev':'sys')}
 
 // 쉬는 학교 소식과 졸업·진학을 계절마다 확인
 // 이번 진행 구간에 그 달(0=1월)이 들어 있는가 — 계절 단위 진행에서도 놓치지 않게
 const inMonth=m=>{for(let k=0;k<tickMonths();k++)if(((s.month-k)%12+12)%12===m)return true;return false};
 async function schoolTick(){const x=SCH();if(s.dead)return;
-  if(['univ','seminary'].includes(x.st)&&['law','med','theo'].includes(x.fac)&&!univOpen(x.fac)){
+  if(inSchool())await transfer95(x);
+  if(s.cond!=='normal'&&!['univ','seminary'].includes(x.st))return;
+  if(x.st==='petite'&&s.age>=12&&inMonth(8)&&(x.retry95||isM()&&colEra(T())===2)){
+    x.retry95=false;await schoolAt10()
+  }
+  if(s.cond==='normal'&&inSchool()&&inMonth(2)&&x.sceneYear95!==s.year){
+    x.sceneYear95=s.year;const line=studyLine95(x);if(line)L(line,'story')
+  }
+  if(['univ','seminary'].includes(x.st)&&['law','med','theo','mil'].includes(x.fac)&&!univOpen(x.fac)){
     x.st='done';
     if(s.job==='r1'||s.job==='m1')loseJob('% 과정을 잇지 못했다.');
     say(`${FAC_N[x.fac]} 문이 닫혔다. 이수한 과목을 적은 종이를 받아 들고 일자리를 찾았다.`);
     if(s.cond==='normal'&&!s.job)await careerChoice(true);return
   }
+  if(s.cond!=='normal')return;
   lesson92(x);
   if(inMonth(7)&&inSchool())await schoolExam();
-  if(x.st==='petite'&&s.age>=12&&inMonth(8)){x.st='done';x.home=false;
+  if(x.st==='petite'&&s.age>=12&&inMonth(8)){report95(x);x.st='done';x.home=false;
     L(s.estate==='artisan'?(isM()?'학교를 마치고 공방 심부름과 물 길어 오기를 시작하였다.':'학교를 마치고 바느질 일감을 받아 오기 시작하였다.'):x.pk==='gouv'?'가정교사와의 수업을 마쳤다.':'작은 학교를 마쳤다.','sys')}
-  if(x.st==='convent'&&s.age>=16&&inMonth(8)){x.st='done';say(`${jo(convName(),'을','를')} 나와 집으로 돌아왔다.`+fx({soc:2}))}
+  if(x.st==='convent'&&s.age>=(x.school==='stcyr'?20:16)&&inMonth(8)){report95(x);x.st='done';say(`${jo(convName(),'을','를')} 나와 집으로 돌아왔다.`+fx({soc:2}));if(!s.job)await careerChoice(true)}
   if(x.st==='college'&&s.age>=(s.flags.schSkip?16:17)&&inMonth(8))await universityChoice();
   if((x.st==='univ'||x.st==='seminary')&&inMonth(6)&&s.year-x.y0>=x.dur)await graduate();
 }
-function univOpen(f){const t=T();if(f==='med')return !(t>=1793.7&&t<1794.93);if(f==='law')return !(t>=1793.7&&t<1804.2);if(f==='theo')return !(t>=1792.6&&t<1802);if(f==='mil')return (t<1787.8)||(t>=1802.4);if(f==='poly')return t>=1794.9;return true}
-const tMed92=()=>T()>=1794.93&&T()<1803.2;
-async function universityChoice(){const x=SCH(),g=x.grade,ks=(s.kn&&s.kn.ksci)||0;
-  const opts=[
-   {f:'law',l:'법학부에 진학한다',s:`3년. 학비 600. 성적 50 이상${univOpen('law')?'':' · 1793~1804년 법학부 폐지'}`,ok:g>=50&&s.money>=600&&univOpen('law'),a:'study work'},
-   {f:'med',l:'의학부에 진학한다',s:`4년. 학비 900. 성적 60 이상${univOpen('med')?'':' · 의학부 폐쇄 중'}`,ok:univOpen('med')&&g>=60&&s.money>=900,a:'study work'},
-   {f:'theo',l:'신학교에 들어간다',s:`스물네 살 사제 서품까지. 성적 45·신앙 40 이상${univOpen('theo')?'':' · 신학교 폐쇄 중'}`,ok:g>=45&&s.faith>=40&&univOpen('theo')&&s.faithKind==='catholic',a:'pious study'},
-   {f:'mil',l:'사관학교에 들어간다',s:'2년. 귀족(1802년부터는 신분 제한 없음). 성적 40 이상',ok:g>=40&&univOpen('mil')&&(noble()||T()>=1802.4),a:'bold'},
-   {f:'poly',l:'이공과학교(에콜 폴리테크니크) 입학시험을 치른다',s:'2년. 성적 70·수학 20 이상. 합격은 재능과 수학 실력에 달렸다',ok:univOpen('poly')&&g>=70&&ks>=20&&isM(),hide:!univOpen('poly')||!isM(),a:'study bold'},
-   {f:null,l:'학업을 접고 일을 찾는다',s:'',ok:true,a:'safe work'}].filter(o=>!o.hide);
-  sheetOpen('진로','après le collège');shText(`${collegeName()}의 ${jo(['brienne','milit'].includes(x.school)||[2,-1].includes(colEra(T()))?'과정':'철학반','을','를')} 마쳤다. 성적은 ${g}점(${gradeLabel(g)}). 어느 길로 가겠는가.`,'q');
-  const i=await shButtons(opts.map(o=>({l:o.l,s:o.ok?o.s:'조건 부족 · '+o.s,a:o.a,dis:!o.ok})));const o=opts[i];
-  if(!o.f){x.st='done';await done();await careerChoice(true);return}
-  if(o.f==='poly'){const p=clamp(((s.talent||50)-40)/60*.5+ks/100*.6+(g-70)/100,.08,.9);x.st='done';
-    if(R()<p){Object.assign(x,{st:'univ',fac:'poly',y0:s.year,dur:2});
-      say('이공과학교에 붙었다. 앞으로 두 해 동안 도면을 그리고 탄도를 계산한다.'+fx({edu:2,ksci:3}),'big');await done();return}
-    say('이공과학교 입학시험에서 떨어졌다. 시험관의 칠판 앞에서 적분 문제가 풀리지 않았다.'+fx({ksci:2,cour:-1}));await done();await careerChoice(true);return}
-  if(o.f==='mil'){Object.assign(x,{st:'univ',fac:'mil',y0:s.year,dur:2});
-    say(`${T()<1789?'파리 사관학교':T()<1808.5?'퐁텐블로 특별사관학교':'생시르 특별사관학교'}에 들어갔다. 두 해 동안 측량과 지휘를 배운다.`+fx({cour:2}),'big');await done();return}
-  x.st=o.f==='theo'?'seminary':'univ';x.fac=o.f;x.y0=s.year;x.dur=o.f==='law'?3:o.f==='med'?4:Math.max(5,24-s.age);
-  if(o.f==='law'){s.money-=600;const c=inParis()&&R()<.7?'파리':pick(['파리','툴루즈','렌','엑스','디종','푸아티에']);s.flags.schCity=c;say(`${c} ${T()>=1804?'법률학교에서 민법전 조문을 필사했다.':'법학부에 등록해 로마법과 관습법을 배웠다.'}`+fx({edu:3}),'big')}
-  if(o.f==='med'){s.money-=900;const c=inParis()&&R()<.7?'파리':pick(['파리','몽펠리에','스트라스부르']);s.flags.schCity=c;say(`${c} ${tMed92()?'보건학교':'의학부'}에 등록했다. 해부학 강의실 냄새에 속이 울렁거렸다.`+fx({edu:3,hp:-1}),'big')}
-  if(o.f==='theo'){takeJob('r1',inParis()?'생쉴피스 신학교에 들어가 ':'신학교에 들어가 ');say('검은 수단을 입고 삭발례를 받았다.'+fx({faith:5}))}
-  await done()}
+// 학교에 들어가는 길과 직업 목록에서 응시하는 길은 같은 조건을 쓴다.
+function univOpen(f){
+  const t=T();
+  if(f==='med')return t<1793+8/12||t>=1794+11/12;
+  if(f==='law')return t<1793+8/12||t>=1805+10/12;
+  if(f==='theo')return t<1792.6||t>=1802.25;
+  if(f==='mil')return (t>=1753.5&&t<1787.8)||t>=1803.08;
+  if(f==='poly')return t>=1794+8/12&&!(t>=1816.28&&t<1817.05);
+  return true
+}
+const tMed92=()=>T()>=1794+11/12&&T()<1803.2;
+function polyReady95(){
+  const x=SCH();
+  return isM()&&univOpen('poly')&&s.age>=16&&s.age<=20&&lit()&&
+    (x.grade||s.st.edu)>=70&&value95('ksci')>=20&&x.polyTry95!==s.year
+}
+function higherOptions95(){
+  const x=SCH(),g=x.grade,t=T(),cat=s.faithKind==='catholic';
+  if(!isM()||s.age<16||!lit())return [];
+  const list=[];
+  const add=(f,info,reasons)=>{
+    const why=reasons.filter(Boolean).join(' · ');
+    list.push({f,l:faculty95(f)+(f==='poly'||f==='mil'?' 선발에 응한다':'에 지원한다'),s:info+(why?' · '+why:''),dis:!!why,a:f==='theo'?'pious study':'study work'})
+  };
+  const bac=t>=1809&&!s.flags.schBac&&'문학 바칼로레아 필요';
+  const old=t<1789.67&&!cat&&'구체제의 종교 제한';
+  const grade=n=>g<n&&'성적 '+n+' 필요';
+  add('law','3년 · 등록비 600',[!univOpen('law')&&'파리 법학 교육 중단',old,bac,grade(50),s.money<600&&'등록비 부족']);
+  add('med','4년 · '+(tMed92()?'보건학교 선발':'학비 900'),[!univOpen('med')&&'의학 교육 중단',old,bac,grade(60),!tMed92()&&s.money<900&&'학비 부족']);
+  add('theo','서품은 24세부터',[!univOpen('theo')&&'신학교 폐쇄',!cat&&'가톨릭만 가능',s.faith<40&&'신앙 40 필요',grade(45)]);
+  if(univOpen('mil'))add('mil','2년 · 수학과 지휘',[grade(40),t<1788&&(!cat||!family95(x).line)&&'귀족 증명과 가톨릭 세례 증서 필요',s.age<16&&'16세부터']);
+  if(t>=1794+8/12)add('poly','2년 · 16~20세 · '+(t>=1805?'연 800, 우수자 급비 심사':'급비 지급'),[
+    !univOpen('poly')&&'학교 재편 중',grade(70),value95('ksci')<20&&'수학 20 필요',!polyReady95()&&'이번 해 응시 불가']);
+  return list
+}
+async function exam95(f){
+  const x=SCH(),poly=f==='poly',bac=f==='bac';
+  if(bac)x.bacTry95=s.year;
+  if(poly){if(!polyReady95())return false;x.polyTry95=s.year}
+  const oral=bac||f==='law'||f==='theo',k=oral?'klat':f==='med'?'kmed':'ksci';
+  const qs={
+    bac:['문학 바칼로레아','시험관이 라틴어 산문 한 대목을 가리켰다.','문장의 구조부터 짚는다','글쓴이의 주장을 요약한다'],
+    law:[faculty95(f),'한 필지에 매매 증서가 두 장이다. 무엇부터 확인할까.','원문의 용어를 대조한다','증인 앞에서 매매 순서를 설명한다'],
+    med:[faculty95(f),'병원 수련에 쓸 관찰 기록 한 장을 제출한다.','병상 일지를 날짜순으로 정리한다','눈에 띈 차이를 구두로 설명한다'],
+    theo:['성소 문답','본당에서 추천을 받은 까닭을 묻는다.','읽어 온 경전 한 구절을 풀이한다','어려운 집을 도왔던 일을 이야기한다'],
+    mil:[military95(),'모래판에 표시한 두 마을 사이로 강이 흐른다.','거리를 재어 행군 시간을 구한다','나루를 건너는 순서를 보고한다'],
+    poly:[polyName95(),'시험관이 도형을 지우고 칠판 앞으로 불렀다.','보조선을 그어 닮음을 증명한다','같은 비례가 나오는 까닭을 말한다']
+  };
+  const [title,q,a,b]=qs[f],prior=examGrade95(f,x),g=prior.v;
+  const prep=poly||f==='mil'?x.work92?.geo:f==='med'?x.work92?.hands:x.work92?.letters;
+  const base=19+g*.55+(s.talent||50)*.2+effort()*.4+(prep?6:0)+(x.prizes?4:0);
+  const odds=[value95(k),(value95('orat')+s.st.soc)/2].map(v=>clamp(Math.round(base+v*.38-(poly?23:bac?9:0)),15,96));
+  const i=await Q(title,'examen',q+' '+prior.text+' · 예상 합격률을 확인했다.',[{l:a,s:(FXN[k]||subjects95[k])+' · '+odds[0]+'%',a:'study'},{l:b,s:'웅변과 사교 · '+odds[1]+'%',a:'social'}]);
+  const pass=R()*100<odds[i];
+  say((pass?(bac?'문학 바칼로레아 증서를 받았다.':'서류 맨 아래에 허가 서명이 남았다.'):'명단에 이름이 없다. '+(i?'답변이 길어 요점을 놓쳤다.':'마지막 대목에서 풀이가 막혔다.'))+fx({[i?'orat':k]:2}));
+  await done();return pass
+}
+async function enterHigher95(f){
+  const x=SCH();
+  if(!isM()||!univOpen(f)||s.cond!=='normal'||inSchool(['univ','seminary']))return false;
+  if(f!=='poly'&&!higherOptions95().some(o=>o.f===f&&!o.dis))return false;
+  if(f==='poly'&&T()>=1805&&s.money<800&&x.grade<85){say('기숙비와 학비를 마련하지 못했다. 급비 지원에는 성적 85가 필요하다.');return false}
+  if(!(await exam95(f)))return false;
+  if(s.job)loseJob('% 일을 접고 학업에 전념한다.');
+  Object.assign(x,{st:f==='theo'?'seminary':'univ',fac:f,y0:s.year,dur:({law:3,med:4,theo:Math.max(5,24-s.age),mil:2,poly:2})[f],
+    home:false,ext:false,entry95:'',higher95:null,scholar:f==='poly'&&x.grade>=85});
+  if(!x.grade)x.grade=s.st.edu;
+  if(f==='poly'){
+    x.paid95=s.year;takeJob('st2x','선발 명단을 확인하고 ');
+  }else if(f==='mil')say(military95()+'에 들어갔다. 측량 도구와 훈련 일지를 받았다.'+fx({cour:2}),'big');
+  else if(f==='theo'){takeJob('r1','교구의 허가를 받아 ');say('수단을 받아 들고 신학교 기숙사에 들어갔다.'+fx({faith:5}))}
+  else{
+    const fee=f==='law'?600:tMed92()?0:900;
+    s.money-=fee;s.flags.schCity=f==='law'||inParis()?'파리':pick(['파리','몽펠리에','스트라스부르']);
+    say(s.flags.schCity+' '+faculty95(f)+'에 등록했다. '+(f==='law'?(T()<1804.25?'로마법과 지역 관습법을 대조했다.':'민법전 조문을 베껴 썼다.'):'병실을 돌며 첫 기록을 남겼다.')+fx({edu:3}),'big')
+  }
+  return true
+}
+async function universityChoice(){
+  const x=SCH();report95(x);
+  if(!isM()){x.st='done';await careerChoice(true);return}
+  if(T()>=1809&&!s.flags.schBac&&s.age>=16&&x.bacTry95!==s.year&&await exam95('bac'))s.flags.schBac=1;
+  const opts=higherOptions95();
+  const retry=s.age<20;
+  if(retry)opts.push({l:'한 해 더 준비한다',s:'수학과 라틴어 보충 · 다음 가을 재지원',a:'study',f:'later'});
+  opts.push({l:'학업을 마치고 일을 찾는다',a:'safe work'});
+  const i=await Q('진로','après les études',schoolName()+' · 성적 '+x.grade+'점. 등록과 선발에 필요한 조건을 살폈다.',opts);
+  await done();
+  const f=opts[i].f;
+  if(f==='later'){say('오후마다 시험 노트를 다시 썼다.'+fx({ksci:3,klat:2})+addGrade(3));return}
+  if(f&&await enterHigher95(f))return;
+  if(f&&retry){
+    const j=await Q('다음 가을','une autre voie','올해 선발은 끝났다.',[{l:'다음 시험을 준비한다',a:'study'},{l:'배운 솜씨로 일자리를 찾는다',a:'work'}]);
+    await done();if(!j){addGrade(2);return}
+  }
+  x.st='done';await careerChoice(true)
+}
+async function polyExit95(x){
+  const marks=marks95(x),merit=Math.round(.65*marks.avg+.35*value95('ksci'));
+  const choices=[['st3i','토목 실무로 간다',60],['a3','포병으로 간다',45],['st1b','관청에서 도면을 맡는다',0]];
+  const opts=choices.map(([id,l,min])=>({l,id,s:min?'졸업 종합점수 '+min+' 이상':'문서와 도면 정리',dis:merit<min||!POST[id].ok()||!canSex(POST[id]),a:'study work'}));
+  const i=await Q('졸업 서열','classement de sortie','성적표와 수학 실력을 합산해 '+merit+'점을 받았다. 성적순으로 배속 희망을 적는다.',opts);
+  await done();takeJob(opts[i].id,'이공과학교에서 실무 과정으로 넘어가 ')
+}
+async function transfer95(x){
+  const t=T();
+  if(x.st==='college'){
+    if(x.school==='milit'&&t>=1787.8){x.school='harcourt';x.place92=collegeName();L('왕립 사관학교가 폐쇄됐다. 파리에서 수학 수업을 이을 곳을 구했다.','story')}
+    if(colEra(t)<0&&x.school!=='llg'&&!x.home){
+      report95(x);x.home=true;x.ext=false;x.scholar=false;x.entry95='';x.place92='가정 수업';
+      L('교실 문에 봉인이 붙었다. 흩어진 강의 노트를 구해 집에서 공부를 이어 갔다.','story')
+    }
+    if(x.home&&t>=1796&&s.age>=12){
+      const central=colEra(t)===2;
+      x.school=central?'harcourt':'llg';x.home=false;x.ext=true;x.place92=collegeName();x.entry95='통학';
+      L(x.place92+'에 통학하며 중단했던 수업을 이었다.','story')
+    }
+    if(central95(x)&&s.age<12){x.home=true;x.ext=false}
+    if(central95(x)&&s.age>=12&&!x.ext){x.ext=true;x.home=false;L('중앙학교의 수업표를 받아 통학을 시작했다.','story')}
+  }
+  if(x.st==='convent'&&x.school==='stcyr'&&t>=1793){
+    report95(x);x.st='done';x.scholar=false;x.entry95='학교 폐쇄';
+    L('생시르의 생루이 왕립학교가 문을 닫았다. 제복에서 리본을 떼어 접고 집으로 돌아왔다.','big');return
+  }
+  if(x.st==='convent'&&((CONV_REL.has(x.school)&&x.school!=='stcyr'&&t>=1792.6&&t<1803)||(x.school==='ecouen'&&t>=1814.3)||(x.school==='campan'&&t>=1807.7))){
+    x.fromConvent95=CONV_REL.has(x.school);x.school='pensionF';x.place92=convName();x.entry95='전학';x.scholar=false;
+    L('기숙사에서 짐을 꾸렸다. 사설 학원에 지난 학기의 글씨본을 내고 수업을 이었다.','story')
+  }
+  if(x.st==='univ'&&x.fac==='poly'){
+    if(!univOpen('poly')){report95(x);x.st='done';if(s.job==='st2x')loseJob('학교의 해산 명령으로 % 신분을 잃었다.');return}
+    if(t>=1805&&x.paid95!==s.year&&s.year-x.y0<x.dur){
+      x.paid95=s.year;
+      if(!x.scholar&&s.money<800){x.st='done';if(s.job==='st2x')loseJob('기숙비를 내지 못해 % 과정을 중단했다.');return}
+      if(!x.scholar){s.money-=800;L('한 해 기숙비와 학비를 냈다. (재산 -800)','sys')}
+    }
+  }
+}
 async function graduate(){const x=SCH(),g=x.grade;
-  if(g<30){x.st='done';say(`${FAC_N[x.fac]||'학교'}에서 끝내 학위를 받지 못하고 나왔다.`+fx({fame:-2}),'big');await careerChoice(true);return}
+  report95(x);
+  if(!isM()||!univOpen(x.fac)){x.st='done';if(['st2x','r1','m1'].includes(s.job))loseJob('% 과정을 중단했다.');return}
+  if(g<30){x.st='done';if(['st2x','r1','m1'].includes(s.job))loseJob();say(`${FAC_N[x.fac]||'학교'}에서 끝내 학위를 받지 못하고 나왔다.`+fx({fame:-2}),'big');await careerChoice(true);return}
   if(g<40&&R()<.6){x.y0++;L('학위 시험에 떨어져 한 해를 더 다니게 되었다.','sys');return}
+  if(x.fac==='theo'&&s.age<24)return;
   x.st='done';const top=g>=85;
-  if(['poly','mil'].includes(x.fac)){takeJob('a3',x.fac==='poly'?'포병으로 선발되어 측량 시험을 마치고 ':'부대를 이끌고 마지막 야외 훈련을 마쳐 ');fx({cour:2,arms:2});return}
-  if(x.fac==='law'){takeJob('l2',T()>=1790.7?'법률 실무를 마치고 소송 서류를 맡아 ':`법학사 학위를 받고 ${s.flags.schCity==='파리'?'파리':pick(['파리','렌','툴루즈','디종'])} 고등법원 변호사 명부에 이름을 올려 `);if(top)say('동기들 가운데 수석이었다.'+fx({fame:5}))}
+  x.degree95=faculty95(x.fac)+' 수료';
+  if(x.fac==='poly'){await polyExit95(x);return}
+  if(x.fac==='mil'){takeJob('a3','야외 훈련을 마치고 ');fx({cour:2,arms:2});return}
+  if(x.fac==='law'){
+    x.degreeLaw95=true;x.degree95='법학 과정 졸업';
+    if(meets(POST.l2))takeJob('l2','법학 과정을 마치고 선서를 거쳐 ');
+    else takeJob('l1','독립할 비용과 경험을 쌓기 위해 ');
+    if(top)say('우수한 성적으로 학위를 받았다.'+fx({fame:5}))
+  }
   else if(x.fac==='med'){if(tMed92()){takeJob('m2','병원 실습을 마치고 ');return}if(g>=65){takeJob('m3',T()>=1803.2?'의학 논문 심사에 통과해 ':`학위 논문을 라틴어로 방어하고 의학 박사가 되어 `)}else takeJob('m2',T()>=1803.2?'보건관(오피시에 드 상테) 자격을 얻어 ':'외과 장인 시험에 붙어 ');if(top)fx({fame:5})}
-  else if(x.fac==='theo'){if(s.age<24){x.st='seminary';return}takeJob('r2','주교에게서 사제 서품을 받고 ');if(top){say('신학 박사 학위까지 받았다.'+fx({fame:5,edu:3}))}}
+  else if(x.fac==='theo'){takeJob('r2','주교에게서 사제 서품을 받고 ');if(top){say('교구에서 강론을 높이 샀다.'+fx({fame:5,edu:3}))}}
 }
 
 /* ================= 인물의 지표: 숙련 · 평판 · 영향력 · 신념 · 관계 · 지역 경제 =================
@@ -3596,7 +3937,7 @@ async function graduate(){const x=SCH(),g=x.grade;
    영향력 inf (쌓아 온 영향력. 공직·파벌·인맥·재산·대중의 지지·정권과의 관계와 합쳐 계산한다) */
 // 숙련: 기술(DEX)·사교(CHA)·체력(STR)의 하위 분야. 셋째 칸이 어느 능력치에 딸렸는지.
 // 숙련: 셋째 칸이 속한 능력치. 사교(CHA) · 기술(DEX) · 체력(STR)
-const SKILLS=[['pen','글씨·필사','dex'],['craft','수공 일반','dex'],['wood','목공','dex'],['metal','금속 세공','dex'],['weave','직조','dex'],['sew','바느질·재봉','dex'],['cook','제빵·요리','dex'],['draw','그림','dex'],['music','악기','dex'],['print','인쇄','dex'],['heal','외과 손기술','dex'],
+const SKILLS=[['pen','글씨·필사','dex'],['craft','수공 일반','dex'],['wood','목공','dex'],['metal','금속 세공','dex'],['weave','직조','dex'],['sew','바느질·재봉','dex'],['cook','제빵·요리','dex'],['draw','그림','dex'],['music','음악','dex'],['print','인쇄','dex'],['heal','외과 손기술','dex'],
  ['manner','예법·몸가짐','soc'],['conv','대화술','soc'],['dance','춤','soc'],['orat','웅변','soc'],['trade','장사·흥정','soc'],
  ['farm','농사일','str'],['labor','짐 나르기·막일','str'],['arms','검술·무예','str'],['ride','승마','str']];
 // 학식(INT): 학문과 지식
@@ -3674,7 +4015,8 @@ function childGrowth(){const a=s.age,f=isM()?1:.8;
 function schoolKnow(){if(!s.kn)return;const x=SCH(),T0=T();if(!inSchool())return;
   const g=(k,n)=>grow(k,n);
   if(x.st==='petite'){g('kread',3);g('karith',2)}
-  if(x.st==='college'){const mod=T0>=1795.75;g('klat',mod?2:3);g('khist',1);if(mod)g('ksci',2);else if(R()<.5)g('ksci',1);if(s.age>=15)g('kphil',T0>=1795.75&&T0<1802.5?1:2);if(R()<.3)g('klett',1)}
+  if(central95(x)){for(const k of syllabus95(x))g(k,2)}
+  else if(x.st==='college'){const mod=T0>=1795.75;g('klat',mod?2:3);g('khist',1);if(mod)g('ksci',2);else if(R()<.5)g('ksci',1);if(s.age>=15)g('kphil',T0>=1795.75&&T0<1802.5?1:2);if(R()<.3)g('klett',1)}
   if(x.st==='convent'){g('klett',2);g('khist',1);if(R()<.5)g('klang',1);grow('manner',2);grow('music',1)}
   if(x.st==='univ'){if(['poly','mil'].includes(x.fac)){g('ksci',4);grow('arms',1)}if(x.fac==='law'){g('klaw',5);g('klat',1)}if(x.fac==='med'){g('kmed',5);g('ksci',2)}}
   if(x.st==='seminary'){g('ktheo',5);g('klat',2);g('kphil',1)}
@@ -4618,7 +4960,7 @@ defineAct({k:'rente',g:'money',n:'국채(연금)를 사고판다',s:'액면의 5
   if(v==='i'){r.y=s.year;say('이자 증서를 끊어 금고 창구에서 돈을 받았다.'+fx({money:due}))}
   else if(v==='b'){const p=Math.round(amt/pr);s.money-=amt;if(r){if(r.y<s.year&&due>0){fx({money:due})}r.p+=p;r.y=s.year;if(T()>=1797.75)r.cut=1}else s.flags.rente={p,y:s.year,t0:T(),cut:T()>=1797.75?1:0};say(`${jo(acM(amt),'으로')} 액면 ${acM(p)}의 국채를 샀다.`+fx({trade:1}))}
   else if(v==='s'){const g=Math.round(r.p*pr)+due;s.flags.rente=null;say('증권 중개인에게 국채를 넘겼다.'+fx({money:g,trade:1}))}await done()}});
-defineAct({k:'shop',g:'money',n:'가게를 연다',s:'조건을 갖춘 가게 자리로 옮긴다',c:()=>acTown()&&s.age>=20&&s.age<60&&s.money>=400&&!(job()&&job().t>=4)&&!soldier()&&!deputy(),inter:async()=>{
+defineAct({k:'shop',g:'money',n:'가게를 연다',s:'조건을 갖춘 가게 자리로 옮긴다',c:()=>acTown()&&!inSchool()&&s.age>=20&&s.age<60&&s.money>=400&&!(job()&&job().t>=4)&&!soldier()&&!deputy(),inter:async()=>{
   const ids=['pe3a','pe3i','c3b','c3p','c3t','c3s','c3','c4','pe2v'].filter(id=>POST[id]&&id!==s.job&&meets(POST[id]));
   if(!ids.length){say('가게 자리를 알아보았지만 밑천과 솜씨가 모자랐다.'+fx({trade:1}));return}
   const i=await Q('가게','boutique','가게 자리를 알아보았다. 어떤 가게를 열 것인가?',ids.map(id=>({l:pname(POST[id]),s:[`연 ${fmt(POST[id].pay)}`,needText(POST[id])].filter(Boolean).join(' · '),a:'work greedy'})).concat([{l:'가게 자리를 더 알아보기로 한다',s:'',a:'safe'}]));
@@ -5145,8 +5487,8 @@ const jbCult=()=>!(T()>=1792.6&&T()<1801.6);
 defineTrack('serv','하인·가사',{key:['soc',40],p:.05,lit:false,sk:{manner:2,trade:1,get cook(){return jbIs('sv2','sv3')?2:0},get sew(){return jbIs('sv2b')&&!isM()?2:0},get main(){return jbIs('sv2')?'cook':'manner'}}});
 defineTrack('sea','바다·항구',{key:['str',45],p:.06,lit:false,sk:{str:2,khist:1,get ksci(){return jbIs('se3','se4')?2:0},get trade(){return jbIs('se4','se5')?2:0},main:'craft'}});
 defineTrack('art','예술·공연',{key:['dex',50],p:.05,lit:false,sk:{dex:1,
-  get draw(){return jbIs('ar1','ar2p','ar2m','ar3p','ar4')?3:0},get music(){return jbIs('ar1m','ar2o','ar2s','ar3o')?3:0},get orat(){return jbIs('ar2c','ar3')?3:0},get klett(){return jbIs('ar2c','ar3')?1:0},
-  get main(){return jbIs('ar1m','ar2o','ar2s','ar3o')?'music':jbIs('ar2c','ar3')?'orat':'draw'}}});
+  get draw(){return artSkill95(s.job)==='draw'?3:0},get music(){return artSkill95(s.job)==='music'?3:0},get orat(){return jbIs('ar2c','ar3')?3:0},get klett(){return jbIs('ar2c','ar3')?1:0},
+  get main(){return artSkill95(s.job)}}});
 defineTrack('state','관리·기술직',{key:['edu',50],p:.07,sk:{pen:2,trade:1,get ksci(){return jbIs('st2x','st3i','st4')?3:0},get arms(){return jbIs('st1m','st1e','st2b','st1g','st1d')?2:0},get ride(){return jbIs('st1m','st1e','st2b')?2:0},get klaw(){return jbIs('st2r','st3n','st4d','st5')?1:0},
   get main(){return jbIs('st1m','st1e','st2b')?'ride':jbIs('st1g','st1d')?'arms':'pen'}}});
 defineTrack('peuple','도시 품팔이·행상',{key:['soc',35],p:.04,lit:false,sk:{str:1,get trade(){return jbIs('pe1r','pe2p','pe2v','pe3a','pe3i')?2:0},get cook(){return jbIs('pe3a','pe3i')?1:0},
@@ -5190,8 +5532,8 @@ defineJob('st1m','state',1,'기마경찰대원',null,'cavalier de la maréchauss
 defineJob('st1e','state',1,'헌병',null,'gendarme',500,{str:40,cour:35,sk:{ride:20}},()=>T()>=1791.1&&isM());
 defineJob('st1b','state',1,'관청 사무원',null,'commis de bureau',500,{edu:35,sk:{pen:20}},()=>isM());
 defineJob('st1t','state',1,'담배 판매소 주인','담배 판매소 여주인','débitant / débitante de tabac',300,{sk:{trade:10}},()=>T()<1791.1||T()>=1811);
-defineJob('st2x','state',2,'이공과 학교 학생',null,'élève de l’École polytechnique',1200,{edu:45,kn:{ksci:30}},()=>isM()&&T()>=1794.9);
-Object.defineProperty(POST.st2x,'pay',{get(){return T()<1805?1200:0}}); // 1805년부터 봉급 대신 학비를 냈다
+defineJob('st2x','state',2,'이공과 학교 학생',null,'élève de l’École polytechnique',1200,{edu:45,kn:{ksci:30}},()=>isM()&&univOpen('poly'));
+Object.defineProperty(POST.st2x,'pay',{get(){return T()<1805?900:0}}); // 1805년부터 봉급 대신 학비를 냈다
 defineJob('st2r','state',2,'징수관',null,'receveur des tailles / des contributions',1800,{edu:40,cost:4000,sk:{trade:25}},()=>isM());
 defineJob('st2e','state',2,'중앙 부처 직원',null,'employé de ministère',1500,{edu:45,sk:{pen:35}},()=>isM());
 defineJob('st2b','state',2,'헌병 반장',null,'brigadier (maréchaussée / gendarmerie)',600,{cour:40,str:40,sk:{ride:25}},()=>isM());
@@ -5234,7 +5576,7 @@ defineJob('w0','letters',1,'마을 학교 선생','학교 여선생','maître / 
 /* ---------- 수공업 전문 분야를 직업에 맞춘다 · 자리를 얻을 때 함께 일어나는 일 ---------- */
 const JOB_SPEC={c2t:'print',c3p:'print',c2c:'cook',c3b:'cook',c2k:'weave',c3s:'weave',c2l:'sew',c3t:'sew',c3m:'wood',c3h:'metal',c3l:'metal'};
 const JOB_ON={pe1w:()=>{if(!urban()){s.loc='paris';say('동향 사람들을 따라 파리로 올라가 물통을 멨다. 오베르뉴 사람 물장수는 파리 어디에나 있다.')}},
-  st2x:()=>{if(T()<1805)say('입학시험을 통과했다. 학생에게 봉급이 나온다. 몽주와 라그랑주가 가르친다.','sys');else say('입학시험을 통과했다. 학비는 한 해 800프랑, 군복을 입고 기숙한다.'+fx({money:-800}),'sys')},
+  st2x:()=>{if(T()<1805)say('통학생으로 급비를 받는다.','sys');else if(SCH().scholar)say('급비를 받아 기숙비가 면제됐다.','sys');else say('첫해 학비와 기숙비를 냈다.'+fx({money:-800}),'sys')},
   ar3:()=>fx({fame:3}),ar4:()=>fx({fame:4,relite:3}),se5:()=>fx({relite:2}),sv1n:()=>say('파리 유모 사무소의 짐수레꾼이 젖먹이를 데려왔다.','sys')};
 {const tj0=takeJob;takeJob=function(id,pre){tj0(id,pre);if(JOB_SPEC[id])s.spec=JOB_SPEC[id];if(JOB_ON[id]){try{JOB_ON[id]()}catch(e){console.error(e)}}}}
 
@@ -5265,7 +5607,7 @@ defineEntry('st1m','기마경찰대(마레쇼세)에 들어간다',()=>jbE('peas
 defineEntry('st1e','헌병대에 들어간다',()=>jbE('peasant','artisan','bourgeois')&&s.age>=18);
 defineEntry('st1b','관청 사무실에서 서류를 쓴다',()=>jbE('artisan','bourgeois','hobereau'));
 defineEntry('st1t','담배 판매소를 맡는다',()=>(jbF()&&s.age>=30)||(s.flags.army&&s.age>=40));
-defineEntry('st2x','이공과 학교(에콜 폴리테크니크) 입학시험을 친다',()=>s.age>=16&&s.age<=20&&!jbE('peasant'));
+defineEntry('st2x','이공과 학교(에콜 폴리테크니크) 입학시험을 친다',()=>polyReady95());
 defineEntry('st3i','토목 학교를 마치고 왕국의 길과 다리를 놓는다',()=>!jbE('peasant'));
 defineEntry('pe1w','물통을 지고 물을 판다',()=>jbE('peasant','artisan')&&(urban()||loc()==='auvergne'));
 defineEntry('pe1c','부두와 시장에서 짐을 진다',()=>jbE('peasant','artisan'));
@@ -5360,7 +5702,7 @@ EV.push(
    {l:'신부 앞에서 무대를 떠나겠다고 맹세한다',s:'',a:'pious',f:()=>{say('맹세하고 분장을 지웠다.'+fx({faith:4,rfam:2,fame:-2}));loseJob('% 일을 그만두었다.')}},
    {l:'맹세하고 몇 달 뒤 무대로 돌아간다',s:'',a:'social',f:()=>say('많은 배우가 하는 대로 하였다. 성사를 받고, 다시 분장을 하였다.'+fx({faith:-1,fame:1,rguild:2}))},
    {l:'아무 맹세도 하지 않는다',s:'',a:'bold radical',f:()=>say('무대가 내 신앙이라고 하였다. 신부는 고개를 저었다.'+fx({faith:-4,vlib:3,brl:3,rloc:-2,fame:1}))}]),
- C('job_salon',()=>free()&&jbIs('ar2p','ar2m','ar3p','ar4')&&(!jbIs('ar2p','ar2m')||T()>=1791)&&s.year%2===1,.9,2,'살롱 출품','le Salon',()=>`루브르의 살롱 전시회가 열린다. ${T()<1791?'아카데미 회원과 준회원만 그림을 걸 수 있다.':'1791년부터는 누구나 출품할 수 있다. 심사단이 그림을 고른다.'} 비평가들의 글 한 줄이 주문을 좌우한다.`,[
+ C('job_salon',()=>free()&&jbIs('ar2p','ar2m','ar3p','ar3p95','ar4')&&(!jbIs('ar2p','ar2m')||T()>=1791)&&s.year%2===1,.9,2,'살롱 출품','le Salon',()=>`루브르의 살롱 전시회가 열린다. ${T()<1791?'아카데미 회원과 준회원만 그림을 걸 수 있다.':'1791년부터는 누구나 출품할 수 있다. 심사단이 그림을 고른다.'} 비평가들의 글 한 줄이 주문을 좌우한다.`,[
    {l:'큰 역사화를 낸다',s:'그림 판정',a:'bold work',f:async()=>{const {m,why}=md([[s.sk.draw>=55,1,'그림 솜씨'],[s.sk.draw<35,-1,'솜씨 부족'],[s.fame>=30,1,'명성'],[!!patron(),1,'후원자'],[s.kn.klat>=25,1,'역사 지식']]);const r=await roll(m,{label:'살롱 출품',why});
      if(r.v>=5)say('비평가들이 그림 앞에 오래 머물렀다. 주문이 밀려들었다.'+fx({fame:4,money:300,relite:3,draw:2}),'big');else if(r.v>=3)say('그림이 높은 벽 구석에 걸렸다. 몇 사람이 알아보았다.'+fx({fame:1,draw:1}));else say('비평가 하나가 당신의 그림을 두고 ‘간판 그림’이라 썼다.'+fx({fame:-2,cour:1}))}},
    {l:'초상화 몇 점만 낸다',s:'',a:'safe',f:()=>say('얌전한 초상화가 팔려 나갔다.'+fx({money:120,fame:1}))},
@@ -5467,9 +5809,9 @@ const JOB_GONE={
   sv1n:()=>loseJob('젖이 말라 더는 % 일을 할 수 없었다.'),
   se1:()=>loseJob('항구를 떠나 % 일을 그만두었다.'),se2:()=>loseJob('항구를 떠나 % 일을 그만두었다.'),se3:()=>loseJob('항구를 떠나 % 일을 그만두었다.'),se4:()=>loseJob('항구를 떠나 % 일을 그만두었다.'),se5:()=>loseJob('항구를 떠나 % 일을 그만두었다.'),
   pe1f:()=>loseJob('방적 공장에 밀려 물레 일감이 끊겼다. % 일을 그만두었다.'),
-  pe2f:()=>loseJob('파리를 떠나 % 일을 그만두었다.'),pe2p:()=>loseJob('파리를 떠나 % 일을 그만두었다.'),ar2s:()=>loseJob('파리를 떠나 % 일을 그만두었다.')};
+  pe2f:()=>loseJob('파리를 떠나 % 일을 그만두었다.'),pe2p:()=>loseJob('파리를 떠나 % 일을 그만두었다.'),ar3v95:()=>loseJob('파리를 떠나 % 일을 그만두었다.'),ar2s:()=>loseJob('파리를 떠나 % 일을 그만두었다.')};
 // 이공과 학교 졸업: 2년 뒤 토목·포병·관청으로
-EV.push({id:'job_x',c:()=>free()&&s.job==='st2x'&&s.year-s.jobSince>=2,w:30,cd:0,run:async()=>{
+EV.push({id:'job_x',c:()=>free()&&s.job==='st2x'&&!inSchool()&&s.year-s.jobSince>=2,w:30,cd:0,run:async()=>{
   const opts=[['st3i','토목 학교(에콜 데 퐁 에 쇼세)로 간다'],['a3','포병 장교로 임관한다'],['st1b','관청에 들어간다']].filter(([id])=>POST[id]&&meets(POST[id]));
   if(!opts.length){loseJob('이공과 학교를 마쳤다. % 시절이 끝났다.');return}
   const i=await Q('졸업 서열','classement de sortie','이공과 학교의 졸업 서열이 발표되었다. 서열이 높은 학생부터 토목·광산·포병·공병으로 갈 곳을 고른다.',opts.map(([id,l])=>({l,s:pname(POST[id]),a:id==='a3'?'bold':'work'})));
@@ -5622,7 +5964,7 @@ EV.push(
      if(r.v>=4){const nm=nobleMan('기사');wedTo(nm,s.age+ri(1,5),s.estate,Math.round(HPAY[s.estate]*.3),`마침내 ${jo(nm,'과','와')} 혼인하였다. 지참금은 깎였지만 서로를 고른 혼인이었다.`,{fx:{hp:3,money:-1000,soc:1}});s.flags.loveMatch=true}
      else say('아버지는 그 청년을 집에 들이지 말라고 하였다. 그는 연대를 따라 먼 주둔지로 떠났다.'+fx({hp:-3,cour:2}))}},
    {l:'둘 다 마다하고 기다린다',s:'',a:'safe',f:()=>say('누구에게도 답하지 않았다.'+fx({}))}]),
- C('nob_veil',()=>nfa()&&maiden()&&s.age>=16&&s.age<=30&&(T()<1790||T()>=1802)&&!s.job,.9,6,'수녀원','prendre le voile',
+ C('nob_veil',()=>nfa()&&!inSchool()&&s.faithKind==='catholic'&&maiden()&&s.age>=16&&s.age<=30&&(T()<1790||T()>=1802)&&!s.job,.9,6,'수녀원','prendre le voile',
    ()=>`${s.sibs>=2?'지참금은 언니에게 먼저 돌아간다.':'혼인이 마음에 들지 않는다.'} 수녀원에 들어가는 지참금은 혼인 지참금의 몇 분의 일이다. ${T()<1790?'귀족 딸만 받는 참사회 수녀(샤누아네스)가 되면 서원 없이 지내다 나중에 혼인할 수도 있다.':''}`,()=>[
    {l:'베일을 쓴다',s:'수련 수녀',a:'pious',f:()=>{takeJob('r1','수녀원 담장 안으로 들어가 ');say('긴 머리를 자르고 흰 베일을 받았다.'+fx({faith:8}),'big')}},
    ...(T()<1790&&(epee()||robe())?[{l:'귀족 참사회 수녀가 된다',s:'명성, 자유는 남는다',a:'social pious',f:()=>{s.flags.chanoinesse=true;say('여러 대에 걸친 양가 귀족 증명을 내고 귀족 참사회의 참사회 수녀가 되었다. 참사회 십자 훈장을 달고 백작부인(마담 라 콩테스) 칭호를 받았다.'+fx({fame:4,faith:3}),'big')}}]:[]),
@@ -6792,7 +7134,7 @@ const pro2Pat=()=>{const p=patron();return p&&(!p.tr||!job()||p.tr===job().tr)?p
 const pro2Cur=n=>Math.round(n*econ().cur);
 // 그 시기의 왼쪽(개혁·혁명)과 오른쪽(왕정·교회) 파벌
 const pro2L=()=>{const t=T();return t<1789.34?'philosophe':t<1791.5?'patriote':t<1794.8?'jacobin':t<1799.83?'thermidor':t<1814.25?'bonapartist':t<1830.58?'doctrinaire':'republican'};
-const pro2R=()=>{const t=T();return t<1789.34?'devot':t<1792.67?'absolutist':t<1814.25?'royalist':t<1830.58?'ultra':'legitimist'};
+const pro2R=()=>{const t=T();return t<1789.34?'devot':t<(1792+8/12)?'absolutist':t<1814.25?'royalist':t<1830.58?'ultra':'legitimist'};
 function pro2Fac(l,r){frelAdd(pro2L(),l);frelAdd(pro2R(),r);const p=[];if(l)p.push(`${FAC[pro2L()].n} ${l>0?'+':''}${l}`);if(r)p.push(`${FAC[pro2R()].n} ${r>0?'+':''}${r}`);return p.length?` (파벌 신뢰: ${p.join(', ')})`:''}
 function proWed(){if(s.spouse&&s.spouse.alive)return;if(wedMourn())return;const nm=woman();beginMarriage({n:nm,age:clamp(s.age-ri(3,12),20,50),alive:true,pay:0,estate:s.estate});return nm}
 
@@ -7364,7 +7706,7 @@ const schOK=()=>s.cond==='normal'&&!s.dead;
 const schIs=st=>schOK()&&inSchool(st);
 // 콜레주 시기: 예수회(~1762) · 콜레주(~1792) · 가정교사(~1796) · 중앙학교(~1802) · 리세
 // 1762년 전에도 예수회가 맡은 곳은 루이르그랑(클레르몽)·라플레슈뿐이다. 다른 파리 콜레주는 대학 소속(재속 사제)이었다. 1792~96년 옛 루이르그랑만 '평등 콜레주'로 버텼다.
-const schKind=()=>{const t=T(),k=SCH().school;return t<1762.5?(!k||k==='llg'||k==='fleche'?'jes':'old'):t<1792.5?'old':t<1796?(k==='llg'&&SCH().st==='college'?'egal':'tutor'):t<1802.5?'cent':'lyc'};
+const schKind=()=>{const t=T(),k=SCH().school;return t<1762.5?(!k||k==='llg'||k==='fleche'?'jes':'old'):t<(1792+8/12)?'old':SCH().home?'tutor':t<1797&&k==='llg'?'egal':central95(SCH())?'cent':t<1803?'old':'lyc'};
 const schBoard=()=>schIs('college')&&!SCH().ext&&['jes','old','lyc','egal'].includes(schKind());
 const schClass=()=>!schHomeT(); // 교실에서 다른 아이들과 배운다(집 가정교사 수업이 아니다)
 const schHarvest=()=>s.month>=6&&s.month<=9;
@@ -7575,8 +7917,8 @@ EV.push(
   ['학생들이 나무 총을 메고 "소년 대대"를 꾸려 연병장을 행진했다.',{cour:1,pol:1}],
   ['1790년 7월 14일 연맹제를 맞아 학생들이 라틴어 송가를 지어 읽었다.',{pol:1},()=>s.year===1790],
  ]),
- C('sch_c_egalite',()=>schIs('college')&&loc()==='paris'&&T()>=1792.5&&T()<1796&&!noble()&&SCH().school!=='llg',1,99,'평등 콜레주','le collège Égalité','파리의 콜레주들이 거의 다 문을 닫았지만, 옛 루이르그랑만은 "평등 콜레주"라는 이름으로 장학생들을 데리고 버틴다. 장학생 자리가 하나 비었다고 한다.',[
-  {l:'자리를 신청한다',s:'성적 판정',a:'study',f:async()=>{const r=await roll(SCH().grade>=60?1:0,{label:'선발'});if(r.v>=4){SCH().scholar=true;SCH().school='llg';SCH().ext=false;say('평등 콜레주의 장학생이 되었다. 빵은 거칠었지만 라틴어 수업은 이어졌다.'+fx({edu:3})+addGrade(4))}else say('뽑히지 못했다.'+fx({edu:1}))}},
+ C('sch_c_egalite',()=>schIs('college')&&loc()==='paris'&&T()>=(1792+8/12)&&T()<1796&&!noble()&&SCH().school!=='llg',1,99,'평등 콜레주','le collège Égalité','파리의 콜레주들이 거의 다 문을 닫았지만, 옛 루이르그랑만은 "평등 콜레주"라는 이름으로 장학생들을 데리고 버틴다. 장학생 자리가 하나 비었다고 한다.',[
+  {l:'자리를 신청한다',s:'성적 판정',a:'study',f:async()=>{const r=await roll(SCH().grade>=60?1:0,{label:'선발'});if(r.v>=4){SCH().scholar=true;SCH().school='llg';SCH().home=false;SCH().place92=collegeName();SCH().ext=false;say('평등 콜레주의 장학생이 되었다. 빵은 거칠었지만 라틴어 수업은 이어졌다.'+fx({edu:3})+addGrade(4))}else say('뽑히지 못했다.'+fx({edu:1}))}},
   {l:'집에서 혼자 공부한다',s:'',a:'safe',f:()=>say('아버지 서가의 책을 혼자 읽었다.'+fx({edu:1}))},
   {l:'구역 클럽 강연을 학교 삼아 다닌다',s:'정치·사교',a:'radical social',f:()=>say('구역 회의와 클럽 연단을 학교 삼아 드나들었다. 라틴어 대신 연설하는 법을 배웠다.'+fx({pol:3,edu:1,soc:1}))}]),
  C('sch_c_tutor',()=>schIs('college')&&schKind()==='tutor',1.5,2,'가정교사','le précepteur','콜레주가 문을 닫아 아버지가 옛 오라토리오회 신부였던 가정교사를 들였다. 그는 아시냐 지폐로 받는 삯이 날마다 값이 떨어진다고 한숨을 쉰다. 창밖에서는 북소리와 구역 회의 소리가 한창이다.',[
@@ -7595,11 +7937,11 @@ EV.push(
   ['기숙사가 없어 사립 하숙학교(팡시옹)에 묵으며 강의를 들으러 다녔다.',{}],
   ['학교 도서관과 자연사 진열실이 옛 수도원 압수 장서와 표본으로 채워졌다.',{edu:1}],
  ]),
- C('sch_c_lycee',()=>schIs('college')&&schKind()==='lyc',1.5,2,'리세의 북소리','le tambour du lycée','리세에서는 종 대신 북이 울린다. 학생들은 푸른 제복을 입고 중대로 나뉘어 하사와 상사 계급장을 단다. 교장(프로비죄르)이 성적과 품행이 좋은 학생에게 상사 견장을 준다고 한다.',[
+ C('sch_c_lycee',()=>schIs('college')&&schKind()==='lyc'&&T()<1815.5,1.5,2,'리세의 북소리','le tambour du lycée','리세에서는 종 대신 북이 울린다. 학생들은 푸른 제복을 입고 중대로 나뉘어 하사와 상사 계급장을 단다. 교장(프로비죄르)이 성적과 품행이 좋은 학생에게 상사 견장을 준다고 한다.',[
   {l:'상사 견장을 노린다',s:'판정',a:'bold study',f:async()=>{const r=await roll(SCH().grade>=60?1:0,{label:'견장'});if(r.v>=4)say('상사 견장을 달고 중대 앞에서 구령을 불렀다.'+fx({soc:2,cour:2,fame:1})+addGrade(3));else say('하사 견장에 그쳤다.'+fx({cour:1})+addGrade(1))}},
   {l:'대열 뒤에서 북소리를 흉내 낸다',s:'사교 +, 영창 위험',a:'social',f:async()=>{if(await chance(.35,'들킴','교관은 웃음소리부터 찾았다'))say('영창에 하루 갇혔다.'+fx({cour:1})+addGrade(-2));else say('동기들이 배꼽을 잡았다.'+fx({soc:2}))}},
   {l:'묵묵히 라틴어와 수학만 판다',s:'성적 +',a:'study safe',f:()=>say('구령이 귀에 들어오지 않을 만큼 공부만 했다.'+fx({edu:2})+addGrade(2))}]),
- S('sch_c_lycee2',()=>schIs('college')&&schKind()==='lyc',1.2,2,[
+ S('sch_c_lycee2',()=>schIs('college')&&schKind()==='lyc'&&T()<1815.5,1.2,2,[
   ['식당에서 대육군 공보(뷜르탱)를 소리 내어 읽었다. 승전 소식마다 박수가 터졌다.',{pol:1},()=>T()<1814.3],
   ['아우스터리츠 승전 소식에 수업이 멈추고 예배당에서 테 데움을 불렀다.',{pol:1},()=>T()>=1805.9&&T()<1806.3],
   ['리세 국비 장학생 6,400자리 가운데 많은 수가 장교와 관리 아들 몫이었다.',{}],
@@ -7608,14 +7950,14 @@ EV.push(
   ['파리에는 리세 앵페리알(옛 루이르그랑), 리세 나폴레옹, 리세 보나파르트, 리세 샤를마뉴가 있었다.',{},()=>loc()==='paris'&&T()>=1805],
   ['교목 신부가 주일 미사를 드렸다. 혁명 때 무너졌던 예배당이 다시 쓰였다.',{faith:1}],
  ]),
- C('sch_c_bac',()=>schIs('college')&&schKind()==='lyc'&&s.age>=16&&T()>=1809&&!s.flags.schBac,1.5,99,'바칼로레아','le baccalauréat ès lettres','1808년 칙령으로 생긴 문학 바칼로레아 시험을 치른다. 문학부 교수들 앞에서 라틴어 작가, 수사학, 역사, 지리, 철학을 구술로 묻는다. 앞으로 학부에 들어가려면 이 학위가 있어야 한다.',[
-  {l:'시험 전날까지 복습한다',s:'학식 판정',a:'study',f:async()=>{const r=await roll(s.st.edu>=55?1:0,{label:'구술시험'});if(r.v>=3){s.flags.schBac=1;say('호라티우스 한 구절을 번역하고 철학 질문 두 개에 답해 학위를 받았다.'+fx({edu:2,fame:1})+addGrade(4))}else say('지리 질문에서 말문이 막혀 떨어졌다. 다음 회차에 다시 본다.'+addGrade(-2))}},
-  {l:'시험관 단골 질문 목록을 산다',s:'돈 -30, 판정 +1',a:'greedy',f:async()=>{fx({money:-30});const r=await roll(1,{label:'구술시험',why:'예상 질문'});if(r.v>=3){s.flags.schBac=1;say('목록에 있던 질문이 그대로 나왔다. 학위를 받았다.'+addGrade(2))}else say('목록에 없는 질문만 나왔다.'+addGrade(-2))}},
-  {l:'시험관 교수 댁에 인사를 드리러 간다',s:'사교 판정',a:'social',f:async()=>{const r=await roll(s.st.soc>=50?1:0,{label:'구술시험',why:'안면'});if(r.v>=3){s.flags.schBac=1;say('인사를 받은 교수가 쉬운 질문만 골라 물었다. 학위를 받았다.'+fx({soc:1})+addGrade(2))}else say('교수는 들고 간 포도주를 돌려보내고 더 까다롭게 물었다. 떨어졌다.'+fx({soc:-1})+addGrade(-3))}}]),
+ C('sch_c_bac',()=>schIs('college')&&schKind()==='lyc'&&s.age>=16&&T()>=1809&&!s.flags.schBac&&SCH().bacTry95!==s.year,1.5,99,'바칼로레아','le baccalauréat ès lettres','1808년 칙령으로 생긴 문학 바칼로레아 시험을 치른다. 문학부 교수들 앞에서 라틴어 작가, 수사학, 역사, 지리, 철학을 구술로 묻는다. 앞으로 학부에 들어가려면 이 학위가 있어야 한다.',[
+  {l:'시험 전날까지 복습한다',s:'학식 판정',a:'study',f:async()=>{SCH().bacTry95=s.year;const r=await roll(s.st.edu>=55?1:0,{label:'구술시험'});if(r.v>=3){s.flags.schBac=1;say('호라티우스 한 구절을 번역하고 철학 질문 두 개에 답해 학위를 받았다.'+fx({edu:2,fame:1})+addGrade(4))}else say('지리 질문에서 말문이 막혀 떨어졌다. 다음 회차에 다시 본다.'+addGrade(-2))}},
+  {l:'시험관 단골 질문 목록을 산다',s:'돈 -30, 판정 +1',a:'greedy',f:async()=>{SCH().bacTry95=s.year;fx({money:-30});const r=await roll(1,{label:'구술시험',why:'예상 질문'});if(r.v>=3){s.flags.schBac=1;say('목록에 있던 질문이 그대로 나왔다. 학위를 받았다.'+addGrade(2))}else say('목록에 없는 질문만 나왔다.'+addGrade(-2))}},
+  {l:'시험관 교수 댁에 인사를 드리러 간다',s:'사교 판정',a:'social',f:async()=>{SCH().bacTry95=s.year;const r=await roll(s.st.soc>=50?1:0,{label:'구술시험',why:'안면'});if(r.v>=3){s.flags.schBac=1;say('인사를 받은 교수가 쉬운 질문만 골라 물었다. 학위를 받았다.'+fx({soc:1})+addGrade(2))}else say('교수는 들고 간 포도주를 돌려보내고 더 까다롭게 물었다. 떨어졌다.'+fx({soc:-1})+addGrade(-3))}}]),
  C('sch_c_enlist',()=>schIs('college')&&isM()&&s.age>=16&&T()>=1805&&T()<1814.3,1,99,'입대 바람','la fièvre militaire','상급생 몇이 생시르 사관학교로, 또 몇은 아예 자원병으로 떠났다. 식당 벽에는 리세 출신 소위들의 이름이 붙었다. 라틴어 문법이 시시해 보인다.',[
   {l:'남아서 공부를 마친다',s:'성적 +',a:'study safe',f:()=>say('떠나는 동기들을 배웅하고 책상으로 돌아왔다.'+fx({edu:1})+addGrade(2))},
   {l:'리세를 그만두고 입대한다',s:'학업 끝',a:'bold',f:()=>{SCH().st='done';takeJob('a1','리세를 그만두고 자원하여 ');fx({cour:3})}},
-  {l:'졸업 뒤 생시르에 가려고 수학을 판다',s:'학식·의지',a:'study bold',f:()=>say('생시르 입학시험을 목표로 기하와 축성술 책을 붙들었다. 운동장에서는 동무들과 총검술 흉내를 냈다.'+fx({edu:1,cour:1,str:1})+addGrade(1))}]),
+  {l:'사관학교를 목표로 수학을 공부한다',s:'학식·의지',a:'study bold',f:()=>say(military95()+' 입학시험을 목표로 기하와 축성술 책을 붙들었다. 운동장에서는 동무들과 총검술 흉내를 냈다.'+fx({edu:1,cour:1,str:1})+addGrade(1))}]),
  C('sch_c_scholar',()=>schBoard()&&SCH().scholar,1.2,3,'장학생','le boursier','부잣집 아이들이 해진 소매와 기운 바지를 손가락질한다. 방학에도 갈 곳 없는 장학생은 텅 빈 기숙사에 남는다.',[
   {l:'성적으로 갚아 준다',s:'성적 +',a:'study',f:()=>say('반에서 1등을 하자 손가락질이 멎었다.'+fx({edu:2,cour:1})+addGrade(4))},
   {l:'주먹으로 갚아 준다',s:'의지 판정',a:'bold',f:async()=>{const r=await roll(s.st.cour>=50?1:0,{label:'싸움'});if(r.v>=4)say('놀리던 아이를 바닥에 눕혔다. '+schPunish()+fx({cour:3,hp:-1}));else say('장학금을 잃을 뻔했다는 경고만 받았다.'+fx({cour:1})+addGrade(-2))}},
@@ -7688,7 +8030,7 @@ EV.push(
   {l:'머리띠를 바꿔 매며 맹세한다',s:'사교 +',a:'social',f:()=>{s.flags.schF=s.flags.schNew;say(`${jo(s.flags.schF,'과','와')} 머리띠를 바꿔 맸다. 수녀님이 둘의 자리를 떼어 놓았지만 쪽지는 오갔다.`+fx({soc:3})+schRel('친구',s.flags.schF,{close:70,trust:60,sex:'F'}))}},
   {l:'여럿과 두루 사귄다',s:'',a:'safe',f:()=>say('모두와 고르게 지냈다.'+fx({soc:1}))},
   {l:'머리띠 대신 쪽지만 주고받는다',s:'사교',a:'social safe',f:()=>{s.flags.schF=s.flags.schNew;say(`${jo(s.flags.schF,'과','와')} 머리띠는 그대로 두고 기도서 사이에 쪽지를 끼워 주고받았다. 수녀님들은 눈치채지 못했다.`+fx({soc:2})+schRel('친구',s.flags.schF,{close:55,trust:55,sex:'F'}))}}]),
- S('sch_v_rule',()=>schIs('convent'),1.2,2,[
+ S('sch_v_rule',()=>schIs('convent')&&CONV_REL.has(SCH().school),1.2,2,[
   ['면회실(파를루아르) 쇠창살 너머로 어머니를 만났다. 손 한 번 잡지 못했다.',{}],
   ['식사 때는 말없이 성인전 낭독을 들었다.',{faith:1}],
   ['한 달에 한 번 고해를 하고, 해마다 사흘씩 침묵 피정을 했다.',{faith:2}],
@@ -7696,31 +8038,29 @@ EV.push(
   ['팡트몽 수녀원 같은 귀족 기숙학교에서는 큰 집 딸들이 사교계 부인들처럼 면회 손님을 맞았다.',{soc:1},()=>noble()&&T()<1790],
   ['첫 영성체 날, 흰 옷에 흰 베일을 쓰고 촛불을 들었다. 사흘 피정 끝이었다.',{faith:3},()=>s.age>=11&&s.age<=13],
  ]),
- C('sch_v_stcyr',()=>schIs('convent')&&s.estate==='hobereau'&&s.age<=12&&T()<1792&&!s.flags.stcyr,1.2,99,'생시르','la Maison royale de Saint-Louis','아버지가 생시르의 생루이 왕립학교(1686년 맹트농 부인이 세운 학교)에 자리를 얻으려 한다. 가난한 귀족 딸 250명을 스무 살까지 무상으로 기르고 나갈 때 지참금을 준다. 다만 부계 4대의 귀족 증명을 왕실 계보관에게 내야 한다.',[
-  {l:'증명 서류를 내고 기다린다',s:'운',a:'family',f:async()=>{const r=await roll(0,{label:'선발'});if(r.v>=4){s.flags.stcyr=1;SCH().school='stcyr';say('생시르에 들어갔다. 나이에 맞는 초록 리본 반에 들어 라신이 이 학교를 위해 쓴 『에스테르』를 외웠다.'+fx({edu:3,soc:3,faith:2})+addGrade(3),'big')}else say('자리가 없다는 답이 왔다. 대기 명단이 길었다.')}},
+ C('sch_v_stcyr',()=>schIs('convent')&&SCH().school!=='stcyr'&&stCyr95(SCH())&&!s.flags.stcyr,1.2,99,'생시르','la Maison royale de Saint-Louis','아버지가 생시르의 생루이 왕립학교(1686년 맹트농 부인이 세운 학교)에 자리를 얻으려 한다. 가난한 귀족 딸 250명을 스무 살까지 무상으로 기르고 나갈 때 지참금을 준다. 다만 오래된 부계 귀족 증명과 집안의 형편을 왕실에 밝혀야 한다.',[
+  {l:'증명 서류를 내고 기다린다',s:'운',a:'family',f:async()=>{const r=await roll(0,{label:'선발'});if(r.v>=4){s.flags.stcyr=1;Object.assign(SCH(),{school:'stcyr',place92:CONV.stcyr,entry95:'장학생',scholar:true,route92:'letters'});say('생시르에 들어갔다. 나이에 맞는 초록 리본 반에 들어 라신이 이 학교를 위해 쓴 『에스테르』를 외웠다.'+fx({edu:3,soc:3,faith:2})+addGrade(3),'big')}else say('자리가 없다는 답이 왔다. 대기 명단이 길었다.')}},
   {l:'지금 수녀원에 남는다',s:'',a:'safe',f:()=>say('익숙한 수녀원에 남았다.')},
-  {l:'총독 부인에게 추천장을 부탁한다',s:'판정 +1',a:'social family',f:async()=>{const r=await roll(1,{label:'선발',why:'추천장'});if(r.v>=4){s.flags.stcyr=1;SCH().school='stcyr';say('지방 총독 부인의 추천장이 통했다. 생시르의 초록 리본 반에 들어갔다.'+fx({edu:3,soc:3,faith:2})+addGrade(3),'big')}else say('선물만 들이고 자리가 없다는 답을 받았다. 아버지가 한숨을 쉬었다.'+fx({soc:-1}))}}]),
- S('sch_v_stcyr2',()=>schIs('convent')&&s.flags.stcyr&&T()>=1792.6&&T()<1793.6,3,99,[
-  ['혁명 정부가 생시르의 생루이 왕립학교를 닫았다(1793년). 리본을 떼고 집으로 돌아가는 마차에 올랐다.',{soc:-1,faith:1},null,true]],'big'),
- S('sch_v_abbaye',()=>schIs('convent')&&noble()&&T()<1790,1,4,[
+  {l:'총독 부인에게 추천장을 부탁한다',s:'판정 +1',a:'social family',f:async()=>{const r=await roll(1,{label:'선발',why:'추천장'});if(r.v>=4){s.flags.stcyr=1;Object.assign(SCH(),{school:'stcyr',place92:CONV.stcyr,entry95:'장학생',scholar:true,route92:'letters'});say('지방 총독 부인의 추천장이 통했다. 생시르의 초록 리본 반에 들어갔다.'+fx({edu:3,soc:3,faith:2})+addGrade(3),'big')}else say('선물만 들이고 자리가 없다는 답을 받았다. 아버지가 한숨을 쉬었다.'+fx({soc:-1}))}}]),
+ S('sch_v_abbaye',()=>schIs('convent')&&CONV_REL.has(SCH().school)&&noble()&&T()<1790,1,4,[
   ['아베오부아 수녀원에는 공작과 후작의 딸들이 있었다. 그들의 혼사가 기숙사의 가장 큰 화제였다.',{soc:1}],
   ['동무 하나가 열다섯 살에 혼인 계약서에 서명하러 수녀원을 나갔다. 신랑 얼굴은 사흘 전에 처음 보았다고 했다.',{}],
   ['어머니가 궁정에 들어갈 때 쓸 큰 무릎 인사를 연습해 두라고 편지했다.',{soc:1}],
  ]),
- C('sch_v_rev',()=>schIs('convent')&&T()>=1792.6&&T()<1793.5,3,99,'수녀원의 문이 닫힌다','la fermeture des couvents','1790년 수도 서원이 금지된 데 이어, 1792년 8월 법으로 가르치는 수도회까지 모두 해산되었다. 수녀님들은 수도복을 벗고 흩어져야 한다. 원장 수녀는 울면서 아이들을 하나씩 안아 주었다.',[
+ C('sch_v_rev',()=>schIs('convent')&&SCH().fromConvent95&&T()>=1792.6&&T()<1793.5,3,99,'수녀원의 문이 닫힌다','la fermeture des couvents','1790년 수도 서원이 금지된 데 이어, 1792년 8월 법으로 가르치는 수도회까지 모두 해산되었다. 수녀님들은 수도복을 벗고 흩어져야 한다. 원장 수녀는 울면서 아이들을 하나씩 안아 주었다.',[
   {l:'집으로 돌아간다',s:'학업 끝',a:'family safe',f:()=>{SCH().st='done';say('짐마차를 타고 집으로 돌아왔다. 기숙학교 생활은 그렇게 끝났다.'+fx({soc:1}))}},
   {l:'옛 수녀가 시내에 연 작은 하숙학교로 옮긴다',s:'신앙 +, 의심',a:'pious',f:()=>say('평복을 입은 옛 수녀가 셋집에서 몰래 몇 아이를 가르쳤다. 기도는 문을 걸어 잠그고 했다.'+fx({faith:3,sus:2}))},
   {l:'갈 곳 없는 수녀님을 집에 모셔 간다',s:'신앙·학식, 의심',a:'family pious',f:()=>{SCH().st='done';say('갈 곳 없는 젊은 수녀님을 집에 모셨다. 이웃에게는 먼 친척이라 했고, 저녁마다 글과 기도를 배웠다.'+fx({faith:2,edu:1,sus:1}))}}]),
- C('sch_v_campan',()=>schIs('convent')&&SCH().school!=='campan'&&T()>=1795&&T()<1810&&(noble()||s.estate==='bourgeois'),1,99,'캉팡 부인의 학교','l’institution de Madame Campan','옛 왕비의 시녀였던 캉팡 부인이 생제르맹앙레에 연 여자 기숙학교가 이름났다. 조제핀의 딸 오르탕스 드 보아르네와 보나파르트 집안의 딸들도 그곳에서 배웠다. 역사와 지리, 그림과 연극까지 가르친다고 한다.',[
-  {l:'캉팡 부인의 학교로 옮긴다',s:'학식·사교 +',a:'social study',f:()=>{SCH().school='campan';say('생제르맹앙레로 옮겼다. 새 정부 고관의 딸들과 한 식탁에 앉았다.'+fx({edu:3,soc:4})+addGrade(3))}},
+ C('sch_v_campan',()=>schIs('convent')&&SCH().school!=='campan'&&T()>=1795.5&&T()<1807.7&&(noble()||s.estate==='bourgeois'),1,99,'캉팡 부인의 학교','l’institution de Madame Campan','옛 왕비의 시녀였던 캉팡 부인이 생제르맹앙레에 연 여자 기숙학교가 이름났다. 조제핀의 딸 오르탕스 드 보아르네와 보나파르트 집안의 딸들도 그곳에서 배웠다. 역사와 지리, 그림과 연극까지 가르친다고 한다.',[
+  {l:'캉팡 부인의 학교로 옮긴다',s:'학식·사교 +',a:'social study',f:()=>{Object.assign(SCH(),{school:'campan',place92:CONV.campan,entry95:'전학',scholar:false,route92:'letters'});say('생제르맹앙레로 옮겼다. 새 정부 고관의 딸들과 한 식탁에 앉았다.'+fx({edu:3,soc:4})+addGrade(3))}},
   {l:'지금 학교에 남는다',s:'',a:'safe',f:()=>say('부모는 학비가 너무 비싸다고 했다.')},
   {l:'캉팡 학교 교본을 구해 집에서 익힌다',s:'학식',a:'study family',f:()=>say('캉팡 학교에서 쓴다는 역사와 지리 교본을 구했다. 방학 내내 어머니와 함께 읽었다.'+fx({edu:2,rfam:1})+addGrade(1))}]),
- S('sch_v_legion',()=>schIs('convent')&&T()>=1807.4&&T()<1814.4,1,4,[
+ S('sch_v_legion',()=>schIs('convent')&&SCH().school!=='ecouen'&&T()>=1807.7&&T()<1814.3,1,4,[
   ['에쿠앙의 레지옹 도뇌르 여학교(1807년 개교)로 간 동무가 편지를 보냈다. 교장은 캉팡 부인이고, 훈장 받은 장교의 딸들이 제복을 입고 배운다고 했다.',{soc:1}],
   ['생드니의 옛 수도원에 두 번째 레지옹 도뇌르 여학교가 문을 열었다는 소식을 들었다.',{},()=>T()>=1811],
   ['황제가 "여자에게는 종교와 살림을 가르치면 족하다"고 했다는 말이 돌았다.',{}],
  ]),
- C('sch_v_prank',()=>schIs('convent')&&s.age>=12,1,3,'회전창','le tour','동무들이 수위 수녀가 조는 틈에 회전창(투르)으로 바깥 과자 장수에게서 과자를 받아들이자고 꾀한다.',[
+ C('sch_v_prank',()=>schIs('convent')&&CONV_REL.has(SCH().school)&&s.age>=12,1,3,'회전창','le tour','동무들이 수위 수녀가 조는 틈에 회전창(투르)으로 바깥 과자 장수에게서 과자를 받아들이자고 꾀한다.',[
   {l:'같이 한다',s:'사교 +, 들킬 위험',a:'bold social',f:async()=>{if(await chance(.35,'들킴','수위 수녀는 생각보다 잠귀가 밝았다'))say('들켜서 하루 동안 빵과 물로 지냈다.'+fx({hp:-1})+addGrade(-1));else say('설탕 입힌 아몬드를 이불 속에서 나눠 먹었다.'+fx({soc:2}))}},
   {l:'회전창 장난에서 빠진다',s:'',a:'safe',f:()=>say('끼지 않았다. 다음 날 아침 동무들의 입가에 설탕이 묻어 있었다.')},
   {l:'수위 수녀 몫까지 챙겨 입을 막는다',s:'사교, 신앙 -',a:'social',f:()=>say('수위 수녀 몫으로 아몬드 한 줌을 따로 싸 두었다. 그날 밤 수녀는 유난히 깊이 잠들었다.'+fx({soc:2,faith:-1}))}]),
@@ -7730,7 +8070,7 @@ EV.push(
   {l:'창밖을 보며 공상한다',s:'',a:'social',f:()=>say('정원의 비둘기를 세다 시간이 갔다.'+addGrade(-1))}]),
 
  /* ---------------- 대학: 공통 ---------------- */
- S('sch_u_life',()=>schIs('univ'),1.3,2,[
+ S('sch_u_life',()=>schIs('univ')&&!['mil','poly'].includes(SCH().fac),1.3,2,[
   ['대학가 골목 다락방을 얻었다. 계단이 일곱 층이었고 겨울에는 물동이가 얼었다.',{hp:-1}],
   ['강둑 헌책 노점에서 책을 뒤지다 하루를 보냈다.',{edu:1}],
   ['싸구려 식당에서 몇 수짜리 저녁을 먹었다. 고기는 어디 있는지 찾기 어려웠다.',{money:-5}],
@@ -7747,7 +8087,7 @@ EV.push(
   {l:'새벽 성벽 밖 결투에 응한다',s:'의지·무예 판정',a:'bold',f:async()=>{const {m,why}=md([[s.st.cour>=55,1,'의지'],[s.st.cour<35,-1,'겁'],[s.sk.arms>=30,1,'검술'],[s.sk.arms<10,-1,'칼을 잡아 본 적 없음']]);const r=await roll(m,{label:'결투',why});if(r.v>=4)say('상대의 팔에 첫 피를 내어 명예를 지켰다. 동기들이 어깨에 메고 돌아왔다.'+fx({fame:3,cour:3,arms:2,vhon:3}));else if(r.v===1){if(await chance(.25,'결투의 상처','결투 부상의 치사율')){die('duel');return}say('옆구리를 찔려 몇 주를 앓았다. 시험을 놓쳤다.'+fx({hp:-12})+addGrade(-4))}else say('칼끝이 소매를 스쳤을 뿐, 입회인들이 결투를 멈췄다.'+fx({cour:1}))}},
   {l:'사과한다',s:'의지 -',a:'safe',f:()=>say('사과했다. 비웃음은 며칠 갔다.'+fx({cour:-2,soc:1}))},
   {l:'학장에게 결투를 막아 달라고 한다',s:'사교 -',a:'safe',f:()=>say('결투는 막혔지만 겁쟁이라는 소문이 돌았다.'+fx({soc:-2}))}]),
- C('sch_u_debt',()=>schIs('univ'),1,3,'빚쟁이들','les créanciers','재단사와 하숙집 주인, 책방이 한꺼번에 외상값을 들고 왔다. 모두 합치니 고향에서 보내는 반년 치 돈이다.',[
+ C('sch_u_debt',()=>schIs('univ')&&!['mil','poly'].includes(SCH().fac),1,3,'빚쟁이들','les créanciers','재단사와 하숙집 주인, 책방이 한꺼번에 외상값을 들고 왔다. 모두 합치니 고향에서 보내는 반년 치 돈이다.',[
   {l:'아버지께 편지를 쓴다',s:'돈 -100',a:'family',f:()=>say('아버지가 돈과 함께 "다음은 없다"는 편지를 보냈다.'+fx({money:-100,soc:-1}))},
   {l:'외상값을 고리 빚으로 돌려막는다',s:'돈 -250(이자)',a:'greedy',f:()=>say('급한 불은 껐지만 이자가 원금을 넘었다.'+fx({money:-250}))},
   {l:'책과 외투를 팔아 갚는다',s:'성적 -, 건강 -',a:'work',f:()=>say('겨울 외투와 교과서를 팔았다. 강의실에서 덜덜 떨었다.'+fx({money:-40,hp:-2})+addGrade(-2))}]),
@@ -7767,7 +8107,7 @@ EV.push(
   ...(faculty('med')?[{l:'의학생으로서 부상자를 돌본다',s:'학식·명성',a:'study pious',f:()=>say('오텔디외로 실려 온 부상자들의 상처를 꿰맸다.'+fx({edu:2,fame:2,soc:2})+addGrade(3))}]:[]),
   {l:'하숙방 문을 잠근다',s:'',a:'safe',f:()=>say('창문 너머로 들려오는 총소리를 들으며 방에 있었다.')},
   {l:'시청에서 민병대 명부에 이름을 올린다',s:'정치·의지',a:'radical social',f:()=>say('시청 앞에서 민병대 명부에 이름을 올렸다. 모표를 받아 밤새 구역 순찰을 돌았다.'+fx({pol:3,cour:2,soc:1}))}]),
- C('sch_u_conscript',()=>schIs('univ')&&isM()&&T()>=1800.3&&T()<1814&&s.age>=20&&!s.flags.schConscr,1.5,99,'징병 추첨','la conscription','스무 살이 되어 징병 추첨에 나가야 한다(1798년 주르당 법). 낮은 번호를 뽑으면 군대에 가야 한다. 돈 있는 집은 대신 갈 사람(랑플라상)을 산다.',[
+ C('sch_u_conscript',()=>schIs('univ')&&!['mil','poly'].includes(SCH().fac)&&isM()&&T()>=1800.3&&T()<1814&&s.age>=20&&!s.flags.schConscr,1.5,99,'징병 추첨','la conscription','스무 살이 되어 징병 추첨에 나가야 한다(1798년 주르당 법). 낮은 번호를 뽑으면 군대에 가야 한다. 돈 있는 집은 대신 갈 사람(랑플라상)을 산다.',[
   {l:'대리인을 산다',s:'돈 -2500',a:'greedy safe',f:()=>{s.flags.schConscr=1;say('농가 청년 하나가 2,500프랑을 받고 대신 군대에 갔다.'+fx({money:-2500}))}},
   {l:'추첨함에 손을 넣는다',s:'판정',a:'bold',f:async()=>{s.flags.schConscr=1;const r=await roll(0,{label:'추첨'});if(r.v>=3)say('높은 번호를 뽑았다. 하숙집에서 친구들이 술을 샀다.'+fx({soc:1}));else{SCH().st='done';takeJob('a1','낮은 번호를 뽑아 학업을 접고 ')}}},
   {l:'군의관에게 뒷돈을 써 면제를 노린다',s:'돈 -300, 운',a:'greedy',f:async()=>{s.flags.schConscr=1;fx({money:-300});if(await chance(.6,'뒷돈','징병 심사관들은 뇌물에 익숙했다'))say('군의관이 진단서에 “흉곽 협소”라고 적어 주었다. 군대는 면했다.'+fx({faith:-1}));else{say('뒷돈만 날리고 심사는 그대로였다.'+fx({sus:2}));const r=await roll(0,{label:'추첨'});if(r.v>=3)say('그래도 높은 번호를 뽑았다.');else{SCH().st='done';takeJob('a1','낮은 번호를 뽑아 학업을 접고 ')}}}}]),
@@ -8051,7 +8391,7 @@ EV.push(
   ['학교 문 앞에서 책장수 할머니가 헌 키케로 문고본을 팔았다.',{klat:1}],
   ['기숙생들은 통학생을 “바깥 아이”라 불렀다. 그래도 집밥을 먹는 쪽이 부러움을 샀다.',{}],
  ]),
- {id:'sch3_name',c:()=>schOK()&&inSchool(['college','convent'])&&!!SCH().school&&schCe()>=0,w:1,cd:3,run:async()=>{const k=SCH().school,t=T();
+ {id:'sch3_name',c:()=>schOK()&&inSchool(['college','convent'])&&!!SCH().school&&!SCH().home&&(schIs('convent')||schCe()>=0&&schCe()<=1),w:1,cd:3,run:async()=>{const k=SCH().school,t=T();
    const ls={llg:['몰리에르와 볼테르도 이 학교를 다녔다는 이야기를 들었다.','장학생 방에는 지방에서 올라온 가난한 수재들이 모여 있었다.'],
     harcourt:['오래된 대학 콜레주라 법관 집안 아들이 많았다.'],plessis:['좁은 안뜰 바로 곁이 소르본이었다.'],
     mazarin:['둥근 지붕 아래 마자랭 도서관이 있었다. 센 강 건너로 루브르가 보였다.'],
@@ -8083,8 +8423,8 @@ EV.push(
   {l:'복습 교사(레페티퇴르)를 붙인다',s:noble()||s.estate==='bourgeois'?'집안이 돈을 댄다. 재능·노력에 달렸다':'형편이 안 된다',a:'study',dis:!(noble()||s.estate==='bourgeois'),f:()=>{const p=.35+(schTal()-50)/150+effort()/50;if(R()<p)say('저녁마다 가난한 법학도가 와서 문법을 맨 앞부터 다시 짚었다. 노력으로 따라붙었다.'+fx({edu:3,klat:2})+addGrade(10));else say('복습 교사가 와도 머리에 잘 들어오지 않았다. 조금 나아졌을 뿐이다.'+fx({edu:1})+addGrade(3))}},
   {l:'한 해를 다시 다닌다',s:'성적 +',a:'safe',f:()=>say('동생뻘 아이들과 같은 반에 앉았다. 부끄러웠지만 두 번째라 귀에 들어왔다.'+fx({soc:-2,edu:2})+addGrade(7))},
   {l:'학교를 그만둔다',s:'학업 끝',a:'work family',f:()=>{SCH().st='done';say(noble()?(isM()?'공부는 이만하면 됐다는 집안의 뜻으로 학교를 나왔다. 승마와 검술 선생이 대신 왔다.'+fx({ride:2,arms:2}):'학교를 나와 집에서 바느질과 음악을 익혔다.'+fx({sew:2,music:1})):s.estate==='bourgeois'?'학교를 나와 집안 가게의 계산대를 거들었다. 라틴어보다 장부가 쉬웠다.'+fx({trade:3}):'학교를 나와 공방 심부름을 시작하였다.'+fx({craft:2,str:1}),'big')}}]),
- C('sch3_bourse',()=>schIs('petite')&&isM()&&!noble()&&s.age>=11&&s.age<=12&&SCH().grade>=68&&schTal()>=58&&!SCH().scholar&&schCe()>=0&&!s.flags.schBourse,1.2,99,'장학금 시험','la bourse',()=>{s.flags.schBourse=1;const ce=schCe();return `${jo(SCH().pk==='freres'?'수사 선생':'본당 신부','이','가')} ${jo(ce<=1?'루이르그랑 콜레주에 가난한 수재를 위한 장학금 자리(부르스)':ce===2?'수업료 없는 중앙학교':'리세의 국가 장학금(부르스 나시오날)','이','가')} 있다며 시험을 쳐 보라고 한다.${ce<=1&&T()>=1771?' 아라스에서 올라온 로베스피에르라는 장학생도 그렇게 들어갔다고 했다.':''}`},()=>[
-  {l:'시험을 치른다',s:'재능과 성적에 달렸다',a:'study bold',f:()=>{const ce=schCe(),p=clamp(.2+(schTal()-50)/80+(SCH().grade-68)/60+effort()/60,.1,.9);if(R()<p){enterCollege({school:ce===2?'harcourt':'llg',ext:ce===2,board:ce!==2});SCH().scholar=ce!==2;say((schTal()>=75?'시험관이 타고난 머리라고 하였다. ':'밤마다 외운 보람이 있었다. ')+'장학생으로 뽑혔다. 기운 옷을 입고 부잣집 아이들 틈에 앉았다.'+fx({fame:1,rfam:5,rloc:3}),'big')}else say('시험에 떨어졌다. 뽑힌 아이들은 모두 라틴어를 몇 해 먼저 배운 아이들이었다.'+fx({cour:-1,edu:1}))}},
+ C('sch3_bourse',()=>schIs('petite')&&isM()&&!noble()&&s.age>=11&&s.age<=12&&SCH().grade>=68&&schTal()>=58&&!SCH().scholar&&schCe()>=0&&schCe()!==2&&(schCe()>=3||s.faithKind==='catholic')&&!SCH().retry95&&!s.flags.schBourse,1.2,99,'장학금 시험','la bourse',()=>{s.flags.schBourse=1;const ce=schCe();return `${jo(SCH().pk==='freres'?'수사 선생':'본당 신부','이','가')} ${jo(ce<=1?'루이르그랑 콜레주에 가난한 수재를 위한 장학금 자리(부르스)':ce===2?'수업료 없는 중앙학교':'리세의 국가 장학금(부르스 나시오날)','이','가')} 있다며 시험을 쳐 보라고 한다.${ce<=1&&T()>=1771?' 아라스에서 올라온 로베스피에르라는 장학생도 그렇게 들어갔다고 했다.':''}`},()=>[
+  {l:'시험을 치른다',s:'재능과 성적에 달렸다',a:'study bold',f:()=>{const ce=schCe(),p=clamp(.2+(schTal()-50)/80+(SCH().grade-68)/60+effort()/60,.1,.9);if(R()<p){enterCollege({school:ce===2?'harcourt':'llg',ext:ce===2,board:ce!==2});Object.assign(SCH(),{scholar:true,place92:collegeName(),entry95:'장학생',route92:'letters'});say((schTal()>=75?'시험관이 타고난 머리라고 하였다. ':'밤마다 외운 보람이 있었다. ')+'장학생으로 뽑혔다. 기운 옷을 입고 부잣집 아이들 틈에 앉았다.'+fx({fame:1,rfam:5,rloc:3}),'big')}else say('시험에 떨어졌다. 뽑힌 아이들은 모두 라틴어를 몇 해 먼저 배운 아이들이었다.'+fx({cour:-1,edu:1}))}},
   {l:'공방으로 간다',s:'학교 그만둠',a:'work family',f:()=>{SCH().st='done';say('시험을 포기하고 공방 견습을 시작하였다. 집안에 일손 하나가 늘었다.'+fx({craft:2,rfam:2}))}},
   {l:'신부 댁에서 라틴어를 한 해 더 배운다',s:'라틴어·신앙',a:'pious study',f:()=>say('시험 대신 신부 댁에서 라틴어를 한 해 더 배우기로 했다. 장학금 자리는 다른 아이에게 돌아갔지만 문법책은 손에 남았다.'+fx({klat:2,edu:1,faith:1}))}]),
  C('sch3_ruban',()=>schIs('convent')&&SCH().grade>=75&&s.age>=11,.9,4,'리본','le ruban d’honneur',()=>`${convName()}에서 성적과 품행이 좋은 기숙생에게 주는 리본을 달아 주겠다고 한다. 리본을 단 아이는 어린 기숙생들을 돌보고 본보기가 되어야 한다.`,[
@@ -8556,7 +8896,7 @@ function profileExtra(H){const c=cardIn(H,'성격 · 신념 · 지위','Caractè
   c.appendChild(el('div','lab','성격'));const pc=el('div','chips');personality().forEach(x=>pc.appendChild(el('span','chip on',x)));c.appendChild(pc);
   c.appendChild(el('p','mut small','성격은 자동 선택의 성향과 주변 사람들의 반응, 일부 판정에 영향을 줍니다.'));
   c.appendChild(el('div','lab','신념'));const bl=el('p','small');bl.innerHTML=`<b>${polLabel(s.pol)}</b> · ${faithLabel()} · 중히 여기는 가치 ${topValues(3).join(', ')}${s.goal?` · 평생의 뜻 ‘${s.goal}’`:''}`;c.appendChild(bl);
-  c.appendChild(el('div','lab','직업과 사회적 지위'));const j=job();const jp=el('p','small');jp.innerHTML=`${ESTATES[s.estate].n} (${ESTATES[s.estate].fr}) · ${statusName()}${j?` · ${s.year-s.jobSince}년째 · ${TRACKS[j.tr]||''}`:''} · 명성 ${s.fame} · 영향력 ${influence().v}`;c.appendChild(jp);
+  c.appendChild(el('div','lab','직업과 사회적 지위'));const j=job();const jp=el('p','small');jp.innerHTML=`${ESTATES[s.estate].n} (${ESTATES[s.estate].fr}) · ${statusName()}${j?` · ${s.year-s.jobSince+1}년째 · ${TRACKS[j.tr]||''}`:''} · 명성 ${s.fame} · 영향력 ${influence().v}`;c.appendChild(jp);
   const ld=statusLadder();if(ld){const d=el('div','ladder');d.innerHTML=ld;c.appendChild(d)}}
 
 /* ---------- 관계: 분류 · 목록 · 인물 기록 ---------- */
@@ -8604,9 +8944,9 @@ function possessions(){const o=[];const m=s.money;if(lit())o.push(m>=3000?'장�
   if(s.sk.music>=30)o.push(noble()?'하프':'바이올린');if(onTrack('craft'))o.push(`${SPECS[pickSpec()]||'장인'}의 연장`);if(onTrack('med'))o.push('왕진 가방');if(onTrack('law'))o.push('법복');if(priest())o.push('성무일도서');
   if(s.faithKind==='catholic'&&s.faith>=50)o.push('묵주');if(T()>=1789.5&&T()<1795&&s.pol>=30)o.push('삼색 모표');if(s.flags.legion)o.push('레지옹 도뇌르 훈장');if(s.land)o.push('땅문서');if(m<30)o.push('입은 옷 한 벌');return o}
 function lifeTab(H){H.innerHTML='';const j=job(),L=s.ledger;
-  const c1=cardIn(H,'직업과 지위','État');c1.appendChild(el('p',null,`${statusName()}${j?` · ${TRACKS[j.tr]||''} ${j.t}단계 · ${s.year-s.jobSince}년째 · 연 ${fmt(j.pay)} ${money()}`:''}`));const ld=statusLadder();if(ld){const d=el('div','ladder');d.innerHTML=ld;c1.appendChild(d)}
-  if(j){const nx=PL.filter(x=>x[1]===j.tr&&x[2]===j.t+1).map(x=>POST[x[0]]).filter(p=>p.ok()&&canSex(p)&&(postGrp(p.id)===postGrp(j.id)||postGrp(p.id)===null));if(nx.length)c1.appendChild(el('p','small mut',`다음 자리: ${nx.map(p=>`${pname(p)}${needText(p)?` (${needText(p)})`:''}`).join(' / ')}`))}
-  const c2=cardIn(H,'수입과 지출','Le budget');if(L){const ul=el('ul','basket');[['벌이',L.pay],['배우자 벌이',L.sp],['지대',L.land],['영주 공납',L.dues],['생활비',-L.life],['한 해 살림',L.net]].filter(x=>x[1]).forEach(([n,v])=>{const li=el('li');li.innerHTML=`<span>${n}</span><b class="${v<0?'neg':''}">${v>0?'+':''}${fmt(v)}</b>`;ul.appendChild(li)});c2.appendChild(ul);c2.appendChild(el('p','mut small',`${L.y}년 결산`))}else c2.appendChild(el('p','mut','아직 한 해 결산이 없다.'));
+  const c1=cardIn(H,'직업과 지위','État');c1.appendChild(el('p',null,`${statusName()}${j?` · ${TRACKS[j.tr]||''} ${j.t}단계 · ${s.year-s.jobSince+1}년째 · 연 ${fmt(j.pay)} ${money()}`:''}`));const ld=statusLadder();if(ld){const d=el('div','ladder');d.innerHTML=ld;c1.appendChild(d)}
+  if(j){const nx=rf7Next(j).filter(p=>p.ok()&&canSex(p));if(nx.length)c1.appendChild(el('p','small mut',`다음 자리: ${nx.map(p=>`${pname(p)}${needText(p)?` (${needText(p)})`:''}`).join(' / ')}`))}
+  const c2=cardIn(H,'수입과 지출','Le budget');if(L){const ul=el('ul','basket');[['벌이',L.pay],['영업 순수입',L.business],['배우자 벌이',L.sp],['지대',L.land],['영주 공납',L.dues],['생활비',-L.life],['한 해 살림',L.net]].filter(x=>x[1]).forEach(([n,v])=>{const li=el('li');li.innerHTML=`<span>${n}</span><b class="${v<0?'neg':''}">${v>0?'+':''}${fmt(v)}</b>`;ul.appendChild(li)});c2.appendChild(ul);c2.appendChild(el('p','mut small',`${L.y}년 결산`))}else c2.appendChild(el('p','mut','아직 한 해 결산이 없다.'));
   const c3=cardIn(H,'재산 · 거주지 · 소지품','Les biens');c3.appendChild(el('p',null,`재산 ${fmt(s.money)} ${money()}${s.land?` · 지대 ${fmt(s.land)}/년`:''}${s.dues?` · 영주 공납 ${fmt(s.dues)}/년`:''}`));c3.appendChild(el('p','small',`거주지: ${residence92()}`));const pc=el('div','chips');possessions().forEach(x=>pc.appendChild(el('span','chip',x)));c3.appendChild(pc);
   const c4=cardIn(H,'교육','L’instruction');c4.appendChild(el('p','small',inSchool()?schoolStatus():`${lit()?'글을 읽고 쓴다':'글을 모른다'}${SCH().school?` · 다닌 학교: ${SCH().school}`:''}${SCH().grade?` · 마지막 성적 ${SCH().grade}`:''}`));
   buildActs(cardIn(H,'방침과 사회 활동','Les occupations'));lifeEcon(cardIn(H,'물가','Le prix des choses'));showHist(cardIn(H,'이력','État civil'))}
@@ -8619,7 +8959,11 @@ function renderTab(t){if(!s||tabBusy)return;tabBusy=true;const keepY=window.scro
   if(t==='daily'){}
   if(t==='profile'){renderProfile();const H=hostClear('#profMore');profileExtra(H);buildInfo(cardIn(H,'세부 정보','Détails'))}
   if(t==='rel'){renderRel();relMore(hostClear('#relMore'))}
-  if(t==='life')lifeTab(hostClear('#lifeHost'));
+  if(t==='life'){
+    const open=[...document.querySelectorAll('#lifeHost .fold95[open]')].map(d=>d.className);
+    lifeTab(hostClear('#lifeHost'));
+    for(const d of document.querySelectorAll('#lifeHost .fold95'))d.open=open.includes(d.className)
+  }
   if(t==='era'){$('#polCard').hidden=true;eraTab(hostClear('#eraHost'))}
   }catch(e){console.error(e)}tabBusy=false;window.scrollTo(0,keepY)}
 // 일상 칸도 매 진행마다 갱신
@@ -8958,7 +9302,7 @@ beat('jules','ju_test',{when:()=>bfAlive('jules')&&bfHere()&&(bfRev()?(bfR('jule
    {l:'나중에 찾아가 살라고 설득한다',a:'family',f:()=>{bfMem('m_oath','jules',`${J}에게 ${rv?'선서하고':'몸을 피하고'} 살라고 설득했다. ${bHe('jules')}는 고맙다고만 했다.`,{tone:'그리움',their:'그 아이는 살라고 했다. 그게 나를 아끼는 방식이라는 걸 알았다. 그래서 거절하기가 더 힘들었다.'});say(`${bU('jules')} 고맙다고만 했다. 이튿날에도 ${bHe('jules')}는 ${rv?'선서하지 않았다':'성당을 떠나지 않았다'}. 당신의 말은 그 고집을 조금도 꺾지 못했다.`)}}]);
   if(rv)say(`그 뒤로 ${bU('jules')} 숨어 지냈다. 성당 뒤 떠돌이 개 ‘아멘’만 저녁마다 ${bHe('jules')}가 앉던 계단 앞에서 기다렸다. 아무도 오지 않는데도.`)}});
 // 1792년 9월 학살(카름 수도원 등)
-beat('jules','ju_sept',{when:()=>bfRev()&&bfAlive('jules')&&bfFl('jules','refr')&&bfW(1792.67,1792.8),until:()=>!bfRev()||T()>=1792.8||!bfFl('jules','refr'),gap:0,run:async()=>{
+beat('jules','ju_sept',{when:()=>bfRev()&&bfAlive('jules')&&bfFl('jules','refr')&&bfW((1792+8/12),1792.8),until:()=>!bfRev()||T()>=1792.8||!bfFl('jules','refr'),gap:0,run:async()=>{
   if(await chance(.12,`9월 학살 · ${bN('jules')}`,'수감된 선서 거부 사제 약 220명이 카름 수도원 등에서 살해'))bfDie('jules','massacre',`1792년 9월, 카름 수도원에서 다른 선서 거부 사제들과 함께 살해되었다.`);
   else say(`9월, 감옥마다 사제들이 끌려 나와 죽었다는 소식이 돌았다. ${bU('jules')} 잡히지 않았다.`,'dark')}});
 
@@ -9985,16 +10329,31 @@ const RF_WHY={
  state:{M:'관청의 사무원이 된다',F:'담배 판매소를 맡는다. 과부와 홀몸 여자에게 주던 자리다'},
  art:{M:'화실이나 극단에 들어간다',F:'무대나 화실에 선다. 여배우와 가수, 세밀화가의 길이다'},
  pol:{M:'시정과 의회의 자리를 노린다(1789년 이후)',F:''}};
-function entryOptions(first){const o=rfEntries(first);if(o.length)return o;const E=s.estate;const add=(id,why)=>{if(POST[id]&&meets(POST[id])&&!o.some(x=>x.id===id))o.push({id,why})};
-  (isM()?['c1','f1','a1']:['c1','sv1','pe1b']).forEach(id=>add(id,''));return o}
+function entryOptions(first){const o=jobs95(rfEntries(first));if(o.length||inSchool())return o;const E=s.estate;const add=(id,why)=>{if(POST[id]&&meets(POST[id])&&!o.some(x=>x.id===id))o.push({id,why})};
+  (isM()?['c1','f1','a1']:['sv1','pe1b','f1']).filter(id=>newEntry95(POST[id])).forEach(id=>add(id,''));return o}
 // 사다리는 여섯 계단까지만 보인다
-const POST_GRP=[[/^(c2t|c3p)$/,'인쇄'],[/^(c2c|c3b)$/,'제빵'],[/^(c2k|c3s)$/,'견직'],[/^(c2l|c3t)$/,'재봉'],[/^c3m$/,'가구'],[/^c3h$/,'시계'],[/^c3l$/,'자물쇠'],
- [/^(ar1|ar2p|ar2m|ar3p|ar4)$/,'그림'],[/^(ar1m|ar2o|ar3o|ar2s|ar2z)$/,'음악'],[/^(ar2c|ar3)$/,'무대'],[/^(ar1s|ar2k|ar3k)$/,'조각'],[/^(ar1a|ar2a|ar3a)$/,'건축'],
+const POST_GRP=[[/^ar[13]p95$/,'그림'],[/^(ar[13]z95|ar2z)$/,'작곡'],[/^(ar[13]v95|ar2s)$/,'성악'],[/^(c2t|c3p)$/,'인쇄'],[/^(c2c|c3b)$/,'제빵'],[/^(c2k|c3s)$/,'견직'],[/^(c2l|c3t)$/,'재봉'],[/^c3m$/,'가구'],[/^c3h$/,'시계'],[/^c3l$/,'자물쇠'],
+ [/^(ar1|ar2p|ar2m|ar3p|ar4)$/,'그림'],[/^(ar1m|ar2o|ar3o)$/,'음악'],[/^(ar2c|ar3)$/,'무대'],[/^(ar1s|ar2k|ar3k)$/,'조각'],[/^(ar1a|ar2a|ar3a)$/,'건축'],
  [/^(st1f|st1g|st1d|st2r|st3n|st4d|st5)$/,'세무'],[/^(st1m|st1e|st2b)$/,'치안'],[/^(st1b|st2e)$/,'관청'],[/^st1t$/,'담배'],[/^(st2x|st3i|st4)$/,'토목'],
  [/^sc\d$/,'천문'],[/^ch\d$/,'화학'],[/^nt\d$/,'박물'],[/^sv1n$/,'유모'],[/^w0$/,'학교']];
 const postGrp=id=>{for(const [re,g] of POST_GRP)if(re.test(id))return g;return null};
 const postRel=(p,j)=>{const a=postGrp(p.id),b=postGrp(j.id);return a===b||a===null};
-function statusLadder(){const j=job();if(!j)return '';const all=PL.filter(x=>x[1]===j.tr&&x[2]<=6).map(x=>POST[x[0]]).filter(p=>p.ok()&&canSex(p)).sort((a,b)=>a.t-b.t);const gj=postGrp(j.id);const rows=all.filter(p=>p.id===j.id||postRel(p,j)).sort((a,b)=>a.t-b.t||((b.id===j.id)-(a.id===j.id))||((postGrp(b.id)===gj)-(postGrp(a.id)===gj)));const oth=all.filter(p=>!rows.includes(p));
+function statusLadder(){const j=job();if(!j)return '';
+  if(j.tr==='art'){
+    const ids=[j.id],past=s.hist?.filter(h=>POST[h.id]?.tr==='art')||[];
+    // 실제로 거쳐 온 자리와 지금 지원할 수 있는 승진 계통만 표시한다.
+    for(const h of past.slice().reverse()){
+      const previous=POST[h.id];
+      if(previous.t<POST[ids[0]].t&&RF7_LINE[h.id]?.includes(ids[0]))ids.unshift(h.id)
+    }
+    let next=j;
+    while(next&&ids.length<6){
+      next=rf7Next(next).find(p=>p.ok()&&canSex(p)&&!ids.includes(p.id));
+      if(next)ids.push(next.id)
+    }
+    return ids.map(id=>`<span class="lad${id===j.id?' on':POST[id].t<j.t?' past':''}">${pname(POST[id])}</span>`).join('<i>›</i>')
+  }
+  const all=PL.filter(x=>x[1]===j.tr&&x[2]<=6).map(x=>POST[x[0]]).filter(p=>p.ok()&&canSex(p)).sort((a,b)=>a.t-b.t);const gj=postGrp(j.id);const rows=all.filter(p=>p.id===j.id||postRel(p,j)).sort((a,b)=>a.t-b.t||((b.id===j.id)-(a.id===j.id))||((postGrp(b.id)===gj)-(postGrp(a.id)===gj)));const oth=all.filter(p=>!rows.includes(p));
   const seen=new Set();return rows.filter(p=>{if(p.id===j.id)return true;if(seen.has(p.t)||p.t===j.t)return false;seen.add(p.t);return true}).map(p=>`<span class="lad${p.id===j.id?' on':p.t<j.t?' past':''}">${pname(p)}</span>`).join('<i>›</i>')+(oth.length?`<span class="lad-x">다른 갈래: ${[...new Set(oth.map(pname))].join(' · ')}</span>`:'')}
 // 남자의 일, 여자의 일
 {const gate=(k,c)=>{const a=ACTS.find(x=>x.k===k);if(a){const c0=a.c;a.c=()=>{try{return c0()&&c()}catch(e){return false}}}};
@@ -10283,6 +10642,7 @@ function rf2AgeIn(t){const m=String(t).match(/(?:^|[^가-힣])(열|스무|서른
   const tens={열:10,스무:20,서른:30,마흔:40,쉰:50,예순:60,일흔:70,여든:80}[m[1]]||0;return tens+(RF2_NUM[m[2]]||0)}
 {const _cl=ssClassLines;ssClassLines=function(y,a,n){for(let i=0;i<8;i++){const r=_cl(y,a,n);if(r.every(x=>rf2AgeIn(x)<=a))return r}return []}}
 async function rfDaily(){if(!s||s.dead)return;
+  occupationDay95();
   try{if(rfDue('cls'))mixClass()}catch(e){console.error(e)}
   try{if(rfDue('bf'))mixFriend()}catch(e){console.error(e)}
   try{if(rfDue('party')&&!child())rfPartyYear()}catch(e){console.error(e)}
@@ -10415,12 +10775,12 @@ async function emigrate(dest){const p=dest||pick(['코블렌츠','런던','토�
 // 1758년생 장학생은 동창 서사를 유지한다. 다른 학교 학생은 서점에서 만난다.
 {const before92=schoolAt10;schoolAt10=async function(){
   const x=SCH();
-  if(s.by===1758&&isM()&&x.st==='petite'&&!noble()&&s.estate!=='bourgeois'){
+  if(s.by===1758&&isM()&&s.faithKind==='catholic'&&x.st==='petite'&&!noble()&&s.estate!=='bourgeois'){
     const i=await Q('장학생 추천','boursier','본당 신부가 루이르그랑의 빈 장학 자리에 이름을 올려 주겠다고 한다.',[
       {l:'기숙사에 들어가 작문을 배운다',a:'study'},{l:'통학하며 수학을 익힌다',a:'study work'},
       {l:'집에 남아 일손을 보탠다',a:'family'}]);
-    if(i===2){await done();await chooseSchool92();return}
-    enterCollege({school:'llg',board:!i,ext:!!i});x.route92=i?'geo':'letters';x.scholar=true;x.place92=collegeName();
+    if(i===2){await done();await chooseSchool92(true);return}
+    enterCollege({school:'llg',board:!i,ext:!!i});x.route92=i?'geo':'letters';x.scholar=true;x.entry95='장학생';x.place92=collegeName();
     say('본당 신부가 장학 증서에 서명했다.'+fx({edu:2}));await done();return
   }
   return before92()
@@ -11126,11 +11486,11 @@ const RF7_SACTS=[
  {k:'s_tutor',p:'master',n:'선생님께 따로 가르침을 청한다',s:'성적 +, 재산 -',cost:20,f:()=>{addGrade(ri(2,4));say(pick(['저녁마다 선생님 방에 찾아갔다. 난로 옆에서 선생님은 교과서에 없는 이야기를 해 주었다.','선생님은 당신 작문에 빨간 잉크로 빼곡히 적어 돌려주었다. 마지막 줄에는 “계속하라.”라고 쓰여 있었다.'])+fx({money:-20,edu:1}))}},
  {k:'s_confide',p:'master',n:'앞날에 대해 상담한다',s:'의지 +',c:()=>s.age>=12,f:()=>say(pick(['“무엇이 되고 싶으냐?” 선생님이 물었다. 당신은 대답하지 못했다. 선생님은 그것도 좋은 대답이라고 했다.','선생님은 창밖을 보며 말했다. “세상은 네가 생각하는 것보다 빨리 변할 거다. 무엇을 배우든 생각하는 법을 배워라.”'])+fx({cour:1,edu:1}))}];
 function rf7SchoolBox(card){if(!inSchool()||s.cond!=='normal')return;
-  const W=el('div','facw');W.appendChild(el('h3','ag','학교'));const g=el('div','fac-grid');const box=el('div','acts fac-acts');
+  const W=el('div','facw school95');const g=el('div','fac-grid');const box=el('div','acts fac-acts');
   const list=k=>RF7_SACTS.filter(a=>a.p===k&&(!a.c||a.c())).map(a=>Object.assign({},a,{k:a.k,n:typeof a.n==='function'?a.n():a.n}));
   const draw=()=>{g.innerHTML='';box.innerHTML='';RF7_SCH.forEach(([k,n,fr])=>{if(!list(k).length)return;const b=el('button','fac'+(rf7Sch===k?' on':''));b.type='button';b.innerHTML=`<b>${n}</b><small>${fr}</small>`;b.onclick=()=>{rf7Sch=rf7Sch===k?null:k;draw()};g.appendChild(b)});
     if(rf7Sch){box.hidden=false;actButtons(list(rf7Sch),box)}else box.hidden=true};
-  W.appendChild(el('p','mut small','학교에 다니는 동안 고를 수 있다. 각각 한 해에 한 번.'));W.appendChild(g);W.appendChild(box);draw();card.appendChild(W)}
+  W.appendChild(el('p','mut small','학교 활동 · 각각 연 1회'));W.appendChild(g);W.appendChild(box);draw();card.appendChild(W)}
 
 {const _lt=lifeTab;lifeTab=function(H){_lt(H);try{
   const cards=[...H.querySelectorAll(':scope > section.card')];const byT=t=>cards.find(c=>{const h=c.querySelector('.ch h2');return h&&h.textContent.trim()===t});
@@ -11153,7 +11513,7 @@ const RF7_LINE={f1:['f2'],f2:['f3'],f3:['f4'],f4:['f5'],
   st1b:['st2e'],st1d:['st2r'],st1f:['st2r'],st1g:['st2r'],st2r:['st3n'],st3n:['st4d'],st4d:['st5'],st1e:['st2b'],st1m:['st2b'],st2x:['st3i'],st3i:['st4'],
   pe1c:['pe2f'],pe1r:['pe2v','pe2p'],
   sc1:['sc2'],sc2:['sc3'],ch1:['ch2'],ch2:['sc3'],nt1:['nt2'],nt2:['sc3']};
-function rf7Next(j){return (RF7_LINE[j.id]||[]).map(id=>POST[id]).filter(Boolean)}
+function rf7Next(j){if(j.id==='st2x')return [];return (RF7_LINE[j.id]||[]).map(id=>POST[id]).filter(Boolean)}
 async function promoCheck(){const j=job();if(!j||j.tr==='pol'&&j.t>=3)return;const yrs=s.year-s.jobSince;
   const war=atWar()&&j.tr==='army',purge=j.tr==='army'&&T()>=1791.5&&T()<1795;if(yrs<(war?1:2))return;
   const next=rf7Next(j).filter(p=>meets(p)&&p.ok()&&canSex(p));if(!next.length)return;
@@ -11168,7 +11528,7 @@ const rfAcad=()=>T()<1793.6||T()>=1795.8;
 defineJob('ar1s','art',1,'조각 공방 제자','조각 공방 제자','élève sculpteur',80);
 defineJob('ar2k','art',2,'조각가','조각가','sculpteur',900,{dex:45});
 defineJob('ar3k','art',3,'아카데미 준회원 조각가',null,'sculpteur agréé',2000,{dex:60,fame:20},rfAcad);
-defineJob('ar2z','art',2,'작곡가','작곡가','compositeur',1000,{edu:45});
+defineJob('ar2z','art',2,'작곡가','작곡가','compositeur',1000,{edu:35,sk:{music:35}},()=>urban()&&lit());
 defineJob('ar1a','art',1,'건축 사무소 제도사',null,'dessinateur d’architecte',250,{edu:35});
 defineJob('ar2a','art',2,'건축가',null,'architecte',1500,{edu:50});
 defineJob('ar3a','art',3,'왕립 건축 아카데미 회원',null,'architecte de l’Académie',3500,{edu:60,fame:30},rfAcad);
@@ -11185,8 +11545,8 @@ RF_WHY.sci={M:'천문대, 실험실, 식물원. 별과 원소와 풀잎을 재�
 if(!RF_WHY.art)RF_WHY.art={M:'화실, 조각 공방, 건축 사무소. 손과 눈으로 사는 길이다',F:'화실과 무대의 길'};
 function rfEntries(first){const E=noble()?'noble':s.estate,sx=isM()?'M':'F';const trs=(RF_TRK[E]||RF_TRK.artisan)[sx]||[];const o=[];
   for(const tr of trs){let mint=((RF_MINT[E]||{})[tr])||1;if(tr==='craft'&&!isM())mint=Math.max(mint,2);
-    const rows=PL.filter(x=>x[1]===tr&&x[2]>=mint).map(x=>POST[x[0]]).filter(p=>p.ok()&&canSex(p)&&meets(p,true)&&p.id!==s.job).sort((a,b)=>a.t-b.t);if(!rows.length)continue;
-    const low=rows.filter(p=>p.t===rows[0].t);const p=pick(low);const why=(RF_WHY[tr]||{})[sx]||'';o.push({id:p.id,why})}
+    const rows=PL.filter(x=>x[1]===tr&&x[2]>=mint).map(x=>POST[x[0]]).filter(p=>newEntry95(p)&&p.ok()&&canSex(p)&&meets(p,true)&&p.id!==s.job).sort((a,b)=>a.t-b.t);if(!rows.length)continue;
+    const low=rows.filter(p=>p.t===rows[0].t);const p=pick(low);const why=p.id==='m1'&&!isM()?(T()>=1802.5?'산과 학교 장학생에 도전할 수 있다':'산파를 따라 수련한다'):(RF_WHY[tr]||{})[sx]||'';o.push({id:p.id,why})}
   return o}
 
 /* ================= 일상 탭 ================= */
@@ -14910,7 +15270,7 @@ function r65Trim(arr){const n=arr.length;if(n<=3)return arr.map((o,i)=>i);const 
   return _bs65(title,fr,text,opts)}}
 // 사건 창 전체의 안전장치: 넷 이상이면 셋만 보인다(앞날을 정한다·진로·밤의 독서 같은 중요한 선택은 그대로)(고를 수 있는 것을 먼저 남기고, 고른 번호는 원래 번호로 돌려준다)
 {const R65_KEEP=/^(소지품|편지|벗을 부른다|벗을 찾아간다|앞날을 정한다|진로를 바꾼다|진로|배움터를 고르다|밤의 독서|테르미도르 10일|체포|살림이 모자라다|빌릴 곳|이사)$|의 마지막 수레$|의 말다툼$/;const _sb65=shButtons;shButtons=function(opts){try{const tt=($('#shT')||{}).textContent||'',ff=($('#shFr')||{}).textContent||'';
-  if(Array.isArray(opts)&&opts.length>3&&!R65_KEEP.test(tt)&&ff!=='conscription'){const en=opts.map((o,i)=>i).filter(i=>!opts[i].dis),di=opts.map((o,i)=>i).filter(i=>opts[i].dis);
+  if(Array.isArray(opts)&&opts.length>3&&!R65_KEEP.test(tt)&&ff!=='conscription'&&!tt.endsWith('의 업무')){const en=opts.map((o,i)=>i).filter(i=>!opts[i].dis),di=opts.map((o,i)=>i).filter(i=>opts[i].dis);
     let keep;if(en.length>=3){const k=r65Trim(en.map(i=>opts[i]));keep=k.map(j=>en[j])}else keep=en.concat(di).slice(0,3);keep.sort((x,y)=>x-y);
     return _sb65(keep.map(i=>opts[i])).then(j=>keep[j])}}catch(e){console.error(e)}return _sb65(opts)}}
 
@@ -15269,32 +15629,50 @@ function r73Margin(p){const n=p.need||{},m=[];
   if(!m.length)return .3;return clamp(m.reduce((a,b)=>a+b,0)/m.length,-.6,1)}
 function r73Chance(p,applying=false){const t=clamp(p.t||1,1,7);const base=[.92,.8,.62,.48,.36,.28,.22][t-1];
   let c=base+r73Margin(p)*.55;if(patron())c+=.08;if((s.fame||0)>=40)c+=.05;if(trait('야심'))c+=.05;if(trait('신중'))c-=.03;
-  return clamp(c+(applying && match92(p) ? .05 : 0),.05,.97)}
+  if(!applying&&job()){const d=file95(tradePath95(job()));c+=clamp((d.rep-50)*.003,-.08,.12)}
+  if(applying){
+    const points=record95(p)?.pts||0;
+    c=clamp(c,.09,.8)+points/100+(match92(p) ? .05 : 0)
+  }
+  return clamp(c,.05,.97)}
 const r73Pct=(p,applying=false)=>Math.round(r73Chance(p,applying)*100);
-function r73Try(P,label,applying=false){const c=r73Chance(P,applying),hit=R()<c;L(`${label} ${Math.round(c*100)}% → ${hit?'붙었다':'떨어졌다'} · 능력치가 요구 조건을 넘는 정도와 자리의 높이`,'dice');return hit}
+function r73Try(P,label,applying=false){const c=r73Chance(P,applying),hit=R()<c;L(`${label} ${Math.round(c*100)}% → ${hit?'붙었다':'떨어졌다'} · ${applying?'능력과 직급에 성적·실습을 반영':'능력과 직급에 업무 평판을 반영'}`,'dice');return hit}
 const R73_FAIL=['다른 지원자가 그 자리를 차지했다.','심사하는 사람들이 고개를 저었다. 아직 모자란 것이 많다고 했다.','추천장이 한 장 모자랐다. 자리는 연줄 있는 사람에게 갔다.','시험에서 떨어졌다. 다음 기회를 기다려야 한다.'];
 
-careerChoice=async function(first){const opts=entryOptions(first);const ttl=first?'앞날을 정한다':'진로를 바꾼다';
+careerChoice=async function(first){if(inSchool())return;const opts=entryOptions(first);const ttl=first?'앞날을 정한다':'진로를 바꾼다';
   sheetOpen(ttl,'état');
   shText(first?`${s.age}세. 이제 먹고살 길을 정해야 한다. ${ESTATES[s.estate].n} 집안의 ${isM()?'아들':'딸'}에게 열린 길은 많지 않다. 높은 자리일수록 붙기 어렵고, 능력이 넉넉할수록 붙기 쉽다.`:'지금 일을 그만두고 다른 길을 찾는다. 조건을 갖춘 자리만 보인다. 붙을지는 능력에 달렸다.','q');
   const tried=new Set();
   for(;;){const av=opts.filter(o=>!tried.has(o.id));
-    const list=av.map(o=>{const P=POST[o.id];return {l:pname(P)+(o.why?` — ${o.why}`:''),s:[`연 ${fmt(P.pay)} ${money()}`,needText(P),match92(P)?`${lessons92[match92(P)].name} 실습 반영`:'',`붙을 가능성 ${r73Pct(P,true)}%`].filter(Boolean).join(' · '),a:P.tr+' work'}});
+    const list=av.map(o=>{const P=POST[o.id];if(o.id==='r1'&&isM())return {l:'교구 신학교에 지원한다',s:'교리 문답과 구술 · 사제 서품은 24세부터',a:'study pious'};if(o.id==='st2x')return {l:polyName95()+' 선발에 응한다',s:T()>=1805?'연 800 · 성적 85부터 급비':'전국 수학 시험 · 급비',a:'study'};return {l:pname(P)+(o.why?` — ${o.why}`:''),s:[`연 ${fmt(P.pay)} ${money()}`,needText(P),record95(P)?.label,match92(P)?`${lessons92[match92(P)].name} 실습 반영`:'',`붙을 가능성 ${r73Pct(P,true)}%`].filter(Boolean).join(' · '),a:P.tr+' work'}});
     list.push({l:first?(noble()?'집에 머물며 영지 수입으로 산다':'집에서 일을 거든다'):'지금 그대로 지낸다',s:'',a:noble()&&first?'safe':''});
     if(!sheetLive)sheetOpen(ttl,'état');
     const i=await shButtons(list);
     if(i>=av.length){if(first)say(noble()?'영지에 머물며 사냥과 독서로 세월을 보냈다.':'집안일을 거들며 지냈다.');break}
     const id=av[i].id,P=POST[id];
+    if(id==='r1'&&isM()){
+      await done();
+      if(await enterHigher95('theo'))return;
+      tried.add(id);continue
+    }
+    if(id==='st2x'||['c1','clerk95','sew95'].includes(id)){
+      const poly=id==='st2x';
+      if(poly||r73Try(P,pname(P)+' 견습 선발',true)){
+        await done();
+        if(poly?await enterHigher95('poly'):await apprentice95(id))return
+      }else say('이번에는 자리가 없었다.');
+      tried.add(id);continue
+    }
     if(r73Try(P,`${pname(P)} 자리`,true)){takeJob(id);if(id==='a3'&&noble()&&T()>=1781.4&&T()<1790)say('연대장에게 인사를 올렸다. 1781년 세귀르 법령 이후로 장교는 4대 귀족 혈통만 될 수 있다.','sys');break}
     tried.add(id);say(`${pname(P)} 자리를 구하지 못했다. ${pick(R73_FAIL)}`);
     if(!opts.some(o=>!tried.has(o.id))&&!first)break}
   await shContinue();sheetClose()};
 
 promoCheck=async function(){const j=job();if(!j||j.tr==='pol'&&j.t>=3)return;const yrs=s.year-s.jobSince;
-  if((s.job==='r1'&&inSchool('seminary'))||(s.job==='m1'&&inSchool('univ')))return;
+  if(inSchool()||s.job==='st2x'||s.job==='r1'&&isM()&&s.age<24)return;
   const war=atWar()&&j.tr==='army',purge=j.tr==='army'&&T()>=1791.5&&T()<1795;if(yrs<(war?1:2))return;
   const next=rf7Next(j).filter(p=>meets(p)&&p.ok()&&canSex(p));if(!next.length)return;
-  let p=PROMO_P[j.tr]||.06;if(war)p=.14;if(purge)p=.3;if(yrs>=6)p*=1.3;if(R()>=p)return;const n=pick(next);
+  let p=PROMO_P[j.tr]||.06;if(war)p=.14;if(purge)p=.3;if(yrs>=6)p*=1.3;const d=file95(tradePath95(j));p+=Math.min(.13,d.won*.025);if(R()>=p)return;const n=pick(next);
   if(r73Try(n,`${pname(n)} 승진`)){takeJob(n.id,purge?'귀족 장교들이 떠난 자리를 메우며 ':'');if(n.tr==='army')fx({fame:2})}
   else if(R()<.5)L(`${pname(n)} 자리는 다른 사람에게 돌아갔다.`,'sys')};
 
@@ -15426,7 +15804,7 @@ function r74Panel(){const left=r74Left(),tot=r74Slots();const d=el('div','r74');
   d.appendChild(el('p',null,`올해 남은 시간 ${'●'.repeat(left)}${'○'.repeat(Math.max(0,tot-left))} (${left}/${tot}) — ${r74Why()}`));
   const env=r74Env().map(([n,v])=>`${n} ${v>0?'+':''}${Math.round(v*100)}%`);
   const men=Object.keys(R74_MENTOR).map(k=>{const m=r74Mentor(k);return m?`${m[0]}(${({edu:'학식',soc:'사교',faith:'신앙',dex:'손재주'})[k]} +15%)`:null}).filter(Boolean);
-  const it=[['music','악기'],['kread','글공부'],['pen','글씨'],['soc','사교'],['arms','무예'],['faith','신앙']].map(([k,n])=>{const x=r74Item(k,r74Kind(k));return x?`${x[0]}(${n} +${Math.round(x[1]*100)}%)`:null}).filter(Boolean);
+  const it=[['music','음악'],['kread','글공부'],['pen','글씨'],['soc','사교'],['arms','무예'],['faith','신앙']].map(([k,n])=>{const x=r74Item(k,r74Kind(k));return x?`${x[0]}(${n} +${Math.round(x[1]*100)}%)`:null}).filter(Boolean);
   const ag=s.age<20?'어려서 학식과 손재주가 빨리 는다':s.age<30?'젊어서 무엇이든 잘 는다':s.age<45?'한창때다':s.age<60?'배우는 속도가 느려졌다. 사교는 오히려 는다':'새로 배우기 어려운 나이다';
   const lines=[`나이: ${ag}`];if(env.length)lines.push(`환경: ${env.join(', ')}`);if(men.length)lines.push(`벗: ${men.join(', ')}`);if(it.length)lines.push(`물건: ${it.join(', ')}`);
   d.appendChild(el('p','mut small',lines.join(' · ')));return d}
@@ -16959,6 +17337,513 @@ function r88News(){if(!s||s.dead||s.age<8||s.cond!=='normal'||r30Mourn()||sheetL
   s.newsMI92=MI();const k='n:'+e.id;s.cd[k]=s.year+12;rememberLine(e.t);if(e.o)s.done[k]=1;
   L(localFamilyStory(e)?`이웃이 들려준 이야기다. “${e.t}”`:e.t,'ev')}
 {const _nm88=npcMonth;npcMonth=async function(){const v=await _nm88.apply(this,arguments);try{r88News()}catch(e){console.error(e)}return v}}
+// 개편 95. 기존 직업 이력과 승진 사다리에 견습·상업 경로를 잇는다.
+defineJob('sew95','craft',1,'재단 견습','재봉 견습','apprenti en couture',75,{});
+defineTrack('shop95','상업',{key:['soc',40],p:.14,sk:{trade:4,karith:2,pen:1}});
+defineJob('clerk95','shop95',1,'점원','점원','commis de boutique',180,{});
+defineJob('book95','shop95',2,'장부 담당','장부 담당','teneur de livres',450,{sk:{trade:16}});
+defineJob('agent95','shop95',3,'거래 대리인','거래 대리인','commissionnaire',900,{soc:25,sk:{trade:25}});
+Object.assign(RF7_LINE,{sew95:['c2','c2l'],clerk95:['book95'],book95:['agent95'],agent95:['c4'],c3t:['c4'],c3b:['c4'],c3p:['c4']});
+JOB_SPEC.sew95='sew';
+lessons92.count.fields.push('shop95');
+function tradePath95(p){
+  if(p.tr==='mode')return 'sew';
+  if(p.tr==='shop95'||p.tr==='craft'&&p.t>=4)return 'trade';
+  if(p.tr==='craft'&&(!isM()&&p.id==='c2'||['sew95','c2l','c3t'].includes(p.id)||p.id==='c3'&&!isM()||['c1','c2'].includes(p.id)&&s.spec==='sew'))return 'sew';
+  if(p.tr==='art')return artSkill95(p.id)==='draw'?'art':'stage';
+  if(p.tr==='med'&&!isM())return 'mid';
+  if(p.tr==='state'&&['st3i','st4'].includes(p.id))return 'build';
+  if(p.tr==='build')return 'stone';
+  if(p.tr==='law'&&p.t>=3||p.tr==='pol')return 'state';
+  if(p.tr==='church'&&(!isM()||p.t===1))return 'parish';
+  if(p.id==='st1t')return 'trade';
+  return p.tr
+}
+// 지원 직종에 가까운 과목이 있으면 평균과 함께 본다. 성적표가 없는 옛 기록에는 불이익이 없다.
+function record95(p){
+  const x=s.sch,r=x?.last95;
+  const avg=r?.avg??(x?.grade>0?x.grade:null);
+  if(avg==null)return null;
+  const related=({law:['klaw','orat','pen'],notary:['klaw','pen'],state:['pen','karith','ksci'],church:['ktheo','klat'],letters:['klett','kread','orat'],army:['ksci','ride','arms'],med:['kmed','heal','ksci'],pharm:['kmed','ksci'],mode:['sew','manner'],fin:['karith'],art:[artSkill95(p.id)],craft:['sew','draw','karith'],shop95:['karith','pen'],dipl:['klett','orat','pen'],sci:['ksci','karith'],build:['draw','ksci']})[p.tr]||[];
+  const best=r?.marks?.filter(m=>related.includes(m.k)).sort((a,b)=>b.v-a.v)[0];
+  const total=best?Math.round(avg*.6+best.v*.4):avg;
+  const academic=['law','notary','state','church','letters','med','pharm','dipl','sci','fin'].includes(p.tr);
+  const pts=clamp(Math.round((total-50)*(academic ? .26 : .16)),-4,academic?12:8);
+  return {pts,label:'성적 '+avg+(best?'·'+best.n+' '+best.v:'')+' ('+(pts>0?'+':'')+pts+'%p)'}
+}
+function examGrade95(f,x){
+  const r=inSchool()?marks95(x):x.last95;
+  const k=({law:'orat',med:'ksci',theo:'klat',mil:'ksci',poly:'ksci',bac:'klat'})[f];
+  const m=r?.marks?.find(a=>a.k===k),g=r?.avg??(x.grade||s.st.edu);
+  return {v:m?Math.round(g*.7+m.v*.3):g,text:'성적 '+g+(m?' · '+m.n+' '+m.v:'')+' 반영'}
+}
+// 예술 분야는 지도받을 자리와 독립해서 일하는 자리를 분리한다.
+defineJob('ar1p95','art',1,'화실 조수','화실 조수','aide d’atelier',60,{},()=>urban());
+defineJob('ar1z95','art',1,'악보 필사원','악보 필사원','copiste de musique',130,{},()=>urban()&&lit());
+defineJob('ar1v95','art',1,'극장 성악 수련생','극장 성악 수련생','élève de chant',110,{},()=>urban());
+defineJob('ar3p95','art',3,'살롱 출품 화가','살롱 출품 화가','peintre du Salon',2100,{fame:15,sk:{draw:55}},()=>T()>=1791&&urban());
+defineJob('ar3z95','art',3,'극장 전속 작곡가','극장 전속 작곡가','compositeur du théâtre',2300,{fame:16,sk:{music:58}},()=>urban());
+defineJob('ar3v95','art',3,'오페라 주역 가수','오페라 주역 가수','premier rôle de l’Opéra',3400,{fame:20,sk:{music:60},soc:45},()=>inParis());
+Object.assign(RF7_LINE,{ar1p95:['ar2p'],ar1z95:['ar2z'],ar1v95:['ar2s'],ar2p:['ar3p','ar3p95'],ar2m:['ar3p','ar3p95'],ar3p95:['ar4'],ar2z:['ar3z95','ar3o'],ar2s:['ar3v95']});
+const artPaths95=[
+  ['ar1p95','ar2p','정물 습작을 낸다','소묘와 안료 준비','dex'],
+  ['ar1z95','ar2z','짧은 서곡을 보낸다','극장의 악보를 옮겨 쓰며 배운다','edu'],
+  ['ar1v95','ar2s','파리에서 배역 오디션을 본다','발성과 무대 연습 · 정식 무대는 파리','soc']
+];
+function artSkill95(id){
+  return /^(ar[13][vz]95|ar1m|ar2[osz]|ar3o)$/.test(id)?'music':['ar2c','ar3'].includes(id)?'orat':'draw'
+}
+function artOptions95(base){
+  if(!urban()||s.age<14)return;
+  for(const [start,goal,exam,note] of artPaths95){
+    const p=POST[goal],a=POST[start];
+    if([start,goal,...RF7_LINE[goal]].includes(s.job)||goal==='ar2p'&&s.job==='ar4')continue;
+    if(meets(p))base.push({id:goal,why:exam});
+    else if(meets(a)&&!(start==='ar1p95'&&s.job==='ar1'))base.push({id:start,why:pname(p)+' 준비 · '+note})
+  }
+}
+function artPractice95(box,p){
+  const route=artPaths95.find(a=>a[0]===p.id||p.id==='ar1'&&a[1]==='ar2p');
+  if(!route)return;
+  const [,goal,exam,,stat]=route,g=POST[goal],sk=artSkill95(goal);
+  const n=goal==='ar2p'?'석고상을 그린다':goal==='ar2z'?'극장 악보를 분석한다':'빈 객석을 향해 노래한다';
+  box.appendChild(el('p','mut small',pname(g)+' 지원 · '+needText(g)+(goal==='ar2s'?' · 파리':'')+' / 현재 '+FXN[sk]+' '+value95(sk)+' · '+FXN[stat]+' '+s.st[stat]));
+  const acts=[{k:'artsLearn95',n,s:'연 1회 · '+FXN[sk]+' · '+FXN[stat]+' 향상',f:()=>say(n+'.'+fx({[sk]:6,[stat]:4}),'ev')}];
+  if(meets(g))acts.push({k:'artsTry95',n:exam,s:pname(g)+' · '+r73Pct(g,true)+'% · 연 1회',f:()=>{
+    if(r73Try(g,pname(g)+' 선발',true))takeJob(goal,'심사를 통과해 ');
+    else say('이번에는 이름이 오르지 않았다. 배운 곳에서 내년 선발을 준비한다.')
+  }});
+  actButtons(acts,box)
+}
+const artsWork95={
+ ar1p95:['draw','붓과 팔레트 정리','배경 밑칠','옷 주름 습작','주름의 그늘을 한 겹 더 얹자 천의 무게가 느껴졌다.','덜 마른 밑칠이 붓에 묻어났다.'],
+ ar1z95:['music','낱장 악보 정리','현악 파트 필사','공연용 총보 대조','연습 전에 빠진 두 마디를 찾아냈다.','페이지를 넘긴 자리에 같은 줄이 두 번 들어갔다.'],
+ ar1v95:['music','무대 발음 연습','합창 연습','대역으로 리허설 참가','무대 끝에서도 반주가 또렷이 들렸다.','긴장한 나머지 들어갈 순서를 놓쳤다.'],
+ ar2z:['music','가정 연주용 소품','무도회의 춤곡 의뢰','극장 서곡 작곡','막을 올린 뒤에도 객석에서 서곡의 끝을 흥얼거렸다.','극장장이 막이 오르기까지 너무 길다며 원고를 돌려주었다.'],
+ ar2s:['music','반주자와 아리아 연습','살롱 초청 독창','급히 주역 대타로 무대에 서기','막이 내리고도 객석에서는 배역의 이름을 불렀다.','목이 잠겨 마지막 장면을 대역에게 넘겼다.'],
+ ar3v95:['music','새 주역의 대사 맞추기','자선 공연의 독창','신작 오페라 초연','인사를 마치자 객석에서 꽃이 날아왔다.','무대 전환이 늦어 이중창을 잘라 냈다.']
+};
+artsWork95.ar3z95=artsWork95.ar2z;
+
+function newEntry95(p){
+  if(p.tr==='art'&&artPaths95.some(([a,b])=>a===p.id||b===p.id||RF7_LINE[b].includes(p.id)))return false;
+  if(['st2x','sew95','clerk95','book95','agent95'].includes(p.id))return false;
+  if(p.id==='m1'&&isM()||p.id==='c1'&&!isM())return false;
+  if(p.tr==='army'&&s.age<16)return false;
+  if(p.tr==='church'&&(p.t>1&&!s.best.church||p.t===1&&s.faith<40))return false;
+  if(p.id==='r1'&&isM()&&!higherOptions95().some(o=>o.f==='theo'&&!o.dis))return false;
+  if(p.tr==='church'&&(!univOpen('theo')||!isM()&&T()>=1790.12&&T()<1802.25))return false;
+  if(p.id==='m1'&&!isM()&&s.age<16)return false;
+  if(p.tr==='med'&&p.t>1&&!s.best.med)return false;
+  if(p.tr==='law'&&p.t>=2&&(s.best.law||0)<2&&!SCH().degreeLaw95&&!(T()>=1790.67&&T()<1804.25&&p.id==='l2'))return false;
+  return true
+}
+function jobs95(base){
+  if(inSchool())return [];
+  const add=(id,why)=>{if(id!==s.job&&!base.some(o=>o.id===id)&&meets(POST[id]))base.push({id,why})};
+  if(s.age>=14&&(!noble()||T()>=1790.46||s.land<300)){
+    if(!isM()||SCH().route92==='needle')add('sew95','옷감과 바늘을 맡아 재단을 배운다');
+    if(lit())add('clerk95','장부 담당을 거쳐 거래를 맡는다');
+    if(isM()&&lit()&&(value95('klaw')>=10||SCH().work92?.letters))add('l1','서류를 정서하며 법을 익힌다')
+  }
+  if(isM()&&SCH().degreeLaw95)add('l2','학위와 실무를 갖춰 등록한다');
+  if(!isM()&&s.age>=16&&!s.best.med&&lit())add('m1',T()>=1802.5?'산파 수련과 산과 학교 선발':'산파를 따라다니며 일을 배운다');
+  artOptions95(base);
+  if(polyReady95()&&!s.best.state&&s.job!=='st2x')base.push({id:'st2x',why:'전국 선발 · 수학 구술시험'});
+  return base
+}
+async function apprentice95(id){
+  const sew=id==='sew95',shop=id==='clerk95',k=shop?'trade':sew?'sew':'craft';
+  const fee=T()<1791.25?12:6;
+  const i=await Q('견습 계약','apprentissage',shop?'가게에서 셈을 배우는 조건을 정한다.':T()<1791.25?'장인이 보증인을 묻고 계약서를 펼쳤다.':'동업 조합의 규약이 사라졌다. 일할 조건을 직접 정한다.',[
+    {l:'도구를 갖추고 바로 실습한다',s:'비용 '+fee+' · 숙련 +6',dis:s.money<fee,a:'study'},
+    {l:'견습비 대신 잔심부름을 맡는다',s:'숙련 +3 · 체력 소모',a:'work'},
+    {l:'다른 자리를 알아본다',a:'safe'}]);
+  if(i!==2){takeJob(id,'계약 조건을 정하고 ');say((shop?'외상 장부를 받았다.':sew?'재단대 끝에 내 바구니를 놓았다.':'작업대에 이름을 새겼다.')+fx(i?{[k]:3,hp:-2}:{[k]:6,money:-fee}))}
+  await done();return i!==2
+}
+// 공통 난도 세 단계. 같은 계열에서도 직책과 시대에 맞지 않는 의뢰를 피한다.
+const duties95={
+ court:['manner','알현 명단 정리','접견실의 자리 배치','외국 사절 환영식','사절단의 맨 뒷사람까지 제때 안내했다.','두 집안이 서로 먼저 들어가겠다며 입구를 막았다.'],
+ dipl:['pen','외교 서신 정서','외국 신문 요약','양국의 협약 초안 대조','두 문서의 다른 구절을 찾아 서명 전에 고쳤다.','회신이 도착하기 전에 회의가 끝났다.'],
+ navy:['ksci','항해 일지 기록','연안 수심 확인','호송선단 항로 검토','여울을 돌아 배들이 차례로 입항했다.','맞바람이 거세 출항 날짜가 밀렸다.'],
+ fin:['karith','수취인 서명 확인','어음 만기일 대조','해외 환어음 결제','다른 도시에서 보내온 수표까지 결제가 났다.','보증인의 서명을 두고 다툼이 일었다.'],
+ notary:['klaw','증서 사본 정리','혼인 계약서 대조','상속 재산 목록 조사','폐가 다락에서 빠진 권리 증서가 나왔다.','상속인 한 명이 서명을 거절했다.'],
+ pharm:['kmed','약재 보관함 정리','거래처의 약초 검수','병원 약재 납품','수량과 무게를 맞춰 병원 창고에 들였다.','습기가 든 상자를 돌려보내야 했다.'],
+ stone:['craft','석재 나르기','벽돌 줄눈 맞추기','아치의 이맛돌 맞추기','나무틀을 걷자 반듯한 아치가 남았다.','석재가 갈라져 다시 주문했다.'],
+ post:['ride','말 먹이와 마구 점검','역참 사이 급송','눈길의 우편 마차 운행','봉인한 우편 자루를 모두 넘겼다.','바퀴가 빠져 다음 역참까지 걸었다.'],
+ mill:['farm','곡물 자루 선별','맷돌 간격 조정','인근 제빵소에 밀가루 납품','제빵소마다 제 몫을 달아 보냈다.','물길이 얕아 물레방아가 멈췄다.'],
+ law:['klaw','세탁부의 밀린 품삯','상인의 파산 문서','상속을 다투는 두 집안','도장을 대조하자 빠진 날짜가 드러났다.','증인이 출석하지 않아 다시 기일을 잡았다.'],
+ med:['kmed','골목의 왕진','병원 회진과 진료 기록','먼 마을의 긴급 왕진','진료 기록을 가족에게 읽어 주었다.','마차가 늦어 다른 이가 먼저 다녀갔다.'],
+ mid:['heal','산모의 안부 살피기','출산을 앞둔 집의 밤샘','이웃 마을의 산모 돌봄','산모의 가족이 감사 인사를 전했다.','길이 막혀 약속한 시간에 닿지 못했다.'],
+ army:['arms','대열 훈련','보급 수레 호송','야간 기동 훈련','마지막 수레까지 시간을 맞췄다.','신호가 엇갈려 다시 집결했다.'],
+ trade:['trade','시장 시세 조사','외상 대금 회수','다른 도시와 대량 거래','거래처가 다음 주문을 약속했다.','약속한 날이 지나도 어음이 오지 않았다.'],
+ sew:['sew','작업복 수선','혼례복 재단','연회복 한 벌과 장갑','한 번에 어깨선이 맞았다. 남은 천도 돌려주었다.','가봉 뒤에 주문이 바뀌어 소매를 다시 뜯었다.'],
+ craft:['craft','손상된 물건 손질','단골의 별도 주문','여러 점을 한꺼번에 납품','견본과 치수가 꼭 맞았다.','마감이 늦어 주문의 일부를 돌려보냈다.'],
+ letters:['klett','아이의 낭독 지도','원고 교정','연감에 실을 글 집필','활자가 찍힌 교정지가 돌아왔다.','마감 뒤에야 원고를 넘겼다.'],
+ state:['pen','청원서 분류','기록 대조와 답신','회계 장부 감사','빠졌던 서류를 찾아 기록에 끼웠다.','서명이 모자라 서류가 되돌아왔다.'],
+ art:['draw','옆얼굴 습작','가족 초상화','전시할 대작 완성','완성작을 본 손님이 주소를 적어 갔다.','마지막 날까지 구도가 마음에 들지 않았다.'],
+ stage:['soc','낭독회 연습','살롱의 저녁 공연','극장 정기 공연','막이 내릴 때까지 객석이 조용했다. 이윽고 박수가 터졌다.','후원자가 갑자기 약속을 취소했다.'],
+ church:['ktheo','본당 병자 방문','주일 강론','인근 본당의 구빈 모금','예배 뒤에 모인 사람들이 양초와 장작을 내놓았다.','본당 사람들이 모금의 쓰임새를 두고 다퉜다.'],
+ parish:['manner','구호품 나누기','아이들 읽기 지도','환자들을 위한 모금','침상마다 깨끗한 이불을 한 채씩 놓았다.','장부보다 물자가 적었다.'],
+ farm:['farm','씨앗 고르기','공동 수로 손질','수확물 장터 출하','공동 창고에 새겨 둔 눈금까지 찼다.','빗물이 스며들어 한 수레를 덜어 냈다.'],
+ sea:['labor','밧줄과 돛 점검','항구 하역','먼바다 항해 준비','빠진 짐 없이 물때를 맞췄다.','조수에 밀려 다음 물때를 기다렸다.'],
+ serv:['manner','방과 옷장 정리','손님 접대 준비','연회 살림 총괄','손님이 떠날 때까지 모자란 것이 없었다.','초대장보다 손님이 많았다.'],
+ peuple:['trade','이웃의 심부름','장터 일손 돕기','단골의 큰 일감','다음 장날에도 와 달라는 말을 들었다.','손님이 값을 깎아 빈손으로 돌아왔다.'],
+ sci:['ksci','관측표 정리','측정 결과 대조','학회에 보고서 제출','오차를 지우고도 같은 값이 나왔다.','기록의 단위가 달라 다시 재야 했다.'],
+ build:['ksci','도로 측량','교각 도면 검토','수로 공사 감독','공사 구간을 따라 말뚝이 정확히 맞아떨어졌다.','상류에서 물이 불어 작업이 밀렸다.']
+};
+function file95(k){
+  return s.work95?.[k]||{won:0,lost:0,rep:50,staff:0,open:false}
+}
+function office95(p,k){
+  if(k==='trade'&&p.t>=3)return '상회';
+  if(k==='pharm'&&p.t===3)return '약방';
+  if(k==='stone'&&p.t>=4)return '석공 작업장';
+  if(k==='notary'&&p.t>=4)return '공증 사무소';
+  if(k==='sew'&&p.tr==='mode'&&p.t<4)return '';
+  if(k==='law'&&p.id==='l2')return '법률 사무소';
+  if(k==='art'&&p.t>=2)return '화실';
+  if(['med','mid'].includes(k)&&p.t>=2)return k==='mid'?'산파 출장소':'진료소';
+  if(['sew','craft'].includes(k)&&p.t>=3)return k==='sew'?'의상실':'공방';
+  if(k==='letters'&&p.id==='w3')return '신문사';
+  return ''
+}
+function part95(p,k=tradePath95(p)){
+  const d=file95(k);return d.open&&office95(p,k)?d:null
+}
+function officeIncome95(){
+  const p=job();if(!p||s.cond!=='normal'||inSchool())return 0;
+  const d=part95(p);if(!d)return 0;
+  const receipts=Math.round((70+d.rep*2+Math.min(d.won,10)*8)*(1+d.staff*.6)*clamp(econ().jobs/60,.5,1.25));
+  return receipts-65-105*d.staff
+}
+function manage95(box,p,k,d){
+  const name=office95(p,k);if(!name)return;
+  const b=el('div','r73box'),cost=k==='trade'?500:k==='med'||k==='law'?350:180;
+  const saveD=()=>{s.work95=s.work95||{};s.work95[k]=d};
+  if(!d.open){
+    const needs=s.year-s.jobSince<2&&d.won<2;
+    box.appendChild(el('p','small mut','독립 조건 · 현직 2년 또는 업무 성공 2건 · 연 경비 65'));
+    r83Btn(b,name+' 개업 · '+cost,needs||s.money<cost,()=>{saveD();d.open=true;s.money-=cost;L(name+'의 방세와 비품값을 치렀다. (재산 -'+cost+')','ev')})
+  }else{
+    box.appendChild(el('p','small',name+' · 조수 '+d.staff+'명 · 연 순수입 예상 '+fmt(officeIncome95())+' '+money()));
+    box.appendChild(el('p','mut small','조수 1명마다 업무 성공률 +5%p · 연 급료 105. 다른 직종에선 운영을 쉰다.'));
+    r83Btn(b,'조수 고용 · 30',d.staff>=2||s.money<30,()=>{d.staff++;s.money-=30;L(name+'에 일손을 들였다. (재산 -30)','ev')});
+    if(d.staff)r83Btn(b,'조수 한 명과 계약 종료',false,()=>{d.staff--;L('마지막 품삯을 정산하고 계약을 마쳤다.','sys')});
+    r83Btn(b,'운영 중단',false,()=>{d.open=false;d.staff=0;L(name+'의 임차 계약을 끝냈다.','sys')})
+  }
+  box.appendChild(b)
+}
+function offers95(p,k,d){
+  const data=artsWork95[p.id]||duties95[k]||duties95.peuple,t=T(),war=atWar();
+  const names=data.slice(1,4);
+  let skill=data[0],political=false;
+  if(k==='law'&&t>=1792.7&&t<1794.6){names[2]='기소된 인쇄공 가족의 탄원서';political=true}
+  if(k==='law'&&t>=1804.25)names[1]='민법전으로 혼인 계약 검토';
+  if(k==='sew'&&t>=1789.55&&t<1799.9)names[2]='귀족 주문 대신 시민복 납품';
+  if(k==='trade'&&t>=1793.74&&t<1794.99)names[1]='최고가격표와 거래 장부 대조';
+  if(k==='army'&&war)names[2]=p.t>=3?'전투 대형 지휘':'전령 호위';
+  if(k==='state'&&t>=1790&&t<1795)names[1]='새 행정구역의 명부 정리';
+  if(k==='letters'&&p.id==='w3')names[2]='신문의 사설과 발행 계약';
+  if(k==='church'&&t>=1791&&t<1795)names[2]='선서를 둘러싼 교구 중재';
+  if(k==='craft'){
+    const sp=JOB_SPEC[s.job]||s.spec;
+    if(sp&&SKK.has(sp))skill=sp;
+    if(sp==='cook')names.splice(0,3,'밀가루 검수','단골의 식사용 빵','여관의 연회용 빵 납품');
+    if(sp==='print')names.splice(0,3,'활자 분류','광고지 조판','책 한 권 인쇄');
+  }
+  if(k==='law'&&p.t===1)names[2]='증인 진술서 정서';
+  if(p.id==='w0'||p.id==='w1')names.splice(0,3,'아이의 낭독 지도','산술 문제 출제','학부모 앞 공개 수업');
+  if(p.id==='w2'&&!isM())names.splice(0,3,'살롱의 초대장 정리','신간 낭독회','시인과 후원자의 만찬');
+  if(p.tr==='art'&&/^ar[123]a$/.test(p.id)){names.splice(0,3,'대지 실측','계단 도면 정리','저택 입면 설계');skill='draw'}
+  if(p.tr==='art'&&/^ar(1s|2k|3k)$/.test(p.id))names.splice(0,3,'점토 습작','흉상 제작','기념상 납품');
+  if(p.tr==='art'&&!artsWork95[p.id]&&/^ar(1m|2[osz]|3o)$/.test(p.id)){names.splice(0,3,'악보 대조','실내악 연습','오페라 공연 준비');skill='music'}
+  if(p.id==='m1')names.splice(0,3,'수련 일지 정리','병상 기록 보조','야간 실습');
+  const civic=['state','army','church','parish','build','court','dipl','navy'].includes(k);
+  return names.map((name,i)=>{
+    const danger=political&&i===2&&p.t>1;
+    const odds=clamp(Math.round(67-i*18+value95(skill)*.45+(d.rep-50)*.24+(match92(p)?5:0)+Math.min(8,s.year-s.jobSince)+(part95(p,k)?.staff||0)*5),12,96);
+    const pay=civic||danger||p.id==='m1'?0:Math.round(clamp(p.pay*.055,8,100)*[.6,1.5,3][i]);
+    return {name,skill,odds,pay,danger,s:[['쉬움','보통','어려움'][i],odds+'%',pay?fmt(pay)+' '+money():civic?'공무·명성':'무보수',danger?'혐의 +4':''].filter(Boolean).join(' · ')}
+  })
+}
+async function doWork95(p,k,d){
+  const rows=offers95(p,k,d);
+  const i=await Q(pname(p)+'의 업무','au travail','올해 맡을 일 한 건을 고른다. 평소의 벌이는 그대로 이어진다.',rows.map(o=>({l:o.name,s:o.s,a:'work'})).concat({l:'본업에 집중한다',a:'safe'}));
+  if(i>=rows.length){delete s.acts.duty95;return}
+  const o=rows[i],ok=R()*100<o.odds,lines=artsWork95[p.id]||duties95[k]||duties95.peuple;
+  s.work95=s.work95||{};s.work95[k]=d;
+  d[ok?'won':'lost']++;
+  d.rep=clamp(d.rep+(ok?3+i*2:-2),0,100);
+  if(i===2&&o.pay>0&&['law','med','mid','sew','trade','craft','art','stage','notary','pharm','stone'].includes(k))
+    s.workEcho95={due:MI()+6,k,ok,task:o.name};
+  d.last=s.year+'년 · '+o.name+' · '+(ok?'완수':'미완');
+  if(o.danger)s.sus=clamp((s.sus||0)+4,0,100);
+  const reward=ok?{money:o.pay,rguild:1+i,fame:i+(o.pay?0:1),[i===0||o.danger?'rpeople':'rloc']:2,[o.skill]:2}:{rguild:-1,[o.skill]:1};
+  const detail=o.danger?(ok?'가족의 청원이 접수됐다.':'탄원서를 돌려받았다.')+' 구역에서 당신의 이름을 적었다.':
+    p.id==='m1'?(ok?'지도자가 수련 일지에 서명했다.':'야간 근무 일지를 다시 써야 했다.'):
+    k==='army'?(ok?(i===2?'마지막 대열까지 정해 둔 시각에 도착했다.':'점호가 끝났다. 빠진 인원이 없다.'):'신호가 엇갈려 다시 집결했다.'):
+    k==='letters'&&['w0','w1'].includes(p.id)&&i>0?(ok?'아이들이 칠판을 가득 채웠다.':'문제가 너무 어려웠다. 다음 시간에 다시 풀기로 했다.'):
+    k==='letters'&&p.id==='w2'&&!isM()?(ok?'마차가 올 때까지 이야기가 끊이지 않았다.':'초대한 손님들이 잇달아 불참을 알렸다.'):
+    k==='letters'&&i===0?(ok?'더듬던 대목을 막힘없이 읽었다.':'수업에 올 아이가 끝내 나타나지 않았다.'):
+    ok&&i===2?lines[4]:!ok?lines[5]:i?'일을 마친 뒤 다음에도 부탁하겠다는 말을 들었다.':'약속한 날에 일을 마쳤다.';
+  say(o.name+' · '+detail+fx(reward),'ev')
+}
+// 고객의 소개와 이의 제기는 반년 뒤에 한 번만 도착한다. 이미 떠난 직종에는 적용하지 않는다.
+function workEcho95(){
+  const e=s.workEcho95;
+  if(!e||MI()<e.due)return;
+  delete s.workEcho95;
+  const p=job();
+  if(!p||s.cond!=='normal'||inSchool()||s.dead||tradePath95(p)!==e.k)return;
+  const d=file95(e.k);d.rep=clamp(d.rep+(e.ok?4:-2),0,100);
+  const note=e.ok?'지난 일을 맡긴 이가 이웃에게 내 이름을 대 주었다.':'지난 의뢰인이 약속을 지키지 못한 일을 동업자들에게 알렸다.';
+  L(e.task+' · '+note+fx(e.ok?{rloc:2,rguild:1}:{rguild:-1}),'ev')
+}
+const jobScenes95={
+  ar1p95:["커다란 화폭을 혼자 뒤집다가 코끝에 물감이 묻었다.", "모델이 떠나고 나서도 의자에 비친 옷자락의 푸른빛을 찾았다.", "사흘 동안 배경만 칠했다. 오늘은 소매 끝도 맡았다."],
+  ar1z95:["반듯하게 오선을 긋느라 새끼손가락 옆이 까매졌다.", "연주자가 넘기기 편하게 긴 쉼표 뒤에서 장을 바꿨다.", "리허설 도중 한 사람이 손을 들었다. 내가 옮겨 쓴 악보였다."],
+  ar1v95:["무대 맨 뒤에 등불 하나를 켜고 그 자리까지 모음을 보냈다.", "합창 맨 뒷줄에서는 앞사람의 어깨가 오를 때 숨을 쉬면 됐다.", "의상을 입고 노래해 보니 허리띠를 한 칸 풀어야 했다."],
+  ar1:["석고상 코 밑에 그늘을 넣다가 콧수염을 만들어 버렸다.", "화실에서 제일 좋은 자리는 북향 창가의 낡은 걸상이었다."],
+  ar1m:["성가대석 난간에 악보를 세우고 까치발로 지휘를 봤다.", "납작하게 닳은 촛농을 떼다 악보 끝이 뜯겼다."],
+  ar2p:["초상화를 찾으러 온 부인이 자기 눈보다 장갑의 단추가 틀렸다고 했다.", "창가에 복숭아를 놓고 그렸다. 돌아보니 누가 하나를 먹었다.", "모델이 깜박 잠들었다. 며칠째 붙들고 있던 입매가 그제야 풀렸다.", "캔버스를 뒤집어 몇 걸음 물러섰다. 기울어진 어깨가 보였다.", "값비싼 푸른 안료를 쓰고 남은 한 점까지 숟가락 끝으로 긁어 모았다.", "모처럼 주문이 비었다. 작은 거울을 이젤 옆에 세웠다."],
+  ar2m:["손바닥에 쏙 드는 그림 한 점에 오후를 다 썼다.", "뚜껑을 닫아 보니 연인의 이마가 금테에 가렸다."],
+  ar2o:["보면대 하나를 둘이 썼다. 옆사람이 오늘따라 장을 빨리 넘겼다.", "막 뒤에서 들리는 발소리로 배우가 어디쯤 왔는지 알았다."],
+  ar2c:["무대에서 쓰러지는 자리에 못이 하나 솟아 있었다. 분필로 동그라미를 그렸다.", "객석에서 내 다음 대사를 먼저 외는 소리가 났다."],
+  ar2s:["분장실에서는 잘 나던 소리가 무대 왼편에서만 자꾸 묻혔다.", "막이 오르기 직전, 상대역이 내 손에 따뜻한 찻잔을 쥐여 주었다.", "노래가 끝나고 박수가 한 박자 늦게 터졌다. 그 사이 숨을 길게 뱉었다.", "새 가발이 눈썹까지 내려왔다. 높은 음을 낼 때마다 핀이 하나씩 풀렸다.", "대기실 벽 너머로 대역이 내 배역을 연습하고 있었다.", "공연을 마치고 집에 갈 때까지 한마디도 하지 않았다. 내일도 전막을 불러야 했다."],
+  ar2z:["가수가 숨을 쉴 데가 없다며 악보에 손톱으로 자국을 냈다. 두 마디를 비웠다.", "새벽에 악상이 떠올라 손에 잡히는 종이에 적었다. 밀린 집세 독촉장이었다.", "건반 앞에서는 좋았는데 현악기가 들어오자 목관 소리가 사라졌다.", "극장장이 서곡을 줄여 달라기에 아끼던 대목을 따로 접어 두었다.", "필사원이 되묻고 나서야 같은 곳에 두 가지 셈여림을 적은 걸 알았다.", "거리에서 누가 내 춤곡을 휘파람으로 불었다. 끝은 제멋대로였다."],
+  ar3:["회의에서 배역보다 수익 배분을 두고 오래 다퉜다.", "극장 문에 걸린 배역표의 내 이름 밑에 새 단원의 이름이 붙었다."],
+  ar3p:["심사에 낼 그림을 화실 입구에 걸고 드나들 때마다 한 군데씩 고쳤다.", "아카데미의 답장을 뜯다가 봉랍 가루가 그림 위에 떨어졌다."],
+  ar3o:["활이 일제히 멈췄다. 맨 끝의 한 사람만 내 손을 못 봤다.", "연습이 끝나고 빈 악단석에서 의자 두 개의 자리를 바꿨다."],
+  ar3p95:["전시장 천장 가까이 내 그림이 걸렸다. 멀찍이서도 보이게 할 걸 그랬다.", "살롱에서 내 그림을 두고 다투는 두 사람 뒤에 한동안 서 있었다."],
+  ar3z95:["극장 사무실에서 다음 작품의 대본을 받았다. 배역 하나가 벌써 줄어 있었다.", "배우의 퇴장이 늦어져서 간주를 조금 늘렸다."],
+  ar3v95:["주역의 이름에 밑줄을 친 전단이 분장대 위에 놓여 있었다.", "마지막 인사를 할 때 합창단을 앞으로 불러냈다."],
+  ar4:["젊은 화가의 출품작을 놓고 저녁까지 의견이 갈렸다.", "그림보다 심사평 세 줄을 쓰는 데 더 마음이 쓰였다."],
+  ar1s:["점토 위에 남은 내 지문을 젖은 헝겊으로 눌렀다.", "공방 바닥에서 떨어진 석고 귀를 한참 찾았다."],
+  ar2k:["흉상을 돌려 보자 한쪽 귀가 너무 앞으로 나와 있었다.", "옷자락의 깊은 주름에서 돌가루가 한 움큼 쏟아졌다."],
+  ar3k:["심사용 흉상을 마차로 옮겼다. 모퉁이를 돌 때마다 무릎으로 받쳤다.", "작은 모형을 높은 선반에 올려 광장 아래에서 볼 각도를 짐작했다."],
+  ar1a:["제도판에 번진 잉크를 칼끝으로 얇게 긁었다.", "사무소에서 계단 단면을 옮겨 그리다 저녁 종을 들었다."],
+  ar2a:["도면을 펴 놓고 마차가 대문 안에서 돌 수 있는지 다시 쟀다.", "의뢰인이 창을 하나 늘리자고 해 벽난로부터 옮겼다."],
+  ar3a:["동료들이 기둥 비례를 놓고 각자의 자를 꺼냈다.", "심사할 설계도들이 긴 탁자를 다 덮었다."],
+  f1:["일꾼을 고르는 손가락이 내 앞에서 멎었다. 해 질 때까지 돌을 골랐다.", "밭고랑 끝에 앉아 품삯을 세었다. 손금에 흙이 가득했다."],
+  f2:["수확을 지주 몫과 내 몫으로 갈랐다. 마지막 한 됫박에서 말이 길어졌다.", "씨앗 자루를 따로 묶고 남은 곡식으로 몇 달을 날지 셌다."],
+  f3:["밭과 밭 사이의 경계석을 바로 세웠다. 이웃이 말없이 삽을 보탰다.", "아침마다 내 밭의 물길부터 살폈다. 밤새 둑 한 곳이 무너져 있었다."],
+  f4:["일꾼들의 몫을 떼고 나니 수레 하나가 비었다.", "차지 계약을 고쳐 쓰면서 묵은 밭을 한 해 더 쉬게 했다."],
+  f5:["소작료 대신 곡식으로 받겠다고 하자 창고 열쇠부터 찾게 됐다.", "땅문서에 적힌 오래된 길을 찾아 하루를 걸었다."],
+  f1b:["흰 양 한 마리가 모자라 비탈을 두 번 올랐다.", "목에 단 종소리만으로도 뒤처진 놈을 알 수 있었다."],
+  f3v:["포도 덩굴을 묶다 작년 매듭 속에서 작은 벌집을 찾았다.", "포도밭 아래쪽과 위쪽에서 한 알씩 따 맛을 견주었다."],
+  c1:["작업대를 다 쓸고 나면 남은 자투리로 손을 익혔다.", "연장 이름을 잘못 알아들어 심부름을 두 번 했다."],
+  c1F:["부엌 아궁이에 불을 붙인 뒤 집 안의 덧문을 열었다.", "침대보를 털다 주인이 잃어버린 귀고리 한 짝을 찾았다."],
+  c2:["손에 익은 연장은 눈을 감고도 제자리에 놓을 수 있었다.", "새로 온 견습공에게 손목 쓰는 법을 보여 주었다."],
+  c2F:["천을 재단하기 전에 솔기 여유를 손가락 두 마디 남겼다.", "치맛단을 접는데 안감 속에서 동전이 굴러 나왔다."],
+  c3:["공방의 새 간판이 도착했다. 문 위에 올려 보고서야 글씨가 작은 줄 알았다.", "단골이 오래전 내 손으로 만든 물건을 들고 수선을 청했다."],
+  c4:["시세를 묻던 손님이 맞은편 가게로 갔다가 다시 돌아왔다.", "외상 장부에 같은 성이 셋이라 가게의 간판까지 그려 넣었다."],
+  c5:["한 묶음씩 풀어 보니 안쪽에 든 물건의 등급이 달랐다.", "다른 도시의 거래처에서 보낸 편지 세 통이 한꺼번에 왔다."],
+  c6:["납품 대금을 받기도 전에 다음 계약의 보증금을 걸었다.", "결제일이 겹친 어음들을 날짜 순으로 탁자에 늘어놓았다."],
+  c2t:["거꾸로 놓인 활자 하나가 교정지에서 유난히 눈에 띄었다.", "손끝에 낀 잉크가 저녁 수프 그릇에 묻었다."],
+  c2c:["작업대 위 반죽을 나누며 옆집 지붕이 밝아지는 걸 보았다.", "화덕 가까이 놓인 빵만 한쪽 볼이 짙었다."],
+  c2k:["베틀 아래로 빠진 북을 주우려다 무릎에 멍이 들었다.", "꼬인 날실 한 가닥을 찾느라 베틀 소리가 한참 멎었다."],
+  c2l:["속옷 깃에 흰 실로 주인의 머리글자를 놓았다.", "피부에 닿을 솔기는 손톱으로 한 번 더 눌렀다."],
+  c3p:["제본을 마친 뒤에야 표제지의 연도가 틀린 걸 알았다.", "서점에 보낼 견본을 골라 인쇄소 문가에 쌓았다."],
+  c3b:["단골집 아이가 빵을 찾으러 올 시각에 맞춰 두 번째 판을 꺼냈다.", "밀가루 값이 오르자 빵집 문 앞에서 아침부터 말이 많았다."],
+  c3m:["서랍을 끝까지 밀어 넣자 소리 없이 맞물렸다.", "나뭇결이 맞는 판 두 장을 고르느라 창고를 뒤졌다."],
+  c3h:["시계 뒷면을 열자 깨알만 한 나사가 앞치마로 굴렀다.", "수리를 마친 회중시계를 줄지어 걸고 오차를 쟀다."],
+  c3l:["문에 새 자물쇠를 달고 안팎에서 번갈아 열어 보았다.", "같은 집 열쇠 다섯 개에 서로 다른 머리 장식을 달았다."],
+  c3s:["비단 견본을 거리로 들고 나왔다. 볕 아래에서야 두 필의 색이 갈렸다.", "주문한 폭에 맞추려고 베틀 사이를 종일 오갔다."],
+  c3t:["손님이 가봉 도중 한쪽 어깨를 자꾸 올렸다. 시침핀을 다시 꽂았다.", "겉감과 안감 사이에 작은 안주머니 하나를 더 달았다."],
+  c4l:["단골이 찾는 책의 제목을 몰라 기억나는 문장부터 물었다.", "책방 유리창 안에 놓은 신간이 볕에 바랬다."],
+  c2w:["빗살 사이에 끼인 머리카락을 빼며 다음 손님을 기다렸다.", "가루 묻은 앞치마를 털자 검은 구두가 희어졌다."],
+  c3w:["손님이 몸을 돌릴 때마다 거울을 조금씩 기울였다.", "유행이 바뀌어 어제 말아 둔 머리카락을 오늘 다시 풀었다."],
+  c2o:["구두 골을 빼며 뒤축을 손바닥으로 두드렸다.", "왼발만 닳은 밑창을 떼고 가죽을 다시 잘랐다."],
+  c3o:["새 구두를 신긴 뒤 문 앞 돌바닥까지 걸어 보게 했다.", "단골의 발 모양을 본뜬 나무 골이 벽 한 면을 채웠다."],
+  sew95:["단춧구멍 열 개를 내고 나서야 간격이 같아졌다.", "남은 천 조각을 모아 작은 바늘쌈을 만들었다."],
+  clerk95:["가게 문을 열자마자 어제 값을 묻고 간 손님이 돌아왔다.", "포장지 끈을 풀어 반듯이 감아 두었다."],
+  book95:["장부의 합계가 맞지 않아 거꾸로 더해 보았다. 한 줄을 두 번 셌다.", "입금이 확인된 이름을 하나씩 지웠다. 종이가 거의 비쳤다."],
+  agent95:["두 상인 사이를 세 번 오가고서야 수량과 값이 맞았다.", "견본 가방을 들고 돌아왔을 때는 손잡이 자국이 한참 남았다."],
+  l1:["의뢰인의 성을 증서마다 다르게 적어 놓아 세례 기록까지 뒤졌다.", "하루 종일 소장을 베꼈더니 저녁 편지에도 법률 문투가 배었다."],
+  l2:["법정에서는 말이 없던 의뢰인이 계단을 내려오며 가장 중요한 사실을 털어놓았다.", "변론을 줄이고 줄였다. 마지막에 남은 것은 영수증 한 장과 날짜 둘이었다.", "상대편이 꺼낸 서류가 내 사본과 한 줄 달랐다. 방청석까지 조용해졌다."],
+  l2p:["기일을 받아 적고 양쪽 당사자 집에 사람을 보냈다.", "서기에게 접수 도장을 받아 내고서야 의뢰인에게 고개를 끄덕였다."],
+  l3:["증인이 가리킨 방향을 확인하려고 자리에서 일어나 창 쪽으로 돌아섰다.", "판결문을 다 읽고도 한동안 법정에서 나가는 사람이 없었다."],
+  l4:["고등법원 회의가 길어져 법복 안에 땀이 흥건했다.", "새 칙령을 등록할지 두고 동료들과 밤까지 문구를 다투었다."],
+  l4b:["기소 문서 맨 뒤에 이름이 같은 다른 사람의 진술서가 붙어 있었다.", "법정에 낼 증인 명부에서 끝내 주소를 찾지 못한 이름을 지웠다."],
+  l4c:["관할 마을의 빗물 피해 보고를 지도에 하나씩 표시했다.", "시장들이 제각기 다른 단위로 곡물 보유량을 보내왔다."],
+  l5:["왕실에 올릴 보고와 마을 장부의 숫자가 맞지 않았다.", "다리 보수비를 나눠 낼 세 마을의 대표가 서로 자리를 바꿔 앉았다."],
+  l5b:["국사원에서 조문 하나를 읽는 데만 한나절이 걸렸다.", "회의가 끝나자 수정 전 초안을 찾는 심부름꾼이 뒤쫓아 왔다."],
+  l6:["장관의 서명이 필요한 문서만 골라냈는데도 책상 한쪽이 가득했다.", "두 부처의 관할이 겹치는 마을 하나를 두고 식사가 늦어졌다."],
+  r1:["강론 연습을 마치고 문장을 세 줄 줄였다.", "아침 기도 뒤에 라틴어 문답을 낮게 되뇌었다."],
+  r1F:["수련복 소매를 걷고 식당의 긴 탁자를 닦았다.", "침묵 시간에 바늘을 빌리려고 두 손으로 바느질 시늉을 했다."],
+  r2:["세례대 앞에서 아이의 이름을 한 번 더 물었다. 할아버지와 같았다.", "본당 신부가 자리를 비워 이른 미사를 맡았다."],
+  r2F:["간호실에서 빨아 놓은 붕대를 가지런히 말았다.", "종이 울리기 전에 성가책마다 낡은 쪽지를 끼워 뒀다."],
+  r3:["종지기가 장례와 혼인 예식 사이에 종을 얼마나 쉴지 물었다.", "한집에 세례를 주러 갔다가 앓는 할머니의 고해까지 듣고 왔다."],
+  r3F:["원장 수녀 대신 면회실에 나가 기숙생의 어머니를 만났다.", "부엌에서 쓸 장작을 아끼느라 빨래하는 날을 바꿨다."],
+  r4:["참사회 석상에서 성가대석 지붕 수리비를 두고 의견이 갈렸다.", "성무일도를 마치고 성당 문서함 열쇠를 넘겼다."],
+  r4F:["수녀들의 소임을 바꿔 적고 병실에는 한 사람을 더 두었다.", "수련을 청한 이의 편지를 읽고 직접 답장을 썼다."],
+  r5:["교구를 돌며 견진을 받으려고 늘어선 아이들을 만났다.", "지붕을 고쳐 달라는 본당들의 편지가 책상에 쌓였다."],
+  ab3:["수도원에서 보낸 수입 명세에 포도밭 한 줄이 빠져 있었다.", "얼굴도 모르는 소작인이 수도원 인장이 찍힌 청원서를 보내왔다."],
+  a1:["행군이 끝난 뒤 물통보다 먼저 양말을 말렸다.", "보초 교대 시간이 다 되자 어둠 속 발소리부터 반가웠다."],
+  a2:["점호에서 한 명이 모자랐다. 취사 솥 뒤에 잠든 신병을 찾았다.", "무거운 짐을 나눠 메게 하고 대열 맨 뒤에서 걸었다."],
+  a3:["소대 명부를 접어 두었다. 이제는 얼굴만 봐도 빈자리를 안다.", "중대장이 내 지도를 돌려 놓았다. 강 상류를 거꾸로 짚고 있었다."],
+  a4:["중대 식량을 배분하다 장교 몫의 빵도 둘로 갈랐다.", "병사들이 쉴 곳을 구하려고 마을의 헛간을 모두 돌아봤다."],
+  a5:["연대의 군화를 세어 본 뒤에야 행군 거리를 정할 수 있었다.", "서로 다른 길을 지나온 부대가 같은 시각에 광장에 들어섰다."],
+  a6:["지도 위에서 반나절 거리던 다리가 실제로는 하루를 잡아먹었다.", "참모들이 물러난 뒤 숙영지에 켜진 불을 세었다."],
+  a7:["원수 지휘봉을 탁자에 눕혀 놓고 황제에게 보낼 보고를 고쳤다.", "군단의 선두가 떠난 뒤에도 후미는 점심을 먹고 있었다."],
+  p1:["시청 앞 우물 사용 순서를 정하다가 내 이름까지 회의록에 남았다.", "주민 청원서에 삐뚤빼뚤한 십자 표시가 줄지어 있었다."],
+  p2:["혼인 증서에 서명하고 나오니 광장에 시장 자리를 두고 다툼이 일었다.", "마을의 공용 저울을 광장 한가운데 내놓고 무게를 달아 보였다."],
+  p3:["연단으로 가는 동안 쪽지가 세 장이나 손에 들어왔다.", "표결 뒤에 지역구에서 온 편지를 다시 읽었다."],
+  p4:["파견지의 창고를 열자 보고서와 다른 냄새가 났다. 곡식이 젖어 있었다.", "마차 안에서 보고서를 쓰다 바퀴가 돌을 밟아 두 줄을 망쳤다."],
+  p5:["원로원 회의가 끝나고서야 복도에서 반대 의견을 들었다.", "호명 순서를 기다리며 안건 가장자리에 손톱자국을 냈다."],
+  w0:["아이들이 하나뿐인 책을 돌아가며 읽었다. 뒷줄은 벌써 다 외웠다.", "손바닥에 묻은 분필 가루로 옷 무릎까지 하얘졌다."],
+  w1:["제자가 창밖을 자꾸 보기에 마차 바퀴로 분수를 가르쳤다.", "수업이 끝난 뒤 제자의 어머니가 같은 문제를 풀어 달라고 했다."],
+  w2:["출판업자가 몇 장까지 쓸 수 있는지 물었다. 내 쪽에서는 얼마를 주는지 물었다.", "거리에서 들은 말 한마디를 잊기 전에 소맷자락에 적었다."],
+  w2F:["서로 말을 섞지 않는 두 손님 사이에 책 이야기라면 지지 않는 이를 앉혔다.", "살롱의 불을 끄고 나니 탁자 밑에서 이름 없는 시 한 편이 나왔다."],
+  w3:["인쇄를 멈추고 막 도착한 소식을 끼워 넣었다. 광고 하나가 밀렸다.", "독자의 항의문을 읽고 어제 신문을 펼쳤다. 내 이름까지 잘못 찍혔다."],
+  w4:["동료가 사전의 한 낱말을 고치자며 용례를 열 개나 가져왔다.", "신입 회원의 연설이 끝날 때까지 환영사를 다듬었다."],
+  m1:["병상 곁에서 받아 적은 말을 저녁에 읽어 보니 내 글씨조차 알아보기 어려웠다.", "먼저 회진을 돈 선배가 빈자리 하나를 남겨 두었다."],
+  m1F:["산파가 부를 때 바로 들고 나갈 수 있게 꾸러미를 문가에 두었다.", "아기를 받은 뒤 산모의 어머니가 내 손에도 따뜻한 수프를 쥐여 주었다."],
+  m2:["작업대에 부딪힌 손을 보이러 온 직공이 내일 일할 수 있는지부터 물었다.", "왕진 가방의 닳은 끈을 갈았다. 오늘도 계단을 여섯 번 올랐다."],
+  m2F:["아이 울음이 들리자 방문 밖에서 서성이던 발소리도 멎었다.", "한밤에 산모를 보러 나갔다. 대문마다 등불을 든 가족이 기다렸다."],
+  m3:["환자가 베개 밑에서 다른 의사의 소견서를 꺼냈다.", "왕진을 마치고 나서야 내 외투에 아이가 매달아 둔 리본을 발견했다."],
+  m4:["병동을 나오던 학생이 한 질문에 다시 침상 곁으로 돌아갔다.", "강의를 끝내고도 칠판 앞에서 진료 기록 두 장을 대조했다."],
+  m5:["궁에서 부른 마차가 식사가 끝나기도 전에 문 앞에 섰다.", "진찰보다 문밖에서 안부를 묻는 이들에게 답하는 시간이 더 길었다."],
+  sv1:["현관에 걸린 외투 순서만 봐도 안에 누가 있는지 알 수 있었다.", "손님이 떠난 자리에 남은 장갑의 짝을 찾았다."],
+  sv1n:["아이가 잠들어 조심스레 일어섰더니 마룻장이 울었다.", "포대기를 갈아 주며 낮게 콧노래를 흥얼거렸다."],
+  sv2:["아래층에서 수프를 떠 올리자마자 손님이 둘 더 왔다는 전갈이 왔다.", "방금 들여온 채소를 보고 저녁 메뉴를 바꾸었다."],
+  sv2b:["외출복 주머니에서 어제 맡아 달라던 편지를 찾았다.", "방울 소리만으로 어느 방에서 부르는지 알아맞혔다."],
+  sv3:["은식기를 다 세고 나니 작은 숟가락 하나가 모자랐다. 냅킨 속에 있었다.", "같은 날 외출을 청한 두 사람의 근무 순서를 바꿔 주었다."],
+  sv4:["저택의 방마다 난로가 몇 개인지 세고 장작을 주문했다.", "지붕과 담장 가운데 어느 쪽부터 고칠지 견적서를 나란히 놓았다."],
+  se1:["선원이 매듭을 풀어 바닥에 던졌다. 눈을 감고 다시 묶어 보라고 했다.", "배가 흔들려도 국그릇을 기울이지 않는 법을 배웠다."],
+  se2:["당직을 마치고 내려오니 소매가 소금기로 뻣뻣했다.", "찢어진 돛을 펼치자 갑판 한쪽이 다 가렸다."],
+  se3:["바람이 바뀌자 내 구령보다 먼저 손들이 움직였다.", "마모된 밧줄을 한데 모아 갑판 아래 보관해 두었다."],
+  se4:["항해 일지 끝에 육지가 보인 시각을 적었다.", "선창이 다 차서 마지막 짐은 부두에 남겨야 했다."],
+  se5:["부두에 늦게 들어온 배에서 짐보다 먼저 편지 자루를 내렸다.", "선장과 보험료를 따져 가며 다음 기항지를 정했다."],
+  st1f:["납세자 이름 옆에 납부액을 옮기다 깃펜이 갈라졌다.", "징세 청부인의 인장이 찍힌 영수증을 묶어 놓았다."],
+  st1g:["소금 자루를 바닥에 놓자 흰 가루가 길을 냈다.", "소금세 납부표의 집집마다 식구 수를 세었다."],
+  st1d:["세관 창고에서 주인이 나타나지 않는 상자 하나를 또 옮겼다.", "세관 신고서에는 비단이라 적혔는데 짐에서는 커피 냄새가 났다."],
+  st1m:["말에서 내려 마을 사람들에게 길 잃은 마차의 행방을 물었다.", "순찰을 마치고 고삐에 묻은 진흙부터 털었다."],
+  st1e:["헌병 모자를 벗어 무릎에 올리고 진술을 들었다.", "가도에서 멈춰 세운 마차가 같은 길을 세 번째 돌고 있었다."],
+  st1b:["접수한 청원서를 묶다가 내 이웃 이름을 발견했다.", "새 펜촉을 쓰자 같은 줄에 두 글자가 더 들어갔다."],
+  st1t:["단골이 늘 사던 양의 반만 달라고 했다. 값이 오른 줄 알았다.", "담뱃가루가 저울의 한쪽 접시에 내려앉았다."],
+  st2x:["칠판 끝의 작은 오차 하나 때문에 도면을 새로 폈다.", "복도에서도 학생들이 손가락으로 허공에 도형을 그렸다."],
+  st2r:["징수한 동전을 자루에 나누고 합계표를 끼웠다.", "납부 기한을 넘긴 상인이 비에 젖은 영수증을 내밀었다."],
+  st2e:["부처에서 내려보낼 회람을 지역 수만큼 베꼈다.", "결재가 끝난 서류가 철자 하나 때문에 돌아왔다."],
+  st2b:["헌병들의 야간 순찰로를 바꾸고 지도에 연필로 표시했다.", "순찰 보고 두 편을 읽고 같은 수레 이야기임을 알아차렸다."],
+  st3i:["다리 아래에서 물높이를 재다가 장화까지 물에 잠겼다.", "측량 말뚝을 박을 자리에 벌써 밭고랑이 나 있었다."],
+  st3n:["징수관 장부에서 매달 같은 액수가 빠지는 칸을 짚었다.", "관할 구역의 미납액을 합산하고 확인 도장을 눌렀다."],
+  st4:["젊은 기사들이 다리 모형을 들고 왔다. 가장 약한 곳부터 물었다.", "새길이 지나갈 마을 세 곳에서 서로 다른 지도를 보내왔다."],
+  st4d:["세관에서 올라온 보고를 항구별로 나누어 읽었다.", "후임 감독관에게 넘길 서류에서 사라진 인장을 찾았다."],
+  st5:["국고에 넘길 액수를 마감한 뒤 창고 문을 직접 잠갔다.", "지방에서 송금이 늦어진다는 전갈에 결산표를 다시 폈다."],
+  pe1w:["꼭대기 층까지 물을 지고 오르니 어깨에 자국이 팼다.", "빈 물통을 들고 내려올 때에야 층계참의 꽃이 보였다."],
+  pe1c:["짐을 내려놓고도 몸이 앞으로 기울었다.", "품삯은 상자 하나 값이었는데 그 속에 쇳덩이가 가득했다."],
+  pe1b:["빨랫감을 펼쳐 놓고 집집마다 다른 실표를 찾았다.", "삶은 시트를 둘이서 마주 잡고 비틀었다. 손끝이 얼얼했다."],
+  pe1f:["아침부터 물레를 돌렸더니 다리를 멈춰도 발끝이 까딱거렸다.", "오늘 뽑은 실을 어제 것과 꼬아 굵기를 견주었다."],
+  pe1r:["목이 쉬어 값을 외칠 때마다 손가락도 같이 폈다.", "길모퉁이를 옮기자 오전에 안 팔리던 것이 금세 나갔다."],
+  pe2f:["중앙시장 수레가 들어올 때마다 빈 통로를 찾아 짐을 옮겼다.", "시장 문이 닫힐 무렵엔 어깨에서 양파 냄새가 났다."],
+  pe2p:["오늘 들어온 생선 중 큰 놈부터 맨 앞에 놓았다.", "시장 바닥을 씻어도 장화에 은빛 비늘이 남았다."],
+  pe2v:["낡은 외투 안쪽에서 무대 의상의 이름표가 나왔다.", "단추를 한 벌 갈아 달자 지난주에 안 팔리던 옷이 나갔다."],
+  pe3a:["술집 구석의 두 손님이 외상값을 서로 내겠다고 한참 실랑이를 했다.", "마지막 잔을 씻고 문을 잠글 때쯤 새 손님이 두드렸다."],
+  pe3i:["여관방이 다 차 마차꾼이 부엌 벤치에서 잠을 청했다.", "새벽에 떠날 손님들의 신발을 문 앞에 차례로 놓았다."],
+  sc1:["관측자가 별의 위치를 부르는 동안 숫자를 두 줄씩 채웠다.", "계산 끝자리가 어긋나 옆자리의 표를 빌렸다."],
+  sc2:["밤새 기다린 별이 보일 무렵 구름이 들어찼다.", "관측 시각을 적느라 식은 차를 새벽에야 마셨다."],
+  sc3:["학회에 도착한 관측 보고를 읽고 계산표 여백에 물음표를 남겼다.", "새 기구의 오차를 놓고 회원들과 한참 이야기를 나눴다."],
+  ch1:["실험실 유리병마다 번진 이름표를 갈아 붙였다.", "저울 곁에서 숨을 멈추고 바늘이 서기를 기다렸다."],
+  ch2:["같은 실험을 적은 두 공책의 무게 단위가 달랐다.", "시연을 앞두고 유리 기구의 가는 금을 발견했다."],
+  nt1:["말린 잎의 뒷면까지 보이게 표본을 고정했다.", "식물원에서 건네받은 꽃이 시들기 전에 꽃잎 수부터 적었다."],
+  nt2:["다른 이름으로 들어온 두 표본을 나란히 놓으니 같은 풀이었다.", "먼 곳에서 온 종자 봉투를 열어 채집지를 옮겨 적었다."],
+  ct1:["궁정의 문턱마다 어디까지 들어가도 되는지 외웠다.", "은쟁반 위에 올린 편지가 미끄러질까 발을 작게 떼었다."],
+  ct2:["알현실 문가에서 발을 바꾸어 디딜 때도 눈치를 보았다.", "궁정 회랑에서 같은 사람에게 세 번 고개를 숙였다."],
+  ct3:["궁의 저녁 자리가 미뤄져 복도에서 한동안 기다렸다.", "접견을 기다리던 이가 소매에 쪽지를 밀어 넣었다."],
+  ct4:["의전 순서를 외우고도 낯선 호칭 앞에서 입을 다물었다.", "접견 시각이 바뀌자 복도마다 시종들이 뛰기 시작했다."],
+  ct4F:["오늘 입을 옷에 맞춰 리본과 장갑을 한 벌씩 꺼내 두었다.", "알현 직전에 드레스의 실밥을 발견해 급히 잘라 냈다."],
+  ct5:["궁정의 접견 명부에서 지워진 이름을 시종들이 수군거렸다.", "아침 의식이 끝나기도 전에 내일 차례를 정해 달라는 부탁이 왔다."],
+  ct5F:["왕실 아이가 수업 내내 창밖의 말을 세어 그걸로 셈을 가르쳤다.", "어린 제자의 진도를 저녁 식탁에서 보고했다."],
+  ct6:["궁 안의 소임을 정한 종이에 빈칸 하나가 남았다.", "행차에 따라갈 인원과 마차 수를 줄이는 데 하루를 썼다."],
+  ct2h:["사냥개들이 숲 가장자리에서 일제히 코를 들었다.", "사냥길을 미리 돌며 떨어진 가지를 치웠다."],
+  dp1:["사절단의 짐에서 깃발과 소개장을 따로 챙겼다.", "낯선 궁정의 인사법을 여관 거울 앞에서 익혔다."],
+  dp2:["대사관의 수신 문서에 도착한 시각을 덧붙였다.", "외교 문서의 긴 호칭을 다 쓰고 나니 줄이 모자랐다."],
+  dp3:["공사 대신 참석한 만찬에서 내 자리가 한 칸 옮겨졌다.", "본국의 회신이 늦어 모호한 말로 하루를 벌었다."],
+  dp4:["위임장에 정한 한계를 넘는 요구라며 답을 미루었다.", "협약 초안에서 양측이 받아들일 동사 하나를 골랐다."],
+  dp5:["신임장을 낸 뒤 환영 인사보다 긴 항의를 받았다.", "대사관의 식탁에서 들은 짧은 농담을 본국에 보고했다."],
+  dp6:["두 나라에서 동시에 온 급보의 날짜부터 확인했다.", "사절들이 서로 마주치지 않게 접견 시각을 바꿨다."],
+  nv1:["흔들리는 갑판에서 수평선을 잡는 연습을 했다.", "해도에 연필로 그린 선을 선배가 손가락으로 짚어 고쳤다."],
+  nv2:["당직을 넘기며 바람이 바뀐 시각을 일지에 적었다.", "돛대 위의 신호기를 올려다보느라 목덜미가 탔다."],
+  nv3:["교대할 수병을 부르다 파도에 구령이 묻혔다.", "선원들이 구명정을 내리는 시간을 모래시계로 쟀다."],
+  nv4:["함장실 탁자 위에 항로와 남은 식수량을 나란히 놓았다.", "안개가 걷히자 감시병이 먼저 육지를 불렀다."],
+  nv5:["기함에서 올린 신호가 마지막 배에 닿을 때까지 기다렸다.", "함대 가운데 가장 느린 배의 속력에 맞춰 일정을 짰다."],
+  nv6:["각 항구에서 온 보고를 모아 바다에 나갈 배를 골랐다.", "함장들이 떠난 뒤 해도 위에 작은 배 모형만 남았다."],
+  fn1:["은행에서 맡긴 어음을 비에 젖지 않게 웃옷 안에 넣었다.", "수취인의 가게가 문을 닫아 골목에서 한참 기다렸다."],
+  fn2:["장부에 남은 한 줄을 맞추다가 은행 문 닫을 시각을 넘겼다.", "동전을 세는 소리가 그치고 나서야 펜 긁는 소리를 들었다."],
+  fn3:["환어음 한 장에 줄줄이 적힌 이름을 따라 거래처를 짚었다.", "다음 우편이 오면 값을 정하자는 상인과 악수를 나눴다."],
+  fn4:["거래가 끝나자 중개 수수료보다 잉크 얼룩이 먼저 눈에 띄었다.", "증권을 팔아 달라던 손님이 시세를 듣더니 다시 접어 넣었다."],
+  fn5:["은행에 돈을 맡긴 이와 빌리러 온 이가 문간에서 마주쳤다.", "대출을 연장할지 고민하다 보증인의 가게를 직접 찾았다."],
+  fn6:["프랑스 은행의 할인 심사에 올라온 어음을 차례로 넘겼다.", "이사회가 끝나고도 금고의 정화 보유액을 놓고 말이 이어졌다."],
+  nt_1:["서류를 들고 신부 쪽 집안과 신랑 쪽 집안을 두 번씩 오갔다.", "공증인 사무소의 묵은 증서에서 먼지를 털었다."],
+  nt_2:["혼인 계약서에 지참금 목록을 끼워 넣다 장롱이 두 번 적힌 걸 찾았다.", "계약서 사본을 원본에 대고 한 줄씩 읽었다."],
+  nt_3:["신참 서기가 빠뜨린 증인의 직업을 여백에 적게 했다.", "공증인이 올 때까지 상속인들에게 재산 목록을 읽어 주었다."],
+  nt_4:["서명 직전 의뢰인이 유언장 끝에 문장을 하나 더 보탰다.", "한 사람이 펜을 놓아야 다음 사람이 서명할 수 있었다."],
+  nt_5:["공증인들끼리 서로 맡지 않겠다는 문서를 들고 회의에 갔다.", "후배가 보내온 증서의 형식을 검토하고 견본을 동봉했다."],
+  nt_6:["공증인회에 쌓인 분쟁 기록을 오래된 순서부터 꺼냈다.", "새로 자리를 맡을 공증인들의 선서를 들었다."],
+  ph1:["약방 서랍 속에서 약초 냄새가 앞치마에 배었다.", "빈 약병을 크기대로 늘어놓으니 선반 하나가 비었다."],
+  ph2:["약방 저울의 접시 둘을 닦고 추를 맞췄다.", "주인이 불러 주는 약재 이름을 주문장에 옮겼다."],
+  ph3:["단골이 빈 약병을 한 바구니나 돌려주었다.", "약재상의 견본과 도착한 물건의 빛깔이 달랐다."],
+  ph4:["조합의 검사를 앞둔 약방에서 저울추를 내놓았다.", "약제사 시험을 치를 직인들이 문밖에서 차례를 기다렸다."],
+  ph5:["군 병원으로 온 물품에서 깨진 약병을 가려냈다.", "병동마다 필요한 물자를 모으자 수레가 한 대 더 필요했다."],
+  ph6:["약학교 강의실을 돌며 실습대마다 저울이 있는지 살폈다.", "졸업 심사를 마치고 빈 강당에 남은 약초 표본을 정리했다."],
+  bd1:["돌을 옮기며 어깨 위에 접은 헝겊을 한 겹 더 얹었다.", "석공들이 부르기 전에 다음 돌을 발치에 가져다 놨다."],
+  bd2:["돌을 다듬는 소리에 옆 일꾼의 말이 절반만 들렸다.", "새로 쌓은 벽을 따라 줄을 팽팽하게 당겼다."],
+  bd3:["돌마다 번호를 써서 일꾼들이 쌓을 순서를 정했다.", "도면과 다른 치수의 돌을 골라 반대쪽 벽에 돌렸다."],
+  bd4:["완성한 계단을 위아래로 밟아 보고 모서리 하나를 다시 깎았다.", "견습공이 다듬은 돌을 뒤집어 결이 가는 쪽을 짚어 주었다."],
+  bd5:["자재가 늦어 일꾼들의 품삯부터 계산했다.", "집주인이 방을 하나 늘려 달라며 견적서를 돌려보냈다."],
+  bd6:["관청에서 보낸 기사가 공사 현장의 돌 개수까지 세고 갔다.", "준공 확인서에 마지막 서명이 떨어지자 현장에서 환성이 났다."],
+  md1:["양장점의 리본을 색깔별로 감으며 이름을 외웠다.", "바닥에서 주운 진주 단추를 작은 상자에 모았다."],
+  md2:["소매 끝의 주름을 양쪽 똑같이 잡는 데 오후를 썼다.", "모자에 새 깃털을 달자 손님이 거울 앞으로 돌아왔다."],
+  md3:["들어온 주문을 펼쳐 놓고 직공마다 잘하는 일을 나눴다.", "가봉 직전에 옷핀 한 통이 엎어져 다 같이 바닥을 기었다."],
+  md4:["가게 창에 모자를 올려놓고 길 건너에서 보이는지 살폈다.", "단골이 드레스 한 벌 값을 나눠 내겠다며 장부를 찾았다."],
+  md5:["두 집안의 손님이 같은 모자를 주문했다. 한쪽에는 꽃을 더 달았다.", "마차가 문 앞에 멎기도 전에 누가 왔는지 알았다."],
+  md6:["궁으로 가져갈 모자를 상자마다 하나씩 넣었다.", "궁정에서 어제 고른 장식을 오늘은 전부 떼어 달라고 했다."],
+  ps1:["마구간에서 가장 성미가 급한 말의 여물을 먼저 줬다.", "새벽 마차에 쓸 마구를 문 가까이 걸었다."],
+  ps2:["역참 마당에서 말을 바꿔 타고 식기도 전인 수프를 두고 나왔다.", "저 멀리 다음 역참의 지붕이 보이자 말이 먼저 속도를 냈다."],
+  ps3:["마부석에서 돌아보니 손님들은 길의 요철마다 고개를 끄덕였다.", "마차 지붕에 올린 궤짝이 흔들려 길가에서 끈을 조였다."],
+  ps4:["한꺼번에 도착한 마차 세 대에 내줄 말이 모자랐다.", "다음 역참에서 빌려 간 말을 되돌려 보냈다."],
+  ps5:["지점의 배차표에 빈칸이 생겨 마부들을 다시 불렀다.", "도착이 늦은 짐 때문에 화난 손님에게 운송장을 펴 보였다."],
+  ps6:["새 마차 노선을 놓고 여관 주인들과 말 값을 흥정했다.", "사고가 잦은 길을 돌아가기로 하자 시간표가 전부 바뀌었다."],
+  ml1:["곡식 자루를 나르다 신발에 든 낟알을 한 줌 털었다.", "방앗간 문턱에 쌓인 가루를 쓸면 뒤에 또 발자국이 남았다."],
+  ml2:["맷돌 소리가 달라져 곡식이 내려가는 양을 줄였다.", "가루를 손끝으로 비벼 보니 한 번 더 빻아야 했다."],
+  ml3:["방앗간에 맡긴 곡식이 섞이지 않게 집집마다 다른 매듭을 썼다.", "새 맷돌을 들인 날은 방앗간 문을 일찍 닫았다."],
+  ml4:["곡물 시장에서 밀 한 줌을 받아 속이 빈 낟알을 골랐다.", "빵집에 넘길 자루마다 무게를 써 붙였다."],
+  ml5:["창고 뒤쪽에 습기가 차 곡식 자루를 모두 옮겼다.", "도시마다 곡물 시세가 달라 수레의 행선지를 바꿨다."],
+  ml6:["파리에 들어갈 밀 수레를 성문마다 나눠 보냈다.", "식량 납품 대금이 나올 때까지 운송비를 먼저 치렀다."]
+};
+// 새 직책의 풍경을 한 번씩만 쓴다. 한 달씩 또는 하루씩 진행하는 시기에도 간격은 같게 둔다.
+function occupationDay95(){
+  const p=job();
+  if(!p||!free()||s.dead||inSchool()||sheetLive||!p.ok()||!canSex(p))return;
+  const now=MI(),h=s.hist?.[s.hist.length-1];
+  if(h?.id===p.id&&(h.due92||now-(h.since95??h.start92??h.y0*12)<4))return;
+  if(now<(s.nextDay95||0))return;
+  const key=!isM()&&jobScenes95[p.id+'F']?p.id+'F':p.id;
+  const pool=jobScenes95[key],seen=s.days95?.[key]||0;
+  if(!pool||seen>=pool.length)return;
+  const offset=((s.by||0)+p.id.charCodeAt(p.id.length-1))%pool.length;
+  const line=pool[(offset+seen)%pool.length];
+  s.days95=s.days95||{};s.days95[key]=seen+1;
+  s.nextDay95=now+10+((s.bm||0)+seen)%5;
+  L(line,'story')
+}
+
+function workUI95(card){
+  const p=job();if(!card||!p||s.dead||child()||inSchool()||p.id==='st2x')return;
+  const k=tradePath95(p),d=file95(k),details=el('details','fold95');
+  details.appendChild(el('summary',null,'업무 · 업계 평판 '+d.rep+' · 완수 '+d.won+'건'));
+  details.appendChild(el('p','mut small','미완 '+d.lost+'건 · 평판과 실적은 승진에 반영된다.'));
+  if(d.last)details.appendChild(el('p','small',d.last));
+  if(s.cond==='normal'){
+    const box=el('div','acts');actButtons([{k:'duty95',n:'올해의 업무 고르기',s:'세 가지 중 한 건 · 연 1회',inter:()=>doWork95(p,k,d)}],box);
+    if(p.tr==='art')artPractice95(box,p);
+    details.appendChild(box);manage95(details,p,k,d)
+  }else details.appendChild(el('p','small mut','지금은 일을 쉴 수밖에 없다.'));
+  card.appendChild(details)
+}
 </script>
 </body>
 </html>
