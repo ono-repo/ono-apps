@@ -158,7 +158,7 @@ main{display:grid;gap:16px;margin-top:16px}
 .le .ag{font-family:var(--fd);font-style:italic;color:var(--mut);font-size:.9rem;padding-top:2px}
 .le .lb{min-width:0}
 .le .tx{font-size:1.02rem}
-#log .read92{padding:1px 6px;margin-left:.45em;font-size:.78rem;color:var(--mut);background:none;border:1px solid var(--line);vertical-align:baseline}
+.logc .read92{padding:1px 6px;margin-left:.45em;font-size:.78rem;color:var(--mut);background:none;border:1px solid var(--line);vertical-align:baseline}
 .le.big .tx{font-weight:600}
 .le.big .lb{border-left:2px solid var(--era);padding-left:10px}
 .le.dark .tx{font-family:var(--fd);font-weight:700;color:var(--red)}
@@ -307,7 +307,8 @@ p.warn{color:var(--red)}
 #top .decree{margin:8px 0 4px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}
 .agebar{align-items:center}
-#age{font-size:2.6rem}
+#top{--age-size:2.6rem}
+#age{font-size:var(--age-size)}
 .sfx{font-size:1.2rem;margin-right:10px}
 #subline{font-style:normal;font-size:.95rem}#subline b{font-family:var(--fd);font-weight:700}
 .cockade{width:30px;height:30px;border-radius:50%;margin-right:10px;flex:none;background:radial-gradient(circle,var(--roi) 0 30%,var(--card) 31% 60%,var(--rouge) 61% 100%);box-shadow:0 0 0 1px var(--ink)}
@@ -362,7 +363,7 @@ p.warn{color:var(--red)}
 .ob-y{font-family:var(--fd);font-size:1.25rem;letter-spacing:.12em;margin:10px 0 18px}
 .ob-w{font-size:1.15rem;line-height:1.7;font-style:italic;max-width:30em;margin:0 0 26px;padding:0 6px}
 .ob-w::before{content:'';display:block;width:40px;height:1px;background:var(--ink);margin:0 auto 18px}
-@media (max-width:640px){#age{font-size:2.2rem}.pf-badges{grid-template-columns:repeat(2,1fr)}.sp-year{font-size:4.2rem}.ob-n{font-size:1.9rem}}
+@media (max-width:640px){#top{--age-size:2.2rem}.pf-badges{grid-template-columns:repeat(2,1fr)}.sp-year{font-size:4.2rem}.ob-n{font-size:1.9rem}}
 @media (max-width:979px){.board{display:flex;flex-direction:column}.board .prof{order:2}.board .logc{order:3}.board .polc{order:4}.board .relc{order:5}}
 
 /* ================= 4차 개편: 하단 메뉴 다섯 칸 ================= */
@@ -438,7 +439,7 @@ h3.sec{border:0;font-size:.95rem;margin:16px 0 8px;display:flex;align-items:cent
 /* 인생 기록: 연표 */
 #log{position:relative}
 #log .le,.v96entries .le{border-bottom:0;position:relative;padding-left:4px}
-#log .le.yr b{font-family:var(--fd);font-size:1.1rem;color:var(--rouge)}
+.logc .le.yr b{font-family:var(--fd);font-size:1.1rem;color:var(--rouge)}
 /* 하단 바 */
 .nav{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px color-mix(in srgb,var(--ink) 10%,transparent)}
 .nav::before{display:none}
@@ -868,21 +869,56 @@ body:has(.v96pick){overflow:hidden}
 .v96pick .ps-bar .pill,#tVilla .pill,#tVilla .seg button,.v96hint{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .v96hint{display:block}
 #tVilla .card:not(.logc){word-break:keep-all;overflow-wrap:anywhere}
-#top.villa-view :is(#decree,#subline .mut){display:none}
-#top.villa-view .topbar{padding-top:16px;row-gap:16px}
-#top.villa-view.villa-art{
-  background:linear-gradient(180deg,rgba(250,244,229,.13),rgba(250,244,229,.32) 30%,rgba(250,244,229,.08) 66%),var(--villa-art) center 54%/cover no-repeat!important
+@font-face{
+  font-family:'Versailles Chiffres';src:url('fonts/VersaillesChiffres.woff') format('woff');
+  font-display:swap;unicode-range:U+002E,U+0030-0039
 }
-#top.villa-view .agebar{color:var(--ink);text-shadow:0 0 1px #fff9ea,0 0 2px #fff9ea,0 0 4px #fff9ea,0 0 8px #fff9ea}
-#top.villa-view #subline{color:inherit}
-#top.villa-view .prog{background:var(--card)}
-@media(max-width:640px){#top.villa-view .ctl{width:100%}#top.villa-view .spd{flex:1}#top.villa-view .spd button{flex:1}}
+#top:not(.villa-view) :is(#villaDate,#villaSpd),
+#top.villa-view :is(#spd,#nextB,#moreB,#menu,#hint){display:none}
+/* 일상의 머리말과 이름 줄이 정하는 높이를 그대로 쓰고 그 자리에 날짜를 얹는다. */
+#top.villa-view{overflow:clip;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr)}
+#top.villa-view .topbar{display:contents}
+#top.villa-view :is(.ribbon,#decree,.agebar,.prog){visibility:hidden}
+#top.villa-view .ribbon{grid-area:1/1}
+#top.villa-view #decree{grid-area:2/1}
+#top.villa-view .agebar{grid-area:3/1}
+#top.villa-view .ctl{justify-self:start;margin-top:10px;padding-block:2px}
+#top.villa-view .ctl .cb{min-height:34px;padding:4px 10px}
+#top.villa-view #pp{min-width:48px}
+@media(max-width:460px){
+  #top.villa-view #pp{min-width:36px}
+}
+@media(min-width:1320px) and (min-height:620px){
+  #top.villa-view{margin-top:8px}
+  #top.villa-view .ribbon{height:0}
+  #top.villa-view #decree{margin-top:0}
+}
+#top.villa-view.villa-art::before{
+  content:'';position:absolute;inset:var(--villa-bleed);z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,248,228,.62),transparent 62%),var(--villa-art) center var(--villa-focus)/cover no-repeat
+}
+#villaDate{
+  grid-area:3/1;place-self:start;
+  font:3.375rem/var(--age-size) 'Versailles Chiffres',var(--scr);font-kerning:normal;letter-spacing:.012em;
+  color:#754114;white-space:nowrap
+}
+#top.villa-view :is(.cb,#villaSpd){border-color:rgba(122,79,27,.58)}
+#top.villa-view :is(.cb,#villaSpd button){
+  background:rgba(255,249,233,.58);color:#382315;
+  -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)
+}
+@media(hover:hover){
+  #top.villa-view :is(.cb,#villaSpd button):hover{background:rgba(255,249,233,.78)}
+}
+#villaSpd{flex:none;background:transparent}
+#top.villa-view #villaSpd button{min-width:40px;padding-block:4px;font-size:1.3rem;font-weight:700;line-height:1}
+#top.villa-view #villaSpd button[aria-pressed="true"]{background:rgba(62,34,17,.8);color:#fff9eb}
+#top.villa-view #saveB{font-weight:400}
 .v96row,.v96plot{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .v96row{margin:10px 0}
 .v96row .pill{flex:1 1 auto}
 .v96row>strong{margin-right:auto}
 .v96row>strong+.pill{flex:0 1 auto}
-.v96entries .ag{white-space:pre-line}
 #tVilla .fold95{font-size:inherit}
 #tVilla .opt.row{flex-wrap:nowrap}
 #tVilla .opt.row small{white-space:pre-line;text-wrap:balance}
@@ -910,6 +946,7 @@ body:has(#tVilla:not([hidden])) #toast:not(.res){pointer-events:none;z-index:31;
 @media(max-width:385px){
   #top .ctl{max-width:100%;gap:5px}
   #top .ctl .cb{padding:6px 8px}
+  #top.villa-view .ctl .cb{padding-inline:6px}
   #top .spd button{padding:6px 2px}
 }
 
@@ -922,9 +959,11 @@ body:has(#tVilla:not([hidden])) #toast:not(.res){pointer-events:none;z-index:31;
     <div class="decree" id="decree"></div>
     <div class="topbar">
       <div class="agebar"><span class="cockade" aria-hidden="true"></span><b id="age">0</b><span class="sfx">세</span><span id="subline"></span></div>
+      <time id="villaDate"></time>
       <div class="ctl">
         <button class="cb" id="pp" type="button" aria-label="일시정지"></button>
         <div class="spd" id="spd"><button type="button" data-s="1">1×</button><button type="button" data-s="2">2×</button><button type="button" data-s="8">8×</button><button type="button" data-s="16">16×</button></div>
+        <div class="spd" id="villaSpd"><button type="button" aria-label="4배속" aria-pressed="false">4×</button></div>
         <button class="cb" id="saveB" type="button" aria-label="저장 코드">저장</button>
         <button class="cb" id="nextB" type="button">다음 »</button>
         <button class="cb" id="moreB" type="button" aria-label="메뉴">⋯</button>
@@ -1354,8 +1393,9 @@ const monthly=()=>MI()>=REV_START;
 function tickMonths(){return monthly()?1:3}
 const seasonOf=m=>m>=2&&m<=4?0:m>=5&&m<=7?1:m>=8&&m<=10?2:3;
 const quarter=()=>s.month%3===2; // 3·6·9·12월: 계절이 바뀌는 달
-function secPerYear(){return Math.round(msPer()*(12/tickMonths())/speed/1000)}
-function ageNow(){return s.year-s.by-(s.month<s.bm?1:0)}
+function secPerYear(){return Math.round(msPer()*(12/tickMonths())/regularSpeed/1000)}
+function ageAt(month){return Math.floor(month/12)-s.by-(month%12<s.bm?1:0)}
+function ageNow(){return ageAt(MI())}
 async function advanceSeason(){
   // 1794년 4~7월은 하루씩 진행한다(reform9.js). 달이 바뀌는 날만 아래의 달 처리로 넘어간다
   if(typeof rf9DayStep==='function'&&await rf9DayStep())return;
@@ -8603,7 +8643,7 @@ function fitResult92(node){
     }
     if(!node.textContent)node.textContent=full
   }
-  if(node.textContent===full||!node.closest('#log'))return;
+  if(node.textContent===full||!node.closest('.logc'))return;
   const short=node.textContent,more=el('button','read92','전문');
   more.type='button';more.setAttribute('aria-expanded','false');
   more.onclick=()=>{
@@ -8628,13 +8668,19 @@ function entryNode(e){
     if(e.k==='hist'){body.appendChild(el('span','tag hist',`${e.m!=null?e.m+1+'월':''} 역사`.trim()));body.appendChild(document.createTextNode(' '))}
     body.appendChild(el('span','tx',txt));
     if(fxs){const w=el('span','fxs');fxs.forEach(x=>{const lab=x.split(' ')[0];const neg=/\s-\s?\d/.test(x);const bad=BAD.has(lab)?!neg:neg;w.appendChild(el('span','fx '+(lab==='급진'||lab==='보수'?'':bad?'dn':'up'),x))});body.appendChild(w)}}
-  d.appendChild(body);return d}
+  d.appendChild(body);
+  if(visible92&&['ev','big','dark','story'].includes(e.k)&&e.t.length>=42)visible92.observe(body.querySelector('.tx'));
+  return d}
 // 최근 항목 LOG_STEP개만 보이고, '더 보기'를 누를 때마다 LOG_STEP개씩 더 펼친다
 const LOG_STEP=5;let logLimit=LOG_STEP;
+function updateLogButtons(more,less,total,limit){
+  const rest=Math.max(0,total-limit);
+  more.hidden=rest===0;more.textContent=`이전 기록 ${Math.min(LOG_STEP,rest)}개 더 보기 · 남은 ${rest}개`;
+  less.hidden=limit<=LOG_STEP
+}
 function foldLog(){const box=logBox||$('#log');if(!box)return;let n=0,total=0;
   for(const c of box.children){const item=!c.classList.contains('yr')&&!c.classList.contains('dice');c.hidden=n>=logLimit;if(item){n++;total++}}
-  const rest=Math.max(0,total-logLimit),more=$('#logMore'),less=$('#logLess');if(!more)return;
-  more.hidden=rest===0;more.textContent=`이전 기록 ${Math.min(LOG_STEP,rest)}개 더 보기 · 남은 ${rest}개`;less.hidden=logLimit<=LOG_STEP}
+  updateLogButtons($('#logMore'),$('#logLess'),total,logLimit)}
 function rebuildLog(){const box=$('#log');if(visible92)visible92.disconnect();box.innerHTML='';logLimit=LOG_STEP;shown=Math.max(0,s.log.length-360);flushLog()}
 
 /* ================= 결정 창 ================= */
@@ -8665,6 +8711,11 @@ function statusText(){if(inSchool()&&s.cond==='normal')return schoolStatus();if(
   const c={prison:'수감 중',hiding:s.flags.refractaire?'징집 기피자로 숨어 지냄':'은신 중',emigre:`망명 중 · ${s.emiPlace||''}`}[s.cond];if(c)return c;
   const j=job();if(j)return pname(j);return s.flags.retired?'은퇴':noble()&&s.land?'지대로 사는 지주':'일 없음'}
 function renderSubline(){
+  if(curTab==='villa'){
+    const date=$('#villaDate'),day=rf9In()&&s.day;
+    date.dateTime=s.year+'-'+String(s.month+1).padStart(2,'0')+(day?'-'+String(day).padStart(2,'0'):'');
+    date.textContent=date.dateTime.replaceAll('-','.');
+  }
   const nm=`${s.given[0]} ${s.sur[0]}`;
   $('#subline').innerHTML=`<b>${nm}</b> · ${ym()}<span class="mut"> · 1년 ≈ ${secPerYear()}초</span>`;
 }
@@ -8750,6 +8801,7 @@ function showLives(){const pin=openPanel('전생');const l=loadLives();if(!l.len
 
 /* ================= 진행 제어 ================= */
 let running=false,paused=false,busy=false,speed=1,timer=null;
+let regularSpeed=1,villaSpeed=1;
 let frac=0,tStart=0,tDur=0,ticking=false;
 function freeze(){if(ticking){const e=performance.now()-tStart;frac=Math.min(.999,frac+(1-frac)*e/tDur);ticking=false}clearTimeout(timer);drawProg(0)}
 function schedule(){clearTimeout(timer);if(!running||paused||busy||sheetLive||s.dead){drawProg(0);return}
@@ -8760,7 +8812,17 @@ async function step(){if(!running||busy)return;busy=true;try{await advanceSeason
   schedule()}
 const PLAY='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>',PAUSE='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="2" width="3.4" height="12" rx="1" fill="currentColor"/><rect x="9.6" y="2" width="3.4" height="12" rx="1" fill="currentColor"/></svg>';
 function setPaused(p){paused=p;$('#pp').innerHTML=p?PLAY:PAUSE;$('#pp').setAttribute('aria-label',p?'재생':'일시정지');if(p)freeze();else schedule()}
-function setSpeed(v){speed=v;document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===v)));if(s)renderSubline();if(running&&!paused&&!busy){freeze();schedule()}try{localStorage.setItem(KEY+'_spd',v)}catch(e){}}
+function applySpeed(v){
+  if(v===speed)return;
+  speed=v;
+  if(running&&!paused&&!busy){freeze();schedule()}
+}
+function setSpeed(v){
+  regularSpeed=v;applySpeed(v);
+  document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===v)));
+  if(s)renderSubline();
+  try{localStorage.setItem(KEY+'_spd',v)}catch(e){}
+}
 
 /* ================= 저장 ================= */
 function save(){try{if(s&&!s.dead)localStorage.setItem(KEY,JSON.stringify(s));else localStorage.removeItem(KEY)}catch(e){}}
@@ -8770,6 +8832,25 @@ function restoreLife(x){
   if(Number.isFinite(x.money)&&x.money<0){x.def83=(x.def83||0)-x.money;x.money=0}
   for(const m of x.bf?.mem||[])if(m?.id==='m_ax_father'&&typeof m.t==='string')
     m.t=m.t.replace('아버지는 아들을 못 알아보고','아버지는 앙투안을 못 알아보고');
+  const jules=x.rel?.find(r=>r.core==='jules');
+  if(jules&&(jules.estate==='artisan'||jules.job==='종지기의 아이')){
+    jules.estate='epee';
+    if(jules.job==='종지기의 아이')jules.job='남작가의 막내아들';
+    if(jules.home?.endsWith(' 성당 종탑 아래'))jules.home=jules.home.replace(' 종탑 아래',' 근처 오베르 저택');
+    if(jules.w?.includes('종지기의 아이'))jules.w='오베르 남작가의 막내아들. 본당 성가대에서 노래하던 아이';
+  }
+  for(const m of x.bf?.mem||[]){
+    if(!m||typeof m.t!=='string')continue;
+    if(m.id==='m_ju_bells')m.t=m.t.replace('앓는 아버지 대신','앓는 종지기 대신');
+    if(typeof m.their==='string'&&m.their.includes('종지기의 아이'))m.their=m.their.replace('종지기의 아이였을 때','성가대에서 노래하던 때').replace('종지기의 아이였던 내가','성가대에서 노래하던 내가');
+    if(m.id==='m_loaf')m.t=m.t.replace('막내 동생','여동생 엘렌');
+    if(m.id==='m_gx_duel'){
+      m.t=m.t.replace('그 어머니','유모 마농').replace('어머니','마농');
+      if(typeof m.their==='string')m.their=m.their.replace('어머니','마농')
+    }
+    if(m.id==='m_gx_salle'&&typeof m.their==='string')m.their=m.their.replace('어머니는 다시는 그 아이들을 들이지 말라고 했다.','마농이 잔을 더 가져왔다.');
+    if(m.id==='m_an_offer'&&x.rel?.find(r=>r.core==='antoine')?.sex==='F'&&m.their)m.their=m.their.replace('매형','형부');
+  }
   x.log=(x.log||[]).filter(e=>e&&typeof e.t==='string');
   if(x.loan81)x.loan81=x.loan81.filter(l=>l&&Number.isFinite(l.amt)&&l.amt>0);
   if(x.divorced&&x.spouse)endMarriage(x);
@@ -8791,7 +8872,7 @@ function loadLives(){try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}cat
 function recordLife(out,ep){try{const l=loadLives();const n=`${s.given[0]} ${s.sur[0]}`,y=s.epilogue90?`${s.by}년생 · ${s.year}년 여름`:`${s.by}–${s.year}`,id=s.lifeId||(s.lifeId=Date.now()+'');const i=l.findIndex(x=>x.id===id||(x.n===n&&x.y===y));const rec={id,n,ep,y,age:s.age,txt:out.slice(0,2).join(' '),will:(i>=0&&l[i].will)||null};if(i>=0)l.splice(i,1);l.unshift(rec);localStorage.setItem(LKEY,JSON.stringify(l.slice(0,30)))}catch(e){}}
 
 /* ================= 시작 ================= */
-function start(fresh,o){$('#title').hidden=true;$('#end').hidden=true;document.body.classList.remove('covered');sheetClose();curTab='daily';setTab('daily');
+function start(fresh,o){$('#title').hidden=true;$('#end').hidden=true;document.body.classList.remove('covered');sheetClose();setTab('daily');
   if(fresh){s=newState(o);rebuildLog();birth()}else rebuildLog();
   render();running=true;busy=false;frac=0;setPaused(false);save();
   try{if(!localStorage.getItem(KEY+'_hint')){$('#hint').hidden=false;localStorage.setItem(KEY+'_hint','1');setTimeout(()=>{$('#hint').hidden=true},7000)}}catch(e){}}
@@ -8884,6 +8965,12 @@ function boot(){logBox=$('#log');$('#logMore').onclick=()=>{logLimit+=LOG_STEP;f
   $('#pClose').onclick=closePanel;
   $('#pp').onclick=()=>{if(!s||s.dead)return;setPaused(!paused)};
   document.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.s));
+  $('#villaSpd button').onclick=e=>{
+    if(curTab!=='villa')return;
+    villaSpeed=villaSpeed===4?1:4;
+    e.currentTarget.setAttribute('aria-pressed',String(villaSpeed===4));
+    applySpeed(villaSpeed)
+  };
   $('#nextB').onclick=()=>{if(!running||busy||sheetLive)return;clearTimeout(timer);ticking=false;frac=0;step()};
   $('#moreB').onclick=e=>{e.stopPropagation();$('#menu').hidden=!$('#menu').hidden};document.addEventListener('click',()=>{$('#menu').hidden=true});
   $('#mHist').onclick=()=>showHist();$('#mHelp').onclick=showHelp;$('#mLives').onclick=showLives;$('#mSrc').onclick=showSources;$('#mPol').onclick=showPolitics;$('#mInfo').onclick=showInfo;
@@ -8924,11 +9011,13 @@ let curTab='daily';
 const VILLA_VISITS_ENABLED=false;
 const TABS={profile:'#tProfile',rel:'#tRel',daily:'#tDaily',life:'#tLife',era:'#tEra',villa:'#tVilla'};
 function setTab(t){if(!TABS[t]||t==='villa'&&!villa96.canEnter())return;curTab=t;Object.entries(TABS).forEach(([k,q])=>{$(q).hidden=k!==t});document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.t===t||t==='villa'&&b.dataset.t==='era')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  const villa=t==='villa',next=$('#nextB');
-  $('#top').classList.toggle('villa-view',villa);
-  next.classList.toggle('cb',!villa);
-  if(villa)$('#menu').prepend(next);
-  else if(next.parentNode===$('#menu'))$('#moreB').before(next);
+  const villa=t==='villa',top=$('#top');
+  if(top.classList.contains('villa-view')!==villa){
+    top.classList.toggle('villa-view',villa);
+    $('#menu').hidden=true;
+    applySpeed(villa?villaSpeed:regularSpeed);
+    if(s){renderSubline();rf9Sub()}
+  }
   const last=$('#nav button[data-t="era"]');
   last.lastChild.nodeValue=t==='villa'?'별장':'정치';
   last.setAttribute('aria-label',t==='villa'?'별장 · 다시 누르면 정치':t==='era'&&s&&villa96.canEnter()?'정치 · 다시 누르면 별장':'정치');
@@ -9132,6 +9221,119 @@ const bHe=k=>{const r=bfR(k);return r&&r.sex==='F'?'그녀':'그'};
 const bAge=k=>{const r=bfR(k);return r?s.year-r.by:0};
 const bfHere=()=>s.cond==='normal'&&!s.dead;
 const bfPar=()=>noble()?'생쉴피스 성당':'생테티엔뒤몽 성당';
+// 사건의 달력에만 쓰는 나이 차. 플레이어에게는 직접 보고 들은 장면만 남긴다.
+const bfPierreAge=()=>bAge('louise')-4;
+const bfBaptisteAge=()=>bAge('louise')-18;
+const bfFelixBorn=()=>bAge('gabriel')>8||(bAge('gabriel')===8&&s.month>=9);
+function bfParentGone(k,who){
+  if(k==='gabriel'&&who==='어머니')return bfFelixBorn();
+  if(k==='etienne'&&who==='아버지'&&(bfM('m_et_father')||bfM('oc03_etienne')))return true;
+  return !!bfR(k)?.fate?.some(t=>typeof t==='string'&&t.endsWith(who+'를 여의었다'))
+}
+function bfParentsForFuneral(k){
+  // 특별 장면에서 이미 다루는 상과 생존이 필요한 가족을 중복 추첨하지 않는다.
+  if(k==='gabriel'&&T()<1794.95)return [];
+  return ['아버지','어머니'].filter(who=>{
+    if(bfParentGone(k,who))return false;
+    if(who==='아버지'&&k==='louise'&&T()<1790.4)return false;
+    if(who==='아버지'&&k==='antoine'&&T()<1793.7)return false;
+    return true
+  })
+}
+function bfHouseholdMonth(){
+  if(!bfHere()||!inParis()||sheetLive||r30Mourn())return;
+  const g=bfR('gabriel'),j=bfR('jules');
+  const near=k=>warm91(k)&&bfR(k).close>=40;
+  // 혁명 전에는 한 번에 석 달이 흐른다. 이번에 지난 날짜까지 포함한다.
+  const passed=(month,day=1)=>s.month>=month&&s.month-month<Math.max(1,s.tick||1)&&
+    (!rf9In()||s.month>month||(s.day||1)>=day);
+  if(g&&near('gabriel')&&bAge('gabriel')===8&&passed(9)&&!bfM('m_ga_cradle')){
+    const t='사브리 저택 문고리에 상장이 매였다. 유모 마농이 아기를 안고 나왔다. “펠릭스 도련님이야.” 가브리엘이 검은 소매로 아기 뺨의 젖을 닦아 주었다.';
+    bfMem('m_ga_cradle','gabriel',t,{place:'사브리 저택 앞',tone:'그리움'});L(t,'ev');return
+  }
+  if(j&&near('jules')&&bAge('jules')===14&&s.month>=2&&!bfFl('jules','henri')){
+    bfSet('jules','henri');
+    L('“이, 이제 큰형이 집안일을 다 맡아.” 쥘이 편지 끝을 내밀었다. 영지 장부를 넘겨받은 앙리가 추신에 썼다. ‘성가대 연습 날엔 마차를 비워 두마.’','ev');return
+  }
+  // 날짜는 한 번씩, 생일을 함께 보낸 기억으로만 소개한다.
+  if(passed(5,6)&&j&&near('jules')&&j.trust>=48&&bAge('jules')<=21&&!bfM('m_ju_iris')){
+    const t='6월 6일, 쥘의 생일. 누나 세실이 보내 온 노란 붓꽃 사이로 달팽이가 기어 나왔다. “Mon Dieu ! 얘, 얘까지 먼 길을 왔네.” 쥘은 잎째 들어 화단에 내려놓았다.';
+    bfMem('m_ju_iris','jules',t,{tone:'기쁨'});L(t,'story')
+  }
+  if(passed(6,13)&&g&&near('gabriel')&&g.trust>=48&&bAge('gabriel')>=10&&bAge('gabriel')<=23&&!bfM('m_ga_july')){
+    const t='7월 13일, 가브리엘이 생일 선물이라며 손수건 한 장을 자랑했다. 아델이 수놓은 수국 한 송이. “여기 봐. 뒷면에 실이 엉킨 데까지 내 이니셜 같지 않아?”';
+    bfMem('m_ga_july','gabriel',t,{tone:'기쁨'});L(t,'story')
+  }
+}
+// 일상 후보. 사적인 대화는 가까워진 뒤에만, 지금 함께 있을 수 있을 때만 고른다.
+function bfHouseholdDays(k){
+  const r=bfR(k);
+  if(!r||!warm91(k)||!inParis()||!bfHere())return [];
+  const a=bAge(k),young=a<14,close=r.close>=65&&r.trust>=60,cold=s.month>=10||s.month<3;
+  switch(k){
+    case 'louise':return [
+      young&&'잔 아주머니가 문밖으로 “피에르!” 하고 불렀다. 골목에서 아이 셋이 돌아보았다. 루이즈는 그중 제일 작은 녀석의 모자를 낚아챘다.',
+      young&&'마티외 아저씨가 외상값을 받으러 갔다가 배 두 알을 받아 왔다. 루이즈가 그중 큰 걸 당신과 피에르에게 갈라 주었다.',
+      bfBaptisteAge()>=1&&bfBaptisteAge()<6&&'루이즈가 바티스트의 걸음마를 재 보자고 했다. 녀석이 피에르 쪽으로만 걷자 기어이 자리를 바꿔 섰다.',
+      close&&bfKn(k,'hunger')>=2&&'루이즈가 장날에 작은 나막신 한 켤레를 한참 만져 보았다. “우리 엘렌 발이 딱 이만했어.”'
+    ].filter(Boolean);
+    case 'etienne':return [
+      young&&`남동생 뤽이 울먹이며 들어오자 수잔 부인이 물었다. “자, 이번엔 뤽이 말할 차례지?” ${bU(k)} 하던 말을 꾹 삼켰다.`,
+      young&&`모렐 씨가 수레를 세우자 뤽은 달려 나갔다. ${bU(k)} 당신과 팽이를 한 번만 더 돌리자고 했다.`,
+      !young&&`${bI(k)} 뤽의 편지를 읽어 주었다. ‘지난번엔 안부 두 줄에 반박이 석 장이었으니 이번엔 거꾸로 부탁해.’`
+    ].filter(Boolean);
+    case 'jules':return [
+      young&&'쥘이 첫 소절에서 막히자 르누아르 신부가 악보를 조금 내려 주었다. “얼굴이 보여야 네가 숨 쉬는 데서 나도 쉬지.” 이번에는 둘의 소리가 꼭 맞았다.',
+      young&&'쥘이 집에서 얻어 온 해도를 펼쳤다. “자, 작은형 아르망이 그린 거야.” 강 어귀마다 배가 한 척씩 떠 있었다.',
+      young&&'“Mon Dieu ! 네, 네가 여길 어떻게 왔니?” 쥘의 주머니에서 들쥐가 코를 내밀었다. 손수건 속에 좁쌀이 한 줌 있었다.',
+      cold&&'추위에 어깨를 잔뜩 웅크린 쥘이 장갑 한 짝을 내밀었다. 둘이 남은 손을 각자 주머니에 넣고 걸었다.',
+      a>=15&&a<24&&'라틴어 동사표에는 촛농이 세 군데나 떨어져 있었다. 쥘은 아퀴나스의 책을 펴자마자 눈이 또렷해졌다. “여, 여기 반론부터 읽어 봐.”',
+      a>=15&&'쥘이 볼록렌즈에 맺힌 거꾸로 선 나무를 오래 보았다. “아, 아까 네가 설명한 거 한 번만 더 해 줄래?”',
+      a>=18&&'포도주 병이 돌자 쥘이 잔을 손바닥으로 덮었다. “미, 미사 때면 족해.” 물을 따르는 당신 쪽으로 빈 잔이 슬그머니 건너왔다.',
+      a>=24&&/신부|사제/.test(r.job||'')&&'강론 직전까지 쥘은 묵주의 닳은 십자가를 엄지로 쓸었다. 강단에 올라서는 뒷줄 아이에게도 또렷이 들리도록 말을 이었다.',
+      !young&&'마부가 견습 아이에게 손을 들었다. “Mon Dieu ! 그, 그 손 내려요.” 쥘은 말을 끝내기도 전에 아이 앞에 서 있었다.',
+      close&&a<36&&'쥘은 집에 보낼 편지에서 감기 이야기를 긁어냈다. “세, 세실 누나는 이걸 보면 한밤에도 마차를 불러.”'
+    ].filter(Boolean);
+    case 'antoine':return [
+      a>=10&&young&&'마르그리트가 가게 문을 닫는 동안 앙투안은 레옹에게 셈을 가르쳤다. 단추 하나가 모자랐다. 니농이 쥔 주먹만 볼록했다.',
+      young&&'마들렌 아주머니가 “얘야, 거스름돈!” 하고 불렀다. 앙투안이 돌아서서 똑같은 목소리를 냈다. 아주머니가 먼저 웃었다.',
+      a>=17&&'레옹이 가게에서 신을 구두를 보러 왔다. 앙투안은 값부터 흥정하더니 밑창은 제일 좋은 가죽으로 대라고 했다.'
+    ].filter(Boolean);
+    case 'gabriel':return [
+      young&&!bfFelixBorn()&&'사브리 씨가 냅킨을 토끼로 접어 아델 앞에 앉혔다. 부인이 토끼에게도 예를 갖추라며 일어서자 가브리엘이 의자에서 굴러떨어질 만큼 웃었다.',
+      young&&'아델이 일부러 웅덩이 쪽으로 뛰었다. 가브리엘은 눈을 질끈 감고 동생을 받아 안더니 당신을 불렀다. “자, 이 몰골로도 품위가 좀 남았어?”',
+      young&&'새 가정교사가 발음을 고쳐 줄 데가 없다며 웃었다. 가브리엘은 그 말을 흉내 내 수업을 끝내려다가 동사를 다섯 줄 더 썼다.',
+      bfFelixBorn()&&a<=9&&'가브리엘이 조상들의 이름을 외우다 말고 요람에 발끝을 댔다. 펠릭스가 잠들 때까지 이름 하나에 한 번씩 요람이 흔들렸다.',
+      a>=10&&a<=18&&'가브리엘이 뤼시앵에게 고삐를 넘겼다. “내가 탈 줄 모르는 게 아니야. 저 녀석하고 나하고 예법이 좀 달라.” 말은 벌써 풀을 뜯고 있었다.',
+      a>=11&&a<=19&&'로잘리가 건반 밑에 숨어 다음 음을 불렀다. 가브리엘은 틀린 음까지 그대로 받아 하프시코드로 멋진 춤곡을 만들었다.',
+      a>=13&&a<=19&&'주일 미사가 끝나자 가브리엘이 뤼시앵을 팔꿈치로 찔렀다. “강론이 어땠느냐고 물으시면 네가 먼저 대답해. 난 마지막 두 줄만 들었어.”',
+      a>=13&&a<=19&&'가브리엘이 빌려 간 우산을 직접 돌려주러 왔다. “하인한테 시키면 될걸.” 당신 말에 눈을 동그랗게 떴다. “그럼 내가 널 보러 올 구실은?”',
+      cold&&'가브리엘이 난롯가에 바짝 붙어 소맷부리를 폈다. “이 비단은 찬바람에 약하거든.” 찻잔을 쥔 두 손이 떨리고 있었다.',
+      !young&&T()<1789.5&&'“이번 여름엔 투렌에 갈까, 노르망디에 갈까?” 별장을 두고 한참을 저울질하던 가브리엘이 마차 창을 열었다. “역시 파리가 제일이야.”',
+      a>=16&&'가브리엘이 재봉사에게 새 옷 얘기를 꺼냈다. “하루쯤 가게를 닫고 우리랑 놀자.” 재봉사가 하루 품삯을 말해 주자 가브리엘은 소매만 매만졌다.',
+      a>=16&&'오늘따라 인사가 길었다. 마차 문에서 살롱까지 세 걸음 사이에 가브리엘은 여섯 사람과 웃고 둘과는 눈도 마주치지 않았다.',
+      a>=16&&'가브리엘이 포도주 잔을 들고 코담뱃갑은 사양했다. “내가 아침 내내 공들인 얼굴이야. 콧구멍을 보이긴 싫어.”',
+      !young&&'가브리엘이 새 향수를 자랑하며 손목을 내밀었다. 당신이 고개를 젓자 반색했다. “드디어 한 명쯤은 솔직하구나. 나도 머리가 아팠어.”',
+      close&&a>=14&&'유명한 학자가 자리를 뜨자 가브리엘이 아랫입술을 깨물며 다가왔다. “내가 모른다고 하면 또 한 시간은 떠들걸. 너는 알아들었어?”',
+      close&&a>=13&&a<=22&&'열린 문틈으로 보니 가브리엘이 희곡 밑에 밀린 과제를 펼쳐 놓고 있었다. “쉿. 내일 아침까진 내가 대단히 근면해야 하거든.”',
+      close&&a>=12&&a<=22&&'“집에는 벌써 다들 와 있어.” 가브리엘이 현관 앞에서 단추를 고쳐 잠갔다. “그런데 우리 한 바퀴만 더 걸을까?”'
+    ].filter(Boolean);
+    default:return []
+  }
+}
+// 직접 찾아와 단둘이 앉았을 때만 들을 수 있는 말. 듣기 전에는 기억에도 넣지 않는다.
+function bfFamilyVisit(k){
+  const r=bfR(k);
+  if(!r||!warm91(k)||!inParis()||!bfHere()||r.close<70||r.trust<65||bAge(k)<16)return;
+  if(k==='jules'&&!bfM('m_nurse')){
+    const t='옆방에서 아이가 울었다. 쥘이 성경을 덮고 한참 귀를 기울였다. “저 집은 우, 울어도 안 때리네. 우리 유모는…” 쥘이 멈췄다. 당신이 기다리자 웃었다. “르누아르 신부님도 꼭 너처럼 기다려 주셨어.”';
+    bfKnow(k,'nurse',2);bfMem('m_nurse',k,t,{tone:'위로'});return t
+  }
+  if(k==='gabriel'&&!bfM('m_ga_song')){
+    const t='가브리엘이 하프시코드로 느린 춤곡을 쳤다. “어머니가 치시면 아버지가 우릴 하나씩 안고 도셨어. 펠릭스만 그걸 못 해 봤지.” 한 박자를 비우고 건반을 짚었다. “여기서 꼭 한 발 늦으셨거든.”';
+    bfMem('m_ga_song',k,t,{tone:'그리움'});return t
+  }
+}
 // 관계 수치는 조용히 바꾼다(장면 글에 숫자를 붙이지 않는다)
 function bfRel(k,o){const r=bfR(k);if(!r)return;for(const x in o)r[x]=clamp((r[x]||0)+o[x],0,100);r.bd=relBond(r)}
 function bfFate(k,t){const r=bfR(k);if(!r)return;r.fate=r.fate||[];r.fate.push(/^\d{4}년/.test(t)?t:`${s.year}년 ${t}`)}
@@ -9176,27 +9378,27 @@ const BF={
    w:()=> noble()?'저택 부엌문으로 빵을 나르던 빵집 딸':'같은 골목 빵집의 딸',
    inner:{desire:'누구도 굶지 않는 부엌',fear:'배고픔',shame:'글을 모른다는 것',bond:'남동생 피에르',lie:'나는 아무도 필요 없다'},
    sec:{read:['루이즈는 벽보나 편지를 늘 당신에게 읽어 달라고 했다. 눈이 침침하다고 했다.','그녀가 벽보를 거꾸로 들고 서 있는 것을 보았다.','루이즈는 글을 읽지 못했다. 당신이 읽어 준 것을 모두 외워 두었다고 했다.'],
-     hunger:['루이즈는 남이 먹는 모습을 오래 지켜보곤 했다.','어린 시절 기근에 막내 동생을 잃었다고 했다. 그 뒤로 빵을 버리는 사람을 용서하지 못한다고 했다.']}},
+     hunger:['루이즈는 남이 먹는 모습을 오래 지켜보곤 했다.','어릴 적 기근에 여동생 엘렌을 잃었다고 했다. 그 뒤로 빵을 버리는 사람을 용서하지 못한다고 했다.']}},
  etienne:{sex:()=> s.sex,name:sx=>sx==='F'?'엘리즈 모렐':'에티엔 모렐',estate:()=> noble()?'bourgeois':'artisan',tr:'열정',v:'veq',pol:55,motif:'『텔레마코스의 모험』',
    home:()=> noble()?'당신 집안 저택의 별채':'라탱 구역 셋집 3층',
    w:()=> noble()?'당신 집안 집사의 아이. 가정교사의 공부방에서 함께 배웠다':'작은 학교에서 한 책상을 쓰던 아이',
    inner:{desire:'세상의 잘못을 바로잡는 사람이 되는 것',fear:'아버지처럼 되는 것',shame:'아버지가 하는 일',bond:'책 한 권',lie:'나의 분노는 남을 위한 것이다'},
    sec:{father:[()=>`${jo(bN('etienne'),'은','는')} 아버지 이야기를 꺼내지 않았다.`,()=>`${bN('etienne')}의 아버지는 ${noble()?'당신 집안의 집사로, 소작인들의 밀린 지대를 받아 내는':'집행관으로, 빚진 집의 침대와 냄비를 끌어내는'} 일을 했다.`,()=>`${bI('etienne')} 법을 바꾸려 한 것은 아버지의 일을 지우고 싶어서였다. ${bHe('etienne')}는 그것을 정의라고 불렀다.`],
      name:[()=>`그날 밤 ${bU('etienne')} 명단을 든 채 오래 서 있었다.`,()=>`나중에 들으니 그 명단에서 한 이름이 빠져 있었다고 했다.`,()=>`${bI('etienne')} 직접 그 이름을 지웠다. ${bHe('etienne')}는 그 일을 누구에게도, 당신에게도 말하지 않았다.`]}},
- jules:{sex:()=> 'M',name:()=> '쥘 오베르',estate:()=> 'artisan',tr:'경건',v:'vord',pol:-40,motif:'참새 깃털과 종소리',
-   home:()=> `${bfPar()} 종탑 아래`,
-   w:()=> `${bfPar()} 종지기의 아이`,
-   inner:{desire:'조용한 삶과 신앙, 그리고 한 번이라도 바다를 보는 것',fear:'큰 소리와 강요된 선택',shame:'말더듬',bond:'성당의 종',lie:'나는 겁쟁이다'},
+ jules:{sex:()=> 'M',name:()=> '쥘 오베르',estate:()=> 'epee',tr:'경건',v:'vord',pol:-40,motif:'참새 깃털과 종소리',
+   home:()=> `${bfPar()} 근처 오베르 저택`,
+   w:()=> '오베르 남작가의 막내아들. 본당 성가대에서 노래하던 아이',
+   inner:{desire:'르누아르 신부처럼 약한 이의 편에 서는 것',fear:'큰 소리와 강요된 선택',shame:'말더듬',bond:'성가대의 르누아르 신부',lie:'나는 겁쟁이다'},
    sec:{stutter:[()=>`${bU('jules')} 말을 더듬었다. 노래할 때만은 더듬지 않았다.`,()=>`${bU('jules')} 스스로를 겁쟁이라고 불렀다.`,()=>`${bU('jules')} 양심에 걸린 일 하나만은 끝내 물러서지 않았다. 겁이 없어서가 아니었다.`]}},
  antoine:{sex:()=> s.sex,name:()=> '앙투안 프뤼노',estate:()=> 'artisan',tr:'야심',v:'vfam',pol:10,motif:'은단추',
    home:()=> '생드니 거리 잡화상 2층',
    w:()=> '생드니 거리 잡화상의 아이. 무엇이든 사고팔던 아이',
-   inner:{desire:'다시는 가난하지 않은 것',fear:'가족의 가난',shame:'빚 때문에 갇힌 아버지',bond:'어머니',lie:'내가 하는 일은 모두 가족을 위한 것이다'},
-   sec:{silence:[()=>`열다섯 살 무렵 어느 날, ${bI('antoine')} 말을 하다 말고 갑자기 입을 다물었다. 이유는 알 수 없었다.`,()=>`몇 달 뒤 받은 편지에서, ${bN('antoine')}의 아버지가 빚 때문에 감옥에 갇혔다는 것을 알았다.`,()=>`그날 ${bU('antoine')} 도움을 청하려 했다. 그러나 우정이 동정으로 바뀌는 것이 싫어 그만두었다.`]}},
+   inner:{desire:'다시는 가난하지 않은 것',fear:'가족의 가난',shame:'아버지의 빚',bond:'어머니',lie:'내가 하는 일은 모두 가족을 위한 것이다'},
+   sec:{silence:[()=>`어느 날, ${bI('antoine')} 말을 하다 말고 갑자기 입을 다물었다. 이유는 알 수 없었다.`,()=>`나중에야 ${bN('antoine')}의 아버지가 진 빚 이야기를 들었다.`,()=>`그날 ${bU('antoine')} 도움을 청하려 했다. 그러나 우정이 동정으로 바뀌는 것이 싫어 그만두었다.`]}},
  gabriel:{sex:()=> s.sex,name:sx=>'가브리엘 드 사브리',estate:()=> s.estate==='robe'?'robe':'epee',tr:'허영',v:'vhon',pol:-15,motif:'푸른 리본',
    home:()=> '생제르맹 문밖의 저택',
-   w:()=> noble()?'이웃 저택의 아이. 늘 새 옷을 입고 다녔다':'근처 귀족 저택의 아이. 늘 새 옷을 입고 다녔다',
-   inner:{desire:'남들의 눈에 특별한 사람으로 남는 것',fear:'평범하게 잊히는 것',shame:'얼음이 깨지던 날 달아난 일',bond:'푸른 리본',lie:'나는 겉멋만 든 겁쟁이다'},
+   w:()=> noble()?'이웃 사브리 가문의 맏이':'사브리 가문의 맏이',
+   inner:{desire:'남들의 눈에 특별한 사람으로 남는 것',fear:'평범하게 잊히는 것',shame:'얼음이 깨지던 날 달아난 일',bond:'네 동생과 푸른 리본',lie:'나는 겉멋만 든 겁쟁이다'},
    sec:{dog:[()=>`얼음이 깨지던 날 ${bU('gabriel')} 달아났다.`,()=>`${bU('gabriel')} 그날 일을 한 번도 잊은 적이 없었다.`,()=>`${bI('gabriel')} 목숨을 걸고 남을 숨겨 준 것은 그날의 자신을 용서하지 못해서였다.`]}}
 };
 function bfMake(k){const T0=BF[k];const sex=T0.sex();const r={kind:'fic',core:k,fid:'c_'+k,n:T0.name(sex),sex,role:'친구',by:s.by+(k==='gabriel'?1:k==='antoine'?-1:0),estate:T0.estate(),job:null,home:T0.home(),tr:T0.tr,v:T0.v,pol:T0.pol,po:0,eng:k==='etienne'?80:30,
@@ -9227,11 +9429,11 @@ beat('etienne','et_meet',{when:()=>s.age>=7&&s.month>=3&&bfHere(),run:async()=>{
    {l:'선생님에게 이른다',a:'safe',f:()=>{bfSet('etienne','snitch');bfMem('m_book','etienne',`${sch}에서 ${bI('etienne')} 몰래 읽던 『텔레마코스의 모험』을 선생님께 일렀다. 책은 빼앗겼다.`,{tone:'부끄러움',place:sch,their:'그 아이가 일렀다. 책은 빼앗겼지만, 그 덕에 나는 내용을 다 외워야 했다. 지금도 외운다.'});bfRel('etienne',{riv:15,close:-5});say(`${bU('etienne')} 손바닥을 맞고도 울지 않았다. 이튿날 아무 일 없다는 듯이 당신 옆에 앉았다.`)}},
    {l:'『텔레마코스』 읽는 걸 눈감아 준다',a:'safe',f:()=>{bfMem('m_book','etienne',`${sch}에서 옆자리 ${bI('etienne')} 『텔레마코스의 모험』을 몰래 읽는 것을 모른 척해 주었다.`,{place:sch,their:'그 아이는 못 본 척해 주었다. 나는 그 아이가 정말 못 본 줄 알았다.'});bfRel('etienne',{close:4});say(`선생님은 끝내 눈치채지 못했다. ${bU('etienne')} 종이 칠 때까지 책장을 넘겼고, 당신이 보았다는 것은 모르는 눈치였다.`)}}])}});
 
-beat('jules','ju_meet',{when:()=>s.age>=8&&bfHere(),run:async()=>{bfMake('jules');const J=bN('jules');bfJob('jules','종지기의 아이');
-  await bfScene('종탑 계단 아래','le moineau',`${bfPar()} 종탑 계단 아래에서 종지기의 아이 ${jo(J,'이','가')} 궤짝 뒤에 무언가를 숨기고 있다. 날개 다친 참새다. 아이는 당신을 보더니 얼굴이 새빨개져 말을 더듬는다. “시, 신부님한테는… 마, 말하지 마.”`,[
+beat('jules','ju_meet',{when:()=>s.age>=8&&bfHere(),run:async()=>{bfMake('jules');const J=bN('jules');bfJob('jules','남작가의 막내아들');
+  await bfScene('종탑 계단 아래','le moineau',`${bfPar()} 성가대 연습이 끝났다. 오베르 남작가의 막내 ${jo(J,'이','가')} 종탑 계단 밑에 다친 참새를 숨기다 당신을 본다. 귀까지 빨개진다. “Mon Dieu ! 시, 신부님한텐 말하지 마.”`,[
    {l:'비밀로 해 주겠다고 한다',a:'social',f:()=>{bfSet('jules','kept');bfMem('m_sparrow','jules',`종탑 계단 밑에 ${bI('jules')} 날개 다친 참새를 숨겨 두었다. 둘만의 비밀로 하기로 했다. 참새는 열흘 뒤 날아갔다.`,{obj:'참새 깃털',place:'종탑 계단',their:'그 아이는 한 번도 나를 흉내 내며 더듬지 않았다. 그런 아이는 처음이었다.'});bfObj('feather',`${bI('jules')} 준 참새 깃털`,{from:'jules'});bfRel('jules',{close:10,trust:12});say(`참새가 날아간 날, ${bU('jules')} 당신에게 깃털 하나를 주었다. 그러고는 주머니에서 말린 빵 조각을 꺼내 반으로 나눴다. 큰 쪽은 당신 손에 쥐여 주었다.`)}},
    {l:'더듬는 말투를 흉내 낸다',a:'bold',f:()=>{bfSet('jules','mock');bfMem('m_sparrow','jules',`종탑 계단 밑에서 ${bI('jules')} 참새를 숨기는 것을 보았다. 더듬는 말투를 흉내 냈더니 아이가 울었다.`,{tone:'부끄러움',place:'종탑 계단',their:'그 아이도 다른 애들처럼 웃었다. 그래도 참새 일은 아무에게도 말하지 않았다. 그래서 용서했다.'});bfRel('jules',{close:-4,riv:5});say(`${bU('jules')} 울면서도 참새를 꼭 감싸 쥐고 있었다.`)}},
-   {l:'신부님께 알린다',a:'pious safe',f:()=>{bfSet('jules','told');bfMem('m_sparrow','jules',`종탑 계단 밑의 참새를 신부님께 알렸다. 신부님은 참새를 창밖으로 날려 보냈다.`,{tone:'씁쓸함',place:'종탑 계단',their:'참새는 아직 날 수 없었다. 그날 밤 종탑 아래에서 참새를 찾았지만 없었다.'});bfRel('jules',{trust:-8});say(`${bU('jules')} 아무 말도 하지 않았다. 원래 말이 적은 아이였다.`)}}])}});
+   {l:'신부님께 알린다',a:'pious safe',f:()=>{bfSet('jules','told');bfMem('m_sparrow','jules',`종탑 계단 밑의 참새를 신부님께 알렸다. 당번 사제는 참새를 창밖으로 날려 보냈다.`,{tone:'씁쓸함',place:'종탑 계단',their:'참새는 아직 날 수 없었다. 그날 밤 종탑 아래에서 참새를 찾았지만 없었다.'});bfRel('jules',{trust:-8});say(`${bU('jules')} 아무 말도 하지 않았다. 원래 말이 적은 아이였다.`)}}])}});
 
 beat('antoine','an_meet',{when:()=>s.age>=9&&bfHere(),run:async()=>{bfMake('antoine');const A=bN('antoine');bfJob('antoine','잡화상의 아이');
   await bfScene('구슬 내기','le bouton d’argent',`생드니 거리의 ${bU('antoine')} 무엇이든 사고판다. 오늘은 구슬 내기를 하자며 낡은 외투에서 뜯어낸 은단추를 내놓는다. “진짜 은이야. 너는 구슬 세 개만 걸어.”`,[
@@ -9239,7 +9441,7 @@ beat('antoine','an_meet',{when:()=>s.age>=9&&bfHere(),run:async()=>{bfMake('anto
    {l:'내기를 하고, 딴 단추를 돌려준다',a:'social',f:()=>{bfSet('antoine','gave');bfMem('m_button','antoine',`구슬 내기에서 ${A}의 은단추를 땄다가 돌려주었다. ${bU('antoine')} 한참 단추를 만지작거리다 “빚진 거야.”라고 했다.`,{obj:'은단추',place:'생드니 거리',their:'그 아이는 단추를 돌려주었다. 나는 그 빚을 평생 기억했다. 빚은 갚아야 하는 거니까.'});bfRel('antoine',{close:8,resp:10});say(`${bU('antoine')} 단추를 주머니 깊숙이 넣었다.`)}},
    {l:'내기를 하지 않는다',a:'safe',f:()=>{bfMem('m_button','antoine',`${bI('antoine')} 은단추를 걸고 구슬 내기를 하자고 했지만 하지 않았다.`,{tone:'그리움',place:'생드니 거리',their:'그 아이는 내기를 하지 않았다. 조심성 많은 아이였다. 나는 그런 사람이 부러웠다.'});bfRel('antoine',{close:3});say(`${bU('antoine')} 어깨를 으쓱하더니 다른 아이와 내기를 했다. 그리고 졌다.`)}}])}});
 
-beat('gabriel','ga_meet',{gap:0,when:()=>s.age>=8&&bfHere()&&[11,0,1].includes(s.month),run:async()=>{bfMake('gabriel');const Ga=bN('gabriel');bfJob('gabriel','근처 저택의 귀족 아이');
+beat('gabriel','ga_meet',{gap:0,when:()=>s.age>=8&&bfHere()&&[11,0,1].includes(s.month),run:async()=>{bfMake('gabriel');const Ga=bN('gabriel');bfJob('gabriel','사브리 가문의 맏이');
   fx({hp:-3});
   await bfScene('얼어붙은 연못','la glace',`튈르리 연못의 얼음이 갈라진 순간, ${noble()?'이웃':'귀족'} 저택 아이 ${bU('gabriel')} 달아나고 당신은 물에 빠졌다. 이튿날 아이들이 묻는다. “누가 먼저 도망쳤어?” 저만치 ${Ga}의 얼굴이 굳는다.`,[
    {l:'“둘 다 도망쳤어.”라고 말한다',a:'social',f:()=>{bfSet('gabriel','kept');bfKnow('gabriel','dog',1);bfMem('m_dog','gabriel',`튈르리 정원의 얼음이 깨지던 날 ${bU('gabriel')} 달아났고, 당신은 물에 빠졌다. 아이들에게는 둘 다 도망쳤다고 말했다.`,{tone:'그리움',place:'튈르리 정원 연못',their:'그 아이는 내가 먼저 도망쳤다고 말하지 않았다. 나는 평생 그 거짓말에 빚졌다.'});bfObj('ribbon',`${bI('gabriel')} 말없이 쥐여 준 푸른 리본`,{from:'gabriel'});bfRel('gabriel',{close:10,trust:12,riv:-10});say(`며칠 뒤 ${bI('gabriel')} 말없이 푸른 리본 하나를 당신 손에 쥐여 주었다.`)}},
@@ -9270,7 +9472,7 @@ beat('group','g_scold',{when:()=>s.age>=11&&bfMetN()>=3&&bfHere(),until:()=>s.ag
    {l:'아무도 말하지 않는다',a:'social',f:()=>{mk(`${bfList(ks)}, 그리고 당신이 함께 수도원 과수원 담을 넘었다가 붙잡혔다. 아무도 입을 열지 않아 모두 함께 벌을 받았다.`,{antoine:'아무도 말하지 않았다. 그날 우리가 한 패라는 걸 알았다. 그런 날은 다시 오지 않았다.'});say('모두 함께 손바닥을 맞았다. 돌아오는 길에 누군가 먼저 웃음을 터뜨렸다.')}}])}});
 
 beat('group','g_bridge',{when:()=>s.age>=13&&bfMetN()>=3&&bfHere(),until:()=>s.age>=17,run:async()=>{const ks=BF5.filter(k=>bfMet(k)&&bfAlive(k));
-  const go={louise:'빵집에',etienne:noble()?'집사 서기로':'공증인 사무소로',jules:'신학교 예비 학교로',antoine:'포목상 견습으로',gabriel:'쥘리 기숙학교로'};
+  const go={louise:'빵집에',etienne:noble()?'집사 서기로':'공증인 사무소로',jules:'신학교 예비 학교로',antoine:'포목상 견습으로',gabriel:bfR('gabriel')?.sex==='M'&&T()<1792?'쥘리 콜레주로':'이름난 기숙학교로'};
   const J={louise:'빵집 일꾼',etienne:noble()?'집사 서기':'공증인 사무소 사환',jules:'신학교 예비 학생',antoine:'포목상 견습',gabriel:'기숙학교 학생'};ks.forEach(k=>bfJob(k,J[k]));
   const t=ks.map(k=>`${jo(bN(k),'은','는')} ${go[k]}`).join(', ')+' 간다.';
   await bfScene('다리 위의 저녁','le Pont-Neuf',`떠나기 전날, ${bfListW(ks)} 당신은 퐁뇌프에 모였다. ${t} “이제 다 같이 모이긴 어렵겠다.”`,[
@@ -9284,7 +9486,7 @@ const bfDear=()=>{let p=1;try{p=econ().price}catch(e){}return p>=1.2||BF_DEARTH.
 beat('louise','lo_hunger',{when:()=>s.age>=11&&bfAlive('louise')&&bfDear()&&bfHere(),until:()=>s.age>=26,run:async()=>{const L=bN('louise');bfJob('louise','빵 배달꾼');bfKnow('louise','hunger',1);
   bfRe('m_bread','그때 그 꽁다리가 그녀 몫의 저녁이었을지도 모른다는 생각이 들었다.','씁쓸함');
   await bfScene('빈 진열대','la cherté',`빵값이 올라 ${L}네 진열대가 반쯤 비었다. 식구들도 한 끼를 줄였다. 새벽부터 빵 바구니를 지고 돌던 ${bI('louise')} ${bfPar()} 계단에 앉아 당신이 먹는 모습을 물끄러미 본다.`,[
-   {l:'집에서 빵을 몰래 가져다준다',a:'family social',f:()=>{bfKnow('louise','hunger',2);bfMem('m_loaf','louise',`빵값이 오른 해, 집에서 빵을 몰래 가져다 ${L}에게 주었다. 받지 않으려다 결국 받았다. 그날 그녀는 기근에 잃은 막내 동생 이야기를 했다.`,{tone:'기쁨',place:`${bfPar()} 계단`,their:'그 아이는 내가 배고픈 걸 봤다. 그게 빵보다 오래 남았다. 고마웠고, 창피했다.'});bfRel('louise',{close:8,trust:6});say(`${bU('louise')} 빵을 앞치마에 싸서 집으로 가져갔다. 자기는 한 입도 먹지 않았다.`)}},
+   {l:'집에서 빵을 몰래 가져다준다',a:'family social',f:()=>{bfKnow('louise','hunger',2);bfMem('m_loaf','louise',`빵값이 오른 해, 집에서 빵을 몰래 가져다 ${L}에게 주었다. 받지 않으려다 결국 받았다. 그날 그녀는 기근에 잃은 여동생 엘렌 이야기를 했다.`,{tone:'기쁨',place:`${bfPar()} 계단`,their:'그 아이는 내가 배고픈 걸 봤다. 그게 빵보다 오래 남았다. 고마웠고, 창피했다.'});bfRel('louise',{close:8,trust:6});say(`${bU('louise')} 빵을 앞치마에 싸서 집으로 가져갔다. “엘렌은 이 부드러운 데만 먹었어. 두 살짜리가 뭘 씹겠니.” 앞치마 매듭을 두 번 고쳐 맸다.`)}},
    {l:'모르는 척 예전처럼 대한다',a:'safe',f:()=>{bfMem('m_loaf','louise',`빵값이 오른 해, ${bI('louise')} 배고픈 것을 알면서도 모르는 척 예전처럼 대했다.`,{tone:'그리움',place:`${bfPar()} 계단`,their:'그 아이는 모르는 척해 주었다. 그해 받은 것 가운데 그게 가장 좋은 것이었다.'});bfRel('louise',{close:4});say('둘은 예전처럼 쓸데없는 이야기로 웃었다.')}},
    {l:'동전을 쥐여 준다',a:'social',f:()=>{bfMem('m_loaf','louise',`빵값이 오른 해, ${L}에게 동전을 쥐여 주었다. “나는 거지가 아니야.” 그녀는 동전을 던지고 가 버렸다.`,{tone:'부끄러움',place:`${bfPar()} 계단`,their:'그 아이가 동전을 내밀었다. 나는 동전을 던져 버렸다. 그날 밤 그 동전을 찾으러 다시 나갔다. 찾지 못했다.'});bfRel('louise',{close:-6,trust:-4});say(`${bU('louise')} 한 달 동안 당신을 피했다.`)}}])}});
 
@@ -9307,10 +9509,10 @@ beat('etienne','et_seize',{when:()=>s.age>=14&&bfAlive('etienne')&&bfHere(),unti
   if(bfS().law==='seize')bfRe('m_promise',`그날 ${bI('etienne')} 고른 법이 왜 그 법이었는지 알 것 같았다.`,'씁쓸함')}});
 
 beat('jules','ju_vow',{when:()=>s.age>=15&&bfAlive('jules')&&bfHere(),until:()=>s.age>=22,run:async()=>{const J=bN('jules'),F=bfR('jules').sex==='F';bfKnow('jules','stutter',1);bfJob('jules',F?'수련 수녀':'신학생');
-  await bfScene('식물원의 약초밭','la vocation',`왕립 식물원의 약초밭. 세이지 잎을 따서 손수건에 싸던 ${bI('jules')} ${F?'수녀원':'신학교'}에 들어간다고 한다. 바람 속에서 ${bHe('jules')}가 말한다. 한 번도 더듬지 않는다. “하느님 앞에서는 말을 더듬어도 괜찮대. 노래하면 되니까.”`,[
-   {l:'축복해 준다',a:'pious',f:()=>{bfMem('m_vow','jules',`왕립 식물원에서 ${bI('jules')} ${F?'수녀원':'신학교'}에 간다고 말했다. 헤어질 때 ${bHe('jules')}는 말린 세이지 한 줌을 당신 손에 쥐여 주었다.`,{tone:'희망',place:'왕립 식물원',their:`그 아이는 “잘 어울려.”라고 했다. 그 말을 ${F?'서원':'서품'}하는 날까지 붙들었다.`});bfRel('jules',{close:6});say(`${bU('jules')} 얼굴이 환해지더니 말린 세이지 한 줌을 손수건째 당신 손에 쥐여 주었다. “냄새 맡으면 내 생각 해.”`)}},
-   {l:'“너처럼 겁 많은 애가?” 하고 웃는다',a:'bold',f:()=>{bfKnow('jules','stutter',2);bfMem('m_vow','jules',`왕립 식물원에서 ${bI('jules')} ${F?'수녀원':'신학교'}에 간다고 했다. 겁 많은 애가 무슨, 하고 웃었더니 ${bHe('jules')}가 말했다. “그러니까 가는 거야. 나는 겁쟁이니까.”`,{tone:'그리움',place:'왕립 식물원',their:'그 아이 말이 맞았다. 나는 겁쟁이였다. 그래서 숨을 곳이 필요했다. 그때는 그렇게 믿었다.'});bfRel('jules',{close:-2});say(`${bU('jules')} 웃지 않았다. “그러니까 가는 거야. 나는 겁쟁이니까.” 그러고는 아무 일 없다는 듯 세이지 잎을 마저 땄다.`)}},
-   {l:'왜 가는지 묻는다',a:'social',f:()=>{bfKnow('jules','stutter',2);bfMem('m_vow','jules',`왕립 식물원에서 ${bI('jules')} ${F?'수녀원':'신학교'}에 간다고 했다. 왜냐고 물었더니 “시끄러운 데가 무서워. 거기선 아무도 소리 지르지 않잖아. 풀처럼.”이라고 했다.`,{tone:'그리움',place:'왕립 식물원',their:'그 아이는 이유를 물었다. 나는 진짜 이유를 말하지 않았다. 나도 몰랐으니까.'});bfRel('jules',{close:4,trust:4});say(`${bU('jules')} 세이지 잎을 만지작거리다 말했다. “시끄러운 데가 무서워. 거기선 아무도 소리 지르지 않잖아. 풀처럼.” 그해 가을 ${bHe('jules')}는 ${F?'수녀원':'신학교'} 문 안으로 들어갔다.`)}}])}});
+  await bfScene('식물원의 약초밭','la vocation',`약초밭에서 세이지 잎을 손수건에 싸던 ${bI('jules')} ${F?'수녀원':'신학교'}에 들어간다고 한다. “큰형이 물었어. 네가 정한 거 맞느냐고.” 이번엔 말이 막히지 않는다. “응. 하느님 앞에선 더듬어도 괜찮대. 노래하면 되니까.”`,[
+   {l:'축복해 준다',a:'pious',f:()=>{bfMem('m_vow','jules',`파리 식물원에서 ${bI('jules')} ${F?'수녀원':'신학교'}에 간다고 말했다. 헤어질 때 ${bHe('jules')}는 말린 세이지 한 줌을 당신 손에 쥐여 주었다.`,{tone:'희망',place:'파리 식물원',their:`그 아이는 “잘 어울려.”라고 했다. 그 말을 ${F?'서원':'서품'}하는 날까지 붙들었다.`});bfRel('jules',{close:6});say(`${bU('jules')} 얼굴이 환해지더니 말린 세이지 한 줌을 손수건째 당신 손에 쥐여 주었다. “냄새 맡으면 내 생각 해.”`)}},
+   {l:'“너처럼 겁 많은 애가?” 하고 웃는다',a:'bold',f:()=>{bfKnow('jules','stutter',2);bfMem('m_vow','jules',`파리 식물원에서 ${bI('jules')} ${F?'수녀원':'신학교'}에 간다고 했다. 겁 많은 애가 무슨, 하고 웃었더니 ${bHe('jules')}가 말했다. “그러니까 가는 거야. 나는 겁쟁이니까.”`,{tone:'그리움',place:'파리 식물원',their:'그 아이 말이 맞았다. 나는 겁쟁이였다. 그래서 숨을 곳이 필요했다. 그때는 그렇게 믿었다.'});bfRel('jules',{close:-2});say(`${bU('jules')} 웃지 않았다. “그러니까 가는 거야. 나는 겁쟁이니까.” 그러고는 아무 일 없다는 듯 세이지 잎을 마저 땄다.`)}},
+   {l:'왜 가는지 묻는다',a:'social',f:()=>{bfKnow('jules','stutter',2);bfMem('m_vow','jules',`파리 식물원에서 ${bI('jules')} ${F?'수녀원':'신학교'}에 간다고 했다. 왜냐고 물었더니 “르, 르누아르 신부님은 가만히 서 계셔도 아이들이 그 뒤로 숨거든. 나도 그러고 싶어.”이라고 했다.`,{tone:'그리움',place:'파리 식물원',their:'내가 신부님 흉내를 내는 줄 알았을까. 그 뒤에 숨던 아이가 나였는데.'});bfRel('jules',{close:4,trust:4});say(`${bU('jules')} 세이지 잎을 만지작거리다 말했다. “르, 르누아르 신부님은 가만히 서 계셔도 아이들이 그 뒤로 숨거든. 나도 그러고 싶어.” 그해 가을 ${bHe('jules')}는 ${F?'수녀원':'신학교'} 문 안으로 들어갔다.`)}}])}});
 
 beat('antoine','an_silence',{when:()=>s.age>=14&&bfAlive('antoine')&&bfHere(),until:()=>s.age>=20,run:async()=>{const A=bN('antoine');bfKnow('antoine','silence',1);bfSet('antoine','silY',s.year);
   bfAsk('q_an_silence','antoine',`그날 ${bU('antoine')} 왜 갑자기 말을 멈췄을까?`);
@@ -9330,7 +9532,7 @@ async function debtLetter90(A){
     {l:'봉인 이야기는 누구에게도 하지 않는다',a:'safe',f:()=>{bfSet('antoine','quiet');bfRel('antoine',{trust:5});bfMem('m_debt','antoine',A+'네 가게가 압류된 일을 비밀로 지켰다.');say('며칠 뒤 쪽지가 왔다. “네가 아무 말도 안 했다는 걸 어떻게 알았게. 어제도 다들 내 앞에서 가게 주인 흉을 보더라.”')}}])
 }
 const bfDebtJail=()=>T()<1780.6?'포르레베크':T()<tm(1797,9)?'라포르스':'생트펠라지';
-beat('antoine','an_letter',{when:()=>bfAlive('antoine')&&s.year>=(bfF('antoine').fl.silY||9999)+1&&bfHere(),until:()=>s.age>=26,run:async()=>{const A=bN('antoine');bfKnow('antoine','silence',2);
+beat('antoine','an_letter',{when:()=>bfAlive('antoine')&&!bfParentGone('antoine','아버지')&&s.year>=(bfF('antoine').fl.silY||9999)+1&&bfHere(),until:()=>s.age>=26,run:async()=>{const A=bN('antoine');bfKnow('antoine','silence',2);
   if(T()>=tm(1793,3)&&T()<tm(1797,9))return debtLetter90(A);
   const txt=`“아버지가 ${bfDebtJail()} 감옥에 계셔. 빚 때문이야. 가게는 팔았어. 별일 아니야. 그냥 알고 있으라고.”`;bfLetter('antoine',txt);
   bfRe('m_silence',`그날 ${bI('antoine')} 말을 멈춘 것은 아버지 일 때문이었을까.`,'씁쓸함');
@@ -9339,13 +9541,13 @@ beat('antoine','an_letter',{when:()=>bfAlive('antoine')&&s.year>=(bfF('antoine')
    (s.money>=10&&(!child()||s.money>=40))?R65S({l:'돈을 보낸다',s:'재산 -',a:'social',f:()=>{const m=Math.min(s.money,Math.max(10,Math.min(150,Math.round(s.money*.2))));s.money-=m;bfSet('antoine','lent');
      if(R()<.5){say(`보낸 돈은 이레 만에 그대로 돌아왔다. 쪽지 한 장이 끼어 있었다. “빚은 빚이야. 이건 안 받을래.”`);bfMem('m_debt','antoine',`${A}의 아버지가 빚 때문에 갇혔을 때 돈을 보냈다. 돈은 그대로 돌아왔다. “빚은 빚이야.”`,{tone:'씁쓸함',their:'그 아이가 돈을 보냈다. 받으면 다시는 그 아이와 나란히 앉을 수 없을 것 같았다.'});s.money+=m}
      else{say(`${bU('antoine')} 돈을 받았다. 답장은 한 줄이었다. “빚진 거야.${bfFl('antoine','gave')?' 두 번째로.':''}”`);bfMem('m_debt','antoine',`${A}의 아버지가 빚 때문에 갇혔을 때 돈을 보냈다. 답장은 한 줄이었다. “빚진 거야.”`,{tone:'감사',their:'그 아이가 돈을 보냈다. 받았다. 그날부터 그 아이 앞에서 나는 늘 빚진 사람이었다.'});bfRel('antoine',{close:6,trust:6})}}}):null,
-   {l:`감옥으로 ${A}의 아버지를 찾아간다`,a:'bold social',f:()=>{bfBrave();bfSet('antoine','visited');bfMem('m_jail','antoine',`${bfDebtJail()} 감옥으로 ${A}의 아버지를 찾아갔다. 노인의 외투에는 단추가 하나도 없었다.`,{tone:'씁쓸함',their:'그 아이가 아버지를 찾아갔다는 걸 나중에 알았다. 나는 한 번도 가지 않았는데.'});bfRel('antoine',{close:8,resp:8});
-     if(bfHas('button'))bfRe('m_button',`단추 없는 외투를 보고서야 알았다. 서랍 속 은단추가 어디서 떨어진 것인지.`,'죄책감');say(`노인은 당신을 알아보고 자식 자랑만 늘어놓았다. 며칠 뒤 ${bI('antoine')} 짧은 쪽지를 보냈다. “아버지가 네 얘기를 하셔. 고마워.”`)}},
+   {l:`감옥으로 ${A}의 아버지를 찾아간다`,a:'bold social',f:()=>{bfBrave();bfSet('antoine','visited');bfMem('m_jail','antoine',`${bfDebtJail()} 감옥으로 ${A}의 아버지를 찾아갔다. 자크 씨의 외투에는 단추가 하나도 없었다.`,{tone:'씁쓸함',their:'그 아이가 아버지를 찾아갔다는 걸 나중에 알았다. 나는 한 번도 가지 않았는데.'});bfRel('antoine',{close:8,resp:8});
+     if(bfHas('button'))bfRe('m_button',`단추 없는 외투를 보고서야 알았다. 서랍 속 은단추가 어디서 떨어진 것인지.`,'죄책감');say(`자크 씨는 당신을 알아보고 자식 자랑만 늘어놓았다. 며칠 뒤 ${bI('antoine')} 짧은 쪽지를 보냈다. “아버지가 네 얘기를 하셔. 고마워.”`)}},
    {l:'아무에게도 말하지 않는다',a:'safe',f:()=>{bfSet('antoine','quiet');bfMem('m_debt','antoine',`${A}의 아버지가 빚 때문에 갇혔다는 편지를 받았다. 아무에게도 말하지 않았다.`,{tone:'그리움',their:'그 아이는 아무에게도 말하지 않았다. 그래서 그 아이에게만은 말할 수 있었다.'});bfRel('antoine',{trust:8});say(`답장은 하지 않았다. 몇 달 뒤 선술집에서 만난 ${bU('antoine')} 편지 이야기를 꺼내지 않았고, 당신도 묻지 않았다. 그날 ${bHe('antoine')}는 유난히 오래 앉아 있었다.`)}}])}});
 
 beat('gabriel','ga_mirror',{when:()=>s.age>=16&&bfAlive('gabriel')&&bfHere(),until:()=>s.age>=24,run:async()=>{const Ga=bN('gabriel');bfJob('gabriel',T()<1789.5?'궁정에 드나드는 젊은 귀족':'사교계의 멋쟁이');
   const place=T()<1789.5?'베르사유 무도회':'생제르맹 문밖의 살롱';
-  await bfScene('손거울','le miroir',`${bU('gabriel')} 이제 ${place}에서 가장 옷 잘 입는 젊은이로 통한다. 손에는 은테 손거울. 밤늦게 둘만 남자 손거울을 내려놓고 묻는다. ${bfFl('gabriel','told')?'“그 연못 기억나? 다들 아직도 그 얘길 할까?”':'“그 연못 기억나? 누구한테 말한 적 있어?”'}`,[
+  await bfScene('손거울','le miroir',`${bU('gabriel')} 이제 ${place}에서 가장 옷 잘 입는 젊은이로 통한다. 손에는 은테 손거울. 둘만 남자 거울을 내려놓고 아랫입술을 깨문다. ${bfFl('gabriel','told')?'“그 연못 기억나? 다들 아직도 그 얘길 할까?”':'“그 연못 기억나? 누구한테 말한 적 있어?”'}`,[
    bfFl('gabriel','told')?null:R65S({l:'“아무에게도 말하지 않았어.”',a:'social',f:()=>{bfKnow('gabriel','dog',2);bfMem('m_mirror','gabriel',`${place}에서 돌아오는 밤, ${bI('gabriel')} 그 겨울 이야기를 꺼냈다. 아무에게도 말하지 않았다고 하자, ${bHe('gabriel')}는 오래 고개를 숙이고 있었다.`,{tone:'그리움',their:'그 아이는 정말로 말하지 않았다. 그 아이 앞에서만은 거울을 내려놓을 수 있었다.'});bfRel('gabriel',{close:8,trust:8});say(`${bU('gabriel')} 오래 고개를 숙이고 있다가 손거울을 주머니에 넣었다. 그날 밤 ${bHe('gabriel')}는 거울을 한 번도 꺼내지 않았다.`)}}),
    {l:'“그런 일이 있었나? 다 잊었어.”',a:'safe',f:()=>{bfKnow('gabriel','dog',2);bfMem('m_mirror','gabriel',`${place}에서 돌아오는 밤, ${bI('gabriel')} 그 겨울 이야기를 꺼냈다. 다 잊었다고 하자 ${bHe('gabriel')}는 이상한 얼굴로 웃었다.`,{tone:'그리움',their:'그 아이는 잊었다고 했다. 나는 하루도 잊은 적이 없는데.'});say(`${bU('gabriel')} 이상한 얼굴로 웃더니 다시 손거울을 들었다. 그러고는 거울 속 머리 모양만 오래 매만졌다.`)}},
    {l:'“아직도 그 생각을 해? 겁쟁이.”',a:'bold',f:()=>{bfKnow('gabriel','dog',2);bfMem('m_mirror','gabriel',`${place}에서 돌아오는 밤, ${bI('gabriel')} 그 겨울 이야기를 꺼냈다. 아직도 그 생각을 하느냐고, 겁쟁이라고 놀렸다. ${bHe('gabriel')}는 웃었다.`,{tone:'부끄러움',their:'그 아이가 웃으며 겁쟁이라고 했다. 맞는 말이었다. 그래서 웃었다.'});bfRel('gabriel',{riv:8});say(`${bU('gabriel')} 웃음을 터뜨렸다. “맞아, 겁쟁이.” 그러고는 곧 다른 이야기로 말을 돌렸다. 웃음이 조금 길었다.`)}}])}});
@@ -9362,7 +9564,7 @@ beat('etienne','et_debate',{when:()=>s.age>=18&&bfAlive('etienne')&&bfHere(),unt
    july: 그 뒤 출생 — 7월 혁명, 1831년 성당 약탈, 1832년 콜레라와 6월 봉기, 1834년 트랑스노냉, 1848년 6월. */
 const bfW=(a,b)=>T()>=a&&T()<b;
 beat('etienne','et_dawn',{when:()=>bfAlive('etienne')&&bfHere()&&!child()&&(bfRev()?bfW(1789.53,1790.9):bfW(1830.56,1831.3)),until:()=>bfRev()?T()>=1790.9:T()>=1831.3,run:async()=>{const E=bN('etienne'),rv=bfRev(),F=bfR('etienne').sex==='F';
-  bfSet('etienne','together');bfJob('etienne',rv?(F?'남장을 하고 구민 회의에 나가는 사람':'구민 회의 서기'):(F?'남장을 한 공화파 신문 기자':'공화파 신문 기자'));bfFate('etienne',F?(rv?(bfFl('etienne','garb')?'남자 옷을 입은 채 ‘에티엔’이라는 이름으로 구민 회의에 나가기 시작했다':'머리를 자르고 남자 옷을 입은 채 구민 회의에 나가기 시작했다'):'남자 옷을 입고 7월의 바리케이드에 섰다'):rv?'구민 회의에 드나들기 시작했다':'7월의 바리케이드에 섰다');const dis=F?(rv&&bfFl('etienne','garb')?' 봄에 자른 짧은 머리에 동생의 외투 차림이다.':' 짧은 머리에 남자 옷 차림이다. “거기선 다들 나를 에티엔이라고 불러.”'):'';
+  bfSet('etienne','together');bfJob('etienne',rv?(F?'남장을 하고 구민 회의에 나가는 사람':'구민 회의 서기'):(F?'남장을 한 공화파 신문 기자':'공화파 신문 기자'));bfFate('etienne',F?(rv?(bfFl('etienne','garb')?'남자 옷을 입은 채 ‘에티엔’이라는 이름으로 구민 회의에 나가기 시작했다':'머리를 자르고 남자 옷을 입은 채 구민 회의에 나가기 시작했다'):'남자 옷을 입고 7월의 바리케이드에 섰다'):rv?'구민 회의에 드나들기 시작했다':'7월의 바리케이드에 섰다');const dis=F?(rv&&bfFl('etienne','garb')?' 봄에 자른 짧은 머리에 뤽의 외투 차림이다.':' 짧은 머리에 남자 옷 차림이다. “거기선 다들 나를 에티엔이라고 불러.”'):'';
   await bfScene(rv?'바스티유가 떨어진 날':'영광의 사흘',rv?'le 14 juillet':'les Trois Glorieuses',rv?`푸르고 붉은 모표를 단 ${bI('etienne')} 달려온다.${dis} “바스티유가 무너졌어! 퐁뇌프에서 한 약속 기억나? 이제 시작이야.”`:`삼색기를 든 ${bI('etienne')} 화약 냄새를 풍기며 달려온다.${dis} “부르봉이 쫓겨났어! 퐁뇌프에서 한 약속 기억나? 이제 시작이야.”`,[
    {l:rv?'구민 회의에 함께 나간다':'시청 앞 광장으로 함께 간다',a:'radical',f:()=>{bfSet('etienne','withYou');s.pol=clamp(s.pol+4,-100,100);bfMem('m_dawn','etienne',rv?`바스티유가 떨어진 날, ${bW('etienne')} 구민 회의에 나갔다. 모두가 동시에 말하고 있었다.`:`영광의 사흘, ${bW('etienne')} 시청 앞 광장에 섰다. 삼색기가 다시 올라갔다.`,{tone:'희망',their:'그 아이와 함께였다. 그날은 세상이 우리 편이었다.'});bfRel('etienne',{close:6});say(`${rv?'회의장에서는 모두가 한꺼번에 떠들었다. 새벽에야 돌아오는 길에':'시청 꼭대기에 삼색기가 다시 올라갔다. 해 질 녘 돌아오는 길에'} ${bU('etienne')} 목이 다 쉬어 있었다. 그래도 계속 웃었다.`)}},
    {l:'“조심해.”라고만 한다',a:'safe',f:()=>{bfMem('m_dawn','etienne',`${rv?'바스티유가 떨어진 날':'영광의 사흘'}, ${bI('etienne')} 들떠서 달려왔다. 당신은 조심하라고만 했다.`,{tone:'두려움',their:'그 아이는 조심하라고만 했다. 그 말이 그때는 비겁하게 들렸다.'});say(`${bU('etienne')} 건성으로 고개를 끄덕이고는 다시 뛰어갔다. 그날 밤 늦도록 ${bHe('etienne')}는 돌아오지 않았다.`)}},
@@ -9394,18 +9596,18 @@ beat('jules','ju_sept',{when:()=>bfRev()&&bfAlive('jules')&&bfFl('jules','refr')
 beat('jules','ju_terror',{when:()=>bfRev()&&bfAlive('jules')&&bfFl('jules','refr')&&!bfFl('jules','atGab')&&bfW(1794.2,1794.55),until:()=>!bfRev()||T()>=1794.55||!bfFl('jules','refr'),gap:0,run:async()=>{
   if(await chance(.35,`공포정치 · ${bN('jules')}`,'숨어 지내던 선서 거부 사제의 상당수가 1793~94년에 붙잡혀 처형')){bfFate('jules','숨어 있던 지하실에서 붙잡혔다');bfDie('jules','guillotine','혁명재판소에서 사형을 선고받고 단두대에 올랐다. 수레 위에서 낮은 목소리로 노래했다고 한다.')}
   else say(`${bU('jules')} 이 지하실 저 다락방을 옮겨 다니며 공포정치를 버텼다.`,'ev')}});
-beat('louise','lo_crisis',{when:()=>bfAlive('louise')&&bfHere()&&!child()&&(bfRev()?bfW(1793.72,1794.5):bfW(1848.47,1848.95)),until:()=>bfRev()?T()>=1794.5:T()>=1848.95,run:async()=>{const L=bN('louise'),rv=bfRev(),lr=bfR('louise'),HB=lr&&['연인','배우자'].includes(lr.role)?'늙은 직인':'남편';if(HB==='남편'&&lr&&!lr.mar)lr.mar='빵집 직인';bfJob('louise',HB==='남편'?'빵집 안주인':'빵집 주인');
+beat('louise','lo_crisis',{when:()=>bfAlive('louise')&&bfHere()&&!child()&&(bfRev()?bfW(1793.72,1794.5):bfW(1848.47,1848.95)),until:()=>bfRev()?T()>=1794.5:T()>=1848.95,run:async()=>{const L=bN('louise'),rv=bfRev(),lr=bfR('louise'),HB=lr.mar&&!['연인','배우자'].includes(lr.role)?'남편':'늙은 직인',kin=lr.sonYear&&s.year-lr.sonYear>=18?'아들':'빵집 직인';bfJob('louise',HB==='남편'?'빵집 안주인':'빵집 주인');
   const etOK=rv&&bfAlive('etienne')&&bfFl('etienne','together');
-  const T0=rv?`최고가격제로 시장이 텅 비고 빵집 가루 통도 바닥났다. 어젯밤 구 혁명위원회가 ${L}의 ${HB}을 매점매석 혐의로 끌고 갔다. ${bI('louise')} 문을 두드린다. “네가 좀 도와줘.”`:`1848년 6월, 생앙투안의 바리케이드가 무너진 뒤 ${L}의 아들이 돌아오지 않는다. 잡힌 수천 명을 알제리로 보낸다는 소문에 ${bI('louise')} 문을 두드린다. “제발 좀 도와줘.”`;
+  const T0=rv?`최고가격제로 시장이 텅 비고 빵집 가루 통도 바닥났다. 어젯밤 구 혁명위원회가 ${L}의 ${HB}을 매점매석 혐의로 끌고 갔다. ${bI('louise')} 문을 두드린다. “네가 좀 도와줘.”`:`1848년 6월, 생앙투안의 바리케이드가 무너진 뒤 ${L}의 ${kin}이 돌아오지 않는다. 잡힌 수천 명을 알제리로 보낸다는 소문에 ${bI('louise')} 문을 두드린다. “제발 좀 도와줘.”`;
   const ok=t=>{bfMem('m_bake','louise',t,{tone:'감사',their:rv?`그 사람은 위원회 앞에서 내 ${HB}이 반죽을 몇 번 치대는지까지 말했다. 반은 지어낸 말이었는데, 그래서 살았다.`:'그 사람은 나와 함께 감옥 문마다 이름을 불렀다. 대답은 열한 번째 문에서 들렸다.'});bfRel('louise',{close:10,trust:10})};
-  const bad=t=>{bfMem('m_bake','louise',t,{tone:'후회',their:'그 사람은 나설 수 없다고 했다. 무서웠겠지. 나도 무서웠다. 그래도 그 문 앞에서 오래 서 있었다.'});bfReg('r_bake','louise',rv?`빵집 일로 도와 달라던 ${bL('louise')} 돌려보냈다.`:`아들을 찾아 달라던 ${bL('louise')} 돌려보냈다.`);bfRe('m_bread','그날 문 앞에서 돌려보낸 사람이, 예전에 제일 바삭한 꽁다리를 떼어 주던 아이였다.','죄책감');bfRel('louise',{close:-10,trust:-12})};
+  const bad=t=>{bfMem('m_bake','louise',t,{tone:'후회',their:'그 사람은 나설 수 없다고 했다. 무서웠겠지. 나도 무서웠다. 그래도 그 문 앞에서 오래 서 있었다.'});bfReg('r_bake','louise',rv?`빵집 일로 도와 달라던 ${bL('louise')} 돌려보냈다.`:`${kin}을 찾아 달라던 ${bL('louise')} 돌려보냈다.`);bfRe('m_bread','그날 문 앞에서 돌려보낸 사람이, 예전에 제일 바삭한 꽁다리를 떼어 주던 아이였다.','죄책감');bfRel('louise',{close:-10,trust:-12})};
   await bfScene(rv?'빵집의 밤':'열한 번째 문',rv?'le maximum':'les journées de Juin',T0,[
    {l:rv?'구 위원회에 가서 그녀를 위해 증언한다':'함께 감옥들을 찾아다닌다',s:rv?'혐의 +':'',a:'bold',f:async()=>{bfBrave();if(rv)s.sus=clamp((s.sus||0)+5,0,100);
-     if(await chance(.7,rv?'증언':'수소문','')){ok(rv?`최고가격제 시절, ${L}의 ${HB}을 위해 구 위원회에서 증언했다. ${HB}은 사흘 만에 풀려났다.`:`1848년 6월, ${bW('louise')} 감옥마다 아들 이름을 부르며 다녔다. 열한 번째 문에서 대답이 들렸다.`);say(rv?`사흘 뒤 ${L}의 ${HB}이 풀려났다.`:'아들은 이브리 요새에 갇혀 있었다. 가을에 풀려났다.','big')}
-     else{bfMem('m_bake','louise',rv?`최고가격제 시절, ${L}의 ${HB}을 위해 구 위원회에서 증언했지만 소용없었다. ${HB}은 오래 갇혀 있었다.`:`1848년 6월, ${bW('louise')} 감옥마다 아들을 찾아다녔지만 찾지 못했다. 아들은 알제리로 보내졌다.`,{tone:'씁쓸함',their:'그 사람은 끝까지 함께 다녔다. 찾지 못했어도 그건 잊지 않는다.'});bfRel('louise',{close:8,trust:8});bfFate('louise',rv?`${HB}이 감옥에 갇혔다`:'아들이 알제리로 유형을 갔다');say(rv?`${HB}은 풀려나지 못했다.`:'아들의 이름은 알제리행 명단에 있었다.','dark')}}},
+     if(await chance(.7,rv?'증언':'수소문','')){ok(rv?`최고가격제 시절, ${L}의 ${HB}을 위해 구 위원회에서 증언했다. ${HB}은 사흘 만에 풀려났다.`:`1848년 6월, ${bW('louise')} 감옥마다 ${kin} 이름을 부르며 다녔다. 열한 번째 문에서 대답이 들렸다.`);say(rv?`사흘 뒤 ${L}의 ${HB}이 풀려났다.`:`${kin}은 이브리 요새에 갇혀 있었다. 가을에 풀려났다.`,'big')}
+     else{bfMem('m_bake','louise',rv?`최고가격제 시절, ${L}의 ${HB}을 위해 구 위원회에서 증언했지만 소용없었다. ${HB}은 오래 갇혀 있었다.`:`1848년 6월, ${bW('louise')} 감옥마다 ${kin}을 찾아다녔지만 찾지 못했다. ${kin}은 알제리로 보내졌다.`,{tone:'씁쓸함',their:'그 사람은 끝까지 함께 다녔다. 찾지 못했어도 그건 잊지 않는다.'});bfRel('louise',{close:8,trust:8});bfFate('louise',rv?`${HB}이 감옥에 갇혔다`:`${kin}이 알제리로 유형을 갔다`);say(rv?`${HB}은 풀려나지 못했다.`:`${kin}의 이름은 알제리행 명단에 있었다.`,'dark')}}},
    etOK?R65S({l:`${bN('etienne')}에게 부탁한다`,a:'social',f:()=>{bfSet('etienne','owed');ok(`최고가격제 시절, ${L}의 ${HB} 일을 ${bN('etienne')}에게 부탁했다. ${HB}은 이튿날 풀려났다.`);say(`${bU('etienne')} 아무것도 묻지 않고 서류에 서명했다. 그리고 말했다. “이번엔 내가 도왔어.”`)}}):null,
-   (!rv&&lit())?R65S({l:'아는 관리에게 탄원서를 써 준다',a:'study',f:async()=>{if(await chance(.5,'탄원','')){ok(`1848년 6월, ${L}의 아들을 위해 탄원서를 썼다. 아들은 가을에 풀려났다.`);say(`관리는 답장 대신 서류에 도장을 찍어 보냈다. 가을에 ${L}의 아들이 이브리 요새에서 풀려나 빵집 문을 두드렸다.`,'big')}else{bfMem('m_bake','louise',`1848년 6월, ${L}의 아들을 위해 탄원서를 썼지만 답이 없었다. 아들은 알제리로 보내졌다.`,{tone:'씁쓸함',their:'그 사람이 써 준 탄원서를 나는 읽을 수 없었다. 그래도 날마다 그 종이를 꺼내 보았다.'});bfFate('louise','아들이 알제리로 유형을 갔다');say(`탄원서에는 끝내 답이 없었다. 가을, 알제리로 떠나는 배의 명단에 ${L}의 아들 이름이 있었다.`,'dark')}}}):null,
-   {l:'나설 수 없다고 말한다',a:'safe',f:()=>{bfCare();bad(rv?`최고가격제 시절, ${HB}을 구해 달라는 ${bL('louise')} 돌려보냈다. ${HB}은 그 뒤로 오래 갇혀 있었다.`:`1848년 6월, 아들을 찾아 달라는 ${bL('louise')} 돌려보냈다. 아들은 알제리로 보내졌다.`);bfFate('louise',rv?`${HB}이 감옥에 갇혔다`:'아들이 알제리로 유형을 갔다');say(`${bU('louise')} 고개를 끄덕이고 돌아섰다. 문을 닫은 뒤에도 한참 동안 문밖에서 발소리가 들리지 않았다.`)}}])}});
+   (!rv&&lit())?R65S({l:'아는 관리에게 탄원서를 써 준다',a:'study',f:async()=>{if(await chance(.5,'탄원','')){ok(`1848년 6월, ${L}의 ${kin}을 위해 탄원서를 썼다. ${kin}은 가을에 풀려났다.`);say(`관리는 답장 대신 서류에 도장을 찍어 보냈다. 가을에 ${L}의 ${kin}이 이브리 요새에서 풀려나 빵집 문을 두드렸다.`,'big')}else{bfMem('m_bake','louise',`1848년 6월, ${L}의 ${kin}을 위해 탄원서를 썼지만 답이 없었다. ${kin}은 알제리로 보내졌다.`,{tone:'씁쓸함',their:'그 사람이 써 준 탄원서를 나는 읽을 수 없었다. 그래도 날마다 그 종이를 꺼내 보았다.'});bfFate('louise',`${kin}이 알제리로 유형을 갔다`);say(`탄원서에는 끝내 답이 없었다. 가을, 알제리로 떠나는 배의 명단에 ${L}의 ${kin} 이름이 있었다.`,'dark')}}}):null,
+   {l:'나설 수 없다고 말한다',a:'safe',f:()=>{bfCare();bad(rv?`최고가격제 시절, ${HB}을 구해 달라는 ${bL('louise')} 돌려보냈다. ${HB}은 그 뒤로 오래 갇혀 있었다.`:`1848년 6월, ${kin}을 찾아 달라는 ${bL('louise')} 돌려보냈다. ${kin}은 알제리로 보내졌다.`);bfFate('louise',rv?`${HB}이 감옥에 갇혔다`:`${kin}이 알제리로 유형을 갔다`);say(`${bU('louise')} 고개를 끄덕이고 돌아섰다. 문을 닫은 뒤에도 한참 동안 문밖에서 발소리가 들리지 않았다.`)}}])}});
 
 // 가브리엘: 허영심 많던 아이가 누구보다 용감해진다
 const bfGuest=()=>bfRev()?(bfAlive('jules')&&bfFl('jules','refr')&&['normal','hiding'].includes(bfR('jules').cond)?bN('jules'):'선서 거부 신부 한 사람'):'생메리 바리케이드에서 다친 학생 하나';
@@ -9503,7 +9705,7 @@ beat('jules','ju_return',{when:()=>bfRev()&&bfAlive('jules')&&bfFl('jules','refr
   const how=bfFl('jules','deported')?'로슈포르 감옥선에서 살아남았다':bfFl('jules','atGab')?`${bN('gabriel')}의 다락방과 지하실을 전전하며 살아남았다`:'숨어 지내며 살아남았다';
   await bfScene('다시 울리는 종','le Concordat',`정교협약 뒤 ${bI('jules')} 백발이 되어 돌아왔다. ${how}. ${bfPar()}의 새 종 아래서 주머니를 뒤져 식은 군밤을 내민다. “아, 아껴 둔 거야. 좀 오래.”`,[
    bfFl('jules','betrayed')?R65S({l:'용서를 구한다',a:'pious',f:()=>{bfMem('m_bells','jules',`콩코르다 뒤 돌아온 ${J}에게 그 밤의 일을 말하고 용서를 구했다. “아, 알고 있었어. 오래전에 용서했어. 너를 위해서가 아니라, 내가 살려고.”`,{tone:'위로',place:'종탑 아래',their:'그 사람이 용서를 구했다. 나는 이미 용서했다. 그래도 그 말을 직접 듣고 싶었다는 걸 그때 알았다.'});bfEase('r_told',`${bI('jules')} 용서했다. 자기가 살기 위해서라고 했다.`);say(`${bU('jules')} 식은 군밤을 반으로 나눠 당신 손에 놓았다. “오, 오래전에 용서했어. 너를 위해서가 아니라, 내가 살려고.”`)}}):null,
-   {l:'종소리를 함께 듣는다',a:'pious social',f:()=>{bfMem('m_bells','jules',`콩코르다 뒤 돌아온 ${bW('jules')} ${bfPar()} 종탑 아래서 새 종소리를 들었다.`,{tone:'위로',place:'종탑 아래',their:'그 사람과 함께 종소리를 들었다. 종지기의 아이였을 때와 같은 자리였다.'});bfRel('jules',{close:6});say(`종이 그치자 ${bU('jules')} 남은 군밤을 반으로 나눠 주었다. 둘은 해가 질 때까지 종탑 아래 계단에 앉아 있었다.`)}},
+   {l:'종소리를 함께 듣는다',a:'pious social',f:()=>{bfMem('m_bells','jules',`콩코르다 뒤 돌아온 ${bW('jules')} ${bfPar()} 종탑 아래서 새 종소리를 들었다.`,{tone:'위로',place:'종탑 아래',their:'그 사람과 함께 종소리를 들었다. 누나 손을 잡고 성가대 연습에 오던 시절, 그 자리였다.'});bfRel('jules',{close:6});say(`종이 그치자 ${bU('jules')} 남은 군밤을 반으로 나눠 주었다. 둘은 해가 질 때까지 종탑 아래 계단에 앉아 있었다.`)}},
    bfHas('feather')?R65S({l:'간직한 참새 깃털을 보여 준다',a:'social',f:()=>{bfMem('m_bells','jules',`콩코르다 뒤 돌아온 ${J}에게 서랍에 간직해 온 참새 깃털을 보여 주었다. ${bHe('jules')}는 깃털을 쥐고 소리 내어 웃었다.`,{tone:'기쁨',place:'종탑 아래',their:'그 사람이 깃털을 아직 가지고 있었다. 그 참새는 열흘 만에 날아갔는데.'});bfRe('m_sparrow','깃털을 다시 꺼내 보던 날, 종탑 아래 참새는 이 모든 일을 몰랐을 것이라는 생각을 했다.','위로');bfRel('jules',{close:8});say(`${bU('jules')} 깃털을 쥐고 소리 내어 웃었다. 그러고는 깃털을 당신 손에 도로 쥐여 주었다. “네, 네가 갖고 있어. 나보다 잘 간직하네.”`)}}):null])}});
 
 /* ================= 늦은 날들: 다시 해석되는 기억 ================= */
@@ -9521,14 +9723,14 @@ beat('etienne','et_late',{when:()=>bfAlive('etienne')&&s.age>=55&&(bfRev()?T()>=
    {l:'긴 답장을 쓴다',a:'study',f:()=>{bfLetter('etienne','당신이 쓴 긴 답장',{mine:true});bfMem('m_old_letter','etienne',`늙은 ${E}에게 긴 답장을 썼다. 퐁뇌프의 저녁, 『텔레마코스의 모험』, 카페 프로코프의 밤을 차례로 적었다.`,{tone:'그리움',their:'그 사람의 답장에는 내가 잊은 것들이 적혀 있었다. 나는 그 편지를 머리맡에 두었다.'});bfRel('etienne',{close:6,hate:-6});say(`석 달 뒤 짧은 답장이 왔다. “네 편지를 세 번 읽었어. 프로코프의 그 밤은 나도 잊고 있었네.” 글씨는 전보다 더 떨렸다.`)}},
    {l:'답장하지 않는다',a:'safe',f:()=>{bfReg('r_et_noreply','etienne',`늙은 ${E}의 편지에 끝내 답장하지 않았다.`);bfRe('m_promise','답장하지 않은 편지가 서랍에 있었다. 약속은 거기서 멈췄다.','후회');say(`편지는 서랍 깊숙이 넣어 두었다. 그 뒤로 ${E}에게서는 더 편지가 오지 않았다.`)}}])}});
 
-beat('louise','lo_late',{when:()=>bfAlive('louise')&&s.age>=45&&bfHere(),until:()=>false,run:async()=>{const L=bN('louise');const pret=!bfFl('louise','taught')&&!bfFl('louise','both');
+beat('louise','lo_late',{when:()=>bfAlive('louise')&&s.age>=45&&bfHere(),until:()=>false,run:async()=>{const L=bN('louise');const son=bfR('louise').sonYear,recipient=son&&s.year-son>=20?'아들':'동생';const pret=!bfFl('louise','taught')&&!bfFl('louise','both');
   if(pret&&lit()){bfKnow('louise','read',3);bfAns('q_lou_read',`${bU('louise')} 글을 읽지 못했다. 평생 당신이 읽어 준 것을 외워 두었다.`);
-    await bfScene('편지 다발','les lettres jamais lues',`${bI('louise')} 보자기를 풀자 편지 다발이 나온다. ${jo(bfRev()?(T()<1812.5?'징집되어 전선으로 간 아들':'러시아로 끌려간 아들'):'알제리로 간 아들','과','와')} 고향을 떠난 동생의 편지들이다. “한 번도 못 읽었어. 대서인은 돈이 들고, 너한테는… 창피했어. 이번엔 끝까지 읽어 줘.”`,[
-     {l:'밤새 다 읽어 준다',a:'family',f:()=>{bfMem('m_letters','louise',`${bI('louise')} 평생 읽지 못한 편지 다발을 가져왔다. 밤새 끝까지 읽어 주었다.`,{tone:'위로',their:'그 사람의 목소리로 아들의 편지를 들었다. 아들 목소리는 아니었는데, 이상하게 그게 더 좋았다.'});bfRe('m_read',bfFl('louise','pretend')?'그때 거꾸로 든 전단을 모른 척 읽어 준 일이, 그녀에게는 평생의 비밀을 지켜 준 일이었다.':'그때 그 전단 앞에서 그녀가 무엇을 숨기고 있었는지 이제야 알았다.','위로');if(bfFl('louise','pretend'))bfTheirs('m_read','그 사람은 끝까지 모른 척했다. 그래서 나는 들킨 줄도 몰랐다. 오늘에야 그게 모른 척이었다는 걸 알았다.');bfRel('louise',{close:10});say(`새벽녘 마지막 편지를 다 읽자 ${bU('louise')} 편지들을 차곡차곡 다시 보자기에 쌌다. “이제 됐어. 다 들었어.”`)}},
-     {l:'지금이라도 글을 가르쳐 주겠다고 한다',a:'study',f:()=>{bfSet('louise','taught');bfMem('m_letters','louise',`${bI('louise')} 평생 읽지 못한 편지 다발을 가져왔다. 지금이라도 글을 가르쳐 주겠다고 했다. 그해 겨울, ${bHe('louise')}는 처음으로 자기 이름을 썼다.`,{tone:'희망',their:'쉰 살에 내 이름을 썼다. 삐뚤었다. 그 사람이 박수를 쳤다.'});bfRel('louise',{close:10});say(`그해 겨울 ${bU('louise')} 부엌 식탁에서 철자를 익혔다. 봄이 되자 ${bHe('louise')}는 삐뚤삐뚤하게나마 자기 이름을 썼다.`)}},
-     {l:'읽어 주고 답장까지 받아 적어 준다',a:'social',f:()=>{bfMem('m_letters','louise',`${bI('louise')} 평생 읽지 못한 편지 다발을 가져왔다. 하나씩 읽어 주고, 마지막 편지에는 답장을 받아 적어 주었다.`,{tone:'위로',their:'그 사람이 내 말을 받아 적었다. 처음으로 아들에게 답장을 썼다.'});bfRel('louise',{close:9});say(`${bU('louise')} 한참 망설이다 입을 열었다. 당신은 그 말을 한 자도 고치지 않고 받아 적었다. 부칠 곳 없는 답장은 ${bHe('louise')}의 앞치마 주머니에 들어갔다.`)}}]);return}
-  const txt='“요즘도 아침마다 반죽 치면서 노래해. 손님들이 제발 그만하래. 너는 한 번도 그만하라고 안 했지.”';bfLetter('louise',bfFl('louise','taught')?`철자가 엉망인 편지. ${txt}`:`손자가 받아 적은 편지. ${txt}`,{wake:['m_bread']});
-  await bfScene(`${L}의 편지`,'une lettre',bfFl('louise','taught')?`${bI('louise')} 당신에게 편지를 썼다. 철자가 엉망이다. ${txt}`:`${L}의 손자가 받아 적은 편지가 왔다. ${txt}`,[{l:'편지를 서랍에 넣는다',a:'family',f:()=>{bfMem('m_letters','louise',`${L}에게서 편지가 왔다. “너는 한 번도 그만하라고 안 했지.”`,{tone:'위로'});say(`편지는 서랍 맨 위 칸에 넣었다. 이튿날 아침 빵집에 들러, 반죽 치며 부르는 그 엉터리 노래를 끝까지 들었다.`)}}])}});
+    await bfScene('편지 다발','les lettres jamais lues',`${bI('louise')} 보자기를 풀자 편지 다발이 나온다. ${recipient==='아들'?'멀리 떠난 아들이 보낸 편지들이다.':'피에르와 바티스트가 집을 떠나 있던 시절에 부친 편지들이다.'} “한 번도 못 읽었어. 대서인은 돈이 들고, 너한테는… 창피했어. 이번엔 끝까지 읽어 줘.”`,[
+     {l:'밤새 다 읽어 준다',a:'family',f:()=>{bfMem('m_letters','louise',`${bI('louise')} 평생 읽지 못한 편지 다발을 가져왔다. 밤새 끝까지 읽어 주었다.`,{tone:'위로',their:`그 사람의 목소리로 ${recipient}의 편지를 들었다. 글씨가 떨린 곳에서는 읽는 목소리도 떨렸다.`});bfRe('m_read',bfFl('louise','pretend')?'그때 거꾸로 든 전단을 모른 척 읽어 준 일이, 그녀에게는 평생의 비밀을 지켜 준 일이었다.':'그때 그 전단 앞에서 그녀가 무엇을 숨기고 있었는지 이제야 알았다.','위로');if(bfFl('louise','pretend'))bfTheirs('m_read','그 사람은 끝까지 모른 척했다. 그래서 나는 들킨 줄도 몰랐다. 오늘에야 그게 모른 척이었다는 걸 알았다.');bfRel('louise',{close:10});say(`새벽녘 마지막 편지를 다 읽자 ${bU('louise')} 편지들을 차곡차곡 다시 보자기에 쌌다. “이제 됐어. 다 들었어.”`)}},
+     {l:'지금이라도 글을 가르쳐 주겠다고 한다',a:'study',f:()=>{bfSet('louise','taught');bfMem('m_letters','louise',`${bI('louise')} 평생 읽지 못한 편지 다발을 가져왔다. 지금이라도 글을 가르쳐 주겠다고 했다. 그해 겨울, ${bHe('louise')}는 처음으로 자기 이름을 썼다.`,{tone:'희망',their:'내 이름을 내 손으로 썼다. 삐뚤었다. 그 사람이 박수를 쳤다.'});bfRel('louise',{close:10});say(`그해 겨울 ${bU('louise')} 부엌 식탁에서 철자를 익혔다. 봄이 되자 ${bHe('louise')}는 삐뚤삐뚤하게나마 자기 이름을 썼다.`)}},
+     {l:'읽어 주고 답장까지 받아 적어 준다',a:'social',f:()=>{bfMem('m_letters','louise',`${bI('louise')} 평생 읽지 못한 편지 다발을 가져왔다. 하나씩 읽어 주고, 마지막 편지에는 답장을 받아 적어 주었다.`,{tone:'위로',their:'그 사람이 내 말을 받아 적었다. 답장이 한 장을 넘어갔다.'});bfRel('louise',{close:9});say(`${bU('louise')} 한참 망설이다 입을 열었다. 당신은 그 말을 한 자도 고치지 않고 받아 적었다. 부칠 곳 없는 답장은 ${bHe('louise')}의 앞치마 주머니에 들어갔다.`)}}]);return}
+  const txt='“요즘도 아침마다 반죽 치면서 노래해. 손님들이 제발 그만하래. 너는 한 번도 그만하라고 안 했지.”';bfLetter('louise',bfFl('louise','taught')?`철자가 엉망인 편지. ${txt}`:`가게 도제가 받아 적은 편지. ${txt}`,{wake:['m_bread']});
+  await bfScene(`${L}의 편지`,'une lettre',bfFl('louise','taught')?`${bI('louise')} 당신에게 편지를 썼다. 철자가 엉망이다. ${txt}`:`${L}의 가게 도제가 받아 적은 편지가 왔다. ${txt}`,[{l:'편지를 서랍에 넣는다',a:'family',f:()=>{bfMem('m_letters','louise',`${L}에게서 편지가 왔다. “너는 한 번도 그만하라고 안 했지.”`,{tone:'위로'});say(`편지는 서랍 맨 위 칸에 넣었다. 이튿날 아침 빵집에 들러, 반죽 치며 부르는 그 엉터리 노래를 끝까지 들었다.`)}}])}});
 
 beat('louise','lo_final',{when:()=>bfAlive('louise')&&s.age>=62&&bfHere(),until:()=>false,run:async()=>{const L=bN('louise');
   await bfScene('꽁다리','le quignon',`${bI('louise')} 빵 한 덩이를 들고 왔다. 둘 다 머리가 하얗다. ${bHe('louise')}는 말없이 꽁다리를 뚝 떼어 당신에게 내민다. “제일 바삭한 데야. 아무한테나 안 줘.”`,[
@@ -9619,6 +9821,7 @@ function bfYear(){const B=bfS();if(!BF_KEYS.some(bfMet))return;
 /* ---------- 진행 ---------- */
 async function bfTick(){if(!s||s.dead)return;const B=bfS();const now=MI();
   if(await bfLawEcho())return;
+  bfHouseholdMonth();
   // 지나가 버린 장면은 건너뛴다
   const order=BF_KEYS.concat(['group']);const ready=[];
   for(const k of order){const L0=BFB.filter(b=>b.k===k);let st=B.st[k]||0;
@@ -9886,7 +10089,7 @@ async function gBirth(k){const son=k.sex==='M',w=son?'아들':'딸',id='g_birth_
   const ju=typeof bfR==='function'?bfR('jules'):null;const juOK=ju&&warm91('jules')&&!prot&&/신부/.test(ju.job||'')&&!civ;
   const REV=son?['브루투스','리베르테','메시도르','그라쿠스']:['리베르테','에갈리테','플로레알','로즈마랭'];
   await bfScene(civ?'시민 명부':'세례',civ?'le registre civil':'le baptême',T0,[
-   juOK?R65S({l:`${bN('jules')} 신부에게 세례를 부탁한다`,a:'pious',f:()=>{bfRel('jules',{close:8});bfMem(id,['family','jules'],`${s.year}년, ${w} ${jo(k.n,'이','가')} 태어났다. ${bU('jules')} 그 아이에게 세례를 주었다. 물을 붓는 손이 떨렸지만, 세례가 끝나자 그 손으로 강보에 말린 라벤더 한 줄기를 꽂아 주었다.`,{tone:'기쁨',their:'친구의 아이에게 세례를 주었다. 종지기의 아이였던 내가.'});say(`${bU('jules')} 세례를 마치고 아기를 한참 내려다보았다.`+fx({faith:2}),'big')}}):null,
+   juOK?R65S({l:`${bN('jules')} 신부에게 세례를 부탁한다`,a:'pious',f:()=>{bfRel('jules',{close:8});bfMem(id,['family','jules'],`${s.year}년, ${w} ${jo(k.n,'이','가')} 태어났다. ${bU('jules')} 그 아이에게 세례를 주었다. 물을 붓는 손이 떨렸지만, 세례가 끝나자 그 손으로 강보에 말린 라벤더 한 줄기를 꽂아 주었다.`,{tone:'기쁨',their:'친구의 아이에게 세례를 주었다. 누나 치맛자락 뒤에서만 노래하던 내가.'});say(`${bU('jules')} 세례를 마치고 아기를 한참 내려다보았다.`+fx({faith:2}),'big')}}):null,
    fr?R65S({l:`${bN(fr.core)}에게 ${jo(civ?'출생 신고의 증인':fr.sex==='F'?'대모':'대부','을','를')} 부탁한다`,a:'social',f:()=>{bfRel(fr.core,{close:10,trust:6});bfMem(id,['family',fr.core],`${s.year}년, ${w} ${jo(k.n,'이','가')} 태어났다. ${bN(fr.core)}에게 ${jo(civ?'출생 신고의 증인':fr.sex==='F'?'대모':'대부','을','를')} 부탁했다. ${bHe(fr.core)}는 아이를 안고 어쩔 줄 몰라 했다.`,{tone:'기쁨',their:'그 사람의 아이를 안았다. 너무 가벼워서 무서웠다.'});say(`${bU(fr.core)} 아이를 받아 안고 한참 웃었다.`,'big')}}):null,
    civ?R65S({l:'혁명력의 이름을 지어 준다',a:'radical',f:()=>{const old=k.n;k.n=pick(REV);gMem(id,`${s.year}년, ${jo(w,'이','가')} 태어났다. 구청 명부에 ‘${k.n}’이라는 공화국의 이름을 올렸다.`,'희망');say(`${old} 대신 ${jo(k.n,'이','가')} 그 아이의 이름이 되었다.`+fx({pol:3}),'big')}}):null,
    {l:nth===1?'아이를 품에 안고 한참 들여다본다':`${jo(k.n,'을','를')} 품에 안고 이름을 불러 본다`,a:'family',f:()=>{gMem(id,`${s.year}년, ${w} ${jo(k.n,'이','가')} 태어났다. 품에 안고 한참 들여다보았다. 당신을 닮은 데를 찾았다.`,'기쁨');say(pick(['아이가 하품을 했다. 당신은 소리 내어 웃었다.','아이의 작은 발가락을 하나씩 세어 보았다. 열 개 다 있었다.','아이가 당신의 목소리에 눈을 떴다. 그 눈을 오래 들여다보았다.'])+fx({hp:1,rfam:2}),'big')}}])}
@@ -9979,20 +10182,20 @@ const ST_END0=['그 시절의 일들은 대부분 잊혔다. 다만 어떤 냄�
 const ST_END1=['그해가 저물 무렵, 당신은 시간이 빨리 간다는 생각을 했다.','저녁 종이 울리면 아이들은 저마다의 집으로 흩어졌다. 내일도 만날 줄 알았다.','그 시절에는 어떤 다툼도 하룻밤을 넘기지 않았다.','돌이켜 보면 그해의 날씨는 기억나지 않는다. 함께 있던 얼굴들만 남았다.'];
 const ST_END2=['한 해가 또 지나갔다. 당신은 거울 속 얼굴이 조금 낯설었다.','해가 바뀌는 밤, 당신은 촛불 앞에서 지난 일들을 하나씩 떠올렸다.','세상은 빠르게 변했지만, 아침마다 빵을 사러 가는 길은 그대로였다.','그해의 마지막 저녁, 당신은 오래 창밖을 내다보았다.'];
 // 다섯 벗의 일상: [어린 시절, 젊은 날, 어른]
-const ST_BF={louise:[['루이즈는 여전히 빵집 뒷계단에서 당신을 기다렸다. 그사이 지나가는 어른마다 이름을 불러 인사했다. 골목에 모르는 얼굴이 없었다.','루이즈는 반죽을 치대느라 팔뚝이 굵어졌다며 당신에게 팔씨름을 걸었다. 당신은 매번 졌다.','루이즈는 동생 피에르를 등에 업고도 골목에서 가장 빨리 뛰었다.'],
+const ST_BF={louise:[['루이즈는 여전히 빵집 뒷계단에서 당신을 기다렸다. 그사이 지나가는 어른마다 이름을 불러 인사했다. 골목에 모르는 얼굴이 없었다.','루이즈는 반죽을 치대느라 팔뚝이 굵어졌다며 당신에게 팔씨름을 걸었다. 당신은 매번 졌다.','루이즈는 피에르의 손을 잡고도 골목에서 제일 빨리 뛰었다. 피에르는 발이 반쯤 떠 있었다.'],
    ['새벽 네 시, 빵 바구니를 진 루이즈가 당신의 창 밑을 지나며 휘파람을 불었다. 그 소리로 하루가 시작되었다.','루이즈는 손님들이 빵값을 깎으려 들면 한 치도 물러서지 않았다. 그러다가도 가난한 과부에게는 몰래 덤을 얹어 주었다.'],
    ['루이즈의 빵집 문은 여전히 새벽마다 열렸다. 당신은 가끔 그 앞을 지나며 따뜻한 냄새를 맡았다.','루이즈는 아이들 이야기를 하다가도 늘 빵값 이야기로 돌아갔다. 그녀에게 세상은 빵값으로 재는 것이었다.']],
  etienne:[[()=>`${bU('etienne')} 쉬는 시간마다 『텔레마코스의 모험』을 펼쳤다. 멘토르의 대사를 당신에게 외워 보이며 우쭐해했다.`,()=>`${bU('etienne')} 선생님의 질문에 늘 먼저 손을 들었다. 틀린 답에도 부끄러워하지 않았다.`,()=>`${bU('etienne')} 골목 아이들 싸움을 말리다가 코피가 터졌다. 그래도 “누가 옳았는지는 말해야지.” 하고 우겼다.`],
    [()=>`${bU('etienne')} 금서를 몇 권씩 품에 넣고 다녔다. 당신을 붙잡고 볼테르와 루소를 번갈아 인용했다.`,()=>`${bU('etienne')} 밤늦도록 촛불을 켜 두고 무언가를 썼다. 무엇을 쓰느냐고 물으면 “세상을 고치는 법”이라며 웃었다.`],
    [()=>`${bN('etienne')}의 목소리는 갈수록 커졌다. 당신에게는 가끔 그 목소리가 어린 날의 것과 다르게 들렸다.`,()=>T()<1795?`${bU('etienne')} 만날 때마다 새 신문을 내밀었다. 그 신문 속 이름들이 당신에게는 점점 낯설었다.`:`${bU('etienne')} 이제 신문을 내밀지 않았다. 대신 밤새 걸은 길을 이야기했다. 어느 골목 등불이 꺼져 있었는지, 야경꾼이 몇 시에 졸았는지.`]],
  jules:[['쥘은 종탑 꼭대기 창에 매달려 서쪽 하늘만 보는 아이였다. 저 끝에 바다가 있다고, 한 번도 본 적 없는 바다 이야기를 한참씩 했다.','다른 아이들이 쥘을 놀리면, 쥘은 대꾸 대신 얼굴만 붉혔다. 당신이 대신 화를 냈다.','쥘은 교리 시간마다 맨 앞줄에 앉아 신부님의 말을 받아 적었다.'],
-   ['신학교에 들어간 쥘은 검은 수단을 입고 돌아왔다. 수단 자락이 커서 걸을 때마다 발에 걸렸다.','쥘은 휴가 때마다 당신을 왕립 식물원 약초밭에 끌고 갔다. 말은 적었지만, 풀 이름을 댈 때만은 말이 길어졌다.'],
-   ['쥘 신부의 미사는 늘 짧았다. 강론 끝에 꼭 농담을 하나 넣었는데, 너무 건조해서 알아듣는 사람이 반도 안 됐다.','쥘은 가난한 집 아이들에게 글을 가르쳤다. 아이들은 그를 놀리지 않았다.']],
+   ['쥘은 검은 옷을 입고 돌아왔다. 옷자락이 커서 걸을 때마다 발에 걸렸다.','쥘은 휴가 때마다 당신을 왕립 식물원 약초밭에 끌고 갔다. 말은 적었지만, 풀 이름을 댈 때만은 말이 길어졌다.'],
+   ['쥘은 성가대의 아이들이 틀린 대목에 조그만 새를 그려 주었다. 그 마디가 올 때마다 아이들이 까치발을 들었다.','쥘은 가난한 집 아이들에게 글을 가르쳤다. 아이들은 그를 놀리지 않았다.']],
  antoine:[[()=>`${bU('antoine')} 생드니 거리에서 주운 물건들로 작은 좌판을 벌였다. 단추 하나도 그냥 넘기는 법이 없었다.`,()=>`${bU('antoine')} 내기에 지면 꼭 다음 날 다른 내기를 걸어 왔다. 그리고 대개 이겼다.`,()=>`${bU('antoine')} 어른들의 흥정을 흉내 내며 당신을 웃겼다.`],
    [()=>`${(bfR('antoine')||{}).job==='포목상 견습'?'포목상 견습이 된 ':''}${bU('antoine')} 옷감을 손가락으로 비벼 보기만 해도 값을 맞혔다.`,()=>`${bU('antoine')} 돈 이야기를 할 때면 눈이 반짝였다. 당신이 웃으면 “너는 몰라.” 하고 짧게 말했다.`],
    [()=>`${bU('antoine')} 계산대 밑에 리처드슨의 『클래리사』를 숨겨 두고 읽었다. 손님이 들어오면 얼른 책을 덮고 코를 풀었다. “먼지 때문이야.”`,()=>`${bU('antoine')} 바빠서 좀처럼 만나지 못했다. 가끔 짧은 편지가 왔고, 끝에는 늘 체스 기보 한 줄이 적혀 있었다. 당신이 다음 수를 보내 주기를 기다린다는 뜻이었다.`]],
  gabriel:[['가브리엘은 새 옷을 입고 나타날 때마다 골목을 한 바퀴 돌며 자랑했다. 그러다 진흙탕에 넘어져 울었다.','가브리엘은 당신의 낡은 신발을 놀리면서도 자기 과자는 꼭 반을 나눠 주었다.','가브리엘은 큰 개만 보면 당신 뒤로 숨었다. 당신은 모른 척해 주었다.'],
-   ['가브리엘은 분 바른 머리에 영국식 승마 외투를 입고 다녔다. 정작 말 등에는 한 번도 오르지 않았다.','가브리엘은 유행하는 노래와 춤을 누구보다 먼저 배웠다. 그런데 밤길에서는 여전히 당신의 팔을 꼭 붙들었다.'],
+   ['가브리엘은 분 바른 머리에 영국식 승마 외투를 입고 다녔다. 정작 말 등에 오르면 고삐부터 거꾸로 쥐었다.','가브리엘은 유행하는 노래와 춤을 누구보다 먼저 배웠다. 그런데 밤길에서는 여전히 당신의 팔을 꼭 붙들었다.'],
    ['가브리엘은 여전히 옷맵시에 공을 들였다. 그러나 예전처럼 남의 옷차림을 놀리지는 않았다.',()=>`가브리엘은 만나면 사교계 소문을 한 보따리 풀어 놓았다. 당신은 그 소문들보다 ${bHe('gabriel')}의 웃음소리가 반가웠다.`]]};
 
 /* ---------- 그해의 기록을 문장으로 ---------- */
@@ -10045,7 +10248,7 @@ function stWrite(){if(!s||!s.log)return;const from=s.stMark||0,to=s.log.length;s
     else out.push(stPick('adult',[`${statusLine()}의 나날이었다.`,'일과 살림에 쫓기는 한 해였다. 그 틈에도 옛 얼굴들은 가끔 찾아왔다.','당신은 이제 누군가를 돌보는 쪽이 되었다. 어린 날의 친구들도 저마다 그랬다.']));
     // 그해 다섯 벗과의 기억이 있으면 그것부터, 없으면 그들의 일상
     const ks=BF_KEYS.filter(bfMet);const memY=(s.bf&&s.bf.mem||[]).filter(m=>m.y===y&&m.k.some(k=>ks.includes(k)));
-    memY.slice(0,2).forEach(m=>{out.push(m.t);const k=m.k.find(x=>ks.includes(x));const th=typeof m.their==='object'&&m.their?m.their[k]:m.their;if(th&&R()<.35&&k)out.push(`훗날 ${bU(k)} 그날을 이렇게 말했다. “${th}”`)});
+    memY.slice(0,2).forEach(m=>{out.push(m.t);const k=m.k.find(x=>ks.includes(x));const th=typeof m.their==='object'&&m.their?m.their[k]:m.their;if(m.tk&&th&&R()<.35&&k)out.push(`훗날 ${bU(k)} 그날을 이렇게 말했다. “${th}”`)});
     const left=ks.filter(k=>!memY.some(m=>m.k.includes(k)));const feat=left.sort(()=>R()-.5).slice(0,Math.max(0,(a<14?3:2)-memY.length));
     feat.forEach(k=>{const r=bfR(k);if(!r.alive){if(r.dead<y)out.push(stPick('gone'+k,[`${bN(k)} 없는 ${stSeasonN(ri(0,11))}이었다. 당신은 가끔 ${jo(BF[k].motif,'을','를')} 떠올렸다.`,`${bN(k)}의 이름을 입에 올리는 사람은 이제 당신뿐이었다.`]));return}
       if(r.cond!=='normal'){out.push(`${bU(k)} ${({prison:'감옥에',deported:'먼 유형지에',emigre:'망명지에',hiding:'어딘가에 숨어',army:'전선에'})[r.cond]||'멀리'} 있었다. 소식은 드물게 왔다.`);return}
@@ -10093,7 +10296,7 @@ const SL_BF_X={louise:[['루이즈의 손에서는 늘 밀가루와 효모 냄�
    [()=>`${bN('etienne')}의 방은 책과 신문과 종이 뭉치로 발 디딜 틈이 없었다. 침대 위에도 책이 있었다. 어차피 잠을 거의 안 자니 상관없다고 했다. 실제로 ${bHe('etienne')}의 창에는 새벽 세 시에도 불이 켜져 있었다.`,()=>`${bU('etienne')} 토론에서 지면 사흘 동안 말이 없었다. 그리고 나흘째 되는 날 새 논거를 잔뜩 들고 나타나 다시 싸움을 걸었다.`,()=>`카페에서 ${bN('etienne')}의 목소리가 높아지면 옆 테이블 손님들이 슬금슬금 자리를 옮겼다. 당신은 그때마다 대신 사과하는 역할을 맡았다.`],
    [()=>`${bN('etienne')}의 얼굴에는 어느새 깊은 주름이 두 줄 생겼다. 화가 날 때 생기는 주름과 웃을 때 생기는 주름이었는데, 앞의 것이 훨씬 깊었다.`,()=>`${bU('etienne')} 이제 예전처럼 크게 웃지 않았다. 그래도 당신이 어린 시절 이야기를 꺼내면 입꼬리 한쪽이 슬쩍 올라갔다.`]],
  jules:[['쥘은 성당 종탑의 계단 수를 정확히 알았다. 백열세 개. 그는 그 계단을 오르며 한 칸마다 다른 성인의 이름을 붙였다고 했다.','쥘의 주머니에서는 늘 무언가가 나왔다. 떠돌이 개에게 줄 빵 부스러기, 눌러 말린 꽃잎, 누군가에게 나눠 줄 군밤 몇 알. 그는 그것들을 ‘쓸 데가 있는 것들’이라고 불렀다.','쥘의 주머니에는 새 모이가 들어 있었다. 그가 지나가면 참새들이 줄지어 따라왔고, 골목 아이들은 그를 “새들의 신부님”이라고 놀렸다.'],
-   ['신학교의 규율은 엄했다. 쥘은 휴가 때 돌아와서 잠만 잤다. 열두 시간을 자고 일어나서는 “하느님도 일요일에는 쉬셨어.”라고 변명했다.','쥘의 수단에서는 향 냄새가 났다. 그는 그 냄새가 빠지지 않는다고 투덜거렸지만, 당신은 그 냄새가 그에게 잘 어울린다고 생각했다.','쥘은 라틴어 문법은 늘 꼴찌였지만, 풀의 라틴어 이름은 수백 개를 외웠다. 하느님이 풀 이름만큼은 공들여 지으셨다고 그는 진지하게 말했다.'],
+   ['신학교의 규율은 엄했다. 쥘은 휴가 때 돌아와서 잠만 잤다. 열두 시간을 자고 일어나서는 “하느님도 일요일에는 쉬셨어.”라고 변명했다.','쥘의 수단에서는 향 냄새가 났다. 그는 그 냄새가 빠지지 않는다고 투덜거렸지만, 당신은 그 냄새가 그에게 잘 어울린다고 생각했다.','쥘은 라틴어 변화표를 다섯 번 베껴 놓고 한숨을 쉬었다. “하, 한 장만 더 쓰면 논리학을 읽어도 돼.”'],
    ['쥘 신부의 고해소 앞에는 늘 줄이 길었다. 그가 죄를 가볍게 해 준다는 소문이 돌았기 때문이다. 쥘은 그 소문이 사실이 아니라고 얼굴을 붉히며 부인했지만, 줄은 줄어들지 않았다.','쥘은 성당 뒤뜰에 작은 채마밭을 가꾸었다. 그의 상추는 기도를 너무 많이 들어서인지 유난히 순했다.']],
  antoine:[[()=>`${bU('antoine')} 무엇이든 값을 매겼다. 구름의 값, 강물의 값, 당신의 웃음의 값까지. 당신의 웃음은 한 수였다. 그는 그것이 꽤 후한 값이라고 했다.`,()=>`${bN('antoine')}의 눈은 언제나 반쯤 웃고 반쯤 계산하고 있었다. 당신은 그 눈이 완전히 웃는 순간을 보려고 몇 년을 기다렸다.`,()=>`${bU('antoine')} 거짓말을 할 때 왼쪽 귀를 만졌다. 당신은 그 버릇을 알았지만 한 번도 말해 주지 않았다. 그것이 당신의 유일한 비장의 무기였다.`],
    [()=>`${bU('antoine')} 가게 주인 앞에서는 허리를 굽혔다가, 문을 나서자마자 그 주인 흉내를 내며 당신을 웃겼다. 그 흉내가 너무 똑같아서 가끔은 소름이 돋았다.`,()=>`${bU('antoine')} 손님 앞에서는 냉정한 장사꾼이었다. 그런데 소설책 앞에서는 맥없이 무너졌다. 파멜라가 편지를 쓰는 대목에서 코를 훌쩍이는 것을 당신은 두 번이나 보았다.`,()=>`${bU('antoine')} 첫 품삯으로 어머니에게 레이스 숄을 사 드렸다. 그 이야기를 할 때만은 그의 눈에서 계산이 사라졌다.`],
@@ -10274,7 +10477,7 @@ function mixFriend(){
   const fresh=days92[k]?.slice(i===0?0:2,i===0?3:i===1?5:6)||[];
   const past=ST_BF[k][i].map(f=>typeof f==='function'?f():f).filter(t=>t&&
     !(k==='louise'&&/빵|반죽|화덕/.test(t))&&!(k==='gabriel'&&/영국|영어|극장|스케치북/.test(t)));
-  const lines=fresh.concat(past).filter(t=>canNarrate(t));
+  const lines=fresh.concat(past,bfHouseholdDays(k)).filter(t=>canNarrate(t));
   if(lines.length)L(stPick('mix'+k+i,lines),'story')
 }
 
@@ -11015,12 +11218,12 @@ const RF2_VISIT={
  etienne:[()=>`${bW('etienne')} 카페 프로코프 구석에서 신문 세 개를 펼쳐 놓고 밤늦도록 떠들었다.`,()=>`${bU('etienne')} 새로 쓴 글을 읽어 주었다. 문장마다 느낌표가 있었다.`,()=>`${bW('etienne')} 센 강변 헌책방을 돌았다. ${bU('etienne')} 『텔레마코스의 모험』 다른 판본을 또 샀다.`],
  jules:[()=>`${bN('jules')}의 방에 들렀다. 벽에 낡은 해도 한 장이 붙어 있었다. 브레스트, 생말로, 캉칼. 손가락으로 해안선을 따라가며 ${bHe('jules')}가 말했다. “여, 여기서 배를 타면 끝이 안 보인대. 끝이 안 보이는 데는 어떤 기분일까.”`,()=>`${bW('jules')} 왕립 식물원을 걸었다. ${bHe('jules')}는 풀마다 라틴어 이름을 댔다. 당신이 하나도 못 외우자 “나도 반은 지어낸 거야.”라고 했다.`,()=>`${bU('jules')} 저녁 기도 전 성가대 연습을 하고 있었다. 당신은 맨 뒷자리에서 끝까지 들었다.`,()=>`${bW('jules')} 성당 뜰을 천천히 걸었다. 둘 다 말이 적었다. 그래도 좋았다.`],
  antoine:[()=>`${bU('antoine')} 계산대 밑에서 표지를 싼 책 한 권을 꺼냈다. 프레보 신부의 『마농 레스코』였다. “손님 없을 때만 읽어.” 눈가가 붉었다.`,()=>`${bW('antoine')} 선술집 구석에서 잔을 기울였다. ${bU('antoine')} 어머니 이야기를 할 때만 목소리가 낮아졌다.`,()=>`${bU('antoine')} 새로 들여온 물건을 보여 주었다. “너한테만 원가에 줄게.” 정말 원가인지는 알 수 없었다.`],
- gabriel:[()=>`${bU('gabriel')} 재단사에게 당신을 끌고 가 새 조끼 천을 골라 주었다. 값은 끝내 말하지 않았다.`,()=>`${bW('gabriel')} 팔레루아얄 회랑을 걸었다. ${bU('gabriel')} 지나가는 사람마다 옷차림을 평했다. 다 맞는 말이었다.`,()=>`${bU('gabriel')} 우유를 넣은 영국식 차를 따라 주었다. “런던에서는 다 이렇게 마셔.” 런던에는 한 번도 가 본 적이 없었다.`],
+ gabriel:[()=>`${bU('gabriel')} 재단사에게 당신을 끌고 가 새 조끼 천을 골라 주었다. 값은 끝내 말하지 않았다.`,()=>`${bW('gabriel')} 팔레루아얄 회랑을 걸었다. ${bU('gabriel')} 지나가는 사람마다 옷차림을 평했다. 다 맞는 말이었다.`,()=>`${bU('gabriel')} 우유를 넣은 영국식 차를 따라 주었다. “찻잔은 영국식이야. 네가 지난번에 깬 건 내 비밀로 해 둘게.” 당신은 찻잔을 깬 적이 없다.`],
  robespierre:[()=>`생토노레 거리 뒤플레 목수의 집에서 막시밀리앙을 만났다. 그는 오렌지 껍질을 가지런히 벗기며 말했다. “덕이 없으면 공포는 해롭고, 공포가 없으면 덕은 무력하네.”`,()=>`막시밀리앙과 아라스 이야기를 했다. 그는 누이 샤를로트와 장미 시인회(로자티) 친구들 이야기를 할 때만 조금 웃었다.`,()=>`막시밀리앙의 방에는 자기 초상화가 여러 장 걸려 있었다. 당신이 웃자 그도 조금 민망한 얼굴을 했다.`],
  desmoulins:[()=>`카미유와 뤼실의 집에 갔다. 뤼실은 피아노를 치고 카미유는 갓난 오라스를 안고 서투르게 춤을 추었다.`,()=>`카미유가 새 신문 교정쇄를 보여 주었다. 잉크가 손에 묻어도 그는 개의치 않았다.`,()=>`카미유와 팔레루아얄 카페 드 푸아에 갔다. 그가 탁자에 올라섰던 자리에서 둘은 커피를 마셨다.`]};
 defineAct({k:'bfvisit',g:'social',n:'벗을 찾아간다',s:'벗 한 사람과 친밀 +',c:()=>!child()&&s.cond==='normal'&&RF2_ALL().some(k=>RF2_VISIT[k]&&bfR(k).cond!=='prison'),inter:async()=>{
   const ks=RF2_ALL().filter(k=>RF2_VISIT[k]&&bfR(k).cond!=='prison');rfNoLog=true;let i;try{i=await Q('벗을 찾아간다','chez un ami','누구를 찾아갈까?',ks.map(k=>({l:bfR(k).n,s:bfR(k).job||'',a:'social'})))}finally{rfNoLog=false}
-  const k=ks[i];const t=stPick('vis'+k,RF2_VISIT[k].map(f=>f()));say(t,'ev');bfRel(k,{close:5,trust:2});const ms=bfS().mem.filter(m=>m.k.includes(k));if(ms.length)bfWake(pick(ms).id);await done()}});
+  const k=ks[i];const t=bfFamilyVisit(k)||stPick('vis'+k,RF2_VISIT[k].map(f=>f()));say(t,'ev');bfRel(k,{close:5,trust:2});const ms=bfS().mem.filter(m=>m.k.includes(k));if(ms.length)bfWake(pick(ms).id);await done()}});
 
 /* ---------- f. 곁가지 장면: 한 해에 한두 번, 무작위 달에 ---------- */
 const RF2_SIDE=[];
@@ -11036,16 +11239,16 @@ side('louise','lo_fair',()=>s.age>=13&&s.age<=24&&s.month>=2&&s.month<=4&&T()<17
    {l:'리본을 사 준다',a:'social',dis:s.money<1,f:()=>{bfMem('m_lo_fair','louise',`생제르맹 장터에서 ${L0}에게 노란 리본을 사 주었다.`,{obj:'노란 리본',place:'생제르맹 장터',their:'그 리본은 결혼식 날에도 맸다. 그 사람은 기억 못 하겠지만.'});bfRel('louise',{close:8});say(`${bU('louise')} 리본을 머리에 매고 장터 끝까지 깡충깡충 뛰어갔다.`+fx({money:-1}))}},
    {l:'와플을 사서 나눠 먹는다',a:'family',f:()=>{say(`둘은 와플 하나를 반으로 갈라 들고 줄타기 광대를 구경했다. 설탕 가루가 ${bN('louise')}의 코끝에 묻었다. 당신은 말해 주지 않았고, ${bU('louise')} 하루 종일 그 얼굴로 장터를 돌아다녔다.`);bfMem('m_lo_fair','louise',`생제르맹 장터에서 ${bW('louise')} 와플 하나를 나눠 먹었다.`,{place:'생제르맹 장터',their:'와플은 반으로 갈라도 컸다. 그날은 배가 불렀다.'});bfRel('louise',{close:5})}},
    {l:'“리본은 사치야.”라고 말한다',a:'safe',f:()=>{say(`${bU('louise')} 리본에서 눈을 떼더니 “누가 산대?” 하고 앞서 걸어갔다. 장터를 나설 때까지 한 번도 뒤돌아보지 않았다. 그날 저녁, 당신은 그 노란 리본이 자꾸 떠올랐다.`);bfMem('m_lo_fair','louise',`생제르맹 장터에서 ${bU('louise')} 리본을 오래 보았다. 사치라고 말했다.`,{tone:'씁쓸함',place:'생제르맹 장터',their:'맞는 말이라 서운하다는 소리도 못 했다.'});bfRel('louise',{close:-2})}}])});
-side('louise','lo_pierre',()=>s.age>=17&&s.age<=28,async()=>{
+side('louise','lo_pierre',()=>bfPierreAge()>=13&&bfPierreAge()<=18,async()=>{
   await bfScene('피에르의 도제 계약','le contrat d’apprentissage',`${bU('louise')} 남동생 피에르를 제빵 장인에게 도제로 보내려 한다. 계약서를 대신 읽어 줄 사람이 필요하고, 도제 비용 30리브르가 모자란다. ${bU('louise')} 부탁하는 일이 서툴다.`,[
    {l:'계약서를 읽어 주고 조항을 따진다',a:'study social',dis:!lit(),f:()=>{bfMem('m_lo_pierre','louise',`${bN('louise')}의 동생 피에르의 도제 계약서를 대신 읽어 주었다. 장인이 숨겨 둔 조항 하나를 찾아냈다.`,{place:'제빵 장인의 가게',their:'그 사람이 없었으면 피에르는 칠 년 동안 공짜로 일할 뻔했다.'});bfRel('louise',{close:6,trust:8,resp:6});say('장인이 끼워 넣은 “숙식 비용은 도제 부담” 조항을 지우게 했다.'+fx({rloc:1}))}},
    {l:'모자란 돈을 빌려준다',a:'family',dis:s.money<30,f:()=>{bfMem('m_lo_pierre','louise',`${bN('louise')}에게 피에르의 도제 비용 30리브르를 빌려주었다.`,{place:'빵집',their:'그 돈은 삼 년에 걸쳐 갚았다. 마지막 동전을 건넬 때 둘 다 울었다.'});bfRel('louise',{close:8,trust:6});say(`${bU('louise')} 삼 년에 걸쳐 갚겠다고 했다. 정말로 그렇게 했다.`+fx({money:-30}))}},
    {l:'형편이 안 된다고 한다',a:'safe',f:()=>{say(`${bU('louise')} “괜찮아, 다른 데 알아볼게.” 하고 웃었다. 그 웃음이 너무 빨리 나왔다. 피에르는 한 해 더 빵집 화덕 앞에서 장작을 날랐다.`);bfMem('m_lo_pierre','louise',`${bN('louise')}의 부탁을 거절했다. 피에르의 도제 계약은 한 해 미뤄졌다.`,{tone:'후회',their:'그 사람도 어려웠을 것이다. 알면서도 오래 서운했다.'});bfRel('louise',{close:-3})}}])});
 side('louise','lo_flour',()=>!child()&&(price(s.year)>=1.35||(T()>=1789.3&&T()<1789.7)||(T()>=1795.2&&T()<1795.6)),async()=>{
-  await bfScene('밀가루 자루','la farine',`밀가루 값이 하루가 다르게 오른다. 빵집 앞에는 새벽부터 줄이 섰다. ${bI('louise')} 당신을 뒷문으로 불러 속삭인다. “두 자루가 남았어. 줄 선 사람들 몫이야. 그런데 내 동생들도 배가 고파.”`,[
-   {l:'“줄 선 사람들 몫이야.”라고 말한다',a:'social',f:()=>{bfMem('m_lo_flour','louise',`밀가루가 모자라던 해, ${bN('louise')}에게 줄 선 사람들 몫을 지키라고 했다.`,{tone:'씁쓸함',place:'빵집 뒷문',their:'그 사람 말대로 했다. 그해 겨울 내 동생들은 말랐지만, 골목 사람들은 나를 잊지 않았다.'});bfRel('louise',{resp:8});say(`${bU('louise')} 고개를 끄덕였다. 그날 빵은 줄 끝의 노파까지 돌아갔다.`+fx({rloc:2}))}},
-   {l:'한 자루는 동생들 몫으로 숨기라고 한다',a:'family',f:()=>{say(`그날 밤 ${bU('louise')} 한 자루를 침대 밑에 밀어 넣었다. 이튿날 빵집 앞 줄의 끝에서 빵이 모자랐다. 빈손으로 돌아서는 노파의 뒷모습을 당신도 보았다.`);bfMem('m_lo_flour','louise',`밀가루가 모자라던 해, ${bN('louise')}에게 한 자루는 동생들 몫으로 숨기라고 했다.`,{tone:'죄책감',place:'빵집 뒷문',their:'그 사람이 숨기라고 했다. 내 동생들은 살았다. 그 말이 고마웠고, 부끄러웠다.'});bfRel('louise',{close:8,trust:5})}},
-   {l:'당신 몫의 빵을 동생들에게 준다',a:'family bold',f:()=>{bfMem('m_lo_flour','louise',`밀가루가 모자라던 해, 당신 몫의 빵을 ${bN('louise')}의 동생들에게 주었다.`,{tone:'감사',place:'빵집 뒷문',their:'그 사람은 자기 빵을 내 동생들에게 주었다. 그해 겨울을 평생 갚지 못했다.'});bfRel('louise',{close:12,trust:10});say('그 주 내내 당신은 배가 고팠다.'+fx({hp:-2,rloc:2}))}}])});
+  await bfScene('밀가루 자루','la farine',`밀가루 값이 하루가 다르게 오른다. 빵집 앞에는 새벽부터 줄이 섰다. ${bI('louise')} 당신을 뒷문으로 불러 속삭인다. “두 자루가 남았어. 줄 선 사람들 몫이야. 그런데 내 식구들도 배가 고파.”`,[
+   {l:'“줄 선 사람들 몫이야.”라고 말한다',a:'social',f:()=>{bfMem('m_lo_flour','louise',`밀가루가 모자라던 해, ${bN('louise')}에게 줄 선 사람들 몫을 지키라고 했다.`,{tone:'씁쓸함',place:'빵집 뒷문',their:'그 사람 말대로 했다. 그해 겨울 내 식구들은 말랐지만, 골목 사람들은 나를 잊지 않았다.'});bfRel('louise',{resp:8});say(`${bU('louise')} 고개를 끄덕였다. 그날 빵은 줄 끝의 노파까지 돌아갔다.`+fx({rloc:2}))}},
+   {l:'한 자루는 식구들 몫으로 숨기라고 한다',a:'family',f:()=>{say(`그날 밤 ${bU('louise')} 한 자루를 침대 밑에 밀어 넣었다. 이튿날 빵집 앞 줄의 끝에서 빵이 모자랐다. 빈손으로 돌아서는 노파의 뒷모습을 당신도 보았다.`);bfMem('m_lo_flour','louise',`밀가루가 모자라던 해, ${bN('louise')}에게 한 자루는 식구들 몫으로 숨기라고 했다.`,{tone:'죄책감',place:'빵집 뒷문',their:'그 사람이 숨기라고 했다. 내 식구들은 살았다. 그 말이 고마웠고, 부끄러웠다.'});bfRel('louise',{close:8,trust:5})}},
+   {l:'당신 몫의 빵을 식구들에게 준다',a:'family bold',f:()=>{bfMem('m_lo_flour','louise',`밀가루가 모자라던 해, 당신 몫의 빵을 ${bN('louise')}의 식구들에게 주었다.`,{tone:'감사',place:'빵집 뒷문',their:'그 사람은 자기 빵을 내 식구들에게 주었다. 그해 겨울을 평생 갚지 못했다.'});bfRel('louise',{close:12,trust:10});say('그 주 내내 당신은 배가 고팠다.'+fx({hp:-2,rloc:2}))}}])});
 side('louise','lo_god',()=>{const r=bfR('louise');return warm91('louise')&&s.age>=24&&aB('louise')<=42&&lit()&&!civilGather91()&&r.mar&&(r.kids||0)<4&&(r.marY81||0)<s.year&&(r.birth91||0)+2<=s.year},async()=>{
   const r=bfR('louise');r.birth91=s.year;r.kids=(r.kids||0)+1;bfFate('louise',r.kids===1?'첫아이로 딸을 얻었다':`${r.kids}번째 아이로 딸을 얻었다`);
   await bfScene(isM()?'대부':'대모',isM()?'le parrain':'la marraine',`${bI('louise')} 갓 태어난 딸을 안고 왔다. “이 아이 ${jo(isM()?'대부':'대모','이','가')} 되어 줘. 글을 아는 사람이었으면 해. 나처럼 살지 않게.”`,[
@@ -11059,30 +11262,30 @@ side('etienne','et_pamph',()=>s.age>=17&&s.age<=34&&lit(),async()=>{const E=bN('
    {l:'밤새 철자와 문장을 고쳐 준다',a:'study',f:()=>{bfMem('m_et_pamph','etienne',`${E}의 첫 팸플릿을 밤새 함께 고쳤다. 새벽에 인쇄소로 가져갔다.`,{obj:'팸플릿 교정쇄',place:'라탱 구역 셋방',their:'그 사람이 고친 문장이 제일 많이 인용되었다. 나는 그걸 아무에게도 말하지 않았다.'});bfRel('etienne',{close:8,trust:6});say('새벽 인쇄소의 잉크 냄새가 코를 찔렀다.'+fx({pen:1,pol:2}))}},
    {l:'“너무 과격해.”라고 말한다',a:'safe',f:()=>{say(`${bU('etienne')} 원고를 말아 쥐고 한참 당신을 보았다. “과격한 건 세상이야. 나는 받아 적을 뿐이고.” 그 팸플릿은 한 글자도 고쳐지지 않은 채 인쇄소로 갔다.`);bfMem('m_et_pamph','etienne',`${E}의 첫 팸플릿을 읽고 너무 과격하다고 말했다.`,{tone:'씁쓸함',their:'그 사람은 과격하다고 했다. 나는 한 글자도 고치지 않았다. 지금 보면 그 사람 말이 맞았다.'});bfRel('etienne',{riv:5,close:-2})}},
    {l:'이름을 함께 올리겠다고 한다',a:'radical bold',f:()=>{bfMem('m_et_pamph','etienne',`${E}의 팸플릿에 당신 이름도 함께 올렸다.`,{tone:'희망',their:'그 사람이 자기 이름도 올리자고 했다. 그날 우리는 같은 편이었다.'});bfRel('etienne',{close:10,trust:8});say('팸플릿은 팔레루아얄에서 사흘 만에 다 팔렸다.'+fx({fame:2,pol:4,sus:T()>=1789&&T()<1795?0:3}))}}])});
-side('etienne','et_love',()=>s.age>=19&&s.age<=34,async()=>{const E=bN('etienne'),F=bfR('etienne').sex==='F';
+side('etienne','et_love',()=>s.age>=19&&s.age<=34&&!bfR('etienne').mar&&!r12Lover('etienne'),async()=>{const E=bN('etienne'),F=bfR('etienne').sex==='F';
   await bfScene('부치지 못한 편지','la lettre',`${bU('etienne')} 연설은 잘하면서 연애편지는 한 줄도 못 쓴다. 인쇄소 집 ${F?'아들':'딸'}에게 쓴 편지를 세 번째 찢고 있다. “네가 좀 써 줘. 너는 이런 거 잘하잖아.”`,[
-   {l:'대신 써 준다',a:'social',dis:!lit(),f:()=>{bfMem('m_et_love','etienne',`${E} 대신 연애편지를 써 주었다. 답장이 왔다.`,{their:'그 편지 덕에 결혼했다. 아내는 지금도 내가 쓴 줄 안다.'});bfRel('etienne',{close:6});bfS().etWed=1;say(`답장이 왔다. ${bU('etienne')} 그 답장을 당신에게 열 번쯤 읽어 주었다.`)}},
+   {l:'대신 써 준다',a:'social',dis:!lit(),f:()=>{bfMem('m_et_love','etienne',`${E} 대신 연애편지를 써 주었다. 답장이 왔다.`,{their:'편지 한 장을 받고 밤새 답장을 외웠다. 그 사람은 내가 쓴 줄 알았다.'});bfRel('etienne',{close:6});say(`답장이 왔다. ${bU('etienne')} 그 답장을 당신에게 열 번쯤 읽어 주었다.`)}},
    {l:'“네 말로 써야 해.”라고 말한다',a:'bold',f:()=>{say(`${bU('etienne')} 투덜거리면서도 새 종이를 꺼냈다. 밤새 창문에 촛불이 켜져 있었다. 이튿날 본 편지는 철자가 엉망이고 문장은 서툴렀지만, 한 줄 한 줄이 ${bN('etienne')}의 목소리였다.`);bfMem('m_et_love','etienne',`${bI('etienne')} 연애편지를 대신 써 달라고 했다. 네 말로 쓰라고 했다.`,{their:'그 사람 말대로 내 말로 썼다. 엉망이었다. 그래도 답장이 왔다.'});bfRel('etienne',{resp:6,close:3})}},
    {l:T()<1789.5?'“세상 바꾸는 게 먼저 아니었어?”라고 놀린다':'“혁명이 먼저 아니었어?”라고 놀린다',a:'safe',f:()=>{say(`${bU('etienne')} 얼굴이 새빨개져 편지 조각을 난로에 던졌다. “${T()<1789.5?'세상 바꾸는 게':'혁명이'} 먼저야. 당연하지.” 그 뒤로 ${bHe('etienne')}는 그 사람 이야기를 다시 꺼내지 않았다.`);bfMem('m_et_love','etienne',`연애편지를 찢는 ${jo(bN('etienne'),'을','를')} 놀렸다.`,{tone:'부끄러움',their:'놀림을 받고 편지를 부치지 않았다. 그 사람은 다른 사람과 결혼했다.'});bfRel('etienne',{close:-2})}}])});
-side('etienne','et_father',()=>s.age>=24&&bfKn('etienne','father')>=1,async()=>{const E=bN('etienne');
-  await bfScene('아버지의 임종','le père',`${bN('etienne')}의 아버지가 위독하다는 소식이 왔다. ${bU('etienne')} 가지 않겠다고 한다. “그 사람이 끌어낸 침대가 몇 개인지 알아?” 그런데 ${fW('etienne','숄은 벌써 두르고','외투는 벌써 입고')} 있다.`,[
+side('etienne','et_father',()=>s.age>=24&&!bfParentGone('etienne','아버지')&&bfKn('etienne','father')>=1,async()=>{const E=bN('etienne');
+  await bfScene('아버지의 임종','le père',`${E}의 동생 뤽이 문을 두드린다. “아버지가 위독하셔.” ${bU('etienne')} 가지 않겠다고 한다. “그 사람이 ${noble()?'빈손으로 돌려보낸 소작인이 몇인지':'끌어낸 침대가 몇 개인지'} 알아?” 그런데 ${fW('etienne','숄은 벌써 두르고','외투는 벌써 입고')} 있다.`,[
    {l:'같이 가 주겠다고 한다',a:'family',f:()=>{bfMem('m_et_father','etienne',`${E}의 아버지 임종에 함께 갔다. 아버지는 ${bfR('etienne').sex==='F'?'딸':'아들'}의 이름을 부르고 숨을 거두었다.`,{tone:'위로',their:'그 사람이 같이 가 주지 않았다면 나는 문 앞에서 돌아섰을 것이다.'});bfKnow('etienne','father',2);bfRel('etienne',{close:10,trust:10});say(`${bU('etienne')} 장례식에서 울지 않았다. 묘지를 나와서야 울었다.`)}},
    {l:'“가지 않으면 평생 후회해.”라고 말한다',a:'bold',f:()=>{say(`${bU('etienne')} 당신을 노려보다가 문을 박차고 나갔다. 사흘 뒤 짧은 쪽지가 왔다. “늦지 않았어. 고마워. 그래도 너 미워.”`);bfMem('m_et_father','etienne',`${E}에게 아버지 임종에 가라고 했다. ${bHe('etienne')}는 갔다.`,{their:'그 사람 말이 맞았다. 그래도 그 말을 들을 때는 미웠다.'});bfKnow('etienne','father',2);bfRel('etienne',{resp:6})}},
    {l:'임종 이야기를 끝내 꺼내지 않는다',a:'safe',f:()=>{say(`${bU('etienne')} ${fW('etienne','숄을 풀어','외투를 벗어')} 의자에 걸었다. 그리고 그날 밤 내내 신문을 읽었다. 같은 쪽을 몇 번이고. 이튿날 아침, 아버지의 부고가 왔다.`);bfMem('m_et_father','etienne',`${E}의 아버지가 위독하던 날, 아무 말도 하지 않았다. ${bHe('etienne')}는 가지 않았다.`,{tone:'후회',their:'아무도 가라고 하지 않았다. 나는 가지 않았다.'});bfReg('r_et_father','etienne',`${bN('etienne')}에게 아버지 임종에 가라고 말해 주지 못했다.`)}}])});
 
 // 쥘
 side('jules','ju_bells',()=>s.age>=12&&s.age<=30,async()=>{const J=bN('jules');
-  await bfScene('종탑의 서쪽 창','la fenêtre du clocher',`해 질 녘, ${bfPar()} 종탑. 앓는 종지기 아버지 대신 종을 친 ${bI('jules')} 내려오지 않고 서쪽 창턱에 턱을 괸다. “저, 저 끝에 바다가 있어. 걸어서 사흘이래.” 굴 껍데기를 귀에 댄다. “아, 아직 못 봤어.”`,[
+  await bfScene('종탑의 서쪽 창','la fenêtre du clocher',`해 질 녘, ${bfPar()} 종탑. 종 치는 법을 가르쳐 준 마르탱 영감 대신 종을 친 ${bI('jules')} 내려오지 않고 서쪽 창턱에 턱을 괸다. “저, 저 끝에 바다가 있어. 걸어서 사흘이래.” 굴 껍데기를 귀에 댄다. “아, 아직 못 봤어.”`,[
    {l:'창턱에 나란히 앉아 함께 서쪽을 본다',a:'social pious',f:()=>{bfMem('m_ju_bells','jules',`해 질 녘 종탑 서쪽 창턱에 ${bW('jules')} 나란히 앉아 보이지 않는 바다 쪽을 보았다. 언젠가 걸어서 가 보자고 약속했다.`,{obj:'굴 껍데기',place:'종탑',their:'그 사람과 나란히 앉아 있으니 바다가 정말 저기 있는 것 같았다. 사흘 걸어가자는 약속은 지키지 못했다. 그래도 그 저녁은 바다를 본 날로 쳤다.'});bfRel('jules',{close:8});say('해가 질 때까지 둘은 말이 없었다. 그가 굴 껍데기를 당신 귀에 대 주었다. “드, 들려? 바다야.” 바람 소리였지만 둘 다 바다라고 했다.'+fx({faith:1,hap:2}))}},
    {l:'아래에서 기다린다',a:'safe',f:()=>{say(`종탑 위에서 바람 이름을 읊는 혼잣말이 들렸다. 북서풍, 서풍. 내려온 ${bU('jules')} 굴 껍데기를 내밀었다. “이, 이거 캉칼에서 왔대. 바다에서.”`);bfMem('m_ju_bells','jules',`${jo(bN('jules'),'이','가')} 종탑에서 서쪽을 보는 동안 아래에서 기다렸다.`,{place:'종탑 아래',their:'그 사람이 아래에서 기다려 주었다. 그래서 서두르지 않고 바다 쪽을 오래 볼 수 있었다.'});bfRel('jules',{close:3})}},
-   {l:'내일 저녁 종은 대신 쳐 주겠다고 한다',a:'social',f:()=>{bfMem('m_ju_bells','jules',`${bI('jules')} 앓는 아버지 대신 종을 치던 무렵, 하루는 당신이 줄을 대신 잡았다.`,{place:'종탑',their:'그 사람이 줄을 잡은 저녁, 나는 해 지는 쪽을 끝까지 보았다.'});bfRel('jules',{close:6});say(`이튿날 저녁 당신이 줄을 당겼다. 종소리가 엉망이라 마을 개들이 짖었다. 창턱에 앉은 ${bU('jules')} 배를 잡고 웃었다.`+fx({hap:1}))}}])});
+   {l:'내일 저녁 종은 대신 쳐 주겠다고 한다',a:'social',f:()=>{bfMem('m_ju_bells','jules',`${bI('jules')} 늙은 종지기 대신 종을 치던 무렵, 하루는 당신이 줄을 대신 잡았다.`,{place:'종탑',their:'그 사람이 줄을 잡은 저녁, 나는 해 지는 쪽을 끝까지 보았다.'});bfRel('jules',{close:6});say(`이튿날 저녁 당신이 줄을 당겼다. 종소리가 엉망이라 마을 개들이 짖었다. 창턱에 앉은 ${bU('jules')} 배를 잡고 웃었다.`+fx({hap:1}))}}])});
 side('jules','ju_confess',()=>s.age>=26&&bfR('jules').job&&/신부/.test(bfR('jules').job),async()=>{const J=bN('jules');
   await bfScene('고해소','le confessionnal',`고해소 칸막이 너머의 목소리가 낯익다. ${jo(J,'이다','다')}. 그도 당신을 알아보았는지 잠시 숨을 고른다. “말씀하세요.”`,[
    {l:'평생 숨겨 온 잘못을 털어놓는다',a:'pious',f:()=>{bfMem('m_ju_conf','jules',`${bN('jules')}에게 고해했다. 칸막이 너머에서 그는 한숨 한 번 쉬지 않고 끝까지 들었다.`,{tone:'위로',place:'고해소',their:'그 사람의 고해는 무덤까지 가지고 간다. 그것이 내 일이다.'});bfRel('jules',{trust:10,close:4});say('보속은 주님의 기도 세 번이었다. 성당을 나오는데 몸이 가벼웠다.'+fx({faith:3,cour:1}))}},
    {l:'다른 신부를 찾아간다',a:'safe',f:()=>{say(`당신은 무릎을 꿇었다가 그대로 일어나 고해소를 나왔다. 칸막이 너머에서 ${bU('jules')} 아무 말도 하지 않았다. 다음 주일, 당신은 다른 본당의 고해소 앞에 줄을 섰다.`);bfMem('m_ju_conf','jules',`${bN('jules')}의 고해소에 들어갔다가 그냥 나왔다.`,{tone:'의문',their:'그 사람이 고해소를 나갔다. 무엇을 말하려 했는지 나는 끝내 모른다.'});bfAsk('q_ju_conf','jules',`${bU('jules')} 당신이 무엇을 고해하려 했는지 짐작했을까?`)}},
    {l:'고해 대신 친구로서 들어 달라고 한다',a:'social',f:()=>{say(`당신은 칸막이를 두드렸다. “신부님 말고, ${bN('jules')}에게 말하고 싶어.” 잠시 뒤 고해소 문이 열리고 ${bU('jules')} 영대를 벗고 나와 당신 옆 의자에 앉았다.`);bfMem('m_ju_conf','jules',`${bN('jules')}의 고해소에서, 고해 대신 친구로서 이야기를 들어 달라고 했다.`,{tone:'위로',place:'성당 의자',their:'그 사람이 신부 말고 나에게 말하고 싶다고 했다. 영대를 벗고 나갔다.'});bfRel('jules',{close:6,trust:6})}}])});
 side('jules','ju_song',()=>s.age>=18,async()=>{const J=bN('jules');
-  await bfScene('장례 성가','le Dies irae',`이웃의 장례 미사. 성가대석에서 ${bI('jules')} 「진노의 날」을 부른다. 평소엔 목소리가 작아 늘 되묻게 되는 사람인데, 노래할 때는 성당 끝까지 한 음도 흔들리지 않는다. 미사가 끝나고 ${bU('jules')} 당신 옆에 앉는다.`,[
+  await bfScene('장례 성가','le Dies irae',`이웃의 장례 미사. 성가대석에서 ${bI('jules')} 「진노의 날」을 부른다. 말끝을 사근사근 낮추던 목소리가 마지막 기둥 너머까지 한 음도 흔들리지 않고 닿는다. 미사가 끝나고 ${bU('jules')} 당신 옆에 앉는다.`,[
    {l:'“노래할 때 너는 딴사람 같아.”라고 말한다',a:'social',f:()=>{say(`${bU('jules')} 한참 말이 없더니 웃었다. “노래할 때는 하느님이 대신 말씀하시니까.” 그러고는 얼굴이 빨개져서 작게 덧붙였다. “마, 말은 내가 해야 하니까 늘 막혀.”`);bfMem('m_ju_song','jules',`장례 미사에서 ${J}의 노래를 들었다. 노래할 때는 딴사람 같다고 말했다.`,{their:'그 말을 들은 날부터 강론을 노래하듯 했다. 사람들이 덜 졸았다.'});bfKnow('jules','stutter',2);bfRel('jules',{close:6,trust:4})}},
    {l:'말없이 함께 앉아 있는다',a:'safe',f:()=>{say(`텅 빈 성당에 촛불 냄새가 남아 있었다. 둘은 성가대석에 나란히 앉아 아무 말도 하지 않았다. 해가 기울어 스테인드글라스의 빛이 바닥을 천천히 건너갔다.`);bfMem('m_ju_song','jules',`장례 미사가 끝나고 ${bW('jules')} 말없이 오래 앉아 있었다.`,{tone:'위로',their:'그 사람은 아무 말도 하지 않았다. 나한테는 그게 제일 편했다.'});bfRel('jules',{close:5})}},
    {l:'「진노의 날」 한 소절을 따라 부른다',a:'pious social',f:()=>{say(`당신이 서툴게 한 소절을 흥얼거리자 ${bU('jules')} 눈을 크게 떴다가 낮은 소리로 화음을 넣었다. 빈 성당에 두 목소리가 오래 울렸다.`);bfMem('m_ju_song','jules',`장례 미사가 끝나고 ${bW('jules')} 「진노의 날」을 함께 불렀다.`,{tone:'위로',their:'그 사람의 음정은 엉망이었다. 그래서 나는 더 크게 불렀다.'});bfRel('jules',{close:6})}}])});
@@ -11094,16 +11297,16 @@ side('antoine','an_coffee',()=>s.age>=18&&s.age<=40&&s.money>=100,async()=>{cons
      if(win){say(`낭트에 배가 들어왔다. ${bU('antoine')} 약속대로 두 배를 돌려주었다.`+fx({money:100}));bfRel('antoine',{close:6,trust:8})}else{say(T()>=1791.6&&T()<1803?'생도맹그에서 노예들이 봉기했다는 소식이 왔다. 배는 돌아오지 않았다.'+fx({money:-100}):'배가 비스케이 만에서 폭풍을 만났다는 소식이 왔다.'+fx({money:-100}));bfRel('antoine',{close:2,resp:-2})}}},
    {l:'“그 커피는 누가 따는데?”라고 묻는다',a:'radical',f:()=>{bfMem('m_an_coffee','antoine',`${A}의 커피 화물 제안에 그 커피는 누가 따느냐고 물었다.`,{tone:'의문',their:'그 사람이 그 커피는 누가 따느냐고 물었다. 대답하지 못했다. 그 뒤로 커피를 마실 때마다 그 질문이 생각났다.'});bfAsk('q_an_coffee','antoine',`${bU('antoine')} 그 질문을 기억할까?`);bfRel('antoine',{riv:4});say(`${bU('antoine')} 한참 말이 없더니 “장사는 장사야.”라고 했다.`+fx({pol:2}))}},
    {l:'정중히 사양한다',a:'safe',f:()=>{say(`${bU('antoine')} 어깨를 으쓱하고 다른 투자자를 찾으러 갔다. 몇 달 뒤 낭트에서 소식이 왔을 때, 당신은 그 배가 어떻게 되었는지 끝내 묻지 않았다.`);bfMem('m_an_coffee','antoine',`${A}의 커피 화물 제안을 사양했다.`,{their:'그 사람은 조심스러웠다. 나는 그게 늘 부러웠다.'})}}])});
-side('antoine','an_mother',()=>s.age>=22&&aB('antoine')<=55,async()=>{const A=bN('antoine');
-  await bfScene('어머니의 병','la mère',`${bN('antoine')}의 어머니가 앓아누웠다. 가게는 닫혀 있고, ${bU('antoine')} 당신 앞에서 돈 이야기를 하지 않는다. “어머니가 너를 보고 싶어 하셔. 어릴 때 구슬 내기 하던 애 말이야.”`,[
+side('antoine','an_mother',()=>!bfParentGone('antoine','어머니')&&s.age>=22&&aB('antoine')<=55,async()=>{const A=bN('antoine');
+  await bfScene('어머니의 병','la mère',`마르그리트가 가게 앞에서 당신을 붙잡는다. “어머니가 편찮으세요.” 덧문 안에서 ${jo(A,'이','가')} 고개를 내민다. “어머니가 너를 보고 싶어 하셔. 어릴 때 구슬 내기 하던 애 말이야.”`,[
    {l:'꽃을 사 들고 찾아간다',a:'family',f:()=>{bfMem('m_an_mother','antoine',`${bN('antoine')}의 어머니를 찾아뵈었다. 어머니는 당신 손을 잡고 “우리 애를 부탁해.”라고 했다.`,{tone:'그리움',place:'생드니 거리 2층',their:'어머니가 그 사람 손을 잡고 나를 부탁했다. 나는 문밖에서 그 말을 들었다.'});bfRel('antoine',{close:10,trust:8});say('어머니의 손은 가볍고 따뜻했다.'+fx({rfam:1}))}},
    {l:'의사 비용을 보탠다',a:'family',dis:s.money<40,f:()=>{bfMem('m_an_mother','antoine',`${bN('antoine')}의 어머니 병원비로 40리브르를 보탰다.`,{their:'그 사람이 돈을 보탰다. 장사꾼인 내가 빚을 갚지 못했다.'});bfRel('antoine',{close:8,resp:8});say(`${bU('antoine')} 돈을 받고 한참 고개를 들지 못했다.`+fx({money:-40}))}},
    {l:'바빠서 가지 못한다',a:'safe',f:()=>{say(`그 주에 당신은 끝내 생드니 거리에 가지 못했다. 한 달 뒤 ${bU('antoine')} 가게 문을 다시 열었다. 어머니 이야기는 하지 않았고, 당신도 묻지 않았다.`);bfReg('r_an_mother','antoine',`${bN('antoine')}의 어머니가 보고 싶어 했는데 가지 못했다.`);bfRel('antoine',{close:-4})}}])});
 side('antoine','an_offer',()=>s.age>=32&&aB('antoine')>=30,async()=>{const A=bN('antoine');
   await bfScene('동업 제안','l’associé',`${(bfR('antoine').fate||[]).some(t=>/재산을/.test(t))?'한 번 몰락했다가 다시 일어선 ':''}${bU('antoine')} 이제 생드니 거리에서 손꼽히는 상인이다. 새 마차에서 내리며 말한다. “내 가게 금고 열쇠를 맡아 줄 사람이 필요해. 믿을 수 있는 사람. 너 말고는 없어.”`,[
-   {l:'금고 열쇠를 받는다',a:'greedy social',f:()=>{bfMem('m_an_offer','antoine',`${A}의 가게 금고를 맡았다. 첫 달에 맞지 않는 숫자를 찾아냈다.`,{their:'그 사람이 찾아낸 숫자는 내 매형이 빼돌린 돈이었다. 나는 그 사람에게 평생 고마웠다.'});bfRel('antoine',{close:6,trust:10});say('일 년 내내 저녁마다 계산대의 불을 끄고 나오는 사람은 당신이었다.'+fx({money:Math.round(60*(price(s.year)||1)),trade:2}))}},
+   {l:'금고 열쇠를 받는다',a:'greedy social',f:()=>{bfMem('m_an_offer','antoine',`${A}의 가게 금고를 맡았다. 첫 달에 맞지 않는 숫자를 찾아냈다.`,{their:`그 사람이 찾아낸 숫자는 ${fW('antoine','형부','매형')} 외젠이 빼돌린 돈이었다. 나는 그 사람에게 평생 고마웠다.`});bfRel('antoine',{close:6,trust:10});say('일 년 내내 저녁마다 계산대의 불을 끄고 나오는 사람은 당신이었다.'+fx({money:Math.round(60*(price(s.year)||1)),trade:2}))}},
    {l:'“우정과 돈은 섞지 않을래.”라고 말한다',a:'safe',f:()=>{say(`${bU('antoine')} 잠시 당신을 바라보다 크게 웃었다. “역시 너는 너구나.” 그리고 마차에 오르며 덧붙였다. “그래도 한 번쯤은 후회하게 해 줄게.”`);bfMem('m_an_offer','antoine',`${A}의 동업 제안을 거절했다. 우정과 돈은 섞지 않겠다고 했다.`,{their:'그 사람 말이 맞았다. 그래서 우리는 끝까지 친구였다.'});bfRel('antoine',{resp:6})}},
-   {l:'열쇠 대신 장부 검사만 맡겠다고 한다',a:'social',f:()=>{bfMem('m_an_offer','antoine',`${A}의 금고 열쇠는 사양하고, 석 달에 한 번 장부만 봐 주겠다고 했다.`,{their:'그 사람은 열쇠는 안 받고 장부만 봤다. 그게 더 무서웠는지 매형이 돈에 손대지 못했다.'});bfRel('antoine',{close:4,trust:6});say(`${bU('antoine')} 웃으며 장부 묶음을 건넸다. 석 달마다 당신은 그 가게 뒷방에서 숫자를 맞춰 보았다.`+fx({money:Math.round(15*(price(s.year)||1)),trade:1}))}}])});
+   {l:'열쇠 대신 장부 검사만 맡겠다고 한다',a:'social',f:()=>{bfMem('m_an_offer','antoine',`${A}의 금고 열쇠는 사양하고, 석 달에 한 번 장부만 봐 주겠다고 했다.`,{their:`그 사람은 열쇠는 안 받고 장부만 봤다. 그게 더 무서웠는지 ${fW('antoine','형부','매형')} 외젠이 돈에 손대지 못했다.`});bfRel('antoine',{close:4,trust:6});say(`${bU('antoine')} 웃으며 장부 묶음을 건넸다. 석 달마다 당신은 그 가게 뒷방에서 숫자를 맞춰 보았다.`+fx({money:Math.round(15*(price(s.year)||1)),trade:1}))}}])});
 
 // 가브리엘
 side('gabriel','ga_tailor',()=>s.age>=15&&s.age<=32,async()=>{const Ga=bN('gabriel');
@@ -11112,7 +11315,7 @@ side('gabriel','ga_tailor',()=>s.age>=15&&s.age<=32,async()=>{const Ga=bN('gabri
    {l:'“내 외투가 어때서?”라고 버틴다',a:'bold',f:()=>{say(`재단사가 눈썹을 치켜올렸다. ${bU('gabriel')} 한숨을 쉬더니 당신의 낡은 외투 깃을 손수 바로 세워 주었다. “좋아. 그럼 적어도 똑바로 입어.”`);bfMem('m_ga_tailor','gabriel',`${Ga}의 재단사 앞에서 낡은 외투를 고집했다.`,{their:'그 사람은 낡은 외투를 벗지 않았다. 나는 그 고집이 부러웠다. 나는 한 번도 그래 본 적이 없다.'});bfRel('gabriel',{resp:6,riv:3})}},
    {l:'가브리엘의 조끼를 골라 준다',a:'social',f:()=>{say(`당신은 화려한 비단 두루마리들을 지나 맨 아래 칸의 회색 모직을 골랐다. ${bU('gabriel')} 질색을 하면서도 그 천을 오래 만지작거렸다. 결국 그 조끼를 맞췄다.`);bfMem('m_ga_tailor','gabriel',`재단사 가게에서 ${Ga}의 조끼를 대신 골라 주었다. 수수한 회색이었다.`,{their:'그 사람이 골라 준 회색 조끼는 아무도 칭찬하지 않았다. 그래도 제일 자주 입었다.'});bfRel('gabriel',{close:6,trust:4})}}])});
 side('gabriel','ga_portrait',()=>s.age>=28&&aB('gabriel')>=28,async()=>{const Ga=bN('gabriel');
-  await bfScene('초상화','le portrait',`${bU('gabriel')} 초상화를 그리게 했다. 말 한 번 타 본 적 없으면서 영국식 ${fW('gabriel','승마복','승마 외투')}을 입었다. 그런데 화가 앞에 앉기 전 ${bI('gabriel')} 당신에게 묻는다. “같이 그려질래? 둘이 함께. 늙으면 보게.”`,[
+  await bfScene('초상화','le portrait',`${bU('gabriel')} 초상화를 그리게 했다. 말 등에만 오르면 굳어 버리면서 영국식 ${fW('gabriel','승마복','승마 외투')}을 입었다. 그런데 화가 앞에 앉기 전 ${bI('gabriel')} 당신에게 묻는다. “같이 그려질래? 둘이 함께. 늙으면 보게.”`,[
    {l:'함께 그려진다',a:'social',f:()=>{{const gr=bfR('gabriel'),love=!!gr&&((gr.rom||0)>=40||gr.role==='연인');bfMem('m_ga_portrait','gabriel',love?`${bW('gabriel')} 함께 초상화에 그려졌다. 그림 속 두 사람 사이는 실제보다 한 뼘 가까웠다.`:`${bW('gabriel')} 함께 초상화에 그려졌다. 화가는 내 쪽을 조금 어둡게 그렸다.`,{obj:'두 사람의 초상화',their:love?'화가에게 한 뼘만 좁혀 달라고 했다. 그 사람은 끝내 몰랐으면 했다. 아니, 알았으면 했다.':'그림 속 그 사람 쪽을 어둡게 그리라고 했다. 내가 돋보이고 싶었다. 지금 보니 그 그늘 속 얼굴이 제일 좋다.'})}bfObj('portrait2',`${bW('gabriel')} 함께 그려진 초상화`,{from:'gabriel'});bfRel('gabriel',{close:10,trust:6});{const gr=bfR('gabriel'),love=!!gr&&((gr.rom||0)>=40||gr.role==='연인');say(love?`완성된 그림 속 두 사람의 어깨가 살짝 맞닿아 있었다. 석 달 동안 한 번도 그렇게 앉은 적이 없었다. 나중에야 알았다. ${bI('gabriel')} 화가에게 몰래, 둘 사이를 한 뼘만 좁혀 그려 달라고 했다는 것을.`+fx({fame:1}):`화가는 당신 쪽을 조금 어둡게 그렸다. ${bI('gabriel')} 그렇게 하라고 했다는 것은 나중에 알았다.`+fx({fame:1}))}}},
    {l:'“네 그림이잖아.”라고 사양한다',a:'safe',f:()=>{say(`화가는 ${jo(bN('gabriel'),'을','를')} 혼자 그렸다. 석 달 뒤 완성된 그림 속 ${bU('gabriel')} 승마 채찍을 어색하게 쥐고 웃고 있었다. 오른쪽에 이상하게 빈 자리가 있었다.`);bfMem('m_ga_portrait','gabriel',`${Ga}의 초상화에 함께 그려지자는 말을 사양했다.`,{tone:'그리움',their:'그림 속 나는 혼자였다. 나중에 그 옆의 빈자리가 자꾸 눈에 들어왔다.'})}},
    {l:'화가 어깨 너머에서 웃겨 준다',a:'social',f:()=>{say(`석 달 동안 화가 어깨 너머에 서서 ${jo(bN('gabriel'),'을','를')} 웃겼다. 완성된 그림 속 ${bU('gabriel')} 초상화답지 않게 입꼬리가 올라가 있었다.`);bfMem('m_ga_portrait','gabriel',`${Ga}의 초상화를 그리는 동안 화가 어깨 너머에서 웃겨 주었다.`,{their:'그림 속 내가 웃고 있다. 그 웃음은 화가 어깨 너머의 그 사람에게 보낸 것이다.'});bfRel('gabriel',{close:6})}}])});
@@ -11266,7 +11469,7 @@ cf('etienne','cf_list',()=>rf3Win(1793.7,1794.55)&&rf3Two('etienne','gabriel'),a
      say(`${bU('etienne')} 말없이 펜을 내려놓았다. 이튿날 위원들이 갔을 때 ${bU('gabriel')} 이미 떠난 뒤였다. 창가에 푸른 리본 하나가 걸려 있었다고 했다. 당신은 잠들지 못했다.`+fx({sus:-5,rpeople:1}))}}])});
 
 cf('gabriel','cf_gourdin',()=>rf3Win(1794.7,1795.7)&&rf3Two('gabriel','etienne')&&!bfFl('gabriel','hid'),async()=>{const Ga=bN('gabriel'),E=bN('etienne');
-  await bfScene('몽둥이','le gourdin',`테르미도르 뒤. 금빛 청년단의 ${bU('gabriel')} 납 박은 몽둥이를 쥐고 당신을 붙잡는다. “에티엔 어디 숨었어? 그 녀석이 우리 아버지를 명단에 적었어.” 당신은 ${bI('etienne')} 숨은 다락방을 안다.`,[
+  await bfScene('몽둥이','le gourdin',`테르미도르 뒤. 금빛 청년단의 ${bU('gabriel')} 납 박은 몽둥이를 쥐고 당신을 붙잡는다. “${bN('etienne')} 어디 숨었어? 그 녀석이 우리 아버지를 명단에 적었어.” 당신은 ${bI('etienne')} 숨은 다락방을 안다.`,[
    {l:'“몰라. 파리를 떴다던데.”라고 거짓말한다',a:'bold',f:()=>{bfMem('m_cf_gourdin',['gabriel','etienne'],`테르미도르 뒤, 몽둥이를 든 ${Ga}에게 ${E}의 은신처를 모른다고 거짓말했다.`,{tone:'두려움',their:bfR('etienne')?'그 사람이 나를 숨겨 주었다는 걸 나중에 알았다. 가브리엘에게 거짓말을 했다는 것도.':null});
      bfRel('etienne',{close:10,trust:12});bfRel('gabriel',{trust:-4});bfBrave();
      say(`${bU('gabriel')} 어깨를 으쓱했다. “그래? 아깝네.” ${bHe('gabriel')}가 돌아서자 다리가 풀렸다. 그날 밤 빵과 초를 가져가자 ${bU('etienne')} 당신 앞에서 울었다.`+fx({cour:3}))}},
@@ -11895,8 +12098,8 @@ const RF9_RX={
  '1789-6':[['etienne',()=>`${I9('etienne')} 숨을 몰아쉬며 달려왔다. “정구장에서 맹세했대. 헌법을 만들 때까지 흩어지지 않겠다고!” 그날 밤 ${H9('etienne')}는 술에 취했다.`],['robespierre',()=>`${N9('robespierre')}에게서 짧은 편지가 왔다. 정구장의 맹세에 자기도 이름을 올렸다고, 손이 떨려 서명이 조금 비뚤어졌다고.`]],
  '1789-7a':[['etienne',()=>`네케르가 파면되었다는 소식에 ${U9('etienne')} 거리로 뛰쳐나갔다. 저녁에 돌아온 ${H9('etienne')}의 모자에 초록 나뭇잎이 꽂혀 있었다.`]],
  '1789-7b':[['jules',()=>`그날 오후 ${bfPar()}의 종이 경종으로 울렸다. 종을 친 사람은 ${N9('jules')}${bat(N9('jules'))?'이었다':'였다'}. “사람들이 치라고 해서…” 손바닥이 줄에 쓸려 벗겨져 있었다.`],['louise',()=>`${U9('louise')} 바스티유 쪽으로 달려가는 이들에게 물을 떠 날랐다. “양동이만은 돌려줘요!” 사람들 틈에서 빈 통이 머리 위로 건너왔다.`]],
- '1789-7c':[['gabriel',()=>`${N9('gabriel')}의 사촌들이 밤 마차를 타고 국경으로 떠났다. ${U9('gabriel')} 남았다. “도망치는 건 촌스러워.” 그렇게 말하면서도 찻잔을 든 손이 떨려 찻물이 받침에 넘쳤다.`]],
- '1789-8a':[['antoine',()=>`${U9('antoine')} 곡물 수레가 털렸다는 전갈을 읽었다. “도적이라면 낫겠어. 굶을까 겁이 난 농부들이래.”`],['louise',()=>`${U9('louise')} 시골 외삼촌이 영주 성관의 문서 창고에 불을 질렀다는 편지를 받았다. 글을 읽어 준 당신에게 그녀가 물었다. “잘한 거지? 그렇지? 이제 외삼촌네 애들은 지대 때문에 굶진 않을 거야.”`]],
+ '1789-7c':[['gabriel',()=>`${N9('gabriel')}의 외사촌 테오도르와 이폴리트가 밤마차를 타고 국경으로 떠났다. ${U9('gabriel')} 남았다. “도망치는 건 촌스러워.” 그렇게 말하면서도 찻잔을 든 손이 떨려 찻물이 받침에 넘쳤다.`]],
+ '1789-8a':[['antoine',()=>`${U9('antoine')} 곡물 수레가 털렸다는 전갈을 읽었다. “도적이라면 낫겠어. 굶을까 겁이 난 농부들이래.”`],['louise',()=>`${U9('louise')} 시골에 사는 외삼촌 기욤이 영주 성관의 문서 창고에 불을 질렀다는 편지를 받았다. 글을 읽어 준 당신에게 그녀가 물었다. “잘한 거지? 그렇지? 이제 외삼촌네 애들은 지대 때문에 굶진 않을 거야.”`]],
  '1789-8b':[['gabriel',()=>`${U9('gabriel')} 그 소식을 듣고 한참 웃더니 갑자기 조용해졌다. “하룻밤 사이에 우리 집안의 이백 년이 사라졌어. 그런데 이상하게 홀가분해.”`],['etienne',()=>`${I9('etienne')} 새벽에 당신 집 문을 두드렸다. 밤새 거리를 걸었다고 했다. “특권이 하룻밤에 사라졌어. 플루타르코스가 봤으면 그라쿠스 형제 다음 장에 써 넣었을 거야.”`]],
  '1789-9':[['etienne',()=>`${I9('etienne')} 마라의 『인민의 벗』 첫 호를 구해 와 탁자에 펼쳤다. 거친 말들이었다. ${U9('etienne')} 그 거친 말이 좋다고 했다.`],['gabriel',()=>`상원안이 부결됐다. ${U9('gabriel')} 빈 의자를 당겼다. “다들 찬성하면 잠깐만요 하고 일어설 사람은?”`]],
  '1789-10':[['louise',()=>`${U9('louise')} 베르사유에서 돌아와 부르튼 발을 물에 담갔다. “왕을 데려왔어. 오는 길엔 마차 옆을 걸었지. 궁전까지 갈 땐 아무도 우릴 안 쳐다봤는데.”`]],
@@ -12331,7 +12534,7 @@ sd12('jules','ju_d_bells',()=>T()>=1802.3&&s.age>=20,async()=>{
    {l:'담장 너머에서 지켜본다',a:'safe',f:()=>{r12Rel('jules',{close:2});say('그는 허리를 펼 때마다 담장 쪽을 보았다. 당신이 손을 흔들자 쐐기풀 한 줄기를 흔들어 답했다. 그리고 쏘였다.'+fx({hap:2}))}},
    {l:'성당 부엌에서 보리수꽃 차를 끓여 내간다',a:'family',f:()=>{r12Rel('jules',{close:4});say('성당 부엌 화덕에 물을 올려 보리수꽃 차를 끓였다. 밭고랑에 앉은 그가 잔을 받아 들고 한참 김만 쐬었다. “여, 열 해 만에 이 뜰에서 마시는 차야.”'+fx({faith:1,hap:3}))}}])});
 // 앙투안
-sd12('antoine','an_d_ledger',()=>s.age>=16&&s.age<=34,async()=>{
+sd12('antoine','an_d_ledger',()=>!bfParentGone('antoine','어머니')&&s.age>=16&&s.age<=34,async()=>{
   await bfScene('맞지 않는 장부','le registre',`${r12I('antoine')} 장부를 들고 찾아왔다. “석 달째 오십 수가 안 맞아. 네 눈으로 좀 봐 줘.” 촛불 아래 숫자들이 빽빽하다.`,[
    {l:'밤새 함께 장부를 맞춘다',a:'study',f:()=>{r12Rel('antoine',{close:4,trust:4});say(`새벽녘, 오십 수는 ${r12N('antoine')} 자신이 어머니 약값으로 빼 둔 돈이었다는 게 드러났다. ${r12H('antoine')}는 펜을 내려놓고 한참 웃었다. “내가 나를 의심했네.”`+fx({edu:1,hap:2}))}},
    {l:'“오십 수 때문에 밤을 새울 거야?”라고 놀린다',a:'safe',f:()=>{r12Rel('antoine',{riv:2});say(`${r12U('antoine')} 정색했다. “오십 수가 모여서 가게가 되는 거야.” ${r12H('antoine')}는 혼자 밤을 새웠다. 이튿날 장부는 맞아 있었다.`)}},
@@ -12423,9 +12626,14 @@ rm12('etienne','rm_et1',30,()=>true,async()=>{await bfScene('방청석의 쪽지
 rm12('etienne','rm_et2',55,()=>s.month>=9||s.month<=1,async()=>{await bfScene('등불 든 귀갓길','le falot',`겨울밤. ${T()<1789.5?`${r12I('etienne')} 등불꾼을 돌려보내고 직접 등불을 든다.`:`국민방위대 순찰을 마친 ${r12I('etienne')} 등불을 든 채 당신을 바래다준다.`} 지름길을 두고 자꾸 먼 길로 돈다.`,[
   rmo12('etienne','“길을 잃은 거야, 일부러야?”라고 묻는다','bold',`${r12U('etienne')} 한참 변명을 늘어놓다가 포기했다. “…일부러야. 따지지 마.” ${r12H('etienne')}가 따지지 말라고 했다.`,{rom:8,hap:3,mem:['m_rm_et2',`겨울밤, ${r12I('etienne')} 등불을 들고 일부러 먼 길로 바래다주었다.`]}),
   rmo12('etienne','말없이 먼 길을 같이 걷는다','safe',`등불이 다 탈 때까지 걸었다. 집 앞에서 ${r12U('etienne')} 꺼진 등불을 들고 한참 서 있었다.`,{rom:5})])});
-rm12('etienne','rm_et3',80,()=>r12Lover('etienne'),async()=>{await bfScene('아버지의 열쇠','les clés',`${r12I('etienne')} 당신을 늙은 아버지에게 데려간다. 평생 남의 집 열쇠를 차고 산 집사다. “아버지, 제가 그동안 부끄러워했어요. 이 사람 앞에서 사과하고 싶었어요.”`,[
-  rmo12('etienne','노인의 열쇠꾸러미를 받아 들고 고맙다고 한다','family',`노인은 아들보다 먼저 울었다. 돌아오는 길, ${r12U('etienne')} 아무것도 따지지 않고 당신 손만 잡고 걸었다.`,{rom:6,hap:5,rel:{close:6,trust:8},mem:['m_rm_et3',`${r12I('etienne')} 나를 아버지에게 데려가 오래 묵은 사과를 했다.`,'위로']}),
-  rmo12('etienne','부자를 둘만 두고 문밖에서 기다린다','safe',`한 시간 뒤 나온 ${r12U('etienne')} 눈이 빨갰다. “고마워. 너 없었으면 평생 못 했어.”`,{rom:4,hap:4})])});
+rm12('etienne','rm_et3',80,()=>r12Lover('etienne'),async()=>{
+  const gone=bfParentGone('etienne','아버지'),job=noble()?'집사':'집행관';
+  const first=gone?'묘지의 자갈길에서 아버지의 낡은 열쇠를 만지작거리다 당신 손을 잡고 비석 앞에 선다.':'문 앞에서 한참을 망설이더니 당신 손을 잡고 방으로 들어간다.';
+  await bfScene(gone?'아버지의 이름':'아버지의 열쇠',gone?'le nom du père':'les clés',`${r12I('etienne')} ${first} “아버지, 어릴 적엔 ${job}의 자식이란 말이 싫었어요. 이 사람 앞에서 한 번은 죄송하다고 말씀드리고 싶었어요.”`,[
+  rmo12('etienne',gone?'비석에 걸린 낙엽을 털어 낸다':'아버지께 인사하고 자리를 권한다','family',`${gone?'비석에 새겨진 이름을 둘이서 소리 내 읽었다.':'클로드 씨가 허리춤의 열쇠를 만지작거렸다. “아무렴, 자주 오게.”'} 돌아오는 길, ${r12U('etienne')} 아무것도 따지지 않고 당신 손만 잡고 걸었다.`,{rom:6,hap:5,rel:{close:6,trust:8},mem:['m_rm_et3',`${r12I('etienne')} ${gone?'아버지 무덤 앞에서':'아버지에게'} 오래 묵은 사과를 했다. 돌아오는 내내 손을 놓지 않았다.`,'위로']}),
+  rmo12('etienne',gone?'묘지 문간에서 기다린다':'두 사람을 남겨 두고 문밖에서 기다린다','safe',`한 시간 뒤 돌아온 ${r12U('etienne')} 눈이 빨갰다. “고마워. 너 없었으면 평생 못 했어.”`,{rom:4,hap:4})])});
+
+
 // 쥘: 말더듬, 노래, 성직
 rm12('jules','rm_ju1',30,()=>T()<1792.7||T()>=1802.3,async()=>{await bfScene('선원의 매듭','le nœud de marin',`센 강 부두. ${r12I('jules')} 짐배 선원에게 얻은 밧줄 토막을 들고 와서 선원 매듭 묶는 법을 가르쳐 주겠다고 한다. 당신 손에 밧줄을 쥐여 주고, 그 위에 제 손을 얹는다. “이, 이렇게. 토끼가 굴에서 나와서, 나무를 한 바퀴 돌고, 다시 굴로.”`,[
   rmo12('jules','그의 손에 맞춰 매듭을 묶는다','social',`매듭이 다 묶였는데도 ${r12U('jules')} 손을 떼지 않았다. 그러다 화들짝 놀라 뺐다. “다, 다음은 혼자 해. 배에선 다 혼자 묶어야 하니까.”`,{rom:6,mem:['m_rm_ju1',`센 강 부두에서 ${r12I('jules')} 내 손 위에 손을 얹고 선원 매듭을 가르쳐 주었다.`]}),
@@ -12946,13 +13154,13 @@ const R17_C=[];
 const cs=(k,id,a,b,c,run)=>R17_C.push({k,id,a,b,c,run});
 const adv=(k,l,a,t,o={})=>({l,a,f:()=>{bfRel(k,o.rel||{close:4,trust:3});if(o.mem)bfMem(o.mem[0],k,o.mem[1],{tone:o.mem[2]||'희망',their:o.mem[3]||null});if(o.fate)bfFate(k,o.fate);if(o.set)bfSet(k,o.set[0],o.set[1]);say(t+fx(o.fx||{}))}});
 // 루이즈: 빵집 주인 드니 프랑수아의 죽음(1789년 10월 21일) 뒤
-cs('louise','c17_lo',1789.8,1790.4,()=>true,async()=>{const L=bN('louise');
+cs('louise','c17_lo',1789.8,1790.4,()=>!bfParentGone('louise','아버지'),async()=>{const L=bN('louise');
   await bfScene('빵장수의 겨울','l’hiver du boulanger',`1789년 10월, 빵을 숨겼다는 소문에 빵장수 드니 프랑수아가 가로등에 매달렸다. 몇 주 뒤 눈이 부은 ${jo(L,'이','가')} 말한다. “아버지가 빵집을 접고 고향에 가재. 나는 이 화덕을 두고 못 가겠어.”`,[
    adv('louise','“남아. 이 골목엔 네 빵이 필요해.”','family bold',`${jo(L,'은','는')} 손등으로 눈을 훔치더니 웃었다. 이튿날 아침부터 빵집 문에 분필로 값과 무게가 적혔다. ‘4파운드 빵 12수. 속이지 않음.’ 골목 사람들이 그 글씨 앞에서 모자를 들었다.`,{rel:{close:7,trust:5},fate:'1789년 가을, 빵집 주인이 군중에게 죽은 뒤에도 파리에 남아 화덕을 지켰다',mem:['m17_lo',`빵장수가 가로등에 매달린 그해 가을, ${L}에게 남으라고 했다.`,'희망','그 사람이 남으라고 했다. 그 말 한마디로 평생 이 화덕 앞에 섰다.'],fx:{hap:2,rloc:1}}),
-   adv('louise','“아버지 말씀을 따라. 살아야 빵도 굽지.”','safe family',`${jo(L,'은','는')} 한참 반죽 통을 내려다보다가 말했다. “네 말이 맞아. 그래서 아버지랑 어린 것들은 보낼 거야. 나는 피에르랑 남고.” 다음 주 짐마차가 떠났다. ${jo(L,'은','는')} 혼자 화덕에 불을 붙였다.`,{rel:{close:3,trust:4},fate:'1789년 겨울, 가족을 고향으로 보내고 혼자 빵집에 남았다',fx:{hap:-1}}),
-   adv('louise','“구 회의에 빵 장부를 공개하자. 숨길 게 없으면 무서울 것도 없어.”','radical study',`${jo(L,'이','가')} 외운 석 달 치 매입가를 적어 구 회의에 내놓았다. 누군가 박수를 쳤다. 그 겨울엔 가게 앞에서 고성이 끊겼다.`,{rel:{close:5,trust:6,resp:4},fate:'1789년 겨울, 구 회의에 빵집 장부를 공개했다',fx:{rpeople:2,pol:1}})])});
+   adv('louise','“아버지 말씀을 따라. 살아야 빵도 굽지.”','safe family',`${jo(L,'은','는')} 한참 반죽 통을 내려다보다가 말했다. “네 말이 맞아. 그래서 아버지는 고향에서 지내시게 할래. 여긴 피에르랑 내가 지키고.” 다음 주 짐마차가 떠났다. 피에르가 장작을 넣고 ${jo(L,'이','가')} 불을 붙였다.`,{rel:{close:3,trust:4},fate:'1789년 겨울, 가족을 고향으로 보내고 피에르와 빵집에 남았다',fx:{hap:-1}}),
+   adv('louise','“구 회의에 빵 장부를 공개하자. 숨길 게 없으면 무서울 것도 없어.”','radical study',`${jo(L,'이','가')} 외운 석 달 치 매입가를 당신이 받아 적어 구 회의에 내놓았다. 누군가 박수를 쳤다. 그 겨울엔 가게 앞에서 고성이 끊겼다.`,{rel:{close:5,trust:6,resp:4},fate:'1789년 겨울, 구 회의에 빵집 장부를 공개했다',fx:{rpeople:2,pol:1}})])});
 // 에티엔: 변호사 신분 폐지(1790년 9월)와 아버지의 일
-cs('etienne','c17_et',1790.6,1791.3,()=>true,async()=>{const E=bN('etienne'),fd=bfS().mem.some(m=>m.id==='m_et_father'),yg=s.age<22,fa=noble()?(fd?'아버지가 평생 맡았던 당신 집안의 집사 자리도 이제 남지 않았다':'아버지가 맡아 온 당신 집안의 집사 자리도 곧 사라진다'):(fd?'아버지가 평생 드나들던 샤틀레 재판소도 곧 문을 닫는다':'아버지가 집행관으로 일하는 샤틀레 재판소도 곧 문을 닫는다');
+cs('etienne','c17_et',1790.6,1791.3,()=>true,async()=>{const E=bN('etienne'),fd=bfParentGone('etienne','아버지'),yg=s.age<22,fa=noble()?(fd?'아버지가 평생 맡았던 당신 집안의 집사 자리도 이제 남지 않았다':'아버지가 맡아 온 당신 집안의 집사 자리도 곧 사라진다'):(fd?'아버지가 평생 드나들던 샤틀레 재판소도 곧 문을 닫는다':'아버지가 집행관으로 일하는 샤틀레 재판소도 곧 문을 닫는다');
   await bfScene('종이 쪼가리','le diplôme',`1790년 가을, 변호사 제도가 폐지됐다. ${fa}. ${jo(E,'이','가')} ${yg?'법학 공책을':'학위증을'} 내려놓는다. “종잇조각이네. 구 회의 서기를 맡을까, 데물랭처럼 신문을 쓸까?”`,[
    adv('etienne','“공부를 끝까지 해. 신분은 없어져도 법은 남아.”','study',`${jo(E,'은','는')} ${yg?'공책을 덮어':'학위증을 접어'} 품에 넣었다. “법은 남아… 그래, 우리가 새로 쓸 법이.” 그해 겨울 ${bHe('etienne')}는 밤마다 새 헌법 조문을 베껴 썼다.`,{rel:{close:3,resp:5},fate:'1790년, 변호사 신분이 없어진 뒤에도 법학 공부를 마쳤다',fx:{edu:1}}),
    adv('etienne',fd?'“서기를 맡아. 월급이 나오잖아. 꾼 돈부터 갚아.”':'“서기를 맡아. 아버지를 모셔야지.”','family',`${jo(E,'은','는')} 당신을 오래 보았다. “너는 늘 사람부터 보는구나.” 이튿날부터 ${bHe('etienne')}는 구 회의의 서기석에 앉았다. 명단과 의사록을 적는 일이었다. 그 펜이 나중에 무엇을 적게 될지, 그때는 아무도 몰랐다.`,{rel:{close:6,trust:4},fate:'1790년, 구 회의의 유급 서기가 되었다',mem:['m17_et',`변호사 신분이 없어진 해, ${E}에게 구 회의 서기를 맡으라고 했다.`,'씁쓸함',fd?'그 사람이 서기를 하라고 했다. 빚부터 갚으라고. 그 펜으로 나중에 명단을 적었다.':'그 사람이 서기를 하라고 했다. 아버지를 위해. 그 펜으로 나중에 명단을 적었다.']}),
@@ -12988,9 +13196,9 @@ csp('gabriel','c17_ga0',18,async()=>{const G=bN('gabriel'),F=bfR('gabriel').sex=
    · 『제3신분 부인들의 국왕 청원서』(1789년 1월) · 1793년 3월 21일 감시위원회 법령 · 혁명공화여성협회(1793년 5월~10월). */
 const etF=()=>bfR('etienne')&&bfR('etienne').sex==='F';
 cs('etienne','c17_etdoor',1789.25,1789.5,etF,async()=>{const E=bN('etienne');
-  await bfScene('선거 회의의 문','la porte du district',`1789년 4월, 삼부회 대표를 뽑는 날. 선거장 문전에서 쫓겨난 ${jo(E,'이','가')} 동생의 외투와 가위를 꺼낸다. “세금은 나도 내는데. 다음엔 머리를 자르고 갈 거야. 잘라 줄래?”`,[
+  await bfScene('선거 회의의 문','la porte du district',`1789년 4월, 삼부회 대표를 뽑는 날. 선거장 문전에서 쫓겨난 ${jo(E,'이','가')} 남동생 뤽의 외투와 가위를 꺼낸다. “세금은 나도 내는데. 다음엔 머리를 자르고 갈 거야. 잘라 줄래?”`,[
    {l:'가위를 받아 머리를 잘라 준다',a:'radical bold',f:()=>{bfSet('etienne','garb','you');bfRel('etienne',{close:8,trust:6});bfMem('m17_hair','etienne',`선거 회의 문 앞에서 쫓겨난 날, ${E}의 머리를 잘라 주었다.`,{tone:'희망',obj:'가위',their:'그 사람이 내 머리를 잘라 주었다. 가위 소리가 날 때마다 내가 조금씩 다른 사람이 되는 것 같았다.'});
-     say(`머리 다발이 바닥에 떨어지고, 거울 속에 낯선 젊은이가 섰다. ${jo(E,'은','는')} 동생 외투를 걸치고 목소리를 낮췄다. “에티엔이라고 할까. 아버지가 아들을 낳으면 붙이려던 이름이래.”`+fx({hap:1,cour:2}))}},
+     say(`머리 다발이 바닥에 떨어지고, 거울 속에 낯선 젊은이가 섰다. ${jo(E,'은','는')} 뤽의 외투를 걸치고 목소리를 낮췄다. “에티엔이라고 할까. 내가 아들이었으면 아버지가 그렇게 부르려고 했대.”`+fx({hap:1,cour:2}))}},
    {l:'“그러다 들키면 감옥이야.”라며 말린다',a:'safe',f:()=>{bfSet('etienne','garb','alone');bfRel('etienne',{close:-2,riv:3});bfMem('m17_hair','etienne',`선거 회의 문 앞에서 쫓겨난 ${E}에게 들키면 감옥이라며 말렸다.`,{tone:'두려움',their:'그 사람은 말렸다. 나를 걱정해서였다. 그래서 혼자 잘랐다. 삐뚤빼뚤하게.'});
      say(`${jo(E,'은','는')} 가위를 내려놓지 않았다. “감옥은 이미 살고 있어. 문 밖에서.” 사흘 뒤 ${bHe('etienne')}의 머리는 삐뚤빼뚤 짧았다. 사람들은 ${bL('etienne')} ‘에티엔’이라고 불렀다.`)}},
    {l:'“부인들의 청원서를 따로 쓰자. 문 밖에서도 목소리는 낼 수 있어.”',a:'study',f:()=>{bfSet('etienne','garb','paper');bfRel('etienne',{close:4,resp:4});bfMem('m17_hair','etienne',`선거 회의 문 앞에서 쫓겨난 날, ${bW('etienne')} 밤새 부인들의 청원서를 썼다.`,{tone:'씁쓸함',their:'그 사람과 밤새 청원서를 썼다. 아무도 읽지 않았다. 그래서 그 주에 머리를 잘랐다.'});
@@ -13195,7 +13403,10 @@ function r21Cold(k,title,fr,text,recon,quarrel){const N=bN(k),Nu=jo(N,'은','는
 r21('louise','r21_lo',1795.8,1797.4,async r=>{const N=bN('louise'),Nu=jo(N,'은','는'),Ni=jo(N,'이','가');
   if(!r.alive){await bfScene('남의 화덕','le four d’un autre',`${Ni} 떠난 지 ${r21Gone(r)}. 빵집 간판이 바뀌었다. 새 주인은 빵을 정직하게 달아 팔지만 노래는 부르지 않는다. 새벽마다 골목을 깨우던 그 틀린 음이 없어서, 골목은 요즘 늦게 깬다.`,[
      {l:'빵 한 덩이를 사서 그녀가 챙기던 집 문간에 두고 온다',a:'family',f:()=>{r21Mem('louise',`${N}의 빵집이 남의 손에 넘어간 뒤, 그녀가 챙기던 과부의 집 문간에 빵 한 덩이를 두고 왔다.`,'그리움');say(`문간에 빵을 내려놓고 돌아서는데, 안에서 늙은 목소리가 물었다. “${N}, 너니?” 당신은 대답하지 못했다. 골목 끝까지 걷고 나서야 숨을 쉬었다.`+fx({hap:1}))}},
-     {l:'동생 피에르를 찾아가 돕는다',a:'family social',f:()=>{r21Mem('louise',`${N}의 동생 피에르를 찾아가 그의 아이 몫으로 돈을 쥐여 주었다.`,'위로');say(`피에르는 ${jo(r23PierreJob(),'이','가')} 되어 있었다. 누나 이야기를 하자 그는 모자를 벗었다.`+' 당신은 그의 아이 몫으로 몇 리브르를 쥐여 주었다. 돌아 나오는데, 부엌에서 아이가 음이 다 틀린 노래를 부르고 있었다.'+fx({money:-50,rloc:1,hap:1}))}},
+     {l:'동생 피에르를 찾아가 돕는다',a:'family social',f:()=>{if(!r23P().pWed||s.year-r23P().pWed<2){
+       r21Mem('louise',`${N}의 동생 피에르를 찾아가 살림에 보태라고 돈을 건넸다.`,'위로');
+       say('피에르는 모자를 벗어 무릎에 올렸다. “누나가 그러더군요. 오시면 저녁은 꼭 드리고 보내라고.” 동전을 내밀자 그는 식탁에 수저를 하나 더 놓았다.'+fx({money:-50,rloc:1,hap:1}));return}
+       r21Mem('louise',`${N}의 동생 피에르를 찾아가 그의 아이 몫으로 돈을 쥐여 주었다.`,'위로');say(`피에르는 ${jo(r23PierreJob(),'이','가')} 되어 있었다. 누나 이야기를 하자 그는 모자를 벗었다.`+' 당신은 그의 아이 몫으로 몇 리브르를 쥐여 주었다. 돌아 나오는데, 부엌에서 아이가 음이 다 틀린 노래를 부르고 있었다.'+fx({money:-50,rloc:1,hap:1}))}},
      {l:'빵집 앞을 그냥 지나간다',a:'safe',f:()=>say('빵집 앞을 지나쳤다. 갓 구운 빵 냄새는 예전 그대로였다. 냄새만 남고 사람이 없다는 것이 이렇게 이상한 일인 줄 몰랐다.')}]);return}
   const m=r21Mood('louise',r);
   if(m==='guilt')return r21Guilt('louise','빵 한 덩이 값이 종이돈으로 수백 리브르인 겨울.');
@@ -13223,7 +13434,7 @@ r21('etienne','r21_et',1796.3,1799.5,async r=>{const N=bN('etienne'),Nu=jo(N,'�
 r21('antoine','r21_an',1797.8,1800.6,async r=>{const N=bN('antoine'),Nu=jo(N,'은','는'),Ni=jo(N,'이','가');
   if(!r.alive){await bfScene('경매','la vente',`${Ni} 떠난 지 ${r.dead&&s.year>r.dead?r21Gone(r):'몇 달'}. 평생 무엇이든 세던 이의 가게에서 이제 남이 물건을 센다. 경매인이 하나씩 값을 부른다. 진열대 끝에 은단추가 든 조그만 상자가 보인다.`,[
      {l:'은단추 상자를 산다',a:'family',f:()=>{const had=bfS().obj.some(o=>o.id==='button');bfObj('r21_btn',`${N}의 은단추 상자`,{from:'antoine'});r21Mem('antoine',`${N}의 가게 경매에서 은단추 상자를 샀다.`,'그리움');say(`망치가 내려쳐졌다. 상자 맨 위에 쪽지가 있었다. 단추 수가 적혀 있었다. ${had?'세어 보니 하나가 모자랐다. 그 하나가 어디 있는지는 당신만 알았다.':'세어 보니 정확히 맞았다. 마지막까지 셈이 맞는 사람이었다.'}`+fx({money:-20,hap:1}))}},
-     {l:'그 사람의 어머니를 찾아간다',a:'family social',f:()=>{r21Mem('antoine',`${jo(N,'이','가')} 떠난 뒤, 그 어머니를 찾아갔다.`,'위로');say('늙은 어머니가 당신을 알아보았다. “그 애가 네 얘기 자주 했어. 셈 못 하는 친구라고.” 그 애 흉내는 자기한테 배운 거라며 옆집 과부 목소리를 냈다. 당신은 웃다가 울었다.'+fx({hap:1}))}},
+     !bfParentGone('antoine','어머니')&&{l:'그 사람의 어머니를 찾아간다',a:'family social',f:()=>{r21Mem('antoine',`${jo(N,'이','가')} 떠난 뒤, 그 어머니를 찾아갔다.`,'위로');say('늙은 어머니가 당신을 알아보았다. “그 애가 네 얘기 자주 했어. 셈 못 하는 친구라고.” 그 애 흉내는 자기한테 배운 거라며 옆집 과부 목소리를 냈다. 당신은 웃다가 울었다.'+fx({hap:1}))}},
      {l:'경매장을 나온다',a:'safe',f:()=>say('망치 소리가 등 뒤에서 여러 번 울렸다. 그 사람이었다면 저 값에 팔지 않았을 것이다. 문밖에서 당신은 오래 손가락을 꼽았다. 무엇을 세는지도 모르면서.')}]);return}
   const m=r21Mood('antoine',r),broke=(r.fate||[]).some(t=>/재산을 (모두 )?잃었다/.test(t));
   if(m==='guilt')return r21Guilt('antoine','군납 상인들이 마차를 타고 대로를 달리던 무렵.');
@@ -13396,7 +13607,7 @@ const R22_NOBLE={ // 귀족 주인공이 저택 무도회에 연인인 벗을 �
  robespierre:{i:N=>`당신 집안 저택의 무도회. ${jo(N,'은','는')} 장학생의 낡은 옷을 공들여 다려 입고 왔다. 귀족들 틈에서 꼿꼿이 서서 아무와도 춤추지 않는다. 촛불이 그의 안경알에 작게 비친다.`,a:N=>`느린 곡 하나에만 ${jo(N,'은','는')} 손을 내밀었다. 춤이 끝나고 그가 말했다. “여기 있는 누구보다 자네 집 하인들의 인사가 더 정중했소.” 그러고는 아주 잠깐, 낯선 얼굴로 웃었다.`},
  desmoulins:{i:N=>`당신 집안 저택의 무도회. ${jo(N,'은','는')} 들어서자마자 집사의 가발을 보고 웃음을 참느라 얼굴이 빨개졌다. 귀부인에게 인사하다 말이 엉켰고, 대신 라틴어 시 한 줄로 인사를 마무리했다.`,a:N=>`${jo(N,'은','는')} 남의 발을 두 번 밟고 두 번 시를 지어 사과했다. 마지막 곡에서는 당신 발만 밟았다. “이, 이건 일부러야.” 샹들리에 불빛이 둘 위로 비처럼 쏟아졌다.`}};
 const R22_FESTF={ // 부르주아·시민 주인공이 도시 축제에서 연인인 벗과 춤
- louise:{i:N=>`${jo(N,'은','는')} 빵집 앞치마를 두른 채 달려 나왔다. 손등에 아직 밀가루가 묻어 있다. “반죽은 엄마한테 맡겼어. 오늘 하루만!” 그러고는 아무도 청하지 않은 노래를 목청껏, 음정은 제멋대로 불렀다.`,a:N=>{const m=s.month+1;return m>=5&&m<=9?`${jo(N,'은','는')} 신발을 벗어 들고 맨발로 춤추었다. 축제가 끝나 갈 무렵 당신을 강가로 끌고 가 발을 물에 담갔다. “여름엔 여기서 헤엄쳐. 밤에 들어가면 강이 별을 덮고 있어.” 물소리와 먼 음악이 하나로 들렸다.`:`${jo(N,'은','는')} 신발을 벗어 들고 맨발로 춤추었다. 축제가 끝날 무렵 발이 새빨개져서야 당신 외투 자락에 발을 감쌌다. “여름이 오면 센 강에서 헤엄치자. 별 위에서.” 쉰 목소리가 이상하게 고왔다.`}},
+ louise:{i:N=>`${jo(N,'은','는')} 빵집 앞치마를 두른 채 달려 나왔다. 손등에 아직 밀가루가 묻어 있다. “${bfParentGone('louise','어머니')?'오늘 일은 다 끝냈어.':'반죽은 엄마한테 맡겼어.'} 오늘 하루만!” 그러고는 아무도 청하지 않은 노래를 목청껏, 음정은 제멋대로 불렀다.`,a:N=>{const m=s.month+1;return m>=5&&m<=9?`${jo(N,'은','는')} 신발을 벗어 들고 맨발로 춤추었다. 축제가 끝나 갈 무렵 당신을 강가로 끌고 가 발을 물에 담갔다. “여름엔 여기서 헤엄쳐. 밤에 들어가면 강이 별을 덮고 있어.” 물소리와 먼 음악이 하나로 들렸다.`:`${jo(N,'은','는')} 신발을 벗어 들고 맨발로 춤추었다. 축제가 끝날 무렵 발이 새빨개져서야 당신 외투 자락에 발을 감쌌다. “여름이 오면 센 강에서 헤엄치자. 별 위에서.” 쉰 목소리가 이상하게 고왔다.`}},
  etienne:{i:N=>`${jo(N,'은','는')} 축제야말로 민중의 진짜 원로원이라며 신이 나 있다. 구두장이를 ‘그라쿠스’라고 부르며 토론하다가, 당신을 보고 말을 뚝 끊는다.`,a:N=>`${jo(N,'은','는')} 춤추면서도 말이 많았다. 그러다 불빛 아래서 갑자기 조용해졌다. “잠이 안 오면 밤새 거리를 걸었어. 오늘은 안 걸어도 될 것 같아.” 맞잡은 손이 따뜻했다.`},
  jules:{i:N=>`${r22Priest('jules')?`사제인 ${jo(N,'은','는')} 축제를 축복하고 나서 성당 계단에 앉아 아이들에게 빵을 나눠 주고 있다.`:`${jo(N,'은','는')} 축제 날이면 사람들을 피해 왕립 식물원 담장 밑으로 숨는다. 오늘은 당신이 끌고 나왔다.`} 바이올린이 옛 노엘 가락을 켜자 발끝이 움직인다.`,a:N=>`${r22Priest('jules')?`둘은 성당 뒤 약초밭 사이에서 한 곡만 천천히 걸었다. 로즈마리 냄새가 났다. ${jo(N,'이','가')} 말했다. “하느님도 오늘은 눈감아 주실 거야. 축제니까. 아마도.”`:`${jo(N,'은','는')} 원무에 끼어 사람들 앞에서 웃었다. 돌아오는 길에 들꽃 한 송이를 꺾어 주며 라틴어 이름을 일러 주었다. “외우지 마. 꽃 이름보다 오늘이 더 오래 갈 테니까.”`}`},
  antoine:{i:N=>`${jo(N,'은','는')} 축제 날 좌판을 펴고 리본과 단추를 팔고 있다. 당신을 보자 좌판을 옆집 아이에게 맡긴다. “오늘 번 거 다 너한테 쓸 거야. 셈은 내일 할래.”`,a:N=>`${jo(N,'은','는')} 춤추는 사이사이 좌판 쪽을 흘끔거렸다. 그러다 노랫소리가 한데 뭉개지고 등불이 번져 보일 즈음부터는 한 번도 뒤돌아보지 않았다. “이상하다. 오늘은 숫자가 하나도 안 떠올라.”`},
@@ -13414,10 +13625,10 @@ async function r22Dance(k){const r=r22R(k),N=r22N(k),hid=r.secret||r.affair||wed
 /* ---------- 3. 로맨틱 100: 혼례 대신, 평생의 연인이 되어 달라는 고백 ---------- */
 // 오랜 벗과는 혼인하지 않는다. 당신이 혼인한 몸이면 이 사랑은 불륜이 된다.
 const R22_VOW={
- louise:N=>`${r23P().pWed&&s.year-r23P().pWed<=1?'동생 피에르를 장가보낸 밤, 잔치가 끝난':r23P().pJour&&s.year-r23P().pJour<=1?'동생 피에르가 직인이 된 날 밤, 축하가 끝난':'가게 문을 닫은 밤, 손님이 다 돌아간'} 빈 탁자에 ${jo(N,'이','가')} 혼자 앉아 있다. “${r23P().pWed&&s.year-r23P().pWed<=1?'동생까지 보냈으니 이제 나만 남았네. ':''}남 배부르게 하는 일만 하며 살았어. 한 번쯤은 내 마음을 말해 볼래.” 당신 손을 잡는다. “평생, 네 곁. 내 연인이 돼 줘.”`,
+ louise:N=>`${r23P().pWed&&s.year-r23P().pWed<=1?'동생 피에르를 장가보낸 밤, 잔치가 끝난':r23P().pJour&&s.year-r23P().pJour<=1?'동생 피에르가 직인이 된 날 밤, 축하가 끝난':'가게 문을 닫은 밤, 손님이 다 돌아간'} 빈 탁자에 ${jo(N,'이','가')} 혼자 앉아 있다. “${r23P().pWed&&s.year-r23P().pWed<=1?'피에르 혼례에서 너만 보고 있었어. ':''}남 배부르게 하는 일만 하며 살았어. 한 번쯤은 내 마음을 말해 볼래.” 당신 손을 잡는다. “평생, 네 곁. 내 연인이 돼 줘.”`,
  etienne:N=>`${jo(N,'이','가')} 낡은 법학 공책을 하나씩 난롯불에 넣는다. “이건 다 남을 심판하려고 적은 거야. 이제 필요 없어.” 마지막 공책이 타오를 때 당신을 본다. “앞으로 내가 지킬 약속은 하나면 돼. 평생 네 연인으로 남는 거.”`,
  jules:N=>r22Priest('jules')?`${jo(N,'이','가')} 고해소 문을 열고 나와, 당신 옆 신자석에 앉는다. 사제의 자리가 아니다. “나는 서원을 지킬 거야. 그래도 이 마음은 고해하지 않을래. 죄가 아니니까. 평생 내 마음속 연인으로 있어 줄래?”`:`눈 오는 밤, ${jo(N,'이','가')} 당신 집 문 앞에 서 있다. 모자 위에 눈이 소복하다. 몇 시간을 서성였는지 모른다. “문 두드리는 것도 무서웠어. 그런데 오늘 안 두드리면 평생 못 할 것 같아서. 평생 내 곁에 있어 줘.”`,
- antoine:N=>`${jo(N,'이','가')} 누렇게 바랜 빚 문서 한 장을 내민다. 아버지를 감옥에 보냈던 바로 그 빚이다. 몇 해에 걸쳐 마지막 한 푼까지 갚았다고 한다. “이제 우리 집엔 빚이 없어. 아무것도 안 걸고 뭔가를 원할 수 있게 됐어. 그게 너야. 평생 내 사람이 돼 줘.”`,
+ antoine:N=>`${jo(N,'이','가')} 누렇게 바랜 빚 문서 한 장을 내민다. 집안 살림이 하나씩 팔려 나가던 해에 진 빚이다. 몇 해에 걸쳐 마지막 한 푼까지 갚았다고 한다. “이제 우리 집엔 빚이 없어. 아무것도 안 걸고 뭔가를 원할 수 있게 됐어. 그게 너야. 평생 내 사람이 돼 줘.”`,
  gabriel:N=>`텅 빈 극장. 무대 위에 ${jo(N,'이','가')} 혼자 서 있고, 객석엔 당신 하나뿐이다. “평생 객석이 꽉 찬 데서만 살고 싶었어. 그런데 오늘은 관객이 한 명이면 돼.” 대사 대신, 떨리는 목소리로 말한다. “평생 내 사람이 돼 줘.”`,
  robespierre:N=>`아라스에서 소포가 왔다. 누이 샤를로트의 편지와 그의 짧은 쪽지. 쪽지에는 어린 시절 누이에게 맡겼다가 죽어 버린 비둘기 이야기가 적혀 있다. ‘나는 지키지 못한 것이 많소. 자네만은 지키고 싶소. 평생 곁에 있어 주겠소?’`,
  desmoulins:N=>`${jo(N,'이','가')} 신문에 싣지 않을 글을 처음 썼다며 내민다. 농담이 한 줄도 없는 글이다. “나는 늘 웃기려고 썼어. 잊히는 게 무서워서. 이건 안 웃겨. 그래도 평생 읽어 줄래? 내 연인으로.”`};
@@ -13502,7 +13713,7 @@ const r23P=()=>bfF('louise').fl;
 function r23Pierre(){if(!bfMet('louise'))return;const P=r23P(),L0=bN('louise');
   if(P.pAp&&!P.pJour&&s.year-P.pAp>=7){P.pJour=s.year;L(`${L0}의 동생 피에르가 칠 년 도제를 마치고 제빵 직인이 되었다. ${bfAlive('louise')?(bfFl('louise','taught')?`${jo(L0,'은','는')} 그날 가게 문에 동생 이름을 분필로 써 붙였다.`:`${jo(L0,'은','는')} 그날 손님마다 붙잡고 동생 자랑을 했다. 낯선 마부한테까지.`):'누나가 보았으면 좋았을 날이었다.'}`,'ev')}
   else if(P.pJour&&!P.pWed&&s.year-P.pJour>=2&&R()<.35){P.pWed=s.year;L(`${L0}의 동생 피에르가 혼인했다.${bfAlive('louise')?` ${L0}가 신랑 옷깃을 펴 주다 울었다. 피에르가 놀리자 곧장 발등을 밟았다.`:''}`,'ev')}}
-const r23PierreJob=()=>{const P=r23P();return P.pWed?'제 빵집을 연 제빵 장인':P.pJour?'제빵 직인':P.pAp?'제빵 도제':'짐마차꾼'};
+const r23PierreJob=()=>{const P=r23P();return P.pJour?'제빵 직인':P.pAp?'제빵 도제':'짐마차꾼'};
 
 /* ---------- 3. 벗들의 비난: 여러 말 ---------- */
 const R23_BLAME={
@@ -13707,7 +13918,7 @@ try{ST_BF["etienne"][2].push(()=>`${bN('etienne')}의 소맷부리는 늘 잉크
 try{ST_BF["gabriel"][0].push('가브리엘은 교리 시간에 신부님 옆얼굴을 석판에 그렸다. 코를 두 배로 키웠다. 아이들은 웃었고, 가브리엘은 손바닥을 맞았다. 이튿날엔 신부님을 멋지게 그려 드렸다.','가브리엘은 마차 말이 콧김만 뿜어도 길 건너편으로 달아났다. 그러고는 말 냄새가 옷에 밴다고 둘러댔다.')}catch(e){console.error(e)}
 try{ST_BF["gabriel"][1].push('가브리엘은 작은 스케치북을 늘 품에 넣고 다녔다. 카페 옆 탁자 손님들을 몇 번의 선으로 그려 냈다. 잔인할 만큼 닮았다.','가브리엘의 말에는 영어가 섞였다. 멋진 것은 ‘스마트’, 촌스러운 것은 ‘베리 프렌치’라고 했다.','가브리엘은 승마를 권하면 비단 구두 핑계를 댔다. 사실은 말이 무서웠다. 어디든 걸어가거나 삯마차를 불렀다.')}catch(e){console.error(e)}
 try{ST_BF["gabriel"][2].push('가브리엘은 아는 사람을 모두 스케치북에 그려 두었다. 우스꽝스럽게 그린 장은 다음 날 찢고 다시 그렸다. 두 번째 그림은 늘 다정했다.',()=>T()<1793.1?'가브리엘은 오후마다 영국 찻잔에 차를 따랐다. 우유를 먼저 넣느냐 나중에 넣느냐로 당신과 반 시간을 다퉜다.':'가브리엘은 영국과 전쟁이 난 뒤에도 차를 끊지 않았다. 다만 남들 앞에서는 보리차라고 불렀다.','가브리엘은 삯마차를 타면 늘 말에서 먼 쪽 자리에 앉았다. 말이 고개를 돌릴 때마다 몸을 움찔했다.')}catch(e){console.error(e)}
-try{ST_BF["jules"][0].push('쥘은 무엇이든 얻으면 꼭 반으로 나눴다. 큰 쪽은 늘 상대에게 주었다. “나, 나는 작은 게 좋아.”','쥘의 아버지가 종을 치러 올라가는 날이면 쥘도 따라 올라갔다. 종탑 창으로 센 강을 따라 내려가는 배들이 보였다. 그날만은 아무리 불러도 쥘이 내려오지 않았다. 마지막 돛이 보이지 않을 때까지.')}catch(e){console.error(e)}
+try{ST_BF["jules"][0].push('쥘은 무엇이든 얻으면 꼭 반으로 나눴다. 큰 쪽은 늘 상대에게 주었다. “나, 나는 작은 게 좋아.”','종지기 마르탱 영감이 쥘에게 종줄 잡는 법을 가르쳤다. 종을 다 치고도 쥘은 창가에 붙어서 센 강의 마지막 돛이 사라질 때까지 배를 세었다.')}catch(e){console.error(e)}
 try{ST_BF["jules"][1].push('쥘은 신학교 담 밑에 몰래 박하를 길렀다. 들키자 “묵상을 돕는 풀”이라고 우겼다. 교장 신부는 그해 여름 내내 그 박하로 차를 끓여 마셨다.','쥘은 성당 뒤를 떠도는 누렁이에게 제 몫 빵을 반씩 떼어 주었다. 개 이름은 ‘아멘’이었다. 기도가 끝날 때마다 나타난다고.')}catch(e){console.error(e)}
 try{ST_BF["jules"][2].push(()=>T()>=1792.6&&T()<1801.6?'숨어 지내는 쥘에게서 가끔 쪽지가 왔다. 안부 대신 이웃 아이 기침에 좋은 풀 이름이 적혀 있었다.':'쥘은 골목 아낙들에게 보리수꽃 차와 세이지 연고를 나눠 주었다. 의사보다 싸고 말이 적다는 평이었다.','쥘은 여전히 주머니에 나눠 줄 것들을 넣고 다녔다. 빵 조각, 약초 봉지, 단추 하나. 그는 그것들을 “남의 몫”이라고 불렀다.','쥘은 손님이 오면 말 대신 손을 움직였다. 이야기를 듣는 동안 발치에는 늘 늙은 떠돌이 개 한 마리가 엎드려 있었다.')}catch(e){console.error(e)}
 try{ST_BF["louise"][0].push('여름이면 루이즈는 사내아이들 틈에 끼어 생폴 나루에서 센 강으로 뛰어들었다. 계집애가 무슨 헤엄이냐고 놀리는 애가 있으면 물속에서 그 애 발목을 잡아당겼다.','루이즈는 강변의 거리 가수에게서 새 노래를 배워 와 골목에서 목청껏 불렀다. 가사는 한 줄도 안 틀렸다. 음은 하나도 안 맞았다.')}catch(e){console.error(e)}
@@ -13833,7 +14044,6 @@ let r30Q=[],r30Next=0,r30Tm=null,r30Imm=false,r30Bulk=false;
 const r30Step=(e0)=>{const sp=(typeof speed!=='undefined'&&speed)||1,e=e0||r30Q[0],n=e?String(e.t||'').length:0;if(r30Q[0]&&r30Q[0].fast)return Math.max(250,Math.round(1500/sp));let ms=n<60?3000:n<120?4000:5000;if(r30Q.length>12)ms=600;else if(r30Q.length>6)ms=1500;return Math.max(250,Math.round(ms/sp))};
 const r30IsImm=e=>e.k==='yr'||e.imm||(e.k==='sys'&&/^한 해 살림/.test(e.t||''));
 function r30Show(e){const box=logBox||$('#log');if(!box)return;const entry=entryNode(e);box.prepend(entry);
-  if(visible92&&['ev','big','dark','story'].includes(e.k)&&e.t.length>=42)visible92.observe(entry.querySelector('.tx'));
   while(box.childElementCount>360){
     const old=box.lastElementChild.querySelector('.tx');if(old&&visible92)visible92.unobserve(old);box.lastElementChild.remove()
   }}
@@ -14022,14 +14232,14 @@ sd12('louise','p95_louise_1',()=>p95Ok('louise',1795.15,1795.45),async()=>{const
      say(`${Nu} 서른 개 넘는 이름을 쉬지 않고 불렀다. 청원서는 종이 더미에 깔렸지만 ${Nu} 사본을 앞치마에 넣었다. 글은 못 읽어도 거기 누가 있는지는 알았다.`+fx({rloc:2}))}}])});
 
 // 루이즈 2: 주르당 법의 징병과 대리인(1799~1800)
-sd12('louise','p95_louise_2',()=>p95Ok('louise',1799.25,1800.95),async()=>{const {N,Nu,Ni,Nw,Nl,He,Hu,Hi}=p95Nm('louise');const tg=bfFl('louise','taught');
-  await bfScene('대리인 값','le remplaçant',`주르당 법에 따른 징병 추첨에 ${N}의 막냇동생이 걸렸다. 대신 갈 사람을 구하려면 빵집 일 년 벌이가 든다. ${Ni} 밀가루 묻은 손으로 돈을 다시 센다. “모자라. 아무리 세도 모자라.”`,[
-   {l:'모자란 돈을 보탠다',s:'재산 -100',a:'family',dis:s.money<100,f:()=>{bfRel('louise',{close:8,trust:8});bfMem('m_p95_lo2','louise',`징병 추첨에서 나쁜 번호를 뽑은 ${N}의 막냇동생 대신 대리인을 살 돈을 보탰다.`,{tone:'위로',their:'그 사람 돈으로 동생이 집에 남았다. 대신 남의 집 아들이 갔다. 그 이야기는 둘 다 입 밖에 내지 않았다.'});
+sd12('louise','p95_louise_2',()=>p95Ok('louise',1799.25,1800.95)&&bfBaptisteAge()>=20&&bfBaptisteAge()<25,async()=>{const {N,Nu,Ni,Nw,Nl,He,Hu,Hi}=p95Nm('louise');const tg=bfFl('louise','taught');
+  await bfScene('대리인 값','le remplaçant',`${N}의 막냇동생 바티스트에게 징집 영장이 왔다. 대신 갈 사람을 구하려면 빵집 일 년 벌이가 든다. ${Ni} 밀가루 묻은 손으로 돈을 다시 센다. “모자라. 아무리 세도 모자라.”`,[
+   {l:'모자란 돈을 보탠다',s:'재산 -100',a:'family',dis:s.money<100,f:()=>{bfRel('louise',{close:8,trust:8});bfMem('m_p95_lo2','louise',`징집된 ${N}의 동생 바티스트 대신 대리인을 살 돈을 보탰다.`,{tone:'위로',their:'그 사람 돈으로 동생이 집에 남았다. 대신 남의 집 아들이 갔다. 그 이야기는 둘 다 입 밖에 내지 않았다.'});
      say(`대리인은 부르고뉴에서 올라온 스물두 살 머슴이었다. ${Nu} 그 청년의 등에 빵 한 보따리를 지워 보냈다. 그 얼굴도 그녀는 평생 기억했다.`+fx({money:-100}))}},
-   {l:'떠나는 날 함께 배웅한다',a:'family social',f:()=>{bfRel('louise',{close:5});bfMem('m_p95_lo2','louise',`${N}의 막냇동생이 징집되어 떠나던 날, 생마르탱 문까지 함께 배웅했다.`,{tone:'그리움',place:'생마르탱 문',their:'나는 노래를 불렀고 그 사람은 손을 흔들었다. 동생은 둘 다 보며 웃으면서 갔다.'});
+   {l:'떠나는 날 함께 배웅한다',a:'family social',f:()=>{bfRel('louise',{close:5});bfMem('m_p95_lo2','louise',`${N}의 막냇동생 바티스트가 징집되어 떠나던 날, 생마르탱 문까지 함께 배웅했다.`,{tone:'그리움',place:'생마르탱 문',their:'나는 노래를 불렀고 그 사람은 손을 흔들었다. 동생은 둘 다 보며 웃으면서 갔다.'});
      say(`동생은 생마르탱 문에서 신병 대열에 섞였다. ${Nu} 행렬이 사라질 때까지 「출정가」를 불렀다. 음정이 틀려 신병들이 웃었다. 동생도 웃으면서 갔다.`+fx({hap:-1}))}},
    {l:tg?'전선으로 보낼 편지를 같이 쓴다':'편지를 쓸 수 있게 글자를 가르쳐 주겠다고 한다',a:'study family',dis:!lit(),f:()=>{bfRel('louise',{close:6,trust:3});if(!tg)bfSet('louise','taught');
-     bfMem('m_p95_lo2','louise',tg?`징집된 ${N}의 동생에게 보낼 편지를 화덕 불빛 아래서 같이 썼다.`:`징집된 동생에게 편지를 쓰고 싶다는 ${N}에게 겨울 내내 글자를 가르쳤다.`,{tone:'희망',their:tg?'철자는 그 사람이 고쳐 주었다. 내용은 고치지 못하게 했다.':'봄에 동생의 답장이 왔다. 손가락으로 짚어 가며 혼자 읽었다. 그 사람은 옆에서 모른 척했다.'});
+     bfMem('m_p95_lo2','louise',tg?`징집된 ${N}의 동생 바티스트에게 보낼 편지를 화덕 불빛 아래서 같이 썼다.`:`징집된 동생에게 편지를 쓰고 싶다는 ${N}에게 겨울 내내 글자를 가르쳤다.`,{tone:'희망',their:tg?'철자는 그 사람이 고쳐 주었다. 내용은 고치지 못하게 했다.':'봄에 동생의 답장이 왔다. 손가락으로 짚어 가며 혼자 읽었다. 그 사람은 옆에서 모른 척했다.'});
      say((tg?`${Nu} 빵값과 이웃 소식을 한 장 가득 불렀다. 끝에 한 줄을 직접 적었다. ‘살아서 와. 꽁다리는 남겨 둘게.’`:`겨울 저녁마다 화덕 불빛 아래서 글자를 그렸다. 봄에 첫 답장이 왔다. ${Nu} 그것을 손가락으로 짚어 가며 혼자 읽었다. 다 읽고 나서야 울었다.`)+fx({hap:2}))}}])});
 
 // 루이즈 3: 망명자 사면, 돌아온 얼굴(1800~03)
@@ -14117,8 +14327,8 @@ sd12('antoine','p95_antoine_3',()=>p95Ok('antoine',1801.0,1804.4)&&!p95AnBroke()
    {l:'“이것도 장사야?”라고 놀린다',a:'bold',f:()=>{bfRel('antoine',{close:3});say(`${Nu} 대답 대신 간수 흉내를 내며 열쇠 꾸러미를 흔드는 시늉을 했다. 너무 똑같아서 간수까지 웃었다. 나오는 길에야 대답했다. “장사지. 평생 밑진 걸 한 번에 되찾는 장사.”`+fx({hap:1}))}}])});
 
 // 가브리엘 2: 런던에서 돌아온 외숙(1800~02, 망명자 사면 무렵)
-sd12('gabriel','p95_gabriel_2',()=>p95Ok('gabriel',1800.8,1803.0),async()=>{const {N,Nu,Ni,Nw,Nl,He,Hu,Hi}=p95Nm('gabriel');
-  await bfScene('런던에서 온 외숙','l’oncle de Londres',`런던 망명에서 열 해 만에 돌아온 외숙이 ${N}의 영국식 연미복을 훑어본다. “혼자 남아 시민 행세를 하던 녀석이, 이제 런던 흉내까지 내는구나.” ${Nu} 포크를 내려놓는다.`,[
+sd12('gabriel','p95_gabriel_2',()=>p95Ok('gabriel',1800.8,1803.0)&&s.gb92?.st!=='back',async()=>{const {N,Nu,Ni,Nw,Nl,He,Hu,Hi}=p95Nm('gabriel');
+  await bfScene('런던에서 온 외숙','l’oncle de Londres',`런던에서 돌아온 외숙 라울이 ${N}의 영국식 연미복을 훑어본다. “파리에서 시민 행세를 하던 녀석이, 이제 런던 흉내까지 내는구나.” ${Nu} 아랫입술을 깨물고 포크를 내려놓는다.`,[
    {l:'“조카분이 여기 남아 이 집을 지켰습니다.”',a:'bold social',f:()=>{bfRel('gabriel',{close:6,trust:5});bfMem('m_p95_ga2','gabriel',`망명에서 돌아온 ${N}의 외숙 앞에서, 여기 남아 집을 지킨 사람이 ${N}이라고 편들었다.`,{tone:'위로',their:'외숙 앞에서 그 사람이 내 편을 들었다. 식탁 밑에서 발을 찬 건 고맙다는 뜻이었다. 알아들었을 것이다.'});
      say(`외숙은 당신을 오래 보다가 잔을 들었다. “그래서 내 옛 집이 아직 서 있는 거로군.” 식탁 밑에서 ${Ni} 당신 발을 툭 찼다. 고맙다는 뜻이었다.`+fx({soc:1}))}},
    {l:'외숙에게 런던 이야기를 청한다',a:'social',f:()=>{bfRel('gabriel',{close:4});say(`외숙은 템스 강의 안개와 프랑스어를 가르치며 버틴 열 해를 이야기하다 조카의 연미복 깃을 만졌다. “재단은 런던보다 낫구나.” ${N}의 얼굴이 풀렸다.`+fx({hap:2}))}},
@@ -14136,13 +14346,13 @@ BF.jules.sec.nurse=[()=>`${bU('jules')} 젖먹이 때 파리 북쪽 시골의 �
 // 2) 1803년: 가장 가까운 벗이 평생의 결핍을 넘어선다(가까움 98 이상 · 해마다 조금씩 줄어 100에 머물기 어렵다)
 const OC03_K=['jules','louise','etienne','antoine','gabriel'];
 const OC03={
- jules:async r=>{const J=bN('jules'),cl=!!r.cler,nu=bfKn('jules','nurse')>=1;
+ jules:async r=>{const J=bN('jules'),cl=/신부|사제/.test(r.job||""),nu=bfKn('jules','nurse')>=1;
   await bfScene('날개','l’envol',`몽마르트르 언덕에 풍차가 돈다. ${bI('jules')} ${cl?'주일 강론 원고를':'악보 한 장을'} 두 손으로 꼭 잡는다. “여기서 해 볼래. 사람도 벽도 없는 데서. 들어 줘.” 발치에서 종달새가 솟는다.`,[
    {l:'바람을 등지고 서서 끝까지 듣는다',a:'pious safe',f:()=>{say(`${bU('jules')} 숨을 들이쉬고 시작했다. 바람이 말을 언덕 아래로 실어 갔다. 한 번도 걸리지 않았다. ${bU('jules')} 원고를 흔들며 웃었다. “들었어? 날아갔어. 전부.”`+fx({faith:2,hap:5}))}},
    {l:'함께 언덕 끝까지 소리치며 달린다',a:'social bold',f:()=>{say(`둘은 아이들처럼 언덕을 내달리며 이름, 꽃 이름, 성가 첫 줄을 외쳤다. ${J}의 목소리가 바람보다 앞섰다. 풀밭에 쓰러지니 하늘에 종달새가 점처럼 떠 있었다.`+fx({hap:6,hp:1}))}},
    {l:'“네 목소리, 이제 마음대로 날아가.”',a:'family',f:()=>{say(`${bU('jules')} 고개를 젖히고 하늘을 보았다. 그리고 막힘없이 단숨에 말했다. “고마워. 너한테 제일 먼저 들려주고 싶었어.” 그 말과 함께 풀숲의 새들이 한꺼번에 날아올랐다.`+fx({hap:6}))}}]);
-  bfKnow('jules','stutter',3);bfRel('jules',{trust:6});bfFate('jules',cl?'한 번도 막히지 않고 강론을 마쳤다':'막힘없이 말하게 되었다');
-  bfMem('oc03_jules','jules',`${s.year}년, 몽마르트르 언덕에서 ${bI('jules')} 끝까지 막힘없이 말했다. 종달새가 하늘로 솟아올랐다.`,{tone:'기쁨',place:'몽마르트르 언덕',their:nu?'젖먹이 때 삼켜 버린 목소리가 그날 바람을 타고 날아갔다. 옆에 그 사람이 있었다.':'평생 목에 걸려 있던 말들이 그날 한꺼번에 날아올랐다. 그 사람이 바람 쪽에 서 있어 주었다.'});
+  bfKnow('jules','stutter',3);bfRel('jules',{trust:6});bfFate('jules',cl?'한 번도 막히지 않고 강론을 마쳤다':'그날 언덕에서 목소리를 높여 보았다');
+  bfMem('oc03_jules','jules',`${s.year}년, 몽마르트르 언덕에서 ${bI('jules')} 끝까지 막힘없이 말했다. 종달새가 하늘로 솟아올랐다.`,{tone:'기쁨',place:'몽마르트르 언덕',their:nu?'그날은 내가 끝까지 말하는 동안 그 사람이 기다려 주었다. 신부님이 그랬듯이.':'평생 목에 걸려 있던 말들이 그날 한꺼번에 날아올랐다. 그 사람이 바람 쪽에 서 있어 주었다.'});
   bfRe('m_sparrow','그 옛날 종탑의 참새처럼, 그날 그 사람의 목소리도 하늘로 날아올랐다. 이번엔 망설임 없이.','기쁨')},
  louise:async r=>{const mode=bfFl('louise','taught')?'w':lit()?'t':'p';
   const T0={w:`빵집 뒷방. ${bI('louise')} 밀가루 묻은 손으로 종이 한 장을 내민다. 삐뚤빼뚤한 글씨로 적은 새 반죽법이다. “틀린 데 있으면… 고쳐 줘.” 평생 누구에게도 고쳐 달라는 말을 하지 않던 사람이다. 귀 끝이 빨갛다.`,
@@ -14158,9 +14368,9 @@ const OC03={
   bfRel('louise',{trust:6});bfFate('louise','누군가에게 도와 달라고 말했다');
   bfMem('oc03_louise','louise',`1803년, ${bI('louise')} “도와줘.”라고 말했다. 아무도 필요 없다던 사람이었다.`,{tone:'기쁨',place:mode==='p'?'레알 옆 대서인 골목':'빵집 뒷방',their:'그 말을 하면 내가 작아질 줄 알았다. 그런데 그 사람 옆에서는 오히려 내 목소리가 커졌다.'});
   bfRe('m_read','종이 앞에서 고개를 숙이던 아이가, 1803년에는 종이를 들고 먼저 물었다.','기쁨')},
- etienne:async r=>{const E=bN('etienne'),old=!!bfM('m_et_father'),nb=noble();
+ etienne:async r=>{const E=bN('etienne'),old=bfParentGone('etienne','아버지'),nb=noble();
   await bfScene('아버지의 수첩','le carnet du père',`${old?'아버지의 유품을 정리하던':'아버지 장례를 치른'} ${bI('etienne')} 수첩을 내민다. ${nb?'밀린 지대를 걷은':'침대를 압류한'} 집마다 한 줄씩 적혀 있다. ‘${nb?'씨앗 자루는':'아이 이불은'} 두고 옴.’ “난 평생 아버지를 심판했어. 그러다 나까지.”`,[
-   {l:'“그분도 몰래 하나씩 남겨 두셨네.”',a:'social',f:()=>{const nm=bfKn('etienne','name')>=1;if(nm)bfKnow('etienne','name',3);say(`${bU('etienne')} 오래 웃다가 울었다. ${nm?'“나도 명단에서 이름 하나를 지운 적이 있어. 너한테도 말 안 했어. 부전자전이네.”':'“나는 평생 그 사람이 아무것도 안 남긴 줄 알았어.”'} 그날 밤 ${bHe('etienne')}는 거리를 걷지 않았다. 새벽까지 잤다고 했다.`+fx({hap:4}))}},
+   {l:'“그분도 몰래 하나씩 남겨 두셨네.”',a:'social',f:()=>{const nm=bfKn('etienne','name')>=1;if(nm)bfKnow('etienne','name',3);say(`${bU('etienne')} 오래 웃다가 울었다. ${nm?'“나도 명단에서 이름 하나를 지운 적이 있어. 너한테도 말 안 했어. 아버지를 닮았나 봐.”':'“나는 평생 그 사람이 아무것도 안 남긴 줄 알았어.”'} 그날 밤 ${bHe('etienne')}는 거리를 걷지 않았다. 새벽까지 잤다고 했다.`+fx({hap:4}))}},
    {l:'“이제 판결은 그만해. 그분한테도, 너한테도.”',a:'family bold',f:()=>{say(`“카토는 그런 말 안 했어.” ${bU('etienne')} 투덜거리며 수첩을 품에 넣었다. 며칠 뒤 그 수첩을 아버지 무덤에 묻어 주고 왔다고 했다. 대신 무덤가에서 한참을 이야기했다고.`+fx({hap:3}))}},
    {l:'수첩을 함께 끝까지 읽는다',a:'safe study',f:()=>{say(`마지막 장에 서툰 글씨로 ${E}의 이름과 한 줄. ‘이 애는 나처럼 살지 않기를.’ ${bU('etienne')} 그 줄을 쓸었다. “살지 않았어요. 그렇게 다르지도 않았지만.”`+fx({hap:3,edu:1}))}}]);
   bfKnow('etienne','father',3);bfRel('etienne',{trust:6});bfFate('etienne','아버지를, 그리고 자기 자신을 용서했다');
@@ -14572,21 +14782,21 @@ const ANX=[
    {l:'“같이 몰래 구경이나 가자.”라고 한다',a:'social',f:()=>{bfSet('antoine','stage','watched');bfMem('m_ax_stage','antoine',`탕플 대로에서 ${bW('antoine')} 극장 맨 꼭대기 싸구려 자리에 몰래 들어갔다. ${he}는 한 번 본 연극의 대사를 돌아오는 길에 전부 외웠다.`,{tone:'기쁨',place:'탕플 대로',their:'꼭대기 자리에서 그 아이 옆에 앉았다. 그날 본 연극은 지금도 끝까지 외운다. 그 아이 웃음소리가 어디쯤 났는지까지.'});bfRel('antoine',{close:8});
      say(`두 수짜리 꼭대기 자리, 무대는 손톱만 했다. 그래도 ${bU('antoine')} 눈 한 번 깜빡이지 않았고, 돌아오는 길에 ${he}는 모든 배역을 혼자 다 했다. 당신은 골목 끝까지 박수를 쳤다.`+fx({hap:4,soc:1}))}}])}},
  {id:'ax_noble',when:()=>s.age>=11&&s.age<=16&&T()<1789,run:async()=>{const A=bN('antoine'),he=bHe('antoine');
-  await bfScene('십이만 리브르','la savonnette à vilain',`집행관이 침대를 들어낸다. 담요를 뒤집어쓴 동생 앞을 귀족 마차가 지난다. ${bI('antoine')} 손가락을 꼽는다. “${fW('antoine','귀족 집에 시집갈 지참금','귀족이 되는 관직 값')}이 십이만 리브르야. 귀족 집 침대는 아무도 못 들어내.”`,[
+  await bfScene('십이만 리브르','la savonnette à vilain',`집행관이 침대를 들어낸다. 담요를 뒤집어쓴 막내 니농 앞으로 귀족 마차가 지난다. ${bI('antoine')} 손가락을 꼽는다. “${fW('antoine','귀족 집에 시집갈 지참금','귀족이 되는 관직 값')}이 십이만 리브르야. 귀족 집 침대는 아무도 못 들어내.”`,[
    {l:'주머니의 동전을 꺼내 “첫 밑천”이라며 쥐여 준다',a:'family',dis:s.money<1,f:()=>{bfSet('antoine','nobleDream');bfMem('m_ax_noble','antoine',`집행관이 ${A}네 침대를 들어낸 겨울, ${he}는 ${fW('antoine','귀족 집에 시집가는 데','귀족이 되는 데')} 십이만 리브르가 든다고 했다. 내 동전 하나를 첫 밑천으로 쥐여 주었다.`,{tone:'그리움',their:'그 아이가 준 동전 하나는 평생 쓰지 않았다. 십이만 리브르에서 그것 하나만은 빼고 셌다.'});bfRel('antoine',{close:8,trust:6});
      say(`${bU('antoine')} 동전을 들여다보았다. “십이만 리브르에서 한 수 뺐어.” 그날부터 ${he}의 장부 첫 장엔 이렇게 적혔다. ‘귀족까지: 119,999리브르 19수.’`+fx({money:-1,hap:1}),'big')}},
    {l:'“귀족이 뭐가 좋아? 다 빚쟁이라던데.”라고 한다',a:'radical',f:()=>{bfSet('antoine','nobleDream');bfMem('m_ax_noble','antoine',`집행관이 ${A}네 침대를 들어낸 겨울, 귀족이 되고 싶다는 ${A}에게 귀족도 다 빚쟁이라고 했다.`,{tone:'씁쓸함',their:'귀족도 빚이 있다. 그건 안다. 그런데 그 사람들 침대는 아무도 안 들어낸다. 그 아이는 그 차이를 몰랐다. 몰라서 다행이었다.'});bfRel('antoine',{riv:5});
      say(`${bU('antoine')} 고개를 저었다. “빚은 똑같아. 다른 건 누가 침대를 들어내느냐야.” 여동생을 업고 들어가는 문 너머로 다시 세는 소리. 육십만, 하나, 둘.`)}},
    {l:`말없이 여동생에게 내 ${isM()?'외투를':'숄을'} 덮어 준다`,a:'family',f:()=>{bfSet('antoine','nobleDream');bfMem('m_ax_noble','antoine',`집행관이 ${A}네 침대를 들어낸 겨울, 계단에 앉은 ${A}의 여동생에게 내 ${isM()?'외투를':'숄을'} 덮어 주었다.`,{tone:'위로',place:'생드니 거리',their:isM()?'그 아이가 동생한테 외투를 덮어 줬다. 귀족이 되면 제일 먼저 그 외투를 갚기로 했다. 열 벌로.':'그 아이가 동생한테 숄을 덮어 줬다. 귀족이 되면 제일 먼저 그 숄을 갚기로 했다. 열 장으로.'});bfRel('antoine',{close:6,resp:6});
      say(`여동생이 ${isM()?'외투':'숄'} 속으로 파고들었다. ${bU('antoine')} 그걸 오래 보다가 말했다. “귀족 되면 제일 먼저 이거 갚을 거야. 비단으로.” 그리고 다시 손가락을 꼽기 시작했다. 이번엔 ${isM()?'외투':'숄'} 값부터.`+fx({rloc:1}))}}])}},
- {id:'ax_father',when:()=>!child()&&bfW(1793.18,1793.7),run:async()=>{const A=bN('antoine'),he=bHe('antoine'),kn=bfKn('antoine','silence')>=2;bfKnow('antoine','silence',2);
-  await bfScene('빚쟁이 감옥의 문','la contrainte par corps',`1793년 3월, 빚으로 사람을 가두는 법이 폐지됐다. 라포르스 앞에서 ${bI('antoine')} ${kn?'새 옷깃을 편다.':'십 년 만에 아버지를 뵌다고 털어놓는다.'} “‘아버지, 오래 기다리셨습니다.’ 너무 연극 같아? 날 알아보실까?”`,[
+ {id:'ax_father',when:()=>!child()&&!bfParentGone('antoine','아버지')&&!bfFl('antoine','fatherFree')&&bfW(1793.18,1793.7),run:async()=>{const A=bN('antoine'),he=bHe('antoine'),kn=bfKn('antoine','silence')>=2;bfKnow('antoine','silence',2);
+  await bfScene('빚쟁이 감옥의 문','la contrainte par corps',`1793년 3월, 빚으로 사람을 가두는 법이 폐지됐다. 라포르스 앞에서 ${bI('antoine')} ${kn?'새 옷깃을 편다.':'아버지가 오늘 풀려나신다고 털어놓는다.'} “‘아버지, 오래 기다리셨습니다.’ 너무 연극 같아? 날 알아보실까?”`,[
    {l:'곁에 서서 함께 기다린다',a:'family',f:()=>{bfSet('antoine','fatherFree');bfMem('m_ax_father','antoine',`빚 때문에 갇히는 법이 사라진 봄, ${bW('antoine')} 라포르스 감옥 문 앞에서 아버지를 기다렸다. 아버지는 ${bL('antoine')} 못 알아보고 지나쳤다. ${bI('antoine')} 뒤에서 아버지를 불렀다.`,{tone:'위로',place:'라포르스 감옥 앞',their:'아버지는 나를 못 알아봤다. 그 아이가 옆에 있어서 다행이었다. 혼자였으면 부르지 못했을 것이다.'});bfRel('antoine',{close:10,trust:10});bfFate('antoine','빚 감옥이 폐지되어 아버지가 풀려났다');
-     say(`허리 굽은 노인이 지나쳐 갔다. 연습한 대사는 나오지 않았다. ${bI('antoine')} 작게 불렀다. “아버지.” 노인이 돌아섰다. ${bI('antoine')} 우는 것을 보았다.`+fx({hap:2}),'big')}},
+     say(`허리가 굽은 남자이 지나쳐 갔다. 연습한 대사는 나오지 않았다. ${bI('antoine')} 작게 불렀다. “아버지.” 남자가 돌아섰다. ${bI('antoine')} 우는 것을 보았다.`+fx({hap:2}),'big')}},
    {l:'멀찍이 떨어져 둘만의 자리를 비켜 준다',a:'safe',f:()=>{bfSet('antoine','fatherFree');bfMem('m_ax_father','antoine',`빚 감옥이 폐지된 봄, ${A}의 아버지가 풀려나는 날 멀찍이 떨어져 지켜보았다.`,{tone:'그리움',their:'그 아이는 멀리 서 있었다. 내가 우는 걸 보이고 싶지 않다는 걸 알았던 거다.'});bfRel('antoine',{trust:8,close:5});bfFate('antoine','빚 감옥이 폐지되어 아버지가 풀려났다');
      say(`길 건너 모퉁이에서 보았다. 굽은 남자가 나왔고, ${fW('antoine','새 드레스가','새 외투가')} 그 남자를 끌어안았다. 한참 뒤 두 사람이 나란히 걸어갔다. 지나가며 ${bU('antoine')} 당신 쪽으로 손을 한 번 들었다. 눈이 붉었다.`+fx({hap:1}))}},
    {l:'연습한 첫마디를 함께 다듬어 준다',a:'social',f:()=>{bfSet('antoine','fatherFree');bfMem('m_ax_father','antoine',`빚 감옥이 폐지된 봄, 라포르스 감옥 문 앞에서 ${bW('antoine')} 아버지께 할 첫마디를 함께 다듬었다. 결국 “아버지” 한마디만 남았다.`,{tone:'위로',place:'라포르스 감옥 앞',their:'연극 같은 대사는 다 지웠다. 그 아이가 남겨 준 한마디면 충분했다.'});bfRel('antoine',{close:8,trust:6});bfFate('antoine','빚 감옥이 폐지되어 아버지가 풀려났다');
-     say(`둘은 문 앞에서 대사를 고치고 또 고쳤다. 한 줄씩 지우다 보니 “아버지” 한마디만 남았다. 문이 열리고 허리 굽은 노인이 나오자, ${bI('antoine')} 바로 그 한마디를 했다. 노인이 걸음을 멈췄다.`+fx({hap:2}),'big')}}])}},
+     say(`둘은 문 앞에서 대사를 고치고 또 고쳤다. 한 줄씩 지우다 보니 “아버지” 한마디만 남았다. 문이 열리고 허리가 굽은 남자이 나오자, ${bI('antoine')} 바로 그 한마디를 했다. 남자가 걸음을 멈췄다.`+fx({hap:2}),'big')}}])}},
  {id:'ax_melo',when:()=>!child()&&s.age>=28&&bfW(1800.67,1815),run:async()=>{const A=bN('antoine'),he=bHe('antoine'),st=bfF('antoine').fl.stage;
   await bfScene('맨 꼭대기 자리','Cœlina',`『셀리나』 막간에 앙비귀코미크 극장 꼭대기를 올려다본다. 장부밖에 모른다던 ${bI('antoine')} 배우의 입을 따라 대사를 외며 운다.${st==='went'?' 어릴 적 대사 한 줄을 얻었던 그 극장이다.':st==='watched'?' 둘이 몰래 숨어들던 바로 그 자리다.':''}`,[
    {l:'공연이 끝나고 “지금이라도 무대에 서 봐.”라고 한다',a:'bold social',f:()=>{bfSet('antoine','acted');bfMem('m_ax_melo','antoine',`앙비귀코미크 꼭대기 자리에서 우는 ${bW('antoine')} 마주쳤다. 지금이라도 서 보라고 했다. ${he}는 사교 극단에서 대사 한 줄 없는 벙어리 하인 역을 맡았다. 객석이 모두 울었다.`,{tone:'희망',place:'탕플 대로',their:'평생 할 말을 삼키며 살았다. 그래서 대사 없는 역은 잘할 수 있었다. 그 아이가 맨 앞줄에서 제일 먼저 울었다.'});bfRel('antoine',{close:10,trust:8});bfFate('antoine','사교 극단 무대에서 벙어리 하인 프랑시스크 역을 맡았다');
@@ -14754,8 +14964,8 @@ const BF_LOOK={
  louise:'코이프 아래로 아무렇게나 땋은 밝은 빵색 머리카락이 비죽비죽 삐져나와 있다. 머리카락에서 고소한 빵 냄새가 나기도 한다.',
  etienne:'고대 로마인처럼 하고 다닐 거라며 혼자 가위를 들었다가 망쳐서, 앞머리가 짧고 삐뚤며 머리끝마저 들쭉날쭉하다. 원래도 곱슬이지만 일부러 더 말고 다닌다.',
  antoine:'귀족 흉내를 낸다며 집에서 밀가루를 훔쳐 쓰다 어머니에게 꼬집힌 자국이 볼에 남아 있다. 밝은 갈색 머리에 밀가루를 어설프게 뿌려 밤 크림 빛이 돈다. 눈동자는 갈색이 섞인 초록인데, 본인은 순수한 초록이라고 주장한다.',
- gabriel:'눈동자가 짙은 파란색이다. 머리를 매만져 주던 하인이 “역시 귀하신 분이라 눈도 라피스라줄리 빛”이라고 아부하는 날이면, 괜히 하루 종일 들떠 있다.',
- jules:'머리 손질에 재능이 없어서, 원래는 윤기 나는 고동색 곱슬머리가 늘 더벅머리 상태다. 눈꼬리가 아래로 처져서, 마주 보고 있으면 어쩐지 강아지가 떠오른다.'};
+ gabriel:'짙푸른 눈에 등은 꼿꼿하다. 금실로 수놓은 비단 소매를 걷으면 팔에 가느다란 근육이 도드라진다. 이야기하다가도 옷깃을 매만진다.',
+ jules:'어깨가 살짝 처지고 고개가 앞으로 기울었다. 고동색 곱슬머리는 빗어도 금세 흐트러진다. 눈꼬리가 아래로 처져서, 마주 보고 있으면 어쩐지 강아지가 떠오른다.'};
 
 /* ================= 개편 50: 벗들을 만나기 전의 유아기 일상 =================
    한두 살부터 여섯 살까지, 오랜 벗을 둘 이상 만나기 전에는 다달이 조금씩 아기·어린아이의 일상이 쌓인다. 같은 줄은 한 번만. */
@@ -15295,14 +15505,14 @@ const FX62=[
    {l:'신청서 대신 가게 간판을 새로 달자고 한다',a:'family',f:()=>{bfRel('antoine',{close:5,trust:2});bfMem('m_fx_an_pol2','antoine',`황제가 새 귀족을 만들던 해, ${bI('antoine')} 기사 작위 신청서를 들고 왔다. 신청서 대신 가게 간판을 새로 달자고 했다.`,{tone:'기쁨',their:'작위 대신 간판에 내 이름을 크게 썼다. 그게 더 내 것 같았다.'});
      say(`석 달 뒤 생드니 거리 가게에 금박 글씨로 ${A}의 이름이 크게 박힌 새 간판이 걸렸다. ${bU('antoine')} 간판 아래서 한참 고개를 들고 서 있었다.`+fx({hap:2}))}}])}},
  // 가브리엘: 이름 없는 초상화 — 평범하게 잊히는 것이 왜 그토록 무서운지(아버지의 가르침)
- {id:'fx_ga_wall',when:()=>fx62All(['gabriel'])&&s.age>=9&&s.age<=12&&T()<1789,run:async()=>{const G=bN('gabriel'),he=bHe('gabriel');
-  await bfScene('돌려 세운 초상화','le portrait retourné',`${G}네 다락엔 초상화 하나만 벽을 보고 있다. 아래층에서 아버지가 호통친다. “이름을 못 남기면 사브리도 아니다!” ${bI('gabriel')} 액자를 쓸며 속삭인다. “이분은 아무 공도 못 세웠대.”`,[
+ {id:'fx_ga_wall',when:()=>fx62All(['gabriel'])&&bfFelixBorn()&&s.age<=12&&T()<1789,run:async()=>{const G=bN('gabriel'),he=bHe('gabriel');
+  await bfScene('돌려 세운 초상화','le portrait retourné',`${G}네 다락엔 초상화 하나만 벽을 보고 있다. 아래층에서 아버지가 또 부른다. “사람이 죽고 나면 뭐가 남지?” “명예요, 아버지.” ${bI('gabriel')} 액자를 쓸며 속삭인다. “이분은 아무 공도 못 세웠대.”`,[
    {l:'둘이서 그 초상화를 앞으로 돌려 놓는다',a:'bold',f:()=>{bfSet('gabriel','turned');bfRel('gabriel',{close:6,trust:4});bfMem('m_fx_ga_wall','gabriel',`어릴 적 ${G}의 저택 다락에서, 벽 쪽으로 돌려 세운 이름 모를 조상의 초상화를 둘이서 앞으로 돌려 놓았다.`,{tone:'그리움',place:'사브리 저택 다락',their:'그 얼굴을 처음 보았다. 나랑 닮아 있었다. 그날 밤 아버지 앞에서 이름을 외울 때, 한 번 틀렸다. 일부러.'});
      say(`액자 속 수수한 젊은이는 코가 ${jo(G,'과','와')} 똑같았다. ${bU('gabriel')} 떨며 말했다. “나는 이렇게 안 될 거야. 다들 나를 보게 할 거야.” ${he}는 액자를 다시 벽 쪽으로 돌렸다.`+fx({hap:1}),'big')}},
    {l:'“그분 이름이 뭐였는데?”라고 묻는다',a:'social',f:()=>{bfSet('gabriel','turned');bfRel('gabriel',{close:4,trust:3});bfMem('m_fx_ga_wall','gabriel',`어릴 적 ${G}의 저택 다락에서 돌려 세운 초상화 속 조상의 이름을 물었다. ${G}도 몰랐다.`,{tone:'의문',place:'사브리 저택 다락',their:'이름을 물어본 건 그 아이가 처음이었다. 나는 대답하지 못했다. 그게 제일 무서웠다.'});
      say(`${bU('gabriel')} 입을 달싹였다. “몰라. 아무도 몰라. 그게 벌이래.” 아래층에서 아버지가 ${G}의 이름을 불렀다. ${he}는 계단 앞에서 돌아보았다. “너는 내 이름 잊으면 안 돼.”`)}},
    {l:'아무 말 없이 다락을 같이 내려간다',a:'safe',f:()=>{bfRel('gabriel',{close:2});bfMem('m_fx_ga_wall','gabriel',`어릴 적 ${G}의 저택 다락에서 돌려 세운 초상화를 보았다. 아무 말 없이 같이 내려왔다.`,{tone:'의문',place:'사브리 저택 다락',their:'그 아이는 아무것도 묻지 않았다. 고마웠다. 대답할 말이 없었으니까.'});
-     say(`아래층 회랑에서 ${bI('gabriel')} 아버지 앞에서 조상들 이름을 외웠다. 한 번도 틀리지 않자 아버지가 고개를 끄덕였다. ${G}의 얼굴에 처음 안도가 스쳤다.`)}}])}},
+     say(`아래층 회랑에서 ${bI('gabriel')} 조상들의 이름과 기일을 외웠다. 아버지는 한 손으로 검은 반지를 매만지며 끝까지 들었다. 마지막 이름을 마치자 ${bI('gabriel')} 그제야 숨을 내쉬었다.`)}}])}},
  // 혁명 뒤: 가브리엘이 최고의 무대에 서고, 앙투안은 객석에서 질투한다
  {id:'fx_ga_stage',when:()=>fx62All(['gabriel','antoine'])&&!child()&&inParis()&&bfW(1799.45,1804.3),run:async()=>{const G=bN('gabriel'),A=bN('antoine'),gF=bfR('gabriel').sex==='F';
   const gf=(bfR('gabriel').fate||[]).join(' '),went=/극장 무대에 섰다/.test(gf),salon=/살롱을 제 무대로/.test(gf),ast=bfF('antoine').fl.stage,acted=bfFl('antoine','acted');
@@ -15328,7 +15538,7 @@ async function fx62Tick(){if(!s||s.dead||sheetLive||!bfRev())return;s.fx62=s.fx6
 let r64Quiet=0;
 {const _as64=advanceSeason;advanceSeason=async function(){const n=s?s.log.length:0;try{return await _as64.apply(this,arguments)}finally{try{if(s){const k=s.log.slice(n).filter(e=>e.k!=='yr').length;r64Quiet=k+1}}catch(e){}}}}
 {const _mp64=msPer;msPer=function(){const v=_mp64();if(!r64Quiet||(typeof rf9In==='function'&&rf9In()&&s&&s.day))return v;return Math.min(v,4000+3000*(r64Quiet-1))};
-  secPerYear=function(){return Math.round(_mp64()*(12/tickMonths())/speed/1000)}}
+  secPerYear=function(){return Math.round(_mp64()*(12/tickMonths())/regularSpeed/1000)}}
 
 /* ================= 개편 65: 선택지는 둘에서 셋 =================
    벗 장면(bfScene)의 선택지가 넷 이상이면 셋으로 줄이고, 하나뿐이면 그 장면에 맞는 선택지를 하나 더 붙인다.
@@ -15456,7 +15666,7 @@ const PX70=[
    {l:'행진 대신 빵집에서 빵을 나눈다',a:'family',f:()=>{bfRel('louise',{close:4,resp:4});bfMem('m_px_lo_germinal','louise',`1795년 제르미날 12일, 행진하는 ${Lo} 대신 빵집에 남아 줄 선 아이들에게 빵을 나눴다.`,{tone:'위로',their:'외치는 건 내가, 먹이는 건 그 사람이 했다. 둘 다 필요했다.'});say('남은 밀가루로 작은 빵 서른 개를 구웠다. 저녁에 돌아온 루이즈가 빈 진열대를 보고 웃었다.'+fx({rloc:2,money:-5}))}},
    {l:'군대가 온다며 말린다',a:'safe',f:()=>{bfRel('louise',{close:-3,resp:3});bfMem('m_px_lo_germinal','louise',`1795년 제르미날 12일, 국민공회로 가려는 ${jo(Lo,'을','를')} 군대가 온다며 말렸다.`,{tone:'두려움',their:'그 사람 말이 맞았다. 다음 달 프레리알에 다 끝났다. 그래도 그날은 가고 싶었다.'});say(`${bU('louise')} 모자의 종이를 떼어 주머니에 넣었다. “다음엔 안 말려도 돼. 그땐 너도 같이 갈 테니까.”`)}}])}},
  {id:'px_ju_bell',when:()=>fx62All(['jules'])&&s.age>=12&&s.age<=17&&T()<1789,run:async()=>{const J=bN('jules');
-  await bfScene('처음 치는 큰 종','le bourdon',`부활절 아침, 종지기 아버지가 허리를 다쳤다. 큰 종은 ${bI('jules')} 쳐야 한다. 종탑 꼭대기, 굵은 밧줄을 쥔 손이 떨린다. “하, 한 번 틀리면 온 동네가 들어.” ${bU('jules')} 당신을 돌아본다.`,[
+  await bfScene('처음 치는 큰 종','le bourdon',`부활절 아침, 종지기 마르탱 영감이 허리를 다쳤다. 큰 종은 ${bI('jules')} 쳐야 한다. 종탑 꼭대기, 굵은 밧줄을 쥔 손이 떨린다. “하, 한 번 틀리면 온 동네가 들어.” ${bU('jules')} 당신을 돌아본다.`,[
    {l:'밧줄을 같이 쥔다',a:'family',f:()=>{bfRel('jules',{close:6,trust:5});bfMem('m_px_ju_bell','jules',`어느 부활절 아침, ${bW('jules')} 큰 종 밧줄을 같이 쥐고 첫 종을 울렸다.`,{tone:'기쁨',place:'종탑',their:'그 사람 손이 내 손 위에 있었다. 종이 한 번도 엇나가지 않았다.'});say('둘이 매달리자 종이 무겁게 울렸다. 박자가 한 번도 엇나가지 않았다. 아래 광장에서 사람들이 모자를 벗었다.'+fx({hap:3,faith:1}))}},
    {l:'“노래하듯이 쳐 봐.”라고 말해 준다',a:'social',f:()=>{bfRel('jules',{close:5,resp:4});bfMem('m_px_ju_bell','jules',`어느 부활절 아침, 큰 종 앞에서 떠는 ${J}에게 노래하듯이 쳐 보라고 했다.`,{tone:'희망',their:'노래할 때는 안 더듬는다. 종도 그랬다.'});say(`${bU('jules')} 숨을 고르고 작게 흥얼거리며 밧줄을 당겼다. 종소리가 노래처럼 이어졌다. 내려와서 ${bU('jules')} 한 번도 더듬지 않고 말했다. “됐다.”`+fx({hap:2}))}},
    {l:'아래 광장에서 지켜본다',a:'safe',f:()=>{bfRel('jules',{close:3});bfMem('m_px_ju_bell','jules',`어느 부활절 아침, ${J}가 처음 친 큰 종소리를 광장에서 들었다.`.replace(`${J}가`,jo(J,'이','가')),{tone:'기쁨',their:'광장에서 손을 흔드는 그 사람이 보였다. 그래서 끝까지 쳤다.'});say('첫 종은 반 박자 늦었다. 둘째부터는 고르게 울렸다. 종탑 창에서 쥘이 손을 흔들었다.')}}])}},
@@ -15488,8 +15698,8 @@ async function px70Tick(){if(!s||s.dead||sheetLive||!bfRev())return;s.px70=s.px7
 
  // 검술 도장 → 화요일의 살롱 (조프랭 부인·네케르 부인의 살롱을 흉내 낸, 어머니 응접실의 작은 살롱)
  swap(GAX,'gx_salle',async()=>{const G=bN('gabriel'),he=bHe('gabriel');
-  await bfScene('화요일의 살롱','le salon du mardi',`“조프랭 부인도 손님 셋으로 시작했대.” 어머니의 응접실에서 살롱을 연 첫 화요일, 열두 자리 중 당신 자리만 찼다. ${bI('gabriel')} 부채로 빈 의자를 센다. “다음엔 누구를 부를까?”`,[
-   {l:'골목의 벗들을 데려온다',a:'radical social',f:()=>{bfSet('gabriel','salon');bfMem('m_gx_salle','gabriel',`${G}가 연 화요일 살롱에 골목 벗들을 데려갔다. 귀족 응접실에서 빵값과 루소를 놓고 밤늦게까지 떠들었다.`,{tone:'기쁨',place:'사브리 저택 응접실',their:'어머니는 다시는 그 아이들을 들이지 말라고 했다. 나는 다음 화요일에도 들였다. 내 살롱이 시끄러웠다.'});bfRel('gabriel',{close:6,trust:4});s.pol=clamp(s.pol+2,-100,100);
+  await bfScene('화요일의 살롱','le salon du mardi',`“조프랭 부인도 손님 셋으로 시작했대.” 사브리 저택의 응접실에서 살롱을 연 첫 화요일, 열두 자리 중 당신 자리만 찼다. ${bI('gabriel')} 부채로 빈 의자를 센다. “다음엔 누구를 부를까?”`,[
+   {l:'골목의 벗들을 데려온다',a:'radical social',f:()=>{bfSet('gabriel','salon');bfMem('m_gx_salle','gabriel',`${G}가 연 화요일 살롱에 골목 벗들을 데려갔다. 귀족 응접실에서 빵값과 루소를 놓고 밤늦게까지 떠들었다.`,{tone:'기쁨',place:'사브리 저택 응접실',their:'마농이 잔을 더 가져왔다. 다음 화요일에는 아예 처음부터 열두 잔을 내놓았다.'});bfRel('gabriel',{close:6,trust:4});s.pol=clamp(s.pol+2,-100,100);
      say(`벗들이 진흙 묻은 신발로 들어섰다. 빵값이 루소로, 다시 빵값으로 번졌다. ${bU('gabriel')} 끼어들진 못했지만 자정까지 웃었다. “다음 주에도 와. 꼭.”`+fx({soc:2,hap:2}))}},
    {l:'이름난 문필가를 모셔 오자고 한다',a:'social',f:()=>{const ok=s.st.soc+ri(0,40)>50;bfSet('gabriel','salon');bfMem('m_gx_salle','gabriel',ok?`${G}의 화요일 살롱에 젊은 문필가 한 사람을 모셔 왔다. 그 주에 살롱 이야기가 팔레루아얄에 돌았다.`:`${G}의 화요일 살롱에 문필가를 모시려 했지만 아무도 오지 않았다. 둘이서 커피를 마셨다.`,{tone:ok?'희망':'그리움',their:ok?'사람들이 내 화요일을 이야기했다. 내 이름이 사브리 가문보다 먼저 불렸다.':'아무도 오지 않은 화요일. 그래도 그 아이는 끝까지 앉아 있었다. 그 의자 하나가 열두 개보다 나았다.'});bfRel('gabriel',ok?{close:5,trust:3}:{close:6});
      say(ok?`당신이 쪽지를 보낸 젊은 문필가가 정말 왔다. 그는 왕실 재정을 비꼬는 시를 읽었고, ${bU('gabriel')} 웃음을 참던 손님에게 손수건을 건넸다. 한 주 뒤 팔레루아얄에서 누가 물었다. “사브리 아가씨네 화요일 가 봤어?”`+fx({soc:3,fame:1}):`아무도 오지 않았다. 둘은 빈 의자 열한 개 앞에서 커피를 나눠 마셨다. ${bU('gabriel')} 웃었다. “다음 주엔 열 개만 놓을래.”`+fx({hap:1}))}},
@@ -15498,10 +15708,10 @@ async function px70Tick(){if(!s||s.dead||sheetLive||!bfRev())return;s.px70=s.px7
 
  // 결투 신청 → 시장 여인들의 매 (1791년 4월, 선서 거부 사제의 미사에 간 여자들을 레알 여인들이 매질했다)
  swap(GAX,'gx_duel',async()=>{const G=bN('gabriel'),he=bHe('gabriel');
-  await bfScene('시장 여인들의 매','la fessée',`1791년 4월, 선서 거부 신부의 미사에 간 여자들을 시장 여인들이 때렸다. 밤늦게 ${bI('gabriel')} 찢긴 숄을 두르고 온다. “어머니가 다음 주에도 가신대. 같이 가 줘. 혼자선 못 지나가.”`,[
-   {l:'함께 가서 시장 여인들에게 먼저 말을 건다',a:'social',f:()=>{const ok=s.st.soc+ri(0,40)>45;bfMem('m_gx_duel','gabriel',ok?`1791년 봄, ${jo(G,'과','와')} 그 어머니를 데리고 미사 골목을 지났다. 시장 여인들에게 먼저 말을 걸어 길을 텄다.`:`1791년 봄, ${jo(G,'과','와')} 그 어머니를 데리고 미사 골목을 지났다. 말은 통하지 않았고, 진흙과 썩은 양배추가 날아왔다.`,{tone:ok?'위로':'두려움',their:ok?'그 아이가 아니었으면 나는 다시는 그 골목을 걷지 못했을 것이다.':'진흙이 묻은 숄을 볼 때마다 그 아침 그 아이가 내 앞에 서 있던 게 먼저 생각난다.'});bfRel('gabriel',{close:6,trust:8});
+  await bfScene('시장 여인들의 매','la fessée',`1791년 4월, 선서 거부 신부의 미사에 간 여자들을 시장 여인들이 때렸다. 밤늦게 ${bI('gabriel')} 찢긴 숄을 두르고 온다. “유모 마농이 다음 주에도 가겠대. 미사 한 번쯤 걸러도 되잖아. …너도 같이 가 줄 거지?”`,[
+   {l:'함께 가서 시장 여인들에게 먼저 말을 건다',a:'social',f:()=>{const ok=s.st.soc+ri(0,40)>45;bfMem('m_gx_duel','gabriel',ok?`1791년 봄, ${jo(G,'과','와')} 유모 마농을 모시고 미사 골목을 지났다. 시장 여인들에게 먼저 말을 걸어 길을 텄다.`:`1791년 봄, ${jo(G,'과','와')} 유모 마농을 모시고 미사 골목을 지났다. 말은 통하지 않았고, 진흙과 썩은 양배추가 날아왔다.`,{tone:ok?'위로':'두려움',their:ok?'그 아이가 아니었으면 나는 다시는 그 골목을 걷지 못했을 것이다.':'진흙이 묻은 숄을 볼 때마다 그 아침 그 아이가 내 앞에 서 있던 게 먼저 생각난다.'});bfRel('gabriel',{close:6,trust:8});
      say((ok?`당신은 생선 장수 아낙에게 빵값 이야기부터 꺼냈다. 한참 뒤 아낙이 손을 내저었다. “됐어, 지나가.” 골목을 빠져나오자 ${bU('gabriel')} 다리가 풀려 벽에 기댔다.`:`말은 통하지 않았다. 진흙과 썩은 양배추가 날아왔다. 셋은 뛰었다. 집에 와서 숄을 빨아 주는 동안 ${bU('gabriel')} 내내 울었다. 묻지 않았다.`)+fx({soc:1,cour:1}))}},
-   {l:'“선서한 신부 성당으로 가.”라고 달랜다',a:'safe',f:()=>{bfMem('m_gx_duel','gabriel',`1791년 봄, 매를 맞고 온 ${G}에게 선서한 신부의 성당으로 다니라고 했다. ${he}는 어머니를 설득했다.`,{tone:'부끄러움',their:'어머니는 끝내 울었다. 나는 또 물러섰다. 그래도 그해 봄을 무사히 났다.'});bfRel('gabriel',{trust:4});
+   {l:'“선서한 신부 성당으로 가.”라고 달랜다',a:'safe',f:()=>{bfMem('m_gx_duel','gabriel',`1791년 봄, 매를 맞고 온 ${G}에게 선서한 신부의 성당으로 다니라고 했다. ${he}는 마농를 설득했다.`,{tone:'부끄러움',their:'마농는 끝내 울었다. 나는 또 물러섰다. 그래도 그해 봄을 무사히 났다.'});bfRel('gabriel',{trust:4});
      say(`${bU('gabriel')} 한참 말이 없다가 고개를 끄덕였다. 다음 주 일요일, 골목에서 ${bHe('gabriel')}를 ‘신부 치마 붙잡는 귀족 계집’이라 부르는 소리가 들렸다. ${bU('gabriel')} 못 들은 척 걸었다. 무사히 걸었다.`)}},
    {l:'앞장서서 그 골목을 지나간다',a:'bold',f:()=>{const win=s.st.cour+ri(0,40)>55;bfMem('m_gx_duel','gabriel',win?`1791년 봄, ${G} 앞에 서서 미사 골목을 지났다. 아무도 손을 대지 못했다.`:`1791년 봄, ${G} 앞에 서서 미사 골목을 지났다. 매는 내가 맞았다. ${he}는 내 손을 붙잡고 ‘이번에도 내가 네 뒤로 숨었어.’라는 말만 되풀이했다.`,{tone:win?'희망':'두려움',their:win?'그 아이가 내 앞에 섰다. 평생 갚지 못할 빚이다.':'얼음이 깨지던 그 겨울처럼, 이번에도 다친 건 그 아이고 멀쩡한 건 나였다.'});bfRel('gabriel',{close:8,trust:10});
      say((win?`당신이 앞에서 노려보자 매를 든 여인들이 길을 비켰다. 골목을 빠져나오자 ${bU('gabriel')} 당신을 끌어안았다. 향수 냄새가 너무 진했다.`:`누군가 당신 어깨를 붙잡았다. 정신을 차렸을 때 ${bU('gabriel')} 당신 등을 감싸고 있었다. 집에 와서 겨우 말했다. “미안해. 얼음이 깨지던 날도, 오늘도… 다친 건 늘 너야.”`)+fx(win?{cour:3}:{cour:2,hp:-6}))}}])},()=>!child()&&bfW(1791.25,1791.75));
@@ -15544,10 +15754,10 @@ async function px70Tick(){if(!s||s.dead||sheetLive||!bfRev())return;s.px70=s.px7
 
 
  // 젊은 날 일상: 여자 가브리엘의 자수
- try{const M=ST_BF.gabriel,Y=M[1].map(x=>x==='가브리엘은 분 바른 머리에 영국식 승마 외투를 입고 다녔다. 정작 말 등에는 한 번도 오르지 않았다.'?'가브리엘은 분 바른 머리에 영국식 승마복을 입고 다녔다. 정작 말 등에는 한 번도 오르지 않았다.':x);
+ try{const M=ST_BF.gabriel,Y=M[1].map(x=>x==='가브리엘은 분 바른 머리에 영국식 승마 외투를 입고 다녔다. 정작 말 등에 오르면 고삐부터 거꾸로 쥐었다.'?'가브리엘은 분 바른 머리에 영국식 승마복을 입고 다녔다. 정작 말 등에 오르면 고삐부터 거꾸로 쥐었다.':x);
   Y.push(   '가브리엘은 손수건 귀퉁이마다 사브리 가문 문장을 수놓았다. 당신 손수건에는 당신 이름 첫 글자를 놓아 주었다. 문장보다 공을 더 들인 티가 났다.',
    '가브리엘은 바늘에 찔려도 소리를 내지 않았다. 피 한 방울이 비단에 번지면 그 자리에 붉은 무당벌레를 하나 수놓아 감췄다.',
-   '가브리엘은 하루 종일 하프와 바이올린을 번갈아 연습했다. 손끝에 굳은살이 박이자 그 손을 오래 들여다보다 울상을 지었다. “귀부인 손은 이러면 안 되는데. 장갑을 끼면 줄이 안 느껴지고.”');
+   '가브리엘이 장갑을 벗고 하프시코드 앞에 앉았다. 한 곡만 청했는데 마지막 손님이 나갈 때까지 한 번도 같은 춤곡을 치지 않았다.');
   const F=[M[0],Y,M[2]];Object.defineProperty(ST_BF,'gabriel',{configurable:true,get:()=>gF()?F:M})}catch(e){console.error(e)}
  try{const V=RF2_VISIT.gabriel,i=V.findIndex(f=>String(f).includes('새 조끼 천을'));if(i>=0){const o=V[i];V[i]=()=>gF()?`${bU('gabriel')} 모드 상점에 당신을 끌고 가 새 숄을 골라 주었다. 값은 끝내 말하지 않았다.`:o()}
 }catch(e){}
@@ -16405,7 +16615,7 @@ async function r81Life(){if(!r81Can())return;const B=bfS();B.l81=B.l81||{};if(B.
     if(!r.mar&&!r81Priest(k)&&k!=='jules'&&a>=20&&a<=34&&r.role!=='연인'&&rf7Rom(r)<45&&!r.secret)C.push([k,'wed',3]);
     if(r.mar&&(r.birth91||0)+2<=s.year&&(r.kids||0)<4&&a<42&&(r.marY81||0)<s.year)C.push([k,'baby',2]);
     if(a>=24&&!r.ill91)C.push([k,'ill',1]);
-    if(a>=26&&!r.pd81)C.push([k,'parent',1]);
+    if(a>=26&&!r.pd81&&bfParentsForFuneral(k).length)C.push([k,'parent',1]);
     if(k!=='gabriel'&&!r.mv81&&a>=22)C.push([k,'move',.6]);
     if(s.money>=60&&s.loanMI!==MI()&&!(s.loan81||[]).some(x=>x.k===k)&&(s.year-(r.ln81||0))>=6&&a>=20)C.push([k,'loan',.8])}
   if(!C.length)return;const low=Math.min(...C.map(([k])=>bfR(k).events92||0));
@@ -16420,18 +16630,20 @@ const R81_LIFE={
    {l:s.money>=Math.round(cost/2)?'선물만 보낸다':'직접 찾아가 축하 인사를 건넨다',a:'safe',f:()=>{r.mar=sp;r.marY81=s.year;bfFate(k,`${jo(sp,'과','와')} 혼인했다`);bfRel(k,{close:1});say(s.money<Math.round(cost/2)?`잔치 전날 ${bW(k)} 골목 어귀에서 한참 손을 잡고 있었다.`:`선물을 보냈다. ${jo(N,'은','는')} 고맙다는 짧은 쪽지를 보냈다.`+fx({money:-Math.round(cost/2)}))}},
    {l:'혼례 날 집에 머문다',a:'safe',f:()=>{r.mar=sp;r.marY81=s.year;bfFate(k,`${jo(sp,'과','와')} 혼인했다`);bfRel(k,{close:-4});r81Led(k,'h','내 혼례에도 안 왔으면서');say(`그날 당신은 가지 않았다. ${jo(N,'은','는')} 나중에 아무 말도 하지 않았다. 그게 더 오래 남았다.`)}}])},
  async baby(k){const r=bfR(k),N=bN(k);r.birth91=s.year;const first=!(r.kids>0);const god=isM()?'대부':'대모';
+  const son=k==='louise'&&!r.sonYear;
   const civil=civilGather91(),sponsor=!civil&&first&&r.trust>=45;
-  await bfScene(first?`${N}의 첫아이`:`${N}의 아이`,civil?'la naissance':'le baptême',`${jo(N,'이','가')} ${first?'첫아이':`${(r.kids||0)+1}번째 아이`}를 얻었다.${civil?' 아기 이름을 정하는 자리에 함께해 달라고 한다.':sponsor?` 세례식에서 ${god}를 서 달라고 한다.`:' 세례식에 와 달라고 한다.'}`,[
-   {l:s.money<Math.round(r81Cost()/2)?'잔칫일을 거들고 함께한다':civil?'이름을 지으러 간다':sponsor?`${god}를 서 준다`:`${N}의 아이 세례식에 간다`,a:'family',f:()=>{r.kids=(r.kids||0)+1;bfFate(k,first?'첫아이를 얻었다':`${r.kids}번째 아이를 얻었다`);bfRel(k,{close:4,trust:first?7:3});r81Led(k,'g',civil?'우리 애 이름도 같이 골랐잖아':sponsor?`우리 애 ${god}를 서 줬잖아`:'우리 애 세례식에 와 줬잖아');
+  const registerBirth=()=>{r.kids=(r.kids||0)+1;if(son)r.sonYear=s.year;bfFate(k,`${first?'첫아이':r.kids+'번째 아이'}${son?'로 아들을':'를'} 얻었다`)};
+  await bfScene(first?`${N}의 첫아이`:`${N}의 아이`,civil?'la naissance':'le baptême',`${jo(N,'이','가')} ${first?'첫아이':`${(r.kids||0)+1}번째 아이`}를 얻었다.${son?' 아들이다.':''}${civil?' 아기 이름을 정하는 자리에 함께해 달라고 한다.':sponsor?` 세례식에서 ${god}를 서 달라고 한다.`:' 세례식에 와 달라고 한다.'}`,[
+   {l:s.money<Math.round(r81Cost()/2)?'잔칫일을 거들고 함께한다':civil?'이름을 지으러 간다':sponsor?`${god}를 서 준다`:`${N}의 아이 세례식에 간다`,a:'family',f:()=>{registerBirth();bfRel(k,{close:4,trust:first?7:3});r81Led(k,'g',civil?'우리 애 이름도 같이 골랐잖아':sponsor?`우리 애 ${god}를 서 줬잖아`:'우리 애 세례식에 와 줬잖아');
      if(first)bfMem('m81_god_'+k,k,`${N}의 첫아이${civil?' 이름을 함께 골랐다.':sponsor?` 세례식에서 ${god}를 섰다.`:' 세례식에 갔다.'} 아기가 내 손가락을 꽉 쥐었다.`,{tone:'기쁨',their:'그 사람이 우리 아이를 안았다. 그 순간 우리는 가족이 되었다.'});say(`${civil?'온 식구가 번갈아 이름을 불러 보았다. 아기는 내내 잠만 잤다.':'아기는 세례수가 닿자 크게 울었다.'}`+fx({hap:2,money:s.money<Math.round(r81Cost()/2)?0:-Math.round(r81Cost()/2)}))}},
-   {l:first?'은수저 하나만 보낸다':'아이 몫으로 작은 배냇저고리를 보낸다',dis:s.money<Math.round(r81Cost()/3),a:'safe',f:()=>{r.kids=(r.kids||0)+1;bfFate(k,first?'첫아이를 얻었다':`${r.kids}번째 아이를 얻었다`);bfRel(k,{close:1});say((first?'작은 은수저를 보냈다.':'배냇저고리 소매를 한 번 더 접어 두었다.')+fx({money:-Math.round(r81Cost()/3)}))}},
-   {l:civil?'일이 바빠 자리를 비운다':'일이 바빠 세례식을 건너뛴다',a:'safe',f:()=>{r.kids=(r.kids||0)+1;bfFate(k,first?'첫아이를 얻었다':`${r.kids}번째 아이를 얻었다`);if(first)r81Led(k,'h',civil?'우리 애 이름 짓던 날에도 안 왔잖아':`우리 애 세례식에도 안 왔잖아`);bfRel(k,{close:-2});say(civil?'아기 이름은 며칠 뒤에야 전해 들었다.':`세례식은 당신 없이 치러졌다.`)}}])},
+   {l:first?'은수저 하나만 보낸다':'아이 몫으로 작은 배냇저고리를 보낸다',dis:s.money<Math.round(r81Cost()/3),a:'safe',f:()=>{registerBirth();bfRel(k,{close:1});say((first?'작은 은수저를 보냈다.':'배냇저고리 소매를 한 번 더 접어 두었다.')+fx({money:-Math.round(r81Cost()/3)}))}},
+   {l:civil?'일이 바빠 자리를 비운다':'일이 바빠 세례식을 건너뛴다',a:'safe',f:()=>{registerBirth();if(first)r81Led(k,'h',civil?'우리 애 이름 짓던 날에도 안 왔잖아':`우리 애 세례식에도 안 왔잖아`);bfRel(k,{close:-2});say(civil?'아기 이름은 며칠 뒤에야 전해 들었다.':`세례식은 당신 없이 치러졌다.`)}}])},
  async ill(k){bfR(k).ill91=s.year;const r=bfR(k),N=bN(k);
   await bfScene(`앓아누운 ${N}`,'la fièvre',`${jo(N,'이','가')} 열병으로 몇 주째 누워 있다는 소식이 왔다. ${k==='louise'?'빵집 화덕이 식었다고 했다.':k==='antoine'?'아픈 와중에도 장부를 머리맡에 끼고 있다는 얘기였다.':k==='gabriel'?'거울을 치워 달라고 했다니 어지간히 아픈 모양이었다.':k==='jules'?'혼자 사는 방이라 돌봐 줄 사람이 없다고 했다.':'하숙방에 책만 쌓여 있다고 했다.'}`,[
    {l:'병문안을 간다',a:'family',f:()=>{bfRel(k,{close:5,trust:4});r81Led(k,'g','내가 아플 때 와 줬잖아');const sick=R()<.15;say(`당신은 ${N} 곁에서 이마의 수건을 갈아 주었다. ${jo(N,'은','는')} 열에 들떠 당신 이름을 몇 번 불렀다.`+(sick?' 돌아와서 당신도 며칠 앓았다.'+fx({hp:-3}):'')+fx({hap:1}))}},
    {l:'약값을 보낸다',a:'safe',f:()=>{bfRel(k,{close:2});const c=Math.round(r81Cost()*.7);say(`약값을 보냈다. ${jo(N,'은','는')} 나은 뒤 갚겠다고 했다.`+fx({money:-c}))}},
    {l:'옮을까 봐 가지 않는다',a:'safe',f:()=>{bfRel(k,{close:-3});r81Led(k,'h','내가 아플 때 한 번도 안 왔잖아');say(`${jo(N,'은','는')} 혼자 앓다가 일어났다.`)}}])},
- async parent(k){const r=bfR(k),N=bN(k);r.pd81=1;const who=R()<.5?'아버지':'어머니';
+ async parent(k){const r=bfR(k),N=bN(k);const parents=bfParentsForFuneral(k);if(!parents.length)return;const who=pick(parents);r.pd81=1;
   await bfScene(`${N}${who==='아버지'?'의 아버지':'의 어머니'}`,'les obsèques',`${N}의 ${who}가 세상을 떠났다. ${k==='gabriel'?'가문의 장례는 길고 화려했다. 그 사이에서 '+jo(N,'은','는')+' 혼자 굳어 있었다.':k==='etienne'?'장례 미사를 두고 '+jo(N,'이','가')+' 신부와 다퉜다는 소문이 돌았다.':'작은 장례가 치러진다고 했다.'}`,[
    {l:'장례식 맨 뒷줄에 선다',a:'family',f:()=>{bfRel(k,{close:4,trust:5});r81Led(k,'g',`우리 ${who} 장례에 와 줬잖아`);bfFate(k,`${who}를 여의었다`);say(`당신은 맨 뒷줄에 섰다. 장례가 끝나자 ${jo(N,'이','가')} 와서 아무 말 없이 어깨에 기댔다.`)}},
    {l:'조문 편지를 보낸다',a:'safe',f:()=>{bfRel(k,{close:1});bfFate(k,`${who}를 여의었다`);say(`조문 편지를 보냈다. 몇 달 뒤 짧은 답장이 왔다.`)}},
@@ -18280,7 +18492,7 @@ const villa96=(()=>{
   // 화면에서만 쓰는 펼침 상태는 세이브에 남기지 않는다.
   const views=new WeakMap();
   function view(v){
-    if(!views.has(v))views.set(v,{open:new Set(),limit:4,room:0,shop:0,plot:0});
+    if(!views.has(v))views.set(v,{open:new Set(),limit:LOG_STEP,room:0,shop:0,plot:0});
     return views.get(v)
   }
   function put(parent,tag,cls,t){
@@ -18293,6 +18505,8 @@ const villa96=(()=>{
     b.type='button';b.disabled=off;b.onclick=go;return b
   }
   const artFile=i=>'hyeres-'+(i+1)+'.jpg';
+  // 도안마다 다른 종이 여백을 헤더 바깥으로 밀고, 가운데 장식이 보이는 높이를 잡는다.
+  const artCrop=[[5.5,40],[15,35],[5,42],[6,39],[6,36],[3,34]];
   function artImage(h,i){
     const a=put(h,'img');a.alt=styles[i][1];a.src='img/'+artFile(i);return a
   }
@@ -18372,6 +18586,7 @@ const villa96=(()=>{
   }
   function renderHome(){
     if(!canEnter())return;
+    if(visible92)$('#tVilla').querySelectorAll('.tx').forEach(n=>visible92.unobserve(n));
     const h=hostClear('#tVilla'),v=house();if(!v)return;
     reconcile(v);
     const ui=view(v),r=person(v.guest),here=v.here;
@@ -18412,10 +18627,20 @@ const villa96=(()=>{
     const funds=h=>small(h,'가진 돈 '+fmt(s.money)+' '+money()+' · 표시된 가격은 '+money()+' 기준');
     const top=$('#top');
     top.classList.toggle('villa-art',v.style!==null);
-    if(v.style!==null)top.style.setProperty('--villa-art','url("img/'+artFile(v.style)+'")');
-    else top.style.removeProperty('--villa-art');
+    if(v.style!==null){
+      const [bleed,focus]=artCrop[v.style];
+      top.style.setProperty('--villa-art','url("img/'+artFile(v.style)+'")');
+      top.style.setProperty('--villa-bleed',-bleed+'%');
+      top.style.setProperty('--villa-focus',focus+'%')
+    }else top.style.removeProperty('--villa-art');
     function household(){
       const home=cardIn(h,'별장 살림','La maison');
+      if(v.style!==null){
+        const status=r?(rev()?short(r)+' 피신 중':jo(short(r),'과','와')+(love(r)?' 동거 중':' 함께')):'혼자 지내는 중';
+        put(home,'div','lab',seasons[season()]+' · '+(here?status:'빈집 '+v.away+'개월'));
+        if(!freeNow())small(home,'구금, 망명 또는 전쟁 복무 등으로 지금은 머물 수 없습니다.');
+        else if(!here)small(home,'집을 비운 지 여섯 달째부터 석 달마다 살림 수치가 떨어집니다. 밭은 계속 자랍니다.')
+      }
       const controls=row(home);
       const style=btn(controls,v.style===null?'실내 고르기':'실내 바꾸기',()=>picker(v),false,v.style===null);
       style.classList.add('v96style');style.title='실내 장식과 도안 출처';
@@ -18426,20 +18651,27 @@ const villa96=(()=>{
     if(v.style===null){household();return}
     const daily=cardIn(h,'별장 일상','Journal de la bastide');
     daily.classList.add('logc');
-    const status=r?(rev()?short(r)+' 피신 중':jo(short(r),'과','와')+(love(r)?' 동거 중':' 함께')):'혼자 지내는 중';
-    put(daily,'div','lab',seasons[season()]+' · '+(here?status:'빈집 '+v.away+'개월'));
-    if(!freeNow())small(daily,'구금, 망명 또는 전쟁 복무 등으로 지금은 머물 수 없습니다.');
-    else if(!here)small(daily,'집을 비운 지 여섯 달째부터 석 달마다 살림 수치가 떨어집니다. 밭은 계속 자랍니다.');
     const entries=put(daily,'div','v96entries');
+    entries.setAttribute('aria-live','polite');
+    let year=null;
     for(const e of v.journal.slice(0,ui.limit)){
-      const a=put(entries,'div','le '+e.kind);
-      put(a,'span','ag',yearOf(e.at)+'년\n'+(e.at%12+1)+'월');
-      put(put(a,'div','lb'),'div','tx',e.t)
+      if(year!==null&&year!==yearOf(e.at)){
+        const ry=repYear(year);
+        entries.appendChild(entryNode({k:'yr',t:year+'년'+(ry?' · '+ry:'')}))
+      }
+      year=yearOf(e.at);
+      const entry=entryNode({k:e.kind,t:e.t,a:ageAt(e.at)});
+      entry.querySelector('.ag').title=year+'년 '+(e.at%12+1)+'월';
+      entries.appendChild(entry)
     }
-    if(v.journal.length>4){
-      const more=put(daily,'div','logmore');
-      if(v.journal.length>ui.limit)action(more,'지난 일상 더 보기',()=>ui.limit+=10);
-      if(ui.limit>4)action(more,'접기',()=>ui.limit=4)
+    if(v.journal.length>LOG_STEP){
+      const bar=put(daily,'div','logmore');
+      const more=btn(bar,'',()=>{ui.limit+=LOG_STEP;renderTab('villa')});
+      const less=btn(bar,'접기',()=>{
+        ui.limit=LOG_STEP;renderTab('villa');
+        window.scrollTo({top:0,behavior:RM?'auto':'smooth'})
+      });
+      updateLogButtons(more,less,v.journal.length,ui.limit)
     }
     const home=household();
     const gauges=put(home,'div','v96gauges');
