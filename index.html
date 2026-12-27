@@ -4540,7 +4540,7 @@ const npKind=(r,big)=>big?(r.close>=50||r.hate>=50||r.riv>=60?'big':'ev'):(r.clo
 function npEv(r,t,big){npFate(r,t);L(`${npWho(r)}${bat(r.n)?'은':'는'} ${t}`,npKind(r,big))}
 function npDie(r,cause,t){if(!r.alive)return;r.alive=false;r.dead=s.year;r.dc=cause;npFate(r,t);const b=relBond(r);
   let tail='';if(!child()){if(r.close>=60)tail=fx({hp:-2,vfam:1});else if(r.hate>=60)tail=fx({vjus:-1})}
-  say(`${b} ${r.n}${bat(r.n)?'은':'는'} ${t}${r.close>=70?' 당신은 오래도록 그 이름을 입에 올리지 못했다.':r.hate>=60?' 분노도 함께 땅에 묻었다.':''}`+tail,npKind(r,true))}
+  gNotice(r,`${b} ${r.n}${bat(r.n)?'은':'는'} ${t}${r.close>=70?' 당신은 오래도록 그 이름을 입에 올리지 못했다.':r.hate>=60?' 분노도 함께 땅에 묻었다.':''}`,npKind(r,true),tail)}
 function npFacOk(r,f){if(['devot','philosophe','parlement'].includes(f.id))return npAge(r)>=20&&r.estate!=='artisan'&&r.estate!=='peasant';
   if(['cordelier','babeuf','jacobin','neojacobin','republican'].includes(f.id))return !npNob(r)||r.pol>=50;
   if(['royalist','ultra','legitimist','absolutist','clichy'].includes(f.id))return npNob(r)||r.tr==='경건'||r.pol<=-45;return true}
@@ -8753,7 +8753,24 @@ function openPanel(title){const pin=$('#pin');pin.innerHTML='';$('#pT').textCont
 function closePanel(){$('#panel').hidden=true;document.body.classList.remove('modal');if(panelResume){panelResume=false;setPaused(false)}}
 function actButtons(list,box){list.forEach(a=>{const used=s.acts[a.k]===s.year,poor=a.cost&&s.money<a.cost;const b=el('button','opt row');b.type='button';
   const sp=el('span');sp.appendChild(el('span','ol',a.n));sp.appendChild(el('small',null,a.s));b.appendChild(sp);b.appendChild(el('em',null,used?'올해 함':a.cost?`${a.cost}`:''));b.disabled=used||poor||sheetLive||busy;
-  b.onclick=async()=>{if(busy||sheetLive)return;freeze();s.acts[a.k]=s.year;busy=true;$('#panel').hidden=true;try{if(a.inter){await a.inter();if(sheetLive)await done()}else a.f()}catch(e){console.error(e);sheetClose()}busy=false;render();save();if(s.dead){running=false;setTimeout(showEnd,900);return}closePanel();if(running&&!paused)schedule()};
+  b.onclick=async()=>{
+    if(busy||sheetLive)return;
+    freeze();s.acts[a.k]=s.year;busy=true;$('#panel').hidden=true;
+    const from=s.log.length;
+    r77User++;
+    try{
+      r30Publish();rf11Last=0;
+      if(a.inter){await a.inter();if(sheetLive)await done()}
+      else{
+        a.f();
+        const news=s.log.slice(from).filter(resultLine);
+        if(news.length)showResult(news,news)
+      }
+    }catch(e){console.error(e);sheetClose()}
+    finally{r77User--;r30Publish();busy=false}
+    render();save();if(s.dead){running=false;setTimeout(showEnd,900);return}
+    closePanel();if(running&&!paused)schedule()
+  };
   box.appendChild(b)})}
 function buildActs(pin){if(!s)return;
   if(child()){pin.appendChild(el('p','mut','열네 살이 되면 할 수 있는 일이 생깁니다.'));return}
@@ -9147,11 +9164,23 @@ function renderTab(t){if(!s||tabBusy)return;tabBusy=true;const keepY=window.scro
 {const _so=sheetOpen;sheetOpen=function(t,fr){_so(t,fr);if(s)$('#shFr').textContent=`${s.year}년 ${s.month+1}월 · 파리${fr?` · ${fr}`:''}`;}}
 {const _sb=shButtons;shButtons=function(opts){$('#shB').appendChild(el('div','ask','어떻게 하시겠습니까?'));return _sb(opts)}}
 // 선택 뒤: 결과 카드(계속 버튼 없이 잠깐 떠 있다가 사라진다)
-async function done(){if(!sheetLive)return;if(lastPick&&typeof reactAfter==='function'){try{reactAfter(lastPick)}catch(e){console.error(e)}}lastPick=null;
-  const news=s.log.slice(sheetMark).filter(e=>['ev','big','dark','sys'].includes(e.k));sheetClose();const main=news.filter(e=>e.k!=='sys');if(!main.length&&!news.length)return;
+const resultLine=e=>['ev','big','dark','sys','story'].includes(e.k);
+async function done(){
+  if(!sheetLive)return;
+  const own=s.log.slice(sheetMark).filter(resultLine);
+  if(lastPick&&!lastPick.visit&&typeof reactAfter==='function'){try{reactAfter(lastPick)}catch(e){console.error(e)}}
+  lastPick=null;
+  const news=s.log.slice(sheetMark).filter(resultLine);
+  sheetClose();
+  if(news.length)showResult(own,news)
+}
+function showResult(own,news){
+  // 대표 문장은 선택의 직접적인 결과에서 고르고, 수치에는 주변 반응도 합산한다.
+  const main=own.filter(e=>e.k!=='sys');
+  const lead=(main.length?main:own.length?own:news).at(-1);
   const deltas={};const FXRE=effect92;news.forEach(e=>{const m=e.t.match(FXRE);if(!m)return;m[1].split(', ').forEach(x=>{const mm=x.match(/^(.+?)\s([+-])\s?([\d,]+)$/);if(!mm)return;const k=mm[1],v=(mm[2]==='-'?-1:1)*+mm[3].replace(/,/g,'');deltas[k]=(deltas[k]||0)+v})});
-  const head=(main.length?main[main.length-1]:news[news.length-1]).t.replace(FXRE,'').trim();resultCard(head,deltas)}
-function resultCard(head,deltas){const b=$('#toast');b.innerHTML='';b.className='toast res';b.appendChild(el('div','rk','사건 결과'));b.appendChild(el('p','rh',head));
+  const head=lead.t.replace(FXRE,'').trim();resultCard(head,deltas)}
+function resultCard(head,deltas){const b=$('#toast');b.innerHTML='';b.className='toast res';b.appendChild(el('div','rk',r77User?'행동 결과':'사건 결과'));b.appendChild(el('p','rh',head));
   const ks=Object.entries(deltas).filter(([,v])=>v);if(ks.length){b.appendChild(el('div','rk2','변화된 상태'));const ul=el('ul','rd');ks.slice(0,6).forEach(([k,v])=>{const bad=BAD.has(k)?v>0:v<0;const li=el('li');li.innerHTML=`<span>${k}</span><b class="${k==='급진'||k==='보수'?'':bad?'dn':'up'}">${v>0?'+':''}${fmt(v)} ${v>0?'▲':'▼'}</b>`;ul.appendChild(li)});b.appendChild(ul)}
   b.hidden=false;fitResult92(b.querySelector('.rh'));b.onclick=()=>{b.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>{b.hidden=true},Math.max(2600,6000/Math.sqrt(speed)))}
 
@@ -10078,7 +10107,24 @@ async function gFriend(r){const N=r.n,P=typeof perOf==='function'?perOf(r):null;
    {l:'장례에 간다',a:'social',f:()=>{say(pick(['관 위에 흙이 떨어지는 소리가 오래 귀에 남았다.',`${N}의 이름이 적힌 나무 십자가 앞에서 오래 서 있었다.`,'장례가 끝나고도 한참 동안 무덤가를 떠나지 못했다.'])+fx({hp:-2,rloc:1}),'big')}},
    {l:'혼자 그 사람을 위해 잔을 든다',a:'safe',f:()=>{say(pick(['잔을 두 개 채웠다. 하나는 끝내 비지 않았다.',`${jo(N,'이','가')} 즐겨 부르던 노래를 혼자 흥얼거렸다. 끝 소절이 기억나지 않았다.`])+fx({hp:-2}),'big')}},
    {l:'남은 가족에게 긴 위로 편지를 쓴다',a:'social',f:()=>{say(pick([`${N}의 가족에게 긴 편지를 썼다. 함께 웃던 저녁 이야기를 빠짐없이 적었다.`,'편지지를 세 장 버리고 네 번째 장에야 첫 줄을 썼다.'])+fx({hp:-1,soc:1}),'big')}}])}
-function gLine(r,quiet){if(quiet)return;try{const p=typeof perOf==='function'?perOf(r):null;if(p&&p.dc==='단두대'&&RF9_DD[p.id])return}catch(e){}L(`${jo(r.n,'이','가')} 세상을 떠났다는 소식을 들었다. ${pick(['한동안 그 이름을 입에 올리지 못했다.','마지막으로 나눈 말이 무엇이었는지 끝내 떠오르지 않았다.','창밖을 오래 바라보았다. 그날따라 해가 더디 졌다.','그 사람이 앉던 자리에 오후 햇빛이 오래 머물렀다.','거리의 소음이 잠시 멀어졌다가, 아무 일 없다는 듯 돌아왔다.','그 웃음소리가 떠올라 들고 있던 잔을 내려놓았다.'])}`,'ev')}
+// 한 사람의 사망 소식과 짧은 회상은 한 번에 기록한다. 별도로 선택하는 애도 장면은 유지한다.
+const gNotices=new WeakSet();
+function gMemory(){return pick(['한동안 그 이름을 입에 올리지 못했다.','마지막으로 나눈 말이 무엇이었는지 끝내 떠오르지 않았다.','창밖을 오래 바라보았다. 그날따라 해가 더디 졌다.','그 사람이 앉던 자리에 오후 햇빛이 오래 머물렀다.','거리의 소음이 잠시 멀어졌다가, 아무 일 없다는 듯 돌아왔다.','그 웃음소리가 떠올라 들고 있던 잔을 내려놓았다.'])}
+function gNotice(r,t,k,tail=''){
+  const close=r.close||0,personal=close>=(r.pid?45:50)&&close<70&&(r.hate||0)<60&&!lostPartner91(r);
+  const before=s.log.length;
+  say(t+(personal?' '+gMemory():'')+tail,k);
+  if(s.log.length>before)gNotices.add(r)
+}
+function gPublicLoss(p){
+  return s.age>=6&&G_FAME.some(([y,m,id])=>id===p.id&&p.d===y&&(p.dm||7)===m+1)
+}
+function gLine(r,quiet){
+  if(quiet||gNotices.has(r))return;
+  const p=perOf(r);
+  if(p&&(gPublicLoss(p)||p.dc==='단두대'&&RF9_DD[p.id]))return;
+  L(`${jo(r.n,'이','가')} 세상을 떠났다는 소식을 들었다. ${gMemory()}`,'ev')
+}
 
 /* ---------- 태어남 ---------- */
 async function gBirth(k){const son=k.sex==='M',w=son?'아들':'딸',id='g_birth_'+k.n+k.y;const civ=civilGather91(),prot=s.faithKind==='protestant'&&T()<1788;
@@ -10114,6 +10160,15 @@ const G_FAME=[
  [1834,4,'lafayette',()=>'5월 20일, 라파예트가 죽었다. 두 세계의 영웅이라는 노인의 장례 행렬을 군대가 지켰다. 사람들은 그가 한 번 더 혁명을 이끌기를 바랐었다.',()=>s.age>=50?'당신은 1789년 그가 삼색 모표를 나눠 주던 날을 기억했다.':'',{etienne:'에티엔은 “7월에 그 노인을 믿은 게 잘못이었어.” 하고 중얼거렸다.'}]];
 function gFame(prev,now){s.gfame=s.gfame||{};for(const [y,m,id,pub,me,fr] of G_FAME){const mi=y*12+m;if(mi<=prev||mi>now||s.gfame[id])continue;s.gfame[id]=1;if(s.age<6)continue;
   const P0=typeof PBY!=='undefined'?PBY[id]:null,guil=!!(P0&&P0.dc==='단두대')||['marie','louis16'].includes(id),scn=guil&&['robespierre','saintjust','danton','desmoulins','lucile'].includes(id)&&typeof r15Ok==='function'&&r15Ok();if(scn)continue;
+  const known=P0&&!guil&&P0.d===y&&(s.rel||[]).find(r=>r.pid===id);
+  if(known){
+    const who=(known.role?known.role+' ':'')+known.n;
+    const line=id==='rousseau'?`${jo(who,'이','가')} 에르므농빌에서 예순여섯 살로 세상을 떠났다. 포플러 섬의 무덤에 사람들이 모여들었다.`
+      :id==='voltaire'?`${jo(who,'이','가')} 세상을 떠났다. 교회가 장례를 거부해 시신은 남몰래 샹파뉴로 옮겼다고 한다.`
+      :id==='marat'?`횃불을 든 사람들이 ${who}의 장례 행렬을 따라 파리의 밤거리를 걸었다.`
+      :pub();
+    gNotice(known,line,'ev');continue
+  }
   let t=guil?'':pub();const my=me();if(my)t+=(t?' ':'그날 ')+my;if(!t)continue;const fs=Object.entries(fr).filter(([k])=>typeof bfAlive==='function'&&bfAlive(k)).map(([,v])=>v);if(fs.length)t+=' '+pick(fs);L(t,'ev')}}
 
 /* ---------- 진행에 끼우기 ---------- */
@@ -10663,7 +10718,7 @@ function statusLadder(){const j=job();if(!j)return '';
 
 /* ---------- 6. 떠난 사람은 다시 나오지 않는다 ---------- */
 const RF_MEMO=/세상을 떠|죽|돌아가|무덤|장례|유산|유품|생전|기억|떠올|그리|기일|고아|잃|남긴|남겨|없는|없이|묘|부고|불러도|대답이 없|물려|빈자리|그날|옛|예전|어린 시절|어릴 적|그때|온기|냄새|들꽃|조문/;
-{const _L=L;L=function(t,k='ev',d){try{if(['ev','big','story','dark'].includes(k)&&s&&!(d&&d.choice)){const tx=String(t);
+{const _L=L;L=function(t,k='ev',d){try{if(['ev','big','story','dark'].includes(k)&&s&&!d?.choice&&!d?.visit){const tx=String(t);
     if(s.fa&&!s.fa.alive&&PAR_RE.fa.test(tx)&&!RF_MEMO.test(tx))return;
     if(s.mo&&!s.mo.alive&&PAR_RE.mo.test(tx)&&!RF_MEMO.test(tx))return;
     if(s.fa&&s.mo&&!s.fa.alive&&!s.mo.alive&&PAR_RE.par.test(tx)&&!RF_MEMO.test(tx))return}}catch(e){}return _L(t,k,d)}}
@@ -11053,7 +11108,7 @@ async function runHistory(a,b){if(!histSorted)histSorted=HIST.slice().sort((x,y)
 /* ---------- 4. 첫 만남 ---------- */
 const RF2_MEETP={louise:()=>noble()?'저택 부엌문 앞':'빵집 뒷계단',etienne:()=>noble()?'가정교사의 공부방':lit()?'본당의 작은 학교':'본당 교리반',jules:()=>`${bfPar()} 종탑 계단 아래`,antoine:()=>'생드니 거리',gabriel:()=>'눈 덮인 튈르리 정원',
   robespierre:()=>inSchool(['college'])?'루이르그랑 콜레주':'라탱 구역 서점 앞',desmoulins:()=>'루이르그랑 콜레주'};
-{const _bm=bfMake;bfMake=function(k){const r=_bm(k);try{const p=RF2_MEETP[k]?RF2_MEETP[k]():'골목';L(`${p}에서 ${jo(r.n,'을','를')} 만났다.`,'ev')}catch(e){}return r}}
+{const _bm=bfMake;bfMake=function(k){const r=_bm(k);try{const p=RF2_MEETP[k]?RF2_MEETP[k]():'골목';L(`${p}에서 ${jo(r.n,'을','를')} 만났다.`,'meet')}catch(e){}return r}}
 
 /* ---------- 5. 망명은 언제나 붙잡힌다 ---------- */
 async function emigrate(dest){const p=dest||pick(['코블렌츠','런던','토리노','브뤼셀','바젤']);
@@ -11128,7 +11183,7 @@ function rf2Shop(box){s.own=s.own||{};
     b.appendChild(el('em',null,own?'소유':used?'올해 함':`${fmt(pr)}`));b.disabled=own||used||s.money<pr||sheetLive||busy||s.cond!=='normal';
     b.onclick=()=>{if(busy||sheetLive||s.money<pr||!it.rep&&s.own[it.k])return;s.money-=pr;if(it.rep)s.acts['shop_'+it.k]=s.year;else s.own[it.k]=s.year;
       const f=Object.assign({},it.fx);if(T()>=1793.4&&T()<1794.6&&pr>=60)f.sus=(f.sus||0)+3;
-      const tx=typeof it.t==='function'?it.t():it.t;L(tx+` (재산 -${fmt(pr)})`+fx(f),'ev');if(pr>=150)rf2React('lux');render();save();if(it.k==='villa'&&VILLA_VISITS_ENABLED)villa96.acquire();else toast(tx)};box.appendChild(b)})}
+      const tx=typeof it.t==='function'?it.t():it.t;L(tx+` (재산 -${fmt(pr)})`+fx(f),'ev');if(pr>=150)rf2React('lux');r30Publish();render();save();if(it.k==='villa'&&VILLA_VISITS_ENABLED)villa96.acquire();else toast(tx)};box.appendChild(b)})}
 function rf2FacBody(W){W.innerHTML='';const list=ACTS.filter(a=>{try{return !a.hide&&a.c()}catch(e){return false}});
   const grid=el('div','fac-grid');RF2_FAC.forEach(([k,n,fr])=>{const sub=k==='shop'?null:list.filter(a=>rf2FacOf(a)===k);if(sub&&!sub.length)return;
     const b=el('button','fac'+(rf2Fac===k?' on':''));b.type='button';b.innerHTML=`<b>${n}</b><small>${fr}</small>`;b.setAttribute('aria-pressed',String(rf2Fac===k));
@@ -11222,8 +11277,19 @@ const RF2_VISIT={
  robespierre:[()=>`생토노레 거리 뒤플레 목수의 집에서 막시밀리앙을 만났다. 그는 오렌지 껍질을 가지런히 벗기며 말했다. “덕이 없으면 공포는 해롭고, 공포가 없으면 덕은 무력하네.”`,()=>`막시밀리앙과 아라스 이야기를 했다. 그는 누이 샤를로트와 장미 시인회(로자티) 친구들 이야기를 할 때만 조금 웃었다.`,()=>`막시밀리앙의 방에는 자기 초상화가 여러 장 걸려 있었다. 당신이 웃자 그도 조금 민망한 얼굴을 했다.`],
  desmoulins:[()=>`카미유와 뤼실의 집에 갔다. 뤼실은 피아노를 치고 카미유는 갓난 오라스를 안고 서투르게 춤을 추었다.`,()=>`카미유가 새 신문 교정쇄를 보여 주었다. 잉크가 손에 묻어도 그는 개의치 않았다.`,()=>`카미유와 팔레루아얄 카페 드 푸아에 갔다. 그가 탁자에 올라섰던 자리에서 둘은 커피를 마셨다.`]};
 defineAct({k:'bfvisit',g:'social',n:'벗을 찾아간다',s:'벗 한 사람과 친밀 +',c:()=>!child()&&s.cond==='normal'&&RF2_ALL().some(k=>RF2_VISIT[k]&&bfR(k).cond!=='prison'),inter:async()=>{
-  const ks=RF2_ALL().filter(k=>RF2_VISIT[k]&&bfR(k).cond!=='prison');rfNoLog=true;let i;try{i=await Q('벗을 찾아간다','chez un ami','누구를 찾아갈까?',ks.map(k=>({l:bfR(k).n,s:bfR(k).job||'',a:'social'})))}finally{rfNoLog=false}
-  const k=ks[i];const t=bfFamilyVisit(k)||stPick('vis'+k,RF2_VISIT[k].map(f=>f()));say(t,'ev');bfRel(k,{close:5,trust:2});const ms=bfS().mem.filter(m=>m.k.includes(k));if(ms.length)bfWake(pick(ms).id);await done()}});
+  const ks=RF2_ALL().filter(k=>RF2_VISIT[k]&&bfR(k).cond!=='prison');rfNoLog=true;let i;try{i=await Q('벗을 찾아간다','chez un ami','누구를 찾아갈까?',ks.map(k=>({l:bfR(k).n,s:bfR(k).job||'',a:'social',visit:k})))}finally{rfNoLog=false}
+  const k=ks[i],before=s.log.length;
+  const t=bfFamilyVisit(k)||stPick('vis'+k,RF2_VISIT[k].map(f=>f()));
+  if(t)L(t,'ev',{visit:k});
+  if(s.log.length===before){
+    const line=stPick('visitAgain'+k,[
+      `${bW(k)} 창가에 앉아 이야기를 나눴다. 해가 기울자 둘 다 의자를 조금씩 당겨 앉았다.`,
+      `${bI(k)} 문밖까지 배웅을 나왔다. 골목 어귀에서 또 한참을 떠들었다.`,
+      `${bW(k)} 마주 앉아 지난번에 다 못 한 이야기를 마저 했다.`
+    ]);
+    L(line,'ev',{visit:k,repeatVisit:true})
+  }
+  bfRel(k,{close:5,trust:2});const ms=bfS().mem.filter(m=>m.k.includes(k));if(ms.length)bfWake(pick(ms).id);await done()}});
 
 /* ---------- f. 곁가지 장면: 한 해에 한두 번, 무작위 달에 ---------- */
 const RF2_SIDE=[];
@@ -11866,8 +11932,6 @@ function rf7Minimize(on){const sh=$('#sheet');let pill=$('#shBack');
   if(on&&sheetLive){sh.hidden=true;document.body.classList.remove('modal');pill.innerHTML=`<span>▴ 사건으로 돌아가기</span><small>${$('#shT').textContent}</small>`;pill.hidden=false}
   else{pill.hidden=true;if(sheetLive){sh.hidden=false;document.body.classList.add('modal')}}}
 {const _sc=sheetClose;sheetClose=function(){_sc();const p=$('#shBack');if(p)p.hidden=true}}
-// 벗과의 첫 만남은 다른 표지로
-{const _bm=bfMake;bfMake=function(k){const n0=s.log.length;let r;r47InMake=true;try{r=_bm(k)}finally{r47InMake=false}try{for(let i=n0;i<s.log.length;i++){const e=s.log[i];if(/에서 .*만났다\.$/.test(e.t)&&e.k==='ev'){e.k='meet';if(!r47Hold.includes(e))try{rebuildLog()}catch(x){}break}}}catch(e){}return r}}
 
 /* ================= 프로필 탭: 재능 접기 ================= */
 {const _bi=buildInfo;buildInfo=function(pin){_bi(pin);try{const h=[...pin.querySelectorAll(':scope > h3')].find(x=>/^재능/.test(x.textContent.trim()));if(!h)return;
@@ -12041,7 +12105,7 @@ const RF9_DD={danton:[1794,4,5],desmoulins:[1794,4,5],lucile:[1794,4,13],robespi
 function relSync(){for(const r of s.rel||[]){if(r.kind==='fic')continue;const p=perOf(r);if(!p){r.alive=false;continue}
   if(r.alive){r.fac=at(p.fac);r.inf=at(p.inf)||0;const dd=RF9_DD[p.id];
     let dead=s.year>p.d||(s.year===p.d&&s.month+1>=(p.dm||7));if(dead&&dd&&s.year===dd[0]&&s.month+1===dd[1]&&rf9In()&&(s.day||1)<dd[2])dead=false;
-    if(dead){r.alive=false;r.dead=p.d;r.dc=p.dc==='단두대'?'guillotine':r.dc;if(!(p.dc==='단두대'&&(RF9_DD[p.id]||G_FAME.some(x=>x[2]===p.id))))L(`${r.role} ${p.n}${bat(p.n)?'이':'가'} ${p.d}년 ${p.dc==='노환'||p.dc==='병'?`${p.d-p.b}세로 세상을 떠났다`:p.dc==='단두대'?'단두대에서 처형되었다':p.dc==='전사'?'전사하였다':`세상을 떠났다 (${p.dc})`}.`,r.close>=55?'ev':'sys');if(r.close>=60&&!child())fx({hp:-1})}}}}
+    if(dead){r.alive=false;r.dead=p.d;r.dc=p.dc==='단두대'?'guillotine':r.dc;if(!gPublicLoss(p)&&!(p.dc==='단두대'&&RF9_DD[p.id]))gNotice(r,`${r.role} ${p.n}${bat(p.n)?'이':'가'} ${p.d}년 ${p.dc==='노환'||p.dc==='병'?`${p.d-p.b}세로 세상을 떠났다`:p.dc==='단두대'?'단두대에서 처형되었다':p.dc==='전사'?'전사하였다':`세상을 떠났다 (${p.dc})`}.`,r.close>=55?'ev':'sys');if(r.close>=60&&!child())fx({hp:-1})}}}}
 // 실존 인물의 죽음은 해마다가 아니라 달마다(그리고 하루 진행 중에는 날마다) 확인한다
 {const _rd9=rfDaily;rfDaily=async function(){try{relSync()}catch(e){}await _rd9()}}
 // 하루 진행 동안의 사건표
@@ -13543,7 +13607,7 @@ function summer90(){
 function finishSummer90(){
   const ep=summer90();
   L('1804년 여름. '+ep.story,'big');
-  while(r30Q.length)r30Show(r30Q.shift());clearTimeout(r30Tm);r30Tm=null;foldLog();
+  r30Publish();
   // dead is the terminal-state flag used by the clock and save slots. Only die() sets a cause.
   s.epilogue90=ep;s.death=null;s.dead=true;s.endLog=1
 }
@@ -14047,22 +14111,43 @@ function r30Show(e){const box=logBox||$('#log');if(!box)return;const entry=entry
   while(box.childElementCount>360){
     const old=box.lastElementChild.querySelector('.tx');if(old&&visible92)visible92.unobserve(old);box.lastElementChild.remove()
   }}
-function r30Pump(){clearTimeout(r30Tm);r30Tm=null;if(!r30Q.length)return;
-  if((sheetLive||paused)&&!(s&&s.dead)){r30Tm=setTimeout(r30Pump,300);return}
-  const now=Date.now();const after=(typeof rf11Last!=='undefined'&&rf11Last)?rf11Last+3000:0;const due=Math.max(r30Next,after);if(now<due){r30Tm=setTimeout(r30Pump,due-now);return}
-  const e0=r30Q.shift();r30Show(e0);let last=e0;while(r30Q.length&&(r30IsImm(r30Q[0])||last.k==='yr')){last=r30Q.shift();r30Show(last)}foldLog();
-  const st=r30Step(last);r30Next=Date.now()+st;if(r30Q.length)r30Tm=setTimeout(r30Pump,st)}
+// 기록은 생성 순서로만 꺼낸다. 판정 자료는 첫 결과 문장과 같은 차례에 보여 준다.
+function r30ClearTimer(){clearTimeout(r30Tm);r30Tm=null}
+function r30Publish(one=false){
+  r30ClearTimer();
+  if(!r30Q.length)return;
+  let last;
+  do{
+    last=r30Q.shift();r30Show(last)
+  }while(r30Q.length&&(!one||['yr','dice','fact'].includes(last.k)||r30IsImm(r30Q[0])));
+  foldLog();
+  const wait=r30Step(last);
+  r30Next=Date.now()+wait;
+  if(r30Q.length)r30Tm=setTimeout(r30Pump,wait)
+}
+function r30Pump(){
+  r30ClearTimer();if(!r30Q.length)return;
+  if(sheetLive||paused){r30Tm=setTimeout(r30Pump,300);return}
+  const after=rf11Last?rf11Last+3000:0;
+  const wait=Math.max(r30Next,after)-Date.now();
+  if(wait>0){r30Tm=setTimeout(r30Pump,wait);return}
+  r30Publish(true)
+}
 function flushLog(){const box=logBox||$('#log');if(!box||!s)return;
-  for(;shown<s.log.length;shown++){const e=s.log[shown];if(r30Imm)e.imm=1;
-    if(r47Hold.length&&e.k!=='meet'&&!r47InMake&&!sheetLive){clearTimeout(r47HoldTm);const hh=r47Hold.splice(0);if(r30Q.length)r30Q.push(...hh);else hh.forEach(r30Show)}
-    if(r30Bulk||s.dead||(typeof window!=='undefined'&&window.__nogap)){r30Show(e);continue}
-    if(typeof r38Until!=='undefined'&&Date.now()<r38Until&&r47Sync){r30Show(e);continue}
-    if((e.k==='meet'||r47InMake)&&!sheetLive){r47Hold.push(e);clearTimeout(r47HoldTm);r47HoldTm=setTimeout(()=>{if(!sheetLive&&r47Hold.length){r30Q.unshift(...r47Hold.splice(0));if(!r30Tm)r30Pump()}},2500);continue}
-    if(!r30Q.length&&(r30IsImm(e)||window.r39Yr)){window.r39Yr=e.k==='yr';r30Show(e);r30Next=Math.max(r30Next,Date.now()+r30Step(e));continue}
-    window.r39Yr=false;
-    r30Q.push(e)}
-  foldLog();if(r30Q.length&&!r30Tm)r30Pump()}
-{const _rb=rebuildLog;rebuildLog=function(){r30Q=[];clearTimeout(r30Tm);r30Tm=null;r30Bulk=true;try{return _rb.apply(this,arguments)}finally{r30Bulk=false}}}
+  for(;shown<s.log.length;shown++){
+    const e=s.log[shown];if(r30Imm)e.imm=1;
+    r30Q.push(e)
+  }
+  if(!r30Q.length)return;
+  if(r30Bulk||s.dead||window.__nogap||(!sheetLive&&paused)){r30Publish();return}
+  if(sheetLive)return;
+  if(r30IsImm(r30Q[0])||r30Q.length===1&&s.log[shown-2]?.k==='yr')r30Publish(true);
+  else if(!r30Tm)r30Pump()
+}
+{const _rb=rebuildLog;rebuildLog=function(){
+  r30Q=[];r30ClearTimer();r30Bulk=true;
+  try{return _rb.apply(this,arguments)}finally{r30Bulk=false;r30Next=0}
+}}
 {const _r9=rf9React;rf9React=async function(){r30Imm=true;try{return await _r9.apply(this,arguments)}finally{r30Imm=false}}}
 
 /* ---------- 1795년부터는 그달 역사에 대한 '나의 반응' 창을 띄우지 않는다. 역사 줄과 벗들의 반응만 남는다.
@@ -14503,7 +14588,7 @@ let r33Hold=null;
 
 /* ---------- 같은 문장이 두 해 안에 글자 그대로 다시 나오면 내지 않는다(그보다 뒤에 되풀이되는 것은 괜찮다)
    (수치 변화가 붙은 결과 줄, 역사·새해·큰일 줄은 그대로 둔다) ---------- */
-{const _L33=L;L=function(t,k='ev',d){try{if(s&&typeof t==='string'&&['ev','story','sys','fact'].includes(k)&&!/\([^()]*[+-]\d+[^()]*\)\s*$/.test(t)&&!/^한 해 살림/.test(t)){
+{const _L33=L;L=function(t,k='ev',d){try{if(s&&!d?.repeatVisit&&typeof t==='string'&&['ev','story','sys','fact'].includes(k)&&!/\([^()]*[+-]\d+[^()]*\)\s*$/.test(t)&&!/^한 해 살림/.test(t)){
     s.seen33=s.seen33||{};const key=t.replace(/\s+/g,' ').trim();if(key.length>=12){const at=s.seen33[key];if(at&&MI()-at<24)return;s.seen33[key]=MI()}}}catch(e){}return _L33.call(this,t,k,d)}}
 
 /* ---------- 결별해 분노가 40 이상인 동안에는 그 실존 인물(오랜 벗)과의 다정한 혁명기 장면을 건너뛴다 ---------- */
@@ -14566,7 +14651,7 @@ function r35Say(sl){const keys=['louise','etienne','jules','antoine','gabriel'];
 
 /* ---------- 죽음과 애도가 마지막: 사망 전에 밀려 있던 기록은 사망 문구 앞에 먼저 다 내보내고,
    벗들의 애도까지 나온 뒤에는 역사·일상·반응 어떤 기록도 더 내지 않는다 ---------- */
-{const _d36=die;die=function(){try{if(s&&!s.dead&&typeof r30Q!=='undefined'){while(r30Q.length)r30Show(r30Q.shift());clearTimeout(r30Tm);r30Tm=null;foldLog()}}catch(e){}
+{const _d36=die;die=function(){try{if(s&&!s.dead&&typeof r30Q!=='undefined'){r30Publish()}}catch(e){}
   const was=!!(s&&s.dead);const r=_d36.apply(this,arguments);if(!was&&s&&s.dead)s.endLog=1;return r}}
 {const _L36=L;L=function(t,k='ev',d){if(s&&s.dead&&s.endLog)return;return _L36.call(this,t,k,d)}}
 
@@ -14577,10 +14662,21 @@ function r35Say(sl){const keys=['louise','etienne','jules','antoine','gabriel'];
 
 /* ---------- 사건 → 선택 → 창이 내려가면 그 사건의 결과가 바로 일상란에 쌓이고 → 4초 뒤 다음 사건.
    (사건이 연달아 떠도 결과가 한꺼번에 몰려 나오지 않게, 사건마다 결과를 먼저 보여 준다) ---------- */
-let r38Until=0;let r47Sync=false;var r47InMake=false;const r47Hold=[];let r47HoldTm=null;
-let r39Mark=-1;
-{const _so39=sheetOpen;sheetOpen=function(){r39Mark=s?s.log.length:-1;return _so39.apply(this,arguments)}}
-{const _sc38=sheetClose;sheetClose=function(){const r=_sc38.apply(this,arguments);try{if(!(typeof window!=='undefined'&&window.__nogap)&&s){const mine=r30Q.filter(e=>s.log.indexOf(e)>=r39Mark);r30Q=r30Q.filter(e=>!mine.includes(e));const held=r47Hold.splice(0);held.forEach(r30Show);const now2=mine.slice(0,2),later=mine.slice(2);now2.forEach(r30Show);later.forEach(e=>{e.fast=1});r30Q=later.concat(r30Q);foldLog();clearTimeout(r30Tm);r30Tm=null;r38Until=Date.now()+400;r47Sync=true;Promise.resolve().then(()=>{r47Sync=false});const sp2=(typeof speed!=='undefined'&&speed)||1,w2=later.length?Math.max(250,Math.round(1500/sp2)):3000;r30Next=Date.now()+w2;if(r30Q.length)r30Tm=setTimeout(r30Pump,w2)}}catch(e){console.error(e)}r39Pp();return r}}
+// Q를 거치지 않는 체포·재판·진로와 이어지는 선택창에도 같은 순서를 적용한다.
+{const open=sheetOpen;sheetOpen=function(){
+  r30Publish();
+  clearTimeout(toastT);$('#toast').hidden=true;
+  return open.apply(this,arguments)
+}}
+{const close=sheetClose;sheetClose=function(){
+  const wasLive=sheetLive,r=close.apply(this,arguments);
+  lastPick=null;
+  if(wasLive&&r30Q.length){
+    for(const e of r30Q)e.fast=1;
+    r30Publish(!(paused||r77User||s.dead))
+  }
+  r39Pp();return r
+}}
 
 /* ---------- 사건 창이 떠 있으면 자동으로 멈춤 상태(재생 단추도 멈춤으로 보인다). 창이 내려가면 원래대로. ---------- */
 function r39Pp(){try{const b=$('#pp');if(!b||!s)return;const on=sheetLive||paused;b.innerHTML=on?PLAY:PAUSE;b.setAttribute('aria-label',on?'재생':'일시정지');b.classList.toggle('autopz',!!(sheetLive&&!paused))}catch(e){}}
@@ -15028,8 +15124,14 @@ async function loxTick(){if(!s||s.dead||sheetLive||!bfRev()||!bfMet('louise')||!
 
 /* ================= 개편 51: 사건 창은 쌓여 있던 일상이 다 나온 뒤에 뜬다 =================
    사건이 생기면 그 전에 기록된 줄이 평소 속도로 모두 일상란에 나온 다음 창을 띄운다. 창이 떠 있는 동안 앞선 줄이 결과 뒤로 밀리지 않게. */
-async function r51Drain(){const t0=Date.now();while(s&&!s.dead&&!(typeof window!=='undefined'&&window.__nogap)&&r30Q.length&&Date.now()-t0<30000){if(!r30Tm)r30Pump();await new Promise(r=>setTimeout(r,150))}}
-{const _Q51=Q;Q=async function(){try{await r51Drain()}catch(e){}return _Q51.apply(this,arguments)}}
+async function r51Drain(){
+  if(r77User||sheetLive||paused){r30Publish();return}
+  while(s&&!s.dead&&r30Q.length&&!sheetLive&&!paused){
+    if(!r30Tm)r30Pump();
+    if(r30Q.length)await new Promise(resolve=>setTimeout(resolve,150))
+  }
+}
+{const ask=Q;Q=async function(){await r51Drain();return ask.apply(this,arguments)}}
 
 /* 시작 화면으로 돌아오면(뒤로 가기·탭 복귀 포함) 이어가기 단추를 저장 상태에 맞춘다 */
 {const fixCont=()=>{try{if(!$('#title').hidden&&(!s||s.dead)){const ok=!!load();$('#contB').hidden=!ok;if(ok&&!$('#contB').onclick)$('#contB').onclick=()=>{s=load();if(s)start(false)}}}catch(e){}};
@@ -15530,8 +15632,6 @@ async function fx62Tick(){if(!s||s.dead||sheetLive||!bfRev())return;s.fx62=s.fx6
   for(const x of FX62){if(s.fx62.d[x.id]||(wait&&!x.pin))continue;let ok=false;try{ok=x.when()}catch(e){}if(!ok)continue;
     s.fx62.d[x.id]=s.year;s.fx62.nx=MI()+3;try{await x.run()}catch(e){console.error('fx62',x.id,e);if(sheetLive)sheetClose()}return}}
 {const _rd62=rfDaily;rfDaily=async function(){await _rd62();if(!s||s.dead)return;try{if(R()<.35||(bfRev()&&FX62.some(x=>x.pin&&!(s.fx62&&s.fx62.d[x.id])&&fx62Ok(x))))await fx62Tick()}catch(e){console.error(e)}}}
-// 첫 만남 표지가 표시 대기열에 남아 있으면, 사건 창을 닫을 때 그 장면 결과보다 먼저 보여 준다
-{const _sc63=sheetClose;sheetClose=function(){try{if(s&&!(typeof window!=='undefined'&&window.__nogap)&&typeof r30Q!=='undefined'&&r30Q.length){const ix=r30Q.filter(e=>e.k==='meet'&&s.log.indexOf(e)<r39Mark).map(e=>s.log.indexOf(e));if(ix.length){const m=Math.max(...ix);const pre=r30Q.filter(e=>s.log.indexOf(e)<=m);r30Q=r30Q.filter(e=>!pre.includes(e));pre.forEach(r30Show)}}}catch(e){console.error(e)}return _sc63.apply(this,arguments)}}
 
 /* ================= 개편 64: 빈 시간 줄이기 =================
    한 칸(달 또는 계절)의 길이를 바로 앞 칸에 쌓인 기록 수에 맞춘다: 기록 0개면 4초, 하나 늘 때마다 3초씩(원래 길이를 넘지 않게). 1배속 어린 시절에 화면이 15~30초씩 멈춰 있지 않게. */
@@ -16250,7 +16350,7 @@ async function r77Open(x){if(!s||busy||sheetLive||s.dead)return;const {intro,opt
   freeze();busy=true;let i=opts.length-1;try{rf11Last=0}catch(e){}r77User++;try{rfNoLog=true;i=await Q('소지품','les effets',intro,opts)}catch(e){console.error(e)}finally{r77User--;try{rfNoLog=false}catch(e){}}
   sheetClose();busy=false;try{opts[i].go()}catch(e){console.error(e)}render();save();if(running&&!paused)schedule()}
 function r77Do(k,u){r77Mark(k);const t=typeof u.t==='function'?u.t():u.t;r77Log(t+fx(Object.assign({},u.f)))}
-function r77Log(t){L(t,'ev');toast(t.replace(/\s*\([^()]*\)/g,''))}
+function r77Log(t){L(t,'ev');r30Publish();toast(t.replace(/\s*\([^()]*\)/g,''))}
 // 생활 탭 소지품 카드 다시 그리기
 {const _lt77=lifeTab;lifeTab=function(H){_lt77.apply(this,arguments);try{if(!s||!H)return;
   const c=[...H.querySelectorAll('section.card')].find(x=>{const h=x.querySelector('.ch h2');return h&&h.textContent.trim()==='소지품'});if(!c)return;
@@ -16306,7 +16406,6 @@ defineAct({k:'h_music',n:'식구들과 작은 음악회를 연다',s:'행복 + �
 // 플레이어가 직접 누른 창(소지품, 생활 활동)은 멈춤 중에도 곧바로 띄운다
 let r77User=0;
 {const _so77=sheetOpen;sheetOpen=function(t,fr){_so77(t,fr);try{if(r77User){pzHold=false;const sh=$('#sheet');if(sh&&sheetLive){sh.hidden=false;document.body.classList.add('modal')}}}catch(e){}}}
-{const _ab77=actButtons;actButtons=function(list,box){const w=list.map(a=>{if(!a.inter)return a;const b=Object.assign({},a);b.inter=async function(){r77User++;try{rf11Last=0}catch(e){}try{return await a.inter.apply(this,arguments)}finally{r77User--}};return b});return _ab77(w,box)}}
 
 
 /* ================= 개편 78: 집 손질 · 벗의 방문 · 비밀 연애 · 소지품 팝업 =================
