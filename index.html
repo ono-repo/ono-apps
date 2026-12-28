@@ -1028,9 +1028,12 @@ body:has(#tVilla:not([hidden])) #toast:not(.res){pointer-events:none;z-index:31;
 .ep-tool,.ep-token{padding:5px 10px;min-height:35px;font-size:.87rem;border:1px solid var(--line);color:var(--fg);border-radius:2px}
 .ep-tool[aria-pressed=true],.ep-token[aria-pressed=true]{border-color:var(--gold);color:var(--wine);background:var(--card);font-weight:700}
 .ep-tool:disabled{opacity:.4}
+.ep-edit{justify-content:flex-start}
+.ep-edit .ep-remove{margin-left:auto;color:var(--wine)}
 .ep-tokens{position:relative;max-height:90px;overflow:auto;align-items:flex-start}
 .ep-token{font-family:inherit;cursor:pointer;background:var(--card);overflow-wrap:anywhere;max-width:100%;color:var(--wine)}
 .ep-token[aria-pressed=true]{background:var(--wine);color:var(--card)}
+.ep-choices{position:relative;max-height:clamp(188px,29dvh,292px);overflow-y:auto;align-content:flex-start}
 .ep-choices .ep-tool,.ep-groups .ep-tool{min-height:32px;padding:4px 8px;color:var(--mut)}
 .ep-choices .ep-tool[aria-pressed=true],.ep-groups .ep-tool[aria-pressed=true]{color:var(--wine)}
 .ep-instruction{color:var(--mut);font-size:.82rem}
@@ -12373,6 +12376,8 @@ function rf7Minimize(on){const sh=$('#sheet');let pill=$('#shBack');
 
 /* ================= 관계 탭: 편지 · 선물 · 로맨틱 ================= */
 const romBan=r=>!!(r&&(r.core||r.pid)==='desmoulins')||!!(r&&['robespierre'].includes(r.core||r.pid)&&!(typeof s!=='undefined'&&s&&s.by===1758));
+const oldFriendRB=r=>r.rbOldFriend??((r.core==='robespierre'||r.role==='친구')&&
+      (r.y<1789||r.y===1789&&T()<tm(1789,7)||r.y==null&&r.core==='robespierre'&&s.by===1758));
 const rf7Rom=r=>romBan(r)?0:(r.rom||0);
 /* 편지. 작성 중에는 기록·난수·관계에 손대지 않고 봉인한 글만 보관한다. */
 const correspondence=(()=>{
@@ -12380,7 +12385,8 @@ const correspondence=(()=>{
   const cases={주격:['이','가'],목적:['을','를'],동반:['과','와'],화제:['은','는'],방향:['으로','로'],호격:['아','야']};
   function decline(word,role){
     if(role==='의'&&['나','너','저'].includes(word))return {나:'내',너:'네',저:'제'}[word];
-    if(role==='에게'&&word==='너')return '네게';
+    if(role==='에게'&&['나','너','저'].includes(word))return {나:'내게',너:'네게',저:'제게'}[word];
+    if(role==='에게서'&&['나','너','저'].includes(word))return {나:'내게서',너:'네게서',저:'제게서'}[word];
     if(role==='주격'&&['나','너','저'].includes(word))return {나:'내가',너:'네가',저:'제가'}[word];
     return cases[role]?jo(word,...cases[role]):word+role
   }
@@ -12417,6 +12423,18 @@ const correspondence=(()=>{
   verb('후회하다','목적','sorry','후회해|후회합니다','후회했어|후회했습니다','후회하지 않아|후회하지 않습니다');
   verb('두렵다','주격','fear','두려워|두렵습니다','두려웠어|두려웠습니다','두렵지 않아|두렵지 않습니다');
   verb('느끼다','목적','feel','느낀다|느낍니다','느꼈어|느꼈습니다','느끼지 않아|느끼지 않습니다');
+  verb('주다','목적','share','줘|줍니다','줬어|줬습니다','주지 않아|주지 않습니다');
+  verb('위하다','목적','care','위해|위합니다','위했어|위했습니다','위하지 않아|위하지 않습니다');
+  verbs.위하다.forms.연결='위하여';
+  verb('있다','주격','plain','있어|있습니다','있었어|있었습니다','없어|없습니다');
+  verb('달라지다','주격','plain','달라져|달라집니다','달라졌어|달라졌습니다','달라지지 않아|달라지지 않습니다');
+  verb('잘못되다','주격','plain','잘못돼|잘못됩니다','잘못됐어|잘못됐습니다','잘못되지 않아|잘못되지 않습니다');
+  verb('아니다','주격','plain','아니야|아닙니다','아니었어|아니었습니다');
+  verb('말라','','firm','말라|마십시오');
+  verb('하자','목적','plain','하자|합시다');
+  verb('하지','목적','plain','하지|하지요');
+  verb('했지','목적','plain','했지|했지요');
+  verb('하네','목적','plain','하네|하네요');
   verb('싶다','목적','hope','싶다|싶습니다','싶었다|싶었습니다','싶지 않다|싶지 않습니다');
   verb('바라다','목적','hope','바란다|바랍니다','바랐어|바랐습니다','바라지 않아|바라지 않습니다');
   verbs.느끼다.forms.대화='느껴|느낍니다';
@@ -12464,6 +12482,7 @@ const correspondence=(()=>{
   verb('기쁘다','주격','warm','기뻐|기쁩니다','기뻤어|기뻤습니다');
   verb('화나다','에','hurt','화나|화납니다','화났어|화났습니다');
   const plans={
+    주다:'줄게|주겠습니다',있다:'있을게|있겠습니다',달라지다:'달라질게|달라지겠습니다',
     가다:'갈게|가겠습니다',오다:'올게|오겠습니다',걷다:'걸을게|걷겠습니다',돌아가다:'돌아갈게|돌아가겠습니다',떠나다:'떠날게|떠나겠습니다',
     머물다:'머물게|머물겠습니다',만나다:'만날게|만나겠습니다',쓰다:'쓸게|쓰겠습니다',보내다:'보낼게|보내겠습니다',
     찾다:'찾을게|찾겠습니다',읽다:'읽을게|읽겠습니다',듣다:'들을게|듣겠습니다',보다:'볼게|보겠습니다',
@@ -12477,10 +12496,10 @@ const correspondence=(()=>{
   const actionGroups={
     행동:{
       만남:'만나다/기다리다/손잡다/기대다/곁에 있다/걷다/가다/오다/떠나다/돌아가다/머물다',
-      일상:'쓰다/보내다/보다/읽다/듣다/찾다/잠들다/웃다/울다',
-      대화:'말하고 싶다/생각을 묻다/어떻게 생각하니/들려 달라/들려주다/나누다/부탁하다/보내 달라',
+      일상:'쓰다/보내다/주다/보다/읽다/듣다/찾다/잠들다/웃다/울다/있다/아니다/달라지다/잘못되다',
+      대화:'말하고 싶다/생각을 묻다/어떻게 생각하니/들려 달라/들려주다/나누다/부탁하다/보내 달라/말라/하자/하지/했지/하네',
       기억:'떠올리다/잊다/간직하다/기억하다',
-      신념:'지키다/지지하다/반대하다/외면하다/용서하다/위해 기도하다'
+      신념:'위하다/지키다/지지하다/반대하다/외면하다/용서하다/위해 기도하다'
     },
     감정:{
       애정:'그립다/보고 싶다/좋아하다/사랑하다/아끼다/소중하다/보고 싶어 하다',
@@ -12489,14 +12508,54 @@ const correspondence=(()=>{
       속마음:'걱정하다/두렵다/슬프다/궁금하다/생각나다/느끼다/바라다/싶다'
     }
   };
-  // 본문에서 직접 고르는 연결 어미. ㄷ 불규칙은 조건형에서만 바뀐다.
-  const irregularWhen={걷다:'걸으면',듣다:'들으면','생각을 묻다':'생각을 물으면'};
-  for(const group of Object.values(actionGroups.행동))for(const id of group.split('/')){
-    if(!id.endsWith('다'))continue;
+  // 활용형은 편지 사전을 만들 때 한 번만 만든다. 동사의 현재 관형형과 형용사의
+  // 관형형은 다르며, '그리운'과 '그리워하는'은 쓰임이 달라 둘 다 남긴다.
+  const adjectives=new Set('그립다/싫다/역겹다/밉다/고맙다/미안하다/부끄럽다/두렵다/소중하다/궁금하다/반갑다/슬프다/기쁘다/아니다'.split('/'));
+  const emotionalForms={
+    그립다:'그리워하는',싫다:'싫어하는',역겹다:'역겨워하는',밉다:'미워하는',
+    고맙다:'고마워하는',미안하다:'미안해하는',부끄럽다:'부끄러워하는',두렵다:'두려워하는',
+    궁금하다:'궁금해하는',반갑다:'반가워하는',슬프다:'슬퍼하는',기쁘다:'기뻐하는',
+    '보고 싶다':'보고 싶어 하는','말하고 싶다':'말하고 싶어 하는',싶다:'싶어 하는'
+  };
+  function letterForms(id,base){
     const stem=id.slice(0,-1),final=bat(stem);
-    verbs[id].forms.나열=stem+'고';
-    verbs[id].forms.조건=irregularWhen[id]||stem+(final&&final!==8?'으면':'면')
+    const adj=adjectives.has(id),state=adj||id.endsWith('있다')||id.endsWith('싶다');
+    const setFinal=(word,c)=>word.slice(0,-1)+String.fromCharCode(word.charCodeAt(word.length-1)-bat(word)+c);
+    // ㄹ은 ㄴ, ㅅ 앞에서 빠진다. 손잡다·믿다는 규칙 활용이다.
+    const short=final===8?setFinal(stem,0):stem;
+    const dIrregular=['걷다','듣다','생각을 묻다'].includes(id);
+    const bIrregular=final===17&&adj;
+    const vowelStem=dIrregular?setFinal(stem,8)+'으':bIrregular?setFinal(stem,0)+'우':
+      final&&final!==8?stem+'으':stem;
+    const future=final===8?stem:setFinal(vowelStem,8);
+    const past=setFinal(vowelStem,4);
+    const modifier=(adj||id.endsWith('싶다'))?past:short+'는';
+    const plain=state?id:bat(short)?short+'는다':setFinal(short,4)+'다';
+    // '-아/어'는 기존 사전의 실제 어형을 쓴다. 줄기와 다른 표기만 따로 둔다.
+    const informal={싶다:'싶어',부탁하다:'부탁해',아니다:'아니어'}[id]||
+      (base.대화||base.현재).split('|')[0];
+    const pastStem=base.과거.split('|')[0].slice(0,-1);
+    const voice=line=>line+'|'+line+'요';
+    const forms={
+      현재:base.현재, 과거:base.과거, 관형:modifier, 감정관형:emotionalForms[id],
+      확인:voice(stem+'지'), 과거확인:voice(pastStem+'지'),
+      서술:plain+'|'+base.현재.split('|')[1], 과거서술:pastStem+'다|'+base.과거.split('|')[1],
+      지난관형:!state&&past, 미래관형:future, 회상:stem+'던',
+      대화:id==='싶다'?'싶어|싶어요':base.대화,
+      미래:base.미래, 예상:base.미래&&future+' 거야|'+future+' 겁니다', 청유:base.청유,
+      요청:id==='주다'&&'줘|주세요', 보조:!state&&informal, 금지:id!=='아니다'&&stem+'지',
+      지난회상:pastStem+'던',
+      부정:base.부정||(id!=='아니다'&&stem+'지 않아|'+stem+'지 않습니다'),
+      나열:stem+'고', 동시:vowelStem+'며', 조건:vowelStem+'면', 대조:stem+'지만',
+      배경:modifier+'데',
+      이유:id==='아니다'?'아니라서':informal+'서', 양보:informal+'도',
+      인용:id==='아니다'?'아니라고':plain+'고', 명사:stem+'기', 소망:stem+'기를',
+      감탄:voice(short+'네'), 의문:voice(future+'까'),
+      연결:base.연결, 바람:pastStem+'으면', 정정:id==='아니다'&&'아니라'
+    };
+    return Object.fromEntries(Object.entries(forms).filter(([,value])=>value))
   }
+  for(const [id,v] of Object.entries(verbs))if(id.endsWith('다'))v.forms=letterForms(id,v.forms);
   function romance(r){
     return !romBan(r)&&!romOffNow(r)&&!r.cut&&s.age>=16&&(!r.by||s.year-r.by>=16)
   }
@@ -12542,10 +12601,11 @@ const correspondence=(()=>{
     noun('자연','날씨/비/바람/꽃/달빛/햇살');
     noun('마음','기쁨/슬픔/외로움/후회/그리움/분노/질투/진심/희망/행복/불안/의심/다정함/위로/용기/용서');
     noun('삶','이별/침묵/다가올 날들/사람들의 시선/소문/죽음/전쟁/홀로 남는 일/서로를 잊는 일','fear');
-    noun('삶','평화/다시 만날 날');
+    noun('삶','평화/변화/다시 만날 날');
     noun('신앙','기도/자비/신의 섭리/성가/고해/미사/성경 한 구절','faith');
     noun('신앙','영혼의 평안/가난한 이들의 안식','mercy');
     noun('시국','조국/이웃의 안전/자유/평등/법 앞의 평등/정의/신앙의 자유/언론의 자유','principle');
+    noun('시국','공화정','republic');
     noun('시국','세금/흉년/가난/재판/빵값','civic');
     if(t<tm(1789,8))noun('시국','신분제/귀족의 특권','royal');
     if(t<tm(1792,8))noun('시국','왕권/왕의 명령','royal');
@@ -12588,8 +12648,9 @@ const correspondence=(()=>{
     }
     add('부사','정도','참/조금/정말/가장/오직/결코/무척/못 견디게/몹시/깊이');
     add('부사','시간·횟수','다시/아직/늘/가끔/오래/자주/오래도록/먼저/잠깐/몇 번');
-    add('부사','마음','부디/애타게/온 마음/진심/속/마음 깊이/간절히');
+    add('부사','마음','부디/제발/애타게/온 마음/진심/속/마음 깊이/간절히');
     add('부사','방식','함께/혼자/솔직히/조용히/천천히/자세히/몰래/조심스레');
+    add('표현','연결','어째서/그런','','수식');
     add('표현','연결','그래도/하지만/그래서/그런데/그리고/사실/무엇/그러니/다만','','연결');
     if(kn.kphil>=30||sk.pen>=35||tal.lang>=70||s.sch?.route92==='letters')
       add('표현','시어','아직 마르지 않은 잉크/강물 위에 부서진 달/둘 사이에 놓인 침묵/바람에 흩어진 종소리/끝내 부치지 못한 편지/잠든 거리의 발자국/새벽녘의 푸른빛/빈 의자에 내린 햇살','poem','구절');
@@ -12615,88 +12676,314 @@ const correspondence=(()=>{
     return {items,words}
   }
 
-  const canAttach=t=>t&&(nominal(t)||['시간','부사'].includes(t.kind)||['사실','무엇'].includes(t.word));
+  // 사전의 화면 분류와 실제 통사 기능은 다를 수 있다. ‘무엇’은 대명사, ‘날이 풀리면’은 이미 한 절이다.
+  const nominal=t=>['주어','명사','장소'].includes(t.kind)||t.group==='시어'||t.word==='무엇';
+  const timeClause=t=>t.kind==='시간'&&t.word.endsWith('면');
+  const adverbCases={
+    '온 마음':['방향','의','에','목적'],진심:['방향','의','주격','목적','화제','도','만'],
+    속:['에','에서','방향','의','까지'], '몇 번':['만','도','이나','이고','씩'],
+    혼자:['만','도','서'],조금:['만','씩'],잠깐:['만','씩'],가끔:['화제','씩'],
+    사실:['화제','도','만']
+  };
+  const canAttach=t=>t&&(nominal(t)||(t.kind==='시간'&&!timeClause(t))||
+    (['부사','연결'].includes(t.kind)&&!!adverbCases[t.word]));
   const particles={자동:'자동',없음:'없음',화제:'은/는',주격:'이/가',목적:'을/를',동반:'과/와',방향:'으로/로',
-    의:'의',에:'에',에서:'에서',에게:'에게',께:'께',부터:'부터',까지:'까지',마다:'마다',만:'만',도:'도',보다:'보다',호격:'아/야',이유:'때문에',주제:'에 관해'};
-  const nominal=t=>['주어','명사','장소'].includes(t.kind)||t.group==='시어';
+    의:'의',에:'에',에서:'에서',에게:'에게',에게서:'에게서',부터:'부터',까지:'까지',마다:'마다',
+    만:'만',도:'도',보다:'보다',처럼:'처럼',이유:'때문에',주제:'에 관해'};
+  // 같은 명사도 관형어와 부사어로 쓸 때 모양이 다르다. 실제로 쓰는 꼴만 따로 둔다.
+  const nounForms={
+    꿈:['꿈같은','꿈처럼'],건강:['건강한','건강하게'],
+    비:['비 오는','비처럼'],바람:['바람 부는','바람처럼'],꽃:['꽃다운','꽃처럼'],
+    달빛:['달빛 같은','달빛처럼'],햇살:['햇살 같은','햇살처럼'],
+    기쁨:['기쁜','기쁘게'],슬픔:['슬픈','슬프게'],외로움:['외로운','외롭게'],
+    후회:['후회스러운','후회하며'],그리움:['그리운','그리워하며'],분노:['분노한','분노하며'],
+    질투:['질투하는','질투하며'],진심:['진심 어린'],희망:['희망찬'],
+    행복:['행복한','행복하게'],불안:['불안한','불안하게'],의심:['의심스러운','의심하며'],
+    다정함:['다정한','다정하게'],위로:['위로하는','위로하며'],용기:['용기 있는','용기 있게'],
+    용서:['용서하는','용서하며'],이별:['이별한','이별하며'],침묵:['침묵하는','침묵하며'],
+    평화:['평화로운','평화롭게'],변화:['변화하는','변화하며'],
+    기도:['기도하는','기도하며'],자비:['자비로운','자비롭게'],고해:['고해하는','고해하며'],
+    자유:['자유로운','자유롭게'],평등:['평등한','평등하게'],정의:['정의로운','정의롭게'],
+    '법 앞의 평등':['법 앞에 평등한','법 앞에 평등하게'],가난:['가난한','가난하게'],
+    이성:['이성적인','이성적으로'],관용:['관대한','관대하게'],
+    양심:['양심적인','양심적으로'],비밀:['비밀스러운','비밀스럽게'],
+    명예:['명예로운','명예롭게'],품위:['품위 있는','품위 있게'],
+    사랑:['사랑하는','사랑하며'],설렘:['설레는','설레며']
+  };
+  const isPerson=t=>t.group==='사람'||t.kind==='주어'&&t.word!=='아무';
+  const isModifier=t=>['관형','부사형','인용','방향','의','이유','주제','처럼','마다','에게서','에서','부터','까지','에'].includes(t.particle);
+  const honored=w=>/님$|계신 분$/.test(w);
+  const canLocate=new Set(['편지','손','목소리','소식','꿈','먼 길','성경 한 구절','조국','재판','전쟁','공화정','신분제','베르사유 궁정','짧은 희곡','초상화']);
+  const countable=new Set(['편지','펜','꿈','꽃','이별','전쟁','기도','성가','미사','재판','초상화','약속','입맞춤']);
+  const timePoints=new Set(['밤','이른 아침','해 질 무렵','봄','여름','가을','겨울','날','오래전','지난번','다음']);
+  function particleOptions(t){
+    const word=t.word,noun=t.kind==='명사'||t.group==='시어',person=isPerson(t);
+    const choices=[['자동','자동'],['없음',noun?word:'없음']];
+    const labels=new Set(choices.map(([,label])=>label));
+    function add(key,label=particles[key]||key){
+      if(!labels.has(label)){choices.push([key,label]);labels.add(label)}
+    }
+    if(t.word==='아무'){
+      add('도','아무도');add('나','아무나');add('에게도','아무에게도');return choices
+    }
+    if(t.kind==='시간'){
+      if(timePoints.has(word))add('에');
+      if(word!=='언젠가'&&word!=='한때'){
+        for(const k of ['화제','도','만','부터','까지'])add(k);
+        if(word!=='이제')add('의');
+        if(['밤','이른 아침','해 질 무렵','봄','여름','가을','겨울','날'].includes(word))add('마다');
+        if(!['요즘','이제'].includes(word))add('보다')
+      }else add('화제');
+      return choices
+    }
+    if(!nominal(t)){
+      for(const k of adverbCases[word]||[])add(k);
+      return choices
+    }
+    const [adj,adv]=nounForms[word]||[];
+    if(t.tab==='명사'||t.group==='우정'||t.group==='연정'){
+      if(adj)add('관형',adj);
+      if(adv)add('부사형',adv);
+      if(!word.includes(' ')){
+        add('인용',inflect(word,'인용'));add('화두',inflect(word,'화두'))
+      }
+    }
+    for(const [key,label] of Object.entries(particles)){
+      if(key==='자동'||key==='없음')continue;
+      if(['에게','에게서'].includes(key)&&!person)continue;
+      if(person){
+        if(['에','에서','마다','방향'].includes(key))continue;
+        if(key==='주격'&&word==='누군가')continue
+      }
+      if(noun){
+        if(key==='에서'&&!canLocate.has(word))continue;
+        if(key==='마다'&&!countable.has(word))continue;
+        if((key==='부터'||key==='까지')&&!countable.has(word)&&!person)continue
+      }
+      if(t.kind==='장소'&&((key==='마다'&&['여기','거기','이곳','그곳','파리','프랑스','베르사유'].includes(word))||key==='이유'))continue;
+      if(word==='무엇'&&['에서','마다','부터'].includes(key))continue;
+      const title=honored(word)&&{에게:'께',에게서:'(으)로부터'}[key];
+      add(key,noun?inflect(word,key):title||label)
+    }
+    return choices
+  }
+  // 바로 뒤의 동작과 뜻이 분명하게 맞을 때만 자동으로 부사형을 쓴다.
+  const adverbPairs={
+    걷다:['자유','다정함'],웃다:['행복','기쁨','다정함','슬픔'],울다:['슬픔','외로움'],
+    잠들다:['평화','행복'],떠나다:['자유','평화'],머물다:['자유','평화'],
+    들려주다:['다정함'],'생각을 묻다':['다정함'],손잡다:['다정함']
+  };
   // 직접 붙인 조사는 자동 조사보다 우선하고 단어와 함께 이동한다.
   function inflect(word,role){
     if(!role||role==='없음')return word;
+    if(role==='관형'||role==='부사형')return nounForms[word][role==='관형'?0:1];
+    if(role==='인용')return jo(word,'이라는','라는');
+    if(role==='화두')return jo(word,'이란','란');
     if(word==='누군가'&&role==='주격')return word;
     if(role==='이유')return word+' 때문에';
-    if(role==='곁')return word==='너'?'네':word;
+    if(role==='곁')return ['나','저','너'].includes(word)?decline(word,'의'):word;
     if(role==='주제')return word+'에 관해';
-    if(role==='에게'&&word.endsWith('님'))return word+'께';
+    if(role==='에게'&&honored(word))return word+'께';
+    if(role==='에게서'&&honored(word))return jo(word,'으로','로')+'부터';
     return decline(word,role)
   }
-  // 순서는 고른 그대로 둔다. 문장부호, 연결어, 동작을 경계로 가까운 낱말끼리만 활용한다.
-  function suggested(t,last,action){
-    if(!action)return '';
-    const role=verbs[action].role;
-    if(t.kind==='장소'){
-      if(['가다','오다','돌아가다'].includes(action))return '방향';
-      if(action==='걷다'||action==='떠나다')return '목적';
-      if(action==='머물다')return '에';
+  // 어절 순서는 유지한다. 수식어와 시간, 장소를 먼저 가려 낸 뒤 본용언에 맞춰 남은 자리를 채운다.
+  const attributePairs={
+    정의:['공화정','벗'],자유:['공화정'],평화:['밤','날','공화정','마을 광장'],
+    다정함:['편지','벗','이웃','연인','목소리','위로','충고 한마디'],진심:['편지','위로','충고 한마디','조언','용서','서툰 고백'],
+    행복:['날','꿈','둘만의 저녁'],꿈:['날','밤','입맞춤','둘만의 저녁'],기쁨:['소식','날'],슬픔:['소식','꿈','이별','날'],
+    그리움:['벗','연인','목소리','파리','집'],희망:['소식','날'],외로움:['밤','이별'],비:['날','밤','이른 아침'],
+    사랑:['벗','연인','이웃','조국'],용기:['벗','이웃'],비밀:['약속','편지','입맞춤']
+  };
+  const transfer=new Set(['주다','쓰다','보내다','들려주다','부탁하다','생각을 묻다','말하고 싶다','들려 달라','보내 달라']);
+  const travel=new Set(['가다','오다','돌아가다']);
+  const stationary=new Set(['머물다','있다','곁에 있다','기대다']);
+  const company=new Set(['걷다','가다','돌아가다','나누다','웃다','울다','손잡다','머물다','떠나다']);
+  const directed=new Set(['고맙다','미안하다','화나다','기대다']);
+  const placeObjects=new Set(['찾다','떠나다','보다','지키다','기억하다','떠올리다','잊다','사랑하다','좋아하다','그립다','보고 싶다','생각나다','궁금하다','싫다','두렵다','아니다','달라지다']);
+  const ownedWords=new Set(['편지','소식','목소리','손','용기','꿈','행복','건강','약속','비밀','우정','사랑','진심','조언','용서','도움','초상화','이웃','벗','연인','다정함','명예','질투','분노','슬픔','침묵','희망','기쁨','그리움','기도']);
+  const pathWords=new Set(['골목','오래된 다리','센강 변','오솔길','언덕길','강가']);
+  function assignRoles(chunk,action,aux){
+    // 자동 판단은 표시용 사본에만 적용한다. 단어를 옮기거나 지우면 처음부터 다시 계산한다.
+    const tokens=chunk.map(t=>({...t}));
+    for(const [i,t] of tokens.entries()){
+      if(t.particle)continue;
+      const next=tokens[i+1];
+      if(t.tab==='명사'&&attributePairs[t.word]?.includes(next?.word))t.particle='관형';
+      else if(!next&&t.tab==='명사'&&adverbPairs[action]?.includes(t.word))t.particle='부사형';
+      else if(t.kind==='부사'&&action&&['온 마음','진심'].includes(t.word))t.particle='방향';
+      else if(t.kind==='시간'&&timePoints.has(t.word)&&action&&next?.word!=='밤')t.particle='에'
+    }
+    const heads=tokens.filter(t=>nominal(t)&&!isModifier(t)&&t.particle!=='호격');
+    const places=heads.filter(t=>t.kind==='장소');
+    const args=heads.filter(t=>t.kind!=='장소');
+    const first=args[0],last=args.at(-1);
+    if(!action||action==='싶다'||action==='말라')return {tokens,target:last};
+    const predicate=verbs[action],give=transfer.has(action);
+    const inclusive=predicate.forms.청유||action==='하자';
+    const speaker=args.find(t=>t.trait==='self'&&!t.particle);
+    const subject=args.find(t=>['주격','화제'].includes(t.particle));
+    const other=args.some(t=>t.particle==='목적');
+    const things=args.filter(t=>!isPerson(t)&&t.word!=='아무');
+    const pair=args.length>1&&isPerson(first);
+    const request=aux==='말라'||aux==='주다'&&tokens.some(t=>['부디','제발'].includes(t.word));
+    const askFor=['보내 달라','들려 달라'].includes(action);
+    const addressed=give||directed.has(action);
+    const firstActs=pair&&!first.particle&&first!==speaker&&!subject&&(!addressed||args.filter(isPerson).length>1);
+    const personalTarget=args.some(t=>isPerson(t)&&t.trait!=='self'&&t.particle!=='화제');
+    function place(t){
+      if(travel.has(action))return t===places.at(-1)?'방향':'에서';
+      if(stationary.has(action))return '에';
+      if(action==='걷다'&&pathWords.has(t.word))return '목적';
+      if(personalTarget&&['그립다','보고 싶다','사랑하다','좋아하다','보다','찾다','기억하다','떠올리다','잊다','지키다'].includes(action))return '에서';
+      if(!things.length&&!other&&placeObjects.has(action))return predicate.role;
       return '에서'
     }
-    if(action==='위해 기도하다'&&t===last)return '목적';
-    if(t.kind==='주어'){
-      if(t.trait==='self')return ['들려주다','곁에 있다'].includes(action)?'주격':'화제';
-      if(t.word==='아무'||t.word==='우리'&&verbs[action].forms.청유)return '';
-      if(t!==last)return ['쓰다','보내다','들려주다'].includes(action)?'에게':'화제';
-      if(['걷다','가다','나누다','웃다','울다','돌아가다','손잡다'].includes(action))return '동반';
-      if(['보내다','쓰다','고맙다','미안하다','화나다','들려주다'].includes(action))return '에게'
+    function role(t){
+      if(t.kind==='장소')return place(t);
+      if(t.word==='아무')return '';
+      if(['우리','우리 둘'].includes(t.word)&&inclusive)return '';
+      if(t===speaker){
+        if(askFor)return '에게';
+        if(action==='곁에 있다'&&(request||subject||firstActs))return '곁';
+        if((firstActs||subject||request)&&give&&things.length)return '에게';
+        if(firstActs||subject||request||['위하다','위해 기도하다'].includes(action)&&t===last)return predicate.role;
+        return ['주다','들려주다'].includes(action)?'주격':'화제'
+      }
+      if(isPerson(t)){
+        if(t===first&&firstActs){
+          if(action==='듣다'&&things.length&&t.trait==='you')return '에게서';
+          if(!addressed&&t.trait==='you'&&ownedWords.has(things[0]?.word)&&!company.has(action)&&!request)return '의';
+          return '화제'
+        }
+        if(t.trait==='you'&&!speaker&&!subject){
+          if(request&&!addressed)return '화제';
+          if(aux==='바라다'&&(travel.has(action)||action==='떠나다'||stationary.has(action)))return '주격'
+        }
+        if(action==='곁에 있다')return '곁';
+        if(askFor)return '주격';
+        if(action==='잠들다'||action==='오다'||action==='있다'&&places.length)return speaker||subject?'동반':'주격';
+        if(action==='반대하다')return '목적';
+        if(action==='하자')return '동반';
+        if(addressed)return '에게';
+        if(action==='듣다'&&things.length)return '에게서';
+        if(action==='만나다'&&tokens.some(x=>x.word==='함께'))return '동반';
+        if(company.has(action))return !speaker&&!subject&&!pair&&['그','그녀','그들','누군가','모두','우리','우리 둘'].includes(t.word)?'주격':'동반';
+        if(t!==last&&t.trait==='you'&&things.length)return '의';
+        if(t!==last)return '동반'
+      }
+      if(t!==last&&!other&&t!==things.at(-1))return '동반';
+      if(action==='생각을 묻다')return '주제';
+      if(action==='고맙다'&&args.some(isPerson))return '주격';
+      if(action==='고맙다'||action==='화나다'||action==='기대다')return '에';
+      if(action==='가다'||action==='돌아가다')return '방향';
+      return predicate.role
     }
-    if(t!==last)return ['쓰다','보내다','들려주다'].includes(action)?'에게':'동반';
-    return role
+    for(const t of heads)if(!t.particle)t.particle=role(t);
+    const target=args.find(t=>t.particle==='목적')||args.find(t=>t!==speaker&&['주격','에게','동반','곁'].includes(t.particle))||
+      args.filter(t=>!isModifier(t)&&t!==speaker).at(-1)||
+      places.find(t=>['목적','주격'].includes(t.particle))||speaker;
+    return {tokens,target}
+  }
+  // 본용언이 허용하는 연결만 묶는다. 자동 연결과 직접 선택한 연결이 일치할 때도 같은 절로 읽는다.
+  const canHelp=new Set('기다리다/만나다/손잡다/오다/가다/돌아가다/머물다/쓰다/보내다/보다/읽다/듣다/찾다/웃다/지키다/나누다/기억하다/간직하다/잊다/용서하다/믿다/사랑하다/아끼다/위해 기도하다/외면하다/존경하다/떠올리다/걱정하다/지지하다/반대하다/떠나다'.split('/'));
+  function linkForm(t,next){
+    const a=t.action,b=next?.action;
+    if(!b||!a.endsWith('다'))return;
+    const dynamic=!adjectives.has(a)&&!a.endsWith('있다')&&!a.endsWith('싶다');
+    let link;
+    if(b==='말라'&&a!=='아니다')link='금지';
+    else if(b==='주다'&&canHelp.has(a))link='보조';
+    else if(b==='싶다'&&dynamic)link='나열';
+    else if(b==='있다'&&dynamic&&!['생각나다','잘못되다','화나다'].includes(a))link='나열';
+    else if(b==='바라다'&&a!=='바라다')link='소망';
+    if(!link||t.tense&&t.tense!==link)return;
+    return link
+  }
+  // 단순한 관형절만 자동으로 묶는다. '어제 쓴 편지'의 과거는 뒤의 '보내다'로 넘어가지 않는다.
+  const relativeHeads={
+    쓰다:['편지','짧은 희곡'],보내다:['편지','소식','꽃','초상화'],읽다:['편지','신문 한 장','성경 한 구절','짧은 희곡'],
+    듣다:['목소리','소식','소문','성가','실내악'],들려주다:['소식','동네 소문','성가'],나누다:['입맞춤','비밀','약속'],
+    만나다:['벗','연인','이웃','날'],걷다:['오솔길','언덕길','먼 길'],지키다:['약속','비밀'],기다리다:['소식','편지','날'],
+    그립다:['벗','연인','목소리','집','파리'],소중하다:['벗','연인','약속','편지','사랑','우정'],사랑하다:['벗','연인','조국'],
+    '보고 싶다':['벗','연인','초상화'],슬프다:['소식','이별','꿈'],기쁘다:['소식','날'],반갑다:['소식','편지','벗'],
+    싶다:['날','벗','연인','편지','소식','집','파리','약속'],있다:['벗','편지','집']
+  };
+  function relativeForm(v,head,chunk){
+    if(v.tense||!head||!relativeHeads[v.action]?.includes(head.word))return;
+    const time=clauseTime(chunk);
+    if(time==='past')return verbs[v.action].forms.지난관형?'지난관형':'회상';
+    return time==='future'?'미래관형':'관형'
+  }
+  function clauseTime(tokens){
+    return tokens.filter(t=>t.kind==='시간'&&t.trait&&!['의','보다','까지'].includes(t.particle)).at(-1)?.trait
+  }
+  function ending(v,tokens,chain,time){
+    if(v.tense)return v.tense;
+    const forms=verbs[v.action].forms;
+    if(time==='past'&&forms.과거)return '과거';
+    const self=tokens.some(t=>t.trait==='self'&&['화제','주격'].includes(t.particle));
+    if(!self&&forms.청유&&tokens.some(t=>['우리','우리 둘','함께'].includes(t.word)&&!t.particle))return '청유';
+    if(chain.length&&v.action==='주다'&&!self&&time!=='future')return '요청';
+    if(time==='future'&&forms.미래){
+      const someone=tokens.some(t=>isPerson(t)&&t.trait!=='self'&&['주격','화제'].includes(t.particle));
+      return someone?'예상':'미래'
+    }
+    return '현재'
   }
   function readBody(d){
-    let text='',chunk=[];
-    const clauses=[];
+    const clauses=[],out=[];
+    let chunk=[],linkedTime;
     function put(word){
-      if(text&&!/[“\n]$/.test(text)&&!(/^[,.?!…”\n]/.test(word)))text+=' ';
-      text+=word
+      if(out.length&&!/[“\n]$/.test(out.at(-1))&&!/^[,.?!…”\n]/.test(word))out.push(' ');
+      out.push(word)
     }
-    function flush(v){
+    function flush(v,chain=[],head){
       if(!chunk.length&&!v)return;
-      const action=v?.action,verb=verbs[action];
-      const nouns=chunk.filter(nominal),last=nouns.filter(t=>t.kind!=='장소').at(-1)||nouns.at(-1);
-      const time=chunk.find(t=>t.kind==='시간'&&t.trait);
-      // 자동 활용은 어미만 바꾼다. 부사와 부정 표현은 직접 골랐을 때만 쓴다.
-      let tense='현재';
-      if(v?.tense)tense=v.tense;
-      else if(time?.trait==='past'&&verb?.forms.과거)tense='과거';
-      else if(verb?.forms.청유&&chunk.some(t=>['우리','우리 둘','함께'].includes(t.word)))tense='청유';
-      else if(time?.trait==='future'&&verb?.forms.미래)tense='미래';
-      const mod=chunk.filter(t=>t.kind==='부사').at(-1)?.word;
-      for(const [i,token] of chunk.entries()){
-        if(token.kind==='시간'&&token.word==='밤'){
-          const prev=chunk[i-1];
-          const night=inflect('밤',token.particle||(v?'에':''));
-          if(prev?.word==='어제'&&!prev.particle)text=text.slice(0,-2)+'어젯'+night;
-          else put(night);
-          continue
-        }
-        const role=token.particle||(nominal(token)?suggested(token,last,action):'');
-        put(inflect(token.word,role))
+      const main=chain[0]?.token||v,action=main?.action;
+      const relative=v&&relativeForm(v,head,chunk);
+      const {tokens,target}=assignRoles(chunk,action,chain.length?v.action:undefined);
+      if(relative||['관형','지난관형','미래관형','회상','지난회상','감정관형'].includes(v?.tense)){
+        const subject=tokens.findIndex(t=>t.trait==='self'&&t.particle==='화제');
+        if(subject>=0&&!chunk[subject].particle)tokens[subject].particle='주격'
       }
-      // 본문의 문장부호는 기호에서 직접 넣은 것만 쓴다.
-      if(v)put(tense==='원형'?action:form(verb.forms[tense],d.polite));
-      clauses.push({tokens:chunk,action,cue:v?.cue,tense,mod});
+      for(const [i,t] of tokens.entries()){
+        const word=inflect(t.word,t.particle);
+        if(t.word==='밤'&&tokens[i-1]?.word==='어제'&&!tokens[i-1].particle)out[out.length-1]='어젯'+word;
+        else put(word)
+      }
+      for(const {token,link} of chain)put(verbs[token.action].forms[link]);
+      const time=clauseTime(tokens)||linkedTime;
+      let tense=relative||(v?ending(v,tokens,chain,time):'현재');
+      // ‘어제 걸으며 … 기다렸어’처럼 한 문장 안의 대등 연결에서만 시간 단서를 이어 쓴다.
+      linkedTime=['나열','동시'].includes(tense)?time:undefined;
+      if(v)put(tense==='원형'?v.action:form(verbs[v.action].forms[tense],d.polite));
+      const prohibited=chain.length>0&&v.action==='말라';
+      if(prohibited)tense='부정';
+      else if(['과거확인','과거서술','지난관형','회상','지난회상'].includes(tense))tense='과거';
+      const mod=tokens.filter(t=>t.kind==='부사').at(-1)?.word;
+      // 보조용언 '주다'는 선물로, '있다'는 별개의 사건으로 세지 않는다.
+      const miss=action==='보다'&&chain.length&&v.action==='싶다';
+      const cue=prohibited?'행동:말라':miss?'감정:보고 싶다':main?.cue;
+      clauses.push({tokens,target,action:miss?'보고 싶다':action,cue,tense,mod});
       chunk=[]
     }
-    d.body.forEach((token,i)=>{
-      // '가다 + 싶다'는 '가고 싶다'로 읽되 직접 고른 어미는 보존한다.
-      if(token.action){
-        const link=!token.tense&&d.body[i+1]?.action==='싶다'&&verbs[token.action].forms.나열;
-        flush(link?{...token,tense:'나열'}:token)
-      }
-      else if(token.kind==='기호'||token.kind==='연결'){
-        flush();put(token.word==='줄바꿈'?'\n':inflect(token.word,token.particle))
-      }else chunk.push(token)
-    });
+    for(let i=0;i<d.body.length;i++){
+      let t=d.body[i];
+      if(t.action){
+        const chain=[];
+        let link;
+        while((link=linkForm(t,d.body[i+1]))){
+          chain.push({token:t,link});
+          t=d.body[++i]
+        }
+        flush(t,chain,d.body[i+1])
+      }else if(t.kind==='기호'||t.kind==='연결'&&t.word!=='무엇'){
+        flush();linkedTime=undefined;put(t.word==='줄바꿈'?'\n':inflect(t.word,t.particle))
+      }else chunk.push(t)
+    }
     flush();
-    return {text:text.trim(),clauses}
+    return {text:out.join('').trim(),clauses}
   }
   // 직접 지은 이름 중 게임에 프랑스어 표기가 없는 부분만 한글 음절별로 옮긴다.
   function romanizeName(name){
@@ -13493,6 +13780,7 @@ const correspondence=(()=>{
     "시국:조국":["policy","조국이란 말을 들으면 내겐 동네 사람들 얼굴부터 떠올라.","조국을 말할 때 그 안에 누구까지 세어 넣고 있소?"],
     "시국:이웃의 안전":["policy","밤새 옆집 덧문이 열리지 않으면 나도 자꾸 귀를 기울이게 돼.","집으로 돌아가는 길에 겁부터 나면 누구도 안전하다고 할 수 없소."],
     "시국:자유":["policy","내가 싫다고 했을 때 무사히 돌아설 수 있어야 자유롭겠지.","싫다고 말해도 불이익을 받지 않아야 자유라 할 수 있소."],
+    "시국:공화정":["policy","공화정에서 우리 몫의 말을 할 사람을 고르라면 넌 누굴 고르겠어?","공화정이라면 반대편에 선 사람도 안심하고 제 뜻을 말할 수 있어야 하오."],
     "시국:평등":["policy","같은 줄에 섰는데도 누구는 맨 앞으로 불려 나가는 걸 여러 번 봤어.","평등을 입에 올린 사람이 자기 차례를 기다리는지부터 봅시다."],
     "시국:법 앞의 평등":["policy","이름 하나 바꿨다고 판결까지 달라진다면 참 우스운 일이지.","피고의 성을 지우고도 같은 판결이 나겠소?"],
     "시국:정의":["policy","억울한 사람이 제 얘길 끝까지 할 수 있어야 하지 않을까?","누구에게 무슨 일이 있었는지부터 들어야 하오."],
@@ -13546,6 +13834,19 @@ const correspondence=(()=>{
     "행동:읽다":["memo","읽다가 자꾸만 되짚어 보게 되는 구절이 있었어?","어느 대목에서 가장 오래 머물렀소?"],
     "행동:듣다":["memo","어떤 말은 듣고 한참 지나서야 그 뜻을 알겠더라.","들은 자리에서는 미처 뜻을 몰랐던 말들이 뒤늦게 생각나오."],
     "행동:찾다":["wish","찾는 게 코앞에 있는데도 한참 헤맬 때가 있지.","어디까지 찾아봤는지 궁금하오."],
+    "삶:변화":["memo","전과 달라진 게 뭐냐고 물으면 나는 늘 사소한 일부터 떠올라.","무엇이 달라졌는지 하나씩 짚어 보았소."],
+    "행동:주다":["warm","받은 건 잊어도 건네던 손은 오래 기억하게 돼.","무엇을 받았느냐보다 누구에게 받았느냐가 오래 남더군."],
+    "행동:위하다":["care","남을 위하는 마음에 네 몫도 조금은 남겨 둬.","남을 위하는 만큼 자네 자신도 돌보면 좋겠소."],
+    "행동:있다":["place","네가 있는 곳을 잠깐 그려 봤어.","자네가 있는 곳의 풍경을 잠시 그려 보았소."],
+    "행동:달라지다":["memo","어느 날 돌아보면 벌써 달라져 있더라. 그동안은 모르고 지냈는데.","무엇이 달라졌는지는 한참 뒤에야 알게 되더군."],
+    "행동:잘못되다":["care","어디서부터 어긋났는지 같이 짚어 볼까?","어디서부터 어긋났는지 함께 짚어 보면 어떻겠소?"],
+    "행동:아니다":["trust","내가 잘못 짚은 게 있다면 바로잡아 줘.","내가 잘못 짚은 대목이 있다면 일러 주시오."],
+    "행동:말라":["request","네가 말리는 데는 까닭이 있겠지.","자네가 말리는 데엔 까닭이 있겠지."],
+    "행동:하자":["wish","같이 하려면 언제가 좋을까?","함께 하려면 언제가 좋겠소?"],
+    "행동:하지":["trust","그렇게 말할 줄 알았어. 네 목소리가 들리는 것 같더라.","그 대목에서 자네 목소리가 들리는 듯했소."],
+    "행동:했지":["memo","그때 일을 나도 다시 생각해 봤어.","나도 그때 일을 되짚어 보았소."],
+    "행동:하네":["trust","네가 그렇게 말하니 한 번 더 생각하게 돼.","자네 말을 듣고 보니 다시 생각하게 되는군."],
+    "부사:제발":["request","네가 오죽하면 그렇게까지 부탁했을까.","자네가 그토록 간절히 부탁하니 마음에 걸리오."],
     "행동:잠들다":["care","잠들기 전엔 낮에 했던 말들이 다르게 들릴 때가 있어.","잠들기 전이면 낮에 나눈 이야기가 다시 떠오르오."],
     "행동:웃다":["joy","웃음은 어떻게 종이에 옮겨 적어야 할까? 소리까지 들리게.","웃는 소리까지 편지에 담을 수 있으면 좋겠소."],
     "행동:울다":["care","울고 나면 목이 마르더라. 물 한 잔은 마셨어?","눈물을 거둘 때까지 잠시 혼자 있고 싶은 날도 있소."],
@@ -13633,8 +13934,8 @@ const correspondence=(()=>{
   wordVoices.joy=wordVoices.warm;
   wordVoices.doubt=wordVoices.friction;
   // 조사·높임에 따라 표기가 바뀌어도 같은 낱말로 읽는다. 다른 절의 목적어는 가져오지 않는다.
-  function wordFocus({tokens,action,cue,tense}){
-    if(tense==='부정')return;
+  function wordFocus({tokens,action,cue,tense,target}){
+    if(tense==='부정')return cue==='행동:말라'?cue:undefined;
     const noun=tokens.filter(t=>t.kind==='명사').at(-1);
     const place=tokens.find(t=>t.kind==='장소');
     const subject=tokens.find(t=>t.kind==='주어');
@@ -13647,8 +13948,13 @@ const correspondence=(()=>{
       if(noun.group==='부탁'&&['부탁하다','보내 달라','들려 달라'].includes(action))return noun.cue;
       if(noun.group==='연정'&&['그립다','기다리다','간직하다'].includes(action))return noun.cue
     }
-    if(place&&['만나다','가다','오다','걷다','떠나다','돌아가다','머물다','그립다'].includes(action))return place.cue;
+    if(target?.kind==='장소')return target.cue;
+    if(place&&['만나다','가다','오다','걷다','떠나다','돌아가다','머물다'].includes(action))return place.cue;
     return cue
+  }
+  function addressedToReader(tokens,target){
+    if(tokens.some(t=>['그','그녀','그들','누군가'].includes(t.word)&&['주격','화제'].includes(t.particle)))return false;
+    return !target||target.trait==='you'||target.trait==='self'||target.tab==='관계'&&['연정','상대'].includes(target.group)
   }
   // 단어를 문자열로 재분석하지 않는다. 같은 '용서'도 마음과 부탁에서 다르게 읽는다.
   function readLetter(d){
@@ -13663,11 +13969,10 @@ const correspondence=(()=>{
     const topic=subjects.filter(k=>selected.includes(k)).join('');
     const body=readBody(d).clauses;
     const clauses=body.filter(c=>c.action);
-    const impressions=clauses.map(({action,tokens,tense})=>{
-      const object=tokens.filter(t=>t.kind==='주어'||t.kind==='명사').at(-1);
-      const personal=!object||object.trait==='you'||object.trait==='self'||object.tab==='관계'&&['연정','상대'].includes(object.group);
+    const impressions=clauses.map(({action,tokens,tense,target})=>{
+      const personal=addressedToReader(tokens,target);
       const tag=tense==='부정'?reversed[action]||'plain':verbs[action].tag;
-      return {tag,action,tense,personal}
+      return {tag,action,tense,personal,place:target?.kind==='장소'}
     });
     const last=impressions.at(-1);
     const negative=['hurt','slight','resent'];
@@ -13717,6 +14022,7 @@ const correspondence=(()=>{
     if(tag==='fear'||['불안','슬픔','외로움'].includes(f.마음?.word)&&(!v||action==='느끼다'))return 'comfort';
     if(tag==='care'&&personal)return 'worry';
     if(personal&&['hurt','slight','resent'].includes(tag))return 'hurt';
+    if(v?.place&&['miss','long','love','fond'].includes(tag))return 'memory';
     if(action==='보고 싶어 하다'||!personal&&['miss','long','love','fond','hurt','resent','slight'].includes(tag))return 'other';
     if(tag==='miss'||tag==='long')return 'miss';
     if(tag==='love'||tag==='fond'||f.연정&&!v){
@@ -13807,8 +14113,7 @@ const correspondence=(()=>{
     const info=readLetter(d),{fields:f,topic}=info,period=replyPeriod(r),mood=letterBond(r);
     // 오랜 벗으로 만난 기록과 나중에 정계에서 알게 된 인물을 구별한다.
     const rob=k==='robespierre';
-    const childhood=rob&&(r.rbOldFriend??((r.core==='robespierre'||r.role==='친구')&&
-      (r.y<1789||r.y===1789&&T()<tm(1789,7)||r.y==null&&r.core==='robespierre'&&s.by===1758)));
+    const childhood=rob&&oldFriendRB(r);
     const formal=rob&&(!childhood||s.age>=18);
     // 로베스피에르의 두 문체는 각각 따로 쓴다. 어미를 일괄 치환하지 않는다.
     const voice=row=>rob?row?.[i]?.[Number(formal)]:row?.[i];
@@ -13869,7 +14174,7 @@ const correspondence=(()=>{
     const cue=wordCues[key];
     const theme=wish?key:cue?.[0];
     const personalLine=voice(wordVoices[key]||wordVoices[theme]);
-    const guarded=kind==='mixed'||kind==='refrain'||info.last?.tense==='부정'||
+    const guarded=kind==='mixed'||kind==='refrain'||(info.last?.tense==='부정'&&key!=='행동:말라')||
       kind==='other'&&key!=='감정:보고 싶어 하다'||
       kind==='miss'&&(f.시간?.word==='밤'||rob&&!childhood)||
       kind==='civic'&&precise&&(f.시국.trait==='royal'||f.시국.word==='자유'&&info.last?.tag==='ask')||
@@ -13964,7 +14269,7 @@ const correspondence=(()=>{
     gabriel:['honor','sincerity','art','praise'],robespierre:['law','principle','ideas'],
     desmoulins:['art','ideas','poem','principle']
   };
-  const positions={royal:-65,moderate:5,radical:50,committee:80,oath:35,imperial:-25};
+  const positions={royal:-65,moderate:5,republic:45,radical:50,committee:80,oath:35,imperial:-25};
   function assess(r,d){
     const sums={},tags=new Set(),seen=new Set(),k=r.core||r.pid,canLove=romance(r);
     function add(o,scale=1){
@@ -13975,13 +14280,13 @@ const correspondence=(()=>{
       tags.add(tag);add(effects[tag],weight)
     }
     let risk=false;
-    for(const {tokens,action,tense,mod} of readBody(d).clauses){
+    for(const {tokens,action,tense,mod,target} of readBody(d).clauses){
       const tag=!action?'plain':tense==='부정'?reversed[action]||'plain':verbs[action].tag;
-      const strong=['온 마음','깊이','몹시','못 견디게','진심','간절히','무척','마음 깊이'].includes(mod);
+      const strong=['온 마음','깊이','몹시','못 견디게','진심','제발','간절히','무척','마음 깊이'].includes(mod);
       const force=(mod==='조금' ? .65 : strong?1.35:1)*(tense==='과거' ? .75 : 1);
       const nouns=tokens.filter(t=>['주어','명사','구절'].includes(t.kind)&&t.trait!=='self');
-      const personal=!nouns.length||nouns.at(-1).trait==='you';
-      const feeling=['fond','love','long'].includes(tag)&&!personal?'warm':tag;
+      const personal=addressedToReader(tokens,target);
+      const feeling=['fond','love','long','miss'].includes(tag)&&!personal?'warm':tag;
       if(!tags.has(feeling)){
         if(k==='jules'&&tag==='pray')add({close:2,trust:1});
         if(k==='louise'&&tag==='share')add({trust:1})
@@ -14317,6 +14622,21 @@ const correspondence=(()=>{
       }
       if(selected>=0){
         const t=letter.body[selected];
+        const tools=el('div','ep-tools ep-edit');host.append(tools);
+        // 사전 번호와 직접 지정한 조사·어미를 하나의 단위로 옮긴다.
+        function move(step){
+          const to=selected+step;
+          if(to<0||to>=d.body.length)return;
+          const [token]=d.body.splice(selected,1);
+          d.body.splice(to,0,token);
+          selected=to;draw()
+        }
+        button(tools,'‹ 앞으로',()=>move(-1),'ep-tool').disabled=selected===0;
+        button(tools,'뒤로 ›',()=>move(1),'ep-tool').disabled=selected===d.body.length-1;
+        button(tools,'삭제',()=>{
+          d.body.splice(selected,1);
+          resetSelection();draw()
+        },'ep-tool ep-remove');
         const opts=el('div','ep-choices');
         function option(key,label,value){
           const chosen=d.body[selected][key]===value;
@@ -14326,15 +14646,22 @@ const correspondence=(()=>{
           },'ep-tool',chosen)
         }
         if(canAttach(t)){
-          for(const [value,label] of Object.entries(particles))option('particle',label,value==='자동'?undefined:value);
-          if(t.word==='몇 번')option('particle','이고','이고')
+          for(const [value,label] of particleOptions(t))option('particle',label,value==='자동'?undefined:value);
         }
-        if(t.action){
+        if(t.action&&!['하자','하지','했지','하네','말라'].includes(t.action)){
           option('tense','자동',undefined);
-          option('tense','원형','원형');
-          for(const [value,forms] of Object.entries(verbs[t.action].forms))if(forms&&!(value==='대화'&&d.polite))option('tense',form(forms,d.polite),value)
+          const labels=new Map([[t.action,'원형']]);
+          for(const [value,forms] of Object.entries(verbs[t.action].forms)){
+            const label=form(forms,d.polite);
+            if(!labels.has(label)||t.tense===value)labels.set(label,value)
+          }
+          for(const [label,value] of labels)option('tense',label,value)
         }
-        if(opts.childElementCount)host.append(opts);
+        if(opts.childElementCount){
+          host.append(opts);
+          const current=opts.querySelector('[aria-pressed=true]');
+          if(current)opts.scrollTop=Math.max(0,current.offsetTop-opts.clientHeight/2)
+        }
         host.append(el('small','ep-instruction','같은 단어를 다시 누르면 선택이 풀려요.'))
       }else if(d.body.length){
         const tool=el('div','ep-tools');host.append(tool);
