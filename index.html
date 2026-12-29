@@ -21289,6 +21289,8 @@ function workUI95(card){
 /* 개편 96 · La bastide d’Hyères
    본가와 생업의 주소는 유지하고 별장의 체류·살림·수장 기록은 한 채에 귀속한다.
    모든 경과는 게임 안의 달로 센다. 창을 다시 열거나 테르미도르의 하루가 지나도 거듭 자라지 않는다. */
+const villaYes101={louise:n=>`${jo(n,'은','는')} 앞치마를 벗어 접으며 웃었다. “큰 집은 무서운데… 네가 있으면 괜찮겠지. 대신 부엌 화덕은 내 거야.” 밀가루 포대 둘이 짐보다 먼저 들어왔다.`,etienne:n=>`${jo(n,'은','는')} “이건 혁명적이지 않아.” 하고 한참 투덜대더니 책 상자부터 날랐다. 서재 창가 자리를 차지하고는 다시 나오지 않았다.`,jules:n=>`${jo(n,'은','는')} 오래 말이 없다가 묵주를 쥔 손으로 당신 손을 잡았다. “하, 하느님께는 내가 따로 말씀드릴게.” 짐은 기도서와 낡은 해도 한 장이 전부였다.`,antoine:n=>`${jo(n,'은','는')} 수첩부터 꺼냈다. “장작값, 양초값, 하인 품삯… 반반이야.” 그러고는 수첩을 덮고 당신을 안았다. “셈은 나중에 하자.”`,gabriel:n=>`${jo(n,'은','는')} 소리를 지르며 당신 목에 매달렸다. 이튿날부터 벽지 견본 마흔 장이 쌓였다. “침실은 ‘에그셸 블루’야. 반대는 안 받아.”`};
+const villaNo101={desmoulins:n=>`함께 살자는 말에 ${jo(n,'은','는')} 웃으려다 말았다. “나, 나는 못 해. 내 신문은 파리 한복판에서 나와야 하고… 너를 내 소란에 끌어들일 수는 없어.” 그날 밤 파리로 가는 마차를 탔다.`,robespierre:n=>`함께 살자는 말에 그는 정중히 고개를 저었다. “나는 뒤플레 씨 댁의 하숙인이오. 공화국의 일꾼이 남의 별장에서 살 수는 없소. 자네를 생각해서 하는 말이오.” 이튿날 아침 파리로 돌아갔다.`};
 const villa96=(()=>{
   const owned=()=>!!s?.own?.villa&&r73St('villa').st!=='pawn';
   const canEnter=()=>VILLA_VISITS_ENABLED&&owned();
@@ -21351,10 +21353,11 @@ const villa96=(()=>{
     const r=person(id);
     if(id&&!eligible(r)||!v.here||v.guest===id)return;
     if(!id){const old=person(v.guest);if(old)note(v,jo(short(old),'과','와')+' 돌담 모퉁이에서 헤어졌다. 오늘부터는 혼자 지낸다.')}
+    else if(!rev()&&love(r)&&villaNo101[core(r)]){const t=villaNo101[core(r)](short(r));note(v,t,'big');L(t,'story');return}
     else{
       const n=short(r);
-      const line=rev()?shelterLines[core(r)]:love(r)?'침실의 옷장 한쪽을 비웠다. 저녁이 되기도 전에 두 사람의 옷이 뒤섞였다.':'서로 다른 시각에 일어나도 좋도록 문간에 열쇠를 하나 더 걸었다.';
-      note(v,jo(n,'이','가')+(rev()?' 피신해 왔다. ':' 짐을 풀었다. ')+line,'big');
+      const line=!rev()&&love(r)&&villaYes101[core(r)]?villaYes101[core(r)](short(r)):rev()?shelterLines[core(r)]:love(r)?'침실의 옷장 한쪽을 비웠다. 저녁이 되기도 전에 두 사람의 옷이 뒤섞였다.':'서로 다른 시각에 일어나도 좋도록 문간에 열쇠를 하나 더 걸었다.';
+      note(v,!rev()&&love(r)&&villaYes101[core(r)]?line:jo(n,'이','가')+(rev()?' 피신해 왔다. ':' 짐을 풀었다. ')+line,'big');
       L('이에르의 별장에서 '+jo(n,'과','와')+(rev()?' 눈을 피해 지내기로 했다.':' 함께 살기 시작했다.'),'story')
     }
     v.guest=id;v.shelter=rev()
@@ -21583,8 +21586,17 @@ const villa96=(()=>{
       '둘이서 시트를 개다가 흰 천 한가운데서 입을 맞췄다. 맞춘 귀퉁이가 번번이 어긋났다.',
       '식탁 아래로 양말 신은 발이 찾아왔다. 모른 체 한 발짝 물러서니 의자째 따라왔다.',
       '벽난로 앞 의자 하나에 둘이 앉았다. 팔걸이가 삐걱이자 서로 먼저 일어나라며 웃었다.',
-      '밤늦게 눈을 떴다. 어둠 속에서 손을 더듬어 찾자 잠든 손이 한 번 꼭 쥐어 왔다.'
+      '밤늦게 눈을 떴다. 어둠 속에서 손을 더듬어 찾자 잠든 손이 한 번 꼭 쥐어 왔다.',
+      '둘이 같은 창가에서 아침 커피를 마셨다. 아무 말도 하지 않아도 좋았다.',
+      '한 지붕 아래 살다 보니 서로의 잠버릇을 알게 되었다. 아무에게도 말하지 않기로 했다.',
+      '앓아누운 날, 처음으로 직접 수프를 끓여 주었다. 맛은 형편없었다. 한 숟가락도 남기지 않았다.',
+      '책상 서랍에 짧은 쪽지가 들어 있었다. “오늘도 고마워.”'
     ],
+    lv_louise:["새벽 네 시, 루이즈가 별장 부엌에서 반죽을 치는 소리에 깼다. 하인들이 처음엔 기겁했지만 이제는 갓 구운 빵 냄새로 아침을 안다.", "루이즈가 정원 한쪽을 갈아엎어 상추와 대파를 심었다. 정원사가 장미 화단 옆에 파가 웬 말이냐며 울상을 지었다.", "루이즈가 은 촛대를 닦다 말고 “이거 하나면 우리 골목 빵값 한 달 치야.” 하고 웃었다.", "비 오는 밤, 루이즈가 당신 발을 제 무릎에 올려놓고 굳은살을 긁어 주며 빵집 시절 이야기를 했다.", "루이즈가 하녀들에게 반죽 치는 법을 가르쳤다. 부엌에서 웃음소리가 그치지 않았다.", "루이즈가 계단 난간을 미끄럼 타고 내려오다 집사와 마주쳤다. 집사는 아무것도 못 본 척했다.", "루이즈가 큰 침대가 너무 넓다며 한가운데로 파고들었다. “여기가 우리 다락방이야.”", "장 보러 간 루이즈가 장터 아낙들을 한 무리 데려왔다. 그날 별장 부엌은 장터 잔칫집이 되었다."],
+    lv_etienne:["에티엔이 서재를 신문 더미로 메웠다. 하녀가 치우려 하자 “그건 역사야!” 하고 소리쳤다.", "에티엔이 저녁 식탁에서 하인들도 같이 앉아야 한다고 우겼다. 집사가 그날 밤 사표를 썼다가 찢었다.", "에티엔이 새벽까지 원고를 쓰다 당신 무릎을 베고 잠들었다. 손에는 아직 펜이 쥐어져 있었다.", "에티엔이 정원에서 아침마다 큰 소리로 연설 연습을 했다. 이웃집 개가 따라 짖었다.", "에티엔이 당신 책장의 볼테르에 밑줄을 그어 놓았다. 여백마다 “맞아!” 아니면 “틀렸어!”였다.", "에티엔이 “이 별장은 언젠가 인민의 것이 될 거야.” 하더니, 그날 밤 당신 품에서 “그때까진 우리 거지.” 하고 속삭였다.", "에티엔이 하인 아이에게 글을 가르치기 시작했다. 아이가 처음 쓴 낱말은 ‘자유’였다.", "에티엔이 커피를 너무 많이 마셔 밤새 거실을 왔다 갔다 했다. 당신이 같이 걸어 주었다."],
+    lv_jules:["쥘이 별장 작은 방을 기도실로 꾸몄다. 촛불 하나, 십자가 하나, 그리고 당신이 준 꽃잎 한 장.", "쥘이 아침마다 정원 새들에게 빵 부스러기를 뿌렸다. 새들이 이제 쥘의 발소리를 안다.", "쥘이 저녁 식탁에서 식사 기도를 하다 더듬었다. 당신이 이어서 마쳐 주자 귀까지 빨개졌다.", "쥘이 별장의 낡은 클라브생을 고쳐 놓고 밤마다 쳤다. 하인들이 복도에 모여 들었다.", "쥘이 빈민들을 위해 부엌문을 열자고 했다. 목요일마다 별장 뒷문에 수프 줄이 섰다.", "쥘이 창가에서 해도를 펴 놓고 바다 이야기를 했다. 언젠가 둘이 브르타뉴 바닷가에 가자고 했다.", "쥘이 잠든 당신 이마에 몰래 성호를 그었다. 당신은 자는 척했다.", "쥘이 정원사의 아픈 아이를 위해 밤새 기도하고 아침에 약값을 몰래 놓고 왔다."],
+    lv_antoine:["앙투안이 별장 살림 장부를 새로 만들었다. 첫 달에 새는 돈을 세 군데나 막았다.", "앙투안이 집사와 양초값을 두고 한 시간을 흥정했다. 결국 집사가 졌다.", "앙투안이 정원 사과를 장에 내다 팔고 와서 의기양양하게 동전을 쏟아 놓았다. “별장도 장사하기 나름이야.”", "앙투안이 응접실 거울 앞에서 몰래 후작 흉내를 내다 당신에게 들켰다. 둘이 배를 잡고 웃었다.", "앙투안이 밤늦게 장부를 덮으며 말했다. “셈이 안 맞는 건 딱 하나야. 내가 왜 이렇게 행복한지.”", "앙투안이 당신 생일에 장부 맨 뒷장을 찢어 주었다. 거기엔 ‘평생 외상’이라고 적혀 있었다.", "앙투안이 하인들 품삯을 올려 주자고 했다. 장사꾼이 한 말이라 당신은 놀랐다.", "앙투안이 소설을 읽어 달라고 졸랐다. 슬픈 대목마다 손수건을 두 장씩 적셨다."],
+    lv_gabriel:["가브리엘이 거실 벽지를 세 번 바꿨다. 결국 처음 것으로 돌아왔다. “역시 내 첫 안목이 맞았어.”", "가브리엘이 정원에 영국식 미로를 만들게 했다. 완성된 날 직접 들어갔다가 길을 잃어 정원사가 구하러 갔다.", "가브리엘이 아침마다 당신 옷을 골라 주었다. “오늘은 ‘젠틀’하게.” 그게 무슨 뜻인지는 아무도 몰랐다.", "가브리엘이 응접실에서 작은 연주회를 열었다. 손님들보다 당신을 더 자주 쳐다보았다.", "가브리엘이 당신 초상화를 그리겠다며 일주일째 같은 자세로 앉혀 두었다. 완성된 그림은 꽤 닮았다.", "가브리엘이 별장 마구간에 새 말을 들였다. 정작 본인은 무서워서 근처에도 가지 않았다.", "가브리엘이 비 오는 오후 당신 무릎에 누워 영국 소설을 읽어 달라고 했다. 세 장째에서 잠들었다.", "가브리엘이 하녀들 앞에서 “이 집 안주인은 나야.”라고 선언하고, 당신을 보고는 혀를 쏙 내밀었다."],
     hide:[
       '마차가 대문에서 멎자 맞은편 숟가락이 허공에 멈췄다. 길을 묻는 손님이었다.',
       '식탁의 잔 두 개를 내려다보다 하나를 치웠다. 부엌 문으로 누가 들어올지 모른다.',
@@ -21613,7 +21625,7 @@ const villa96=(()=>{
   function story(v){
     const r=person(v.guest),q=season(),nature=['spring','summer','autumn','winter'][q];
     const eraKey=pre89()?'old':rev()?'revolution':'after';
-    const personal=r?(scenes[core(r)]?core(r):'together'):'alone';
+    const personal=r?(love(r)&&!rev()&&scenes['lv_'+core(r)]&&v.turn%2?'lv_'+core(r):scenes[core(r)]?core(r):'together'):'alone';
     const extra=[v.pet,v.plots.some(Boolean)&&'garden',v.objects.length&&'art',v.clean<32&&'worn'].filter(Boolean);
     // 13회가 한 바퀴라서 월별·분기별 진행 모두 같은 철에 같은 소재가 고정되지 않는다.
     const cycle=[nature,personal,'house','extra','coast',r?(love(r)?'lover':'together'):'alone',nature,'extra',v.guest&&rev()?'hide':eraKey,personal,'coast','extra',eraKey];
@@ -21953,7 +21965,7 @@ const villa96=(()=>{
       option(list,l,benefit,ready?'하기':'마침',()=>{mark(v,k);fx();note(v,typeof line==='function'?line():line)},!ready)
     })
   }
-  return {owned,canEnter,atHome,hint,renderHome,enter,acquire,advance}
+  return {owned,canEnter,atHome,hint,renderHome,enter,acquire,advance,house,person,note,love,core,short,eligible,invite,story}
 })();
 {const prior=advanceSeason;advanceSeason=async function(){
   const before=s,result=await prior.apply(this,arguments);
@@ -21961,6 +21973,92 @@ const villa96=(()=>{
   return result
 }}
 
+
+/* ================= 개편 101: 이에르 별장에서 연인과 함께 사는 동안의 장면 · 헤어짐 · 죽음 =================
+   별장 방문이 열려 있고(VILLA_VISITS_ENABLED) 별장에 머무는 동안 연인이 함께 살 때만 움직인다.
+   일기는 별장 일지에, 큰일은 인생 기록에도 남긴다. */
+const V101=()=>{try{if(!villa96.atHome())return null;const v=villa96.house(),r=villa96.person(v&&v.guest);if(!r||!r.alive||!villa96.love(r))return null;v.co101=v.co101||{id:v.guest,y:s.year,ev:{}};if(v.co101.id!==v.guest)v.co101={id:v.guest,y:s.year,ev:{}};return {v,r,C:v.co101,N:villa96.short(r),k:villa96.core(r)}}catch(e){return null}};
+const v101Mar=()=>!!(s.spouse&&s.spouse.alive);
+const v101P=()=>{try{return econ().price||1}catch(e){return 1}};
+function v101Note(v,t,k){try{villa96.note(v,t,k||'story')}catch(e){}}
+function v101End(o,why,line){const {v,r,N}=o;v.guest=null;v.co101=null;(s.co101x=s.co101x||[]).push({n:r.n,y:s.year,why});v101Note(v,line||`${jo(N,'이','가')} 쓰던 방의 덧문을 닫았다.`,'sys');
+  if(['cold','pol','spouse'].includes(why)){r.rom=Math.max(0,(r.rom||0)-35);if(why!=='spouse')r.role='친구'}}
+// ---------- 함께 사는 동안의 장면 ----------
+async function v101Scene(o){const {v,r,C,N,k}=o,E=C.ev,t=T(),yrs=s.year-C.y;
+  if(v101Mar()){const p=typeof r86Sp==='function'?r86Sp():null;if(p)p.cl86=clamp(p.cl86-8,0,100);
+    if(s.rum87&&!s.rum87.some(x=>x.co101))s.rum87.push({co101:1,k:'affair',t:`당신이 이에르의 별장에 ${jo(N,'과','와')} 산다는 말이 돈다`,h:35,y:s.year,kn:1});
+    if(!E.sp&&yrs>=1){E.sp=s.year;const SP=s.sex==='M'?'아내':'남편';await bfScene('배우자가 알았다','le scandale',`${jo(SP,'이','가')} 이에르까지 마차를 몰고 왔다. 돌담 너머로 ${jo(N,'이','가')} 빨래를 걷고 있었다. “이 집에서 나가든지, 저 사람을 내보내든지 해.”`,[
+      {l:`${jo(N,'을','를')} 보내겠다고 약속한다`,a:'family safe',f:()=>{say(`${jo(N,'은','는')} 아무 말 없이 짐을 쌌다. 떠나는 마차를 덧문 틈으로 지켜보았다.`+fx({hap:-8}));v101End(o,'spouse')}},
+      {l:`${SP}에게 따로 살자고 한다`,a:'bold',f:()=>{if(p)p.cl86=0;say(`${jo(SP,'은','는')} 아이들을 데리고 친정으로 갔다. 별장은 조용해졌다.`+fx({hap:-2,rfam:-8}))}},
+      {l:'둘 다 한 지붕 아래 두고 버틴다',a:'bold',f:()=>{if(p)p.cl86=clamp(p.cl86-20,0,100);say('식탁에 세 사람이 앉았다. 숟가락 소리 말고는 아무도 소리를 내지 않았다. 하녀가 그 이야기를 장터에 퍼뜨렸다.'+fx({hap:-4,rfam:-5,rloc:-3}))}}]);return}}
+  if(!E.ter&&t>=1793.6&&t<1794.6){E.ter=s.year;await bfScene('가택 수색','la visite domiciliaire',`밤중에 이에르 구 감시위원회 사람들이 별장 대문을 두드렸다. “혐의자를 숨기고 있다는 신고가 들어왔소.” ${jo(N,'이','가')} 당신 뒤에서 숨을 죽였다.`,[
+    {l:`${jo(N,'을','를')} 포도주 저장고 통 뒤에 숨긴다`,a:'bold',f:()=>{if(R()<.7){say(`위원들은 촛불로 저장고를 비춰 보고는 그냥 나갔다. ${jo(N,'은','는')} 통 뒤에서 나와 한참 떨었다.`+fx({sus:4}));relFx(r,{trust:8})}else{say(`통 하나가 쓰러졌다. ${jo(N,'이','가')} 끌려 나갔다.`+fx({sus:12,hap:-10}),'dark');r.cond='prison';v101End(o,'arrest','손님방 문이 열린 채로 남았다.')}}},
+    {l:'시민 증명서를 내밀며 당당히 맞선다',a:'social',f:()=>{const ok=R()<.5+(s.pol||0)/200;say(ok?'위원장이 증명서를 훑어보고 모자를 고쳐 썼다. “실례했소, 시민.”':'위원들은 집 안을 다 뒤졌다. 아무것도 나오지 않았지만 당신 이름이 명부에 올랐다.'+fx({sus:8}))}},
+    {l:'위원장에게 금붙이를 쥐여 준다',a:'greedy',f:()=>{s.money-=Math.round(150*v101P());say('위원장은 금붙이를 주머니에 넣고 대문을 닫아 주었다. 다음 달에도 올 것이다.'+fx({sus:3}))}}]);return}
+  const L0=[];if(!E.q)L0.push('q');if(!E.w&&yrs>=1)L0.push('w');if(!E.vis)L0.push('vis');if(!E.ill&&yrs>=2)L0.push('ill');if(!E.fam&&yrs>=2)L0.push('fam');if(!E.pr&&t<1789.25&&!v101Mar())L0.push('pr');if(!E.an&&yrs>=3)L0.push('an');
+  if(!L0.length||R()>.5)return;const w=pick(L0);E[w]=s.year;
+  if(w==='q')await bfScene('첫 다툼','la première querelle',`살림 방식으로 처음 크게 다퉜다. ${({louise:'루이즈가 하녀를 돌려보내고 혼자 다 하겠다고 했다.',etienne:'에티엔이 응접실을 마을 청원 모임 자리로 쓰겠다고 했다.',jules:'쥘이 저장고 식량 절반을 구빈원에 보내자고 했다.',antoine:'앙투안이 당신의 씀씀이를 장부로 따져 들었다.',gabriel:'가브리엘이 서재를 의상실로 바꾸겠다고 했다.'})[k]||`${jo(N,'이','가')} 집안일로 언성을 높였다.`}`,[
+    {l:'한발 물러서 원하는 대로 하게 둔다',a:'family',f:()=>{relFx(r,{close:5});say(`${jo(N,'은','는')} 미안한 듯 웃었다. 결국 절반만 바꿨다.`+fx({hap:1}))}},
+    {l:'“여긴 내 집이야.”라고 못 박는다',a:'bold',f:()=>{relFx(r,{close:-6,hate:5});say(`${jo(N,'은','는')} 그날 밤 손님방에서 잤다. 그 말은 오래 둘 사이에 남았다.`+fx({hap:-3}))}},
+    {l:'둘이 규칙을 적어 벽에 붙이자고 한다',a:'social',f:()=>{relFx(r,{close:3,trust:3});say('종이에 ‘우리 집 규칙’ 일곱 줄을 적었다. 일곱 번째 줄은 ‘싸운 날은 같이 잔다’였다.'+fx({hap:3}))}}]);
+  else if(w==='w')await bfScene('함께 맞는 겨울','le premier hiver',`미스트랄이 사흘째 덧문을 흔든다. 방마다 불을 지폈지만 ${jo(N,'은','는')} 굳이 당신 방으로 건너왔다.`,[
+    {l:'바람을 뚫고 바닷가까지 걸어간다',a:'bold',f:()=>{rf7RomAdd(r,3);say(`둘 다 머리가 엉망이 되었다. 돌아오는 길에 ${jo(N,'이','가')} 당신 목도리를 제 목에 감았다.`+fx({hap:4,hp:-1}))}},
+    {l:'벽난로 앞에서 밤새 이야기한다',a:'family',f:()=>{relFx(r,{close:5,trust:4});say('어릴 적 이야기, 무서웠던 일, 바라는 것. 장작이 다 탈 때까지 말이 끊기지 않았다.'+fx({hap:4}))}},
+    {l:'하녀와 정원사에게 장작과 담요를 넉넉히 나눠 준다',a:'pious',f:()=>{say(`${jo(N,'이','가')} 그런 당신을 오래 바라보았다.`+fx({hap:2,money:-Math.round(40*v101P()),rloc:2}))}}]);
+  else if(w==='vis')await bfScene('이웃의 방문','la visite',`언덕 아래 바스티드의 부인이 예고 없이 들렀다. 응접실에서 ${jo(N,'과','와')} 마주쳤다. 부인의 눈썹이 올라갔다.`,[
+    {l:`${jo(N,'을','를')} 함께 사는 사람이라고 소개한다`,a:'bold',f:()=>{relFx(r,{close:6,trust:5});say(`부인은 차를 반만 마시고 일어났다. ${jo(N,'은','는')} 그날 저녁 내내 당신 손을 놓지 않았다.`+fx({relite:-3,rloc:-2}))}},
+    {l:'“먼 친척이 묵고 있다”고 둘러댄다',a:'safe',f:()=>{relFx(r,{close:-4});say(`부인은 믿는 척했다. ${jo(N,'은','는')} 부인이 가고 나서 “친척이라.” 하고 쓸쓸하게 웃었다.`)}},
+    {l:'부인에게 정원을 구경시켜 화제를 돌린다',a:'social',f:()=>{say('부인은 쓴귤나무를 칭찬하고 돌아갔다. 그리고 다른 이야기도 함께 마을에 퍼뜨렸다.'+fx({soc:1}))}}]);
+  else if(w==='ill')await bfScene('앓아누운 날','la maladie',`${jo(N,'이','가')} 열이 올라 사흘째 일어나지 못한다. 툴롱에서 온 의사는 고개를 갸웃했다.`,[
+    {l:'밤새 곁을 지키며 이마의 수건을 간다',a:'family',f:()=>{relFx(r,{close:8,trust:6});say(`나흘째 새벽, ${jo(N,'이','가')} 눈을 뜨고 처음 본 것은 의자에서 졸고 있는 당신이었다.`+fx({hp:-2,hap:2}))}},
+    {l:'마르세유에서 이름난 의사를 부른다',a:'safe',f:()=>{s.money-=Math.round(150*v101P());say('의사는 사혈을 하고 처방전을 길게 썼다. 열은 이틀 만에 내렸다.')}},
+    {l:'창을 열고 정원의 라벤더를 머리맡에 둔다',a:'pious',f:()=>{relFx(r,{close:4});say(`${jo(N,'은','는')} 라벤더 냄새를 맡으며 잠들었다. 열은 더디게 내렸지만 잠은 깊었다.`+fx({hap:1}))}}]);
+  else if(w==='fam')await bfScene(`${N}의 가족`,'la famille',`${N}의 ${pick(['어머니','형','누이','늙은 아버지'])}가 이에르까지 찾아왔다. 대문 앞에서 별장을 올려다보는 얼굴이 굳어 있다.`,[
+    {l:'정중히 맞아 저녁을 대접한다',a:'family',f:()=>{relFx(r,{close:6,trust:4});say('저녁 식탁은 어색했다. 하지만 돌아가는 길에 그 사람이 당신 손을 한 번 잡았다.'+fx({hap:2}))}},
+    {l:'둘이 단둘이 이야기하게 자리를 비켜 준다',a:'safe',f:()=>{relFx(r,{trust:5});say(`정원 끝에서 둘이 오래 이야기했다. 돌아온 ${N}의 눈이 붉었지만 웃고 있었다.`)}},
+    {l:'“우리 일은 우리가 정합니다.”라고 말한다',a:'bold',f:()=>{relFx(r,{close:3,hate:2});say(`그 사람은 대답 없이 돌아갔다. ${jo(N,'은','는')} 그날 밤 당신 품에서 오래 울었다.`+fx({rfam:-2}))}}]);
+  else if(w==='pr')await bfScene('본당 신부의 방문','le curé',`이에르 본당 신부가 별장에 찾아왔다. “혼인하지 않은 두 사람이 한집에 사는 것은 공공연한 죄요. 영성체를 드릴 수 없소.”`,[
+    {l:'신부에게 넉넉한 헌금을 쥐여 보낸다',a:'greedy',f:()=>{s.money-=Math.round(60*v101P());say('신부는 헌금을 받고 강론에서 그 이야기를 꺼내지 않았다. 대신 다른 이들이 꺼냈다.'+fx({faith:-1}))}},
+    {l:'“하느님은 사랑을 벌하지 않으십니다.”라고 맞선다',a:'bold',f:()=>{say('다음 주일 강론의 주제는 ‘간음’이었다. 모두가 당신 쪽을 보았다.'+fx({faith:-2,rloc:-4}))}},
+    {l:'둘이 함께 고해성사를 보러 간다',a:'pious',f:()=>{say('고해소 칸막이 너머 신부의 한숨이 길었다. 보속은 무거웠지만 둘은 같이 했다.'+fx({faith:2}))}}]);
+  else if(w==='an')await bfScene('함께 산 지 몇 해','l’anniversaire',`${jo(N,'이','가')} 이에르에 짐을 푼 지 ${yrs}년째다. 아침 식탁에 낯익은 물건이 놓여 있었다. 처음 온 날 ${jo(N,'이','가')} 들고 온 것이었다.`,[
+    {l:'그날처럼 집 안을 한 바퀴 같이 걷는다',a:'family',f:()=>{rf7RomAdd(r,3);relFx(r,{close:4});say('방마다 그동안의 일이 하나씩 묻어 있었다. 마지막 방에서 둘이 오래 서 있었다.'+fx({hap:4}))}},
+    {l:'정원에 기념으로 올리브나무를 심는다',a:'family',f:()=>{C.tree=s.year;say(`${jo(N,'이','가')} 흙을 덮으며 말했다. “이 나무가 우리보다 오래 살겠지.”`+fx({hap:3}))}},
+    {l:'친한 벗들을 불러 작은 잔치를 연다',a:'social',f:()=>{say('벗들이 축배를 들었다. 누군가 “둘이 꼭 부부 같아.” 했다. 둘 다 웃기만 했다.'+fx({hap:3,soc:1,money:-Math.round(30*v101P())}))}}]);}
+// ---------- 헤어짐 ----------
+const V101_DREAM={louise:'마르세유의 큰 빵집에서 일할 사람을 구한다는 편지였다.',etienne:'파리 신문 주필 자리를 제안하는 편지였다.',jules:'브르타뉴 바닷가 본당에서 사람을 부른다는 편지였다.',antoine:'보르도 상사에서 동업을 제안하는 편지였다.',gabriel:'런던의 화가가 제자로 받아 주겠다는 편지였다.'};
+async function v101Break(o){const {r,C,N,k}=o,t=T();let why=null;
+  if((r.hate||0)>=45||(r.rom||0)<45||(r.close||0)<35)why='cold';
+  else if(Math.abs((r.pol||0)-(s.pol||0))>=80&&R()<.4)why='pol';
+  else if(t>=1792.6&&t<1794.6&&(r.pol||0)<=-30&&R()<.25)why='flight';
+  else if(s.year-C.y>=4&&R()<.08)why='dream';
+  if(!why)return false;
+  const T0={cold:['멀어진 마음',`언제부터인지 ${jo(N,'은','는')} 손님방에서 잔다. 식탁에서 눈을 마주치지 않은 지 몇 주째다. 어느 아침, ${jo(N,'이','가')} 말했다. “우리 이제 그만하자.”`],
+    pol:['갈라선 길',`정치 이야기가 끝내 둘을 갈라놓았다. ${jo(N,'이','가')} 짐 가방을 현관에 내려놓았다. “너를 사랑해. 그런데 네 편에 설 수는 없어.”`],
+    dream:['떠나고 싶은 사람',`${jo(N,'이','가')} 편지 한 통을 내밀었다. ${V101_DREAM[k]||'먼 도시에서 온 편지였다.'} “가고 싶어. 그런데 너를 두고는…”`],
+    flight:['떠나야 하는 밤',`${jo(N,'이','가')} 한밤중에 당신을 깨웠다. “내 이름이 명단에 올랐대. 오늘 밤 떠나야 해.” 툴롱으로 가는 배가 새벽에 뜬다.`]}[why];
+  await bfScene(T0[0],'la séparation',T0[1],why==='flight'?[
+    {l:'항구까지 함께 가서 배에 태워 보낸다',a:'bold',f:()=>{say(`새벽 부두에서 ${jo(N,'이','가')} 뱃전에 올라 돌아보았다. 마지막 입맞춤은 짧았다.`+fx({sus:6,hap:-6}));v101End(o,'flight','부두에서 돌아오니 식탁에 찻잔 두 개가 그대로 있었다.')}},
+    {l:'가진 금붙이를 다 털어 손에 쥐여 준다',a:'family',f:()=>{s.money-=Math.min(s.money,Math.round(300*v101P()));say(`${jo(N,'은','는')} 금붙이를 품에 넣고 당신 얼굴을 손으로 감쌌다. “살아서 다시 와. 약속해.” 뒷문이 닫혔다.`+fx({hap:-8}));v101End(o,'flight')}},
+    {l:'별장 다락에 숨겨 두기로 한다',a:'bold',f:()=>{if(R()<.6){say(`${jo(N,'은','는')} 다락에서 열 달을 숨어 지냈다. 테르미도르 뒤에야 내려왔다. 둘은 그 다락을 평생 ‘우리 성당’이라 불렀다.`+fx({sus:8}));relFx(r,{close:10,trust:10})}else{say(`밀고가 있었다. 새벽에 다락 문이 부서졌다. ${jo(N,'이','가')} 끌려가며 당신 이름을 한 번도 부르지 않았다.`+fx({sus:14,hap:-12}),'dark');r.cond='prison';v101End(o,'arrest','다락의 짚 더미에 사람 모양 자국이 남았다.')}}}]:[
+    {l:why==='dream'?'“가. 기다릴게.”라며 보내 준다':'붙잡지 않고 짐을 함께 싸 준다',a:'family',f:()=>{relFx(r,{close:4,trust:6});say((why==='dream'?`${jo(N,'은','는')} 떠나는 날 정원의 쓴귤나무를 오래 쓰다듬었다. 편지는 매주 왔다. 처음엔.`:`짐 가방을 같이 쌌다. 현관에서 ${jo(N,'이','가')} 돌아보았다. “고마웠어. 진짜로.”`)+fx({hap:-6}));v101End(o,why)}},
+    {l:'무릎을 꿇고 한 번만 더 생각해 달라고 한다',a:'bold',f:()=>{if(R()<.4){relFx(r,{close:6,hate:-10});r.rom=Math.max(r.rom||0,60);say(`${jo(N,'은','는')} 오래 당신을 내려다보다 가방을 내려놓았다. “한 번만이야.”`+fx({hap:3}))}else{say(`${jo(N,'은','는')} 고개를 저었다. “그러지 마. 더 힘들어.” 마차가 떠났다.`+fx({hap:-9}));v101End(o,why)}}},
+    {l:'아무 말 없이 서재 문을 닫아 버린다',a:'safe',f:()=>{relFx(r,{close:-8});say(`문 너머로 짐 끄는 소리가 들렸다. 저녁에 나와 보니 ${N}의 방에 열쇠 하나만 남아 있었다.`+fx({hap:-10}));v101End(o,why,'손님방 탁자에 열쇠 하나만 남아 있었다.')}}]);
+  return true}
+// ---------- 함께 살던 연인의 죽음 ----------
+function v101Death(){try{if(!VILLA_VISITS_ENABLED)return;const v=s.villa96;if(!v||!v.guest||!v.co101)return;const r=villa96.person(v.guest);if(!r||r.alive||r.role!=='연인')return;
+  const N=villa96.short(r),c=r.dc||'';const key=/guillot|executed|shot|drowned|massacre/.test(c)?'exe':/battle/.test(c)?'war':/ill|old|cholera|smallpox|childbirth/.test(c)?'ill':'other';
+  const T={exe:[`${N}의 방은 그대로 두었다. 침대 위에 접어 둔 숄, 반쯤 읽다 엎어 둔 책. 하녀는 그 방 앞을 지날 때 발소리를 죽였다.`,`부고가 온 밤, 당신은 ${N}의 베개를 끌어안고 잤다. 아직 냄새가 남아 있었다.`],
+   war:[`전사 통지서가 별장 대문에 꽂혀 있었다. 정원의 돌 의자 하나를 비워 두었다.`,`${N}의 외투가 아직 현관에 걸려 있다. 아무도 치우자는 말을 하지 못했다.`],
+   ill:[`${jo(N,'은','는')} 별장 2층 창가 침대에서 숨을 거두었다. 마지막으로 바다를 보고 싶다고 해서 덧문을 열어 두었다.`,`마지막 밤, ${jo(N,'이','가')} 당신 손을 쥐고 말했다. “이 집에서 산 날들이 내 평생 제일 좋았어.”`],
+   other:[`${jo(N,'이','가')} 쓰던 찻잔을 하녀가 치우려다 멈칫했다. 당신은 그냥 두라고 했다.`,`저녁 식탁에 습관처럼 두 사람 몫이 차려졌다. 아무도 하나를 치우지 못했다.`]}[key];
+  L(T[0],'dark');L(T[1],'story');v101Note(v,T[0],'big');if(v.co101.tree)L(`${v.co101.tree}년에 둘이 심은 올리브나무가 그해 처음으로 열매를 맺었다.`,'story');fx({hap:-10});v.guest=null;v.co101=null}catch(e){console.error(e)}}
+// ---------- 끼우기 ----------
+{const _nm101=npcMonth;npcMonth=function(){const v=_nm101.apply(this,arguments);try{if(s&&!s.dead)v101Death()}catch(e){console.error(e)}return v}}
+{const _ny101=npcYear;npcYear=async function(){await _ny101.apply(this,arguments);if(!s||s.dead)return;try{let o=V101();if(!o)return;
+  relFx(o.r,{close:2});rf7RomAdd(o.r,1);fx({hap:2});
+  if(T()<1789.25&&!v101Mar()&&s.rum87&&!s.rum87.some(x=>x.co101))s.rum87.push({co101:1,k:'affair',t:`당신이 혼인도 하지 않고 ${jo(o.N,'과','와')} 이에르의 별장에 산다고 수군댄다`,h:30,y:s.year,kn:1});
+  if(await v101Break(o)){if(sheetLive)await done();return}if(sheetLive)await done();o=V101();if(o){await v101Scene(o);if(sheetLive)await done()}}catch(e){console.error(e)}}}
 </script>
 </body>
 </html>
