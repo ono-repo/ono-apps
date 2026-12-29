@@ -11545,8 +11545,9 @@ const familyNews=new Set((
   'urb-064 urb-069 urb-070 urb-071 urb-074 urb-146 urb-147'
 ).split(' '));
 function localFamilyStory(e){return familyNews.has(e.id)||e.c==='marriage'||e.c==='family'}
+const RF2_RISK=/(아이를 낳|낳았다|혼인|혼례|결혼식|남편|아내|아이가 죽|아기가 죽|아이를 잃|아기를 잃|동생|형이|형은|누이|누나|언니|오빠|아버지|어머니|천연두|곰보|우두|종두)/;
 function otherNews(e){return localFamilyStory(e)||RF2_OTH.test(e.t)||RF2_SUBJ.test(e.t.split('.')[0])||/^1[78]\d\d년/.test(e.t)}
-function rf2Mine(e){return !!(e.f&&Object.keys(e.f).length&&!otherNews(e))}
+function rf2Mine(e){if(otherNews(e))return false;if(e.f&&Object.keys(e.f).length)return true;const o=e.who||{};return !(RF2_RISK.test(e.t)&&!(o.married!=null||o.widow||o.lostBaby||e.k||o.fa!=null||o.mo!=null||o.parent!=null))}
 {const _dp=dataPool;dataPool=function(){return _dp().filter(rf2Mine)}}
 
 /* ---------- e. 시설 카드와 상점 ---------- */
