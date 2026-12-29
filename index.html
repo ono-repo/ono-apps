@@ -15170,7 +15170,7 @@ const RF9_KEY=[[1789,1,/혹한/,'1789-1'],[1789,3,/진정서|삼부회 선거/,'
  [1793,9,/공포를 의사일정/,'1793-9'],[1793,10,/마리 앙투아네트/,'1793-10'],[1793,11,/이성의 신전/,'1793-11'],[1794,3,/초석/,'1794-3a'],[1794,3,/에베르/,'1794-3b'],[1794,8,/혐의자들이 풀려/,'1794-8'],[1794,11,/자코뱅 클럽이 문을 닫/,'1794-11'],[1794,12,/최고가격제가 폐지/,'1794-12']];
 let rf9Tag='';{const _q9=Q;Q=async function(title,fr,text,opts){const i=await _q9(title,fr,text,opts);try{rf9Tag=(opts&&opts[i]&&opts[i].a)||''}catch(e){}return i}}
 async function rf9React(key){if(!s||s.dead||s.cond!=='normal'||child()||s.age<12)return;const L0=RF9_RX[key];if(!L0)return;s.r9=s.r9||{};if(s.r9[key])return;s.r9[key]=1;
-  let n=0;for(const [k,f] of L0){if(n>=2)break;if(!rf9Ok(k))continue;let t='';try{t=f()}catch(e){continue}if(!t)continue;
+  let n=0;for(const [k,f] of L0){if(n>=1)break;if(!rf9Ok(k))continue;let t='';try{t=f()}catch(e){continue}if(!t)continue;
     // 당신이 고른 태도와 그 사람의 성향
     const r=['danton','robespierre','desmoulins','saintjust'].includes(k)?rvR(k):bfR(k);const fp=r?(r.pol||0):0;const rad=/radical/.test(rf9Tag),roy=/royal|pious/.test(rf9Tag);
     let tail='';if((r&&(r.hate||0)>=40)){}else if(rad&&fp>=30||roy&&fp<=-20){tail=` ${U9(k)} 당신의 대답을 듣고 고개를 끄덕였다.`;try{if(r&&RV_BFK&&!RV_BFK[k]&&!['danton','robespierre','desmoulins','saintjust'].includes(k))bfRel(k,{close:2});else rvRel(k,{close:2})}catch(e){}}
@@ -20681,7 +20681,7 @@ function streetScene92(){
   s.done['street92:'+line[0]]=1;s.newsMI92=MI();L(line[2],'story');return true
 }
 function r88Pool(){if(typeof LIFE_DATA==='undefined')return [];s.cd=s.cd||{};return LIFE_DATA.filter(e=>{const k='n:'+e.id;if(s.cd[k]>s.year||!canNarrate(e.t)||(e.o&&s.done[k]))return false;if(!otherNews(e))return false;try{return dataOk(e)}catch(x){return false}})}
-function r88News(){if(!s||s.dead||s.age<8||s.cond!=='normal'||r30Mourn()||sheetLive||r30Quiet()||MI()-(s.newsMI92??-100)<1||R()>.6)return;const dp=r88Pool();if((!dp.length||R()<.28)&&streetScene92())return;if(!dp.length)return;
+function r88News(){if(!s||s.dead||s.age<8||s.cond!=='normal'||r30Mourn()||sheetLive||r30Quiet()||MI()-(s.newsMI92??-100)<1||R()>.92)return;const dp=r88Pool();if((!dp.length||R()<.28)&&streetScene92())return;if(!dp.length)return;
   const tot=dp.reduce((a,e)=>a+(e.w||1),0);let r=R()*tot,e=dp[dp.length-1];for(const x of dp){r-=(x.w||1);if(r<=0){e=x;break}}
   s.newsMI92=MI();const k='n:'+e.id;s.cd[k]=s.year+12;rememberLine(e.t);if(e.o)s.done[k]=1;
   L(localFamilyStory(e)?`이웃이 들려준 이야기다. “${e.t}”`:e.t,'ev')}
@@ -22027,6 +22027,13 @@ const R102_POL={
  rest:['선거권은 세금을 많이 내는 사람만 가졌다. 당신 이웃 중에는 몇 명뿐이었다.','카페에서 자유주의 신문과 왕당파 신문이 서로를 비웃는 기사를 냈다. 사람들은 둘 다 읽었다.','검열관이 신문 한 면을 하얗게 비웠다. 그 빈 칸이 가장 많이 읽혔다.','옛 군인들이 술집에서 황제 이야기를 했다. 경찰이 들어오자 노래를 바꿨다.']};
 function r102Pol(){if(!s||s.dead||child()||s.age<16||s.cond!=='normal')return;const t=T(),k=t<1789.25?'old':t<1799.9?'rev':t<1814.3?'emp':'rest';const L0=R102_POL[k].filter(x=>canNarrate(x));if(!L0.length)return;const x=pick(L0);L(x,'story')}
 {const _rd102=rfDaily;rfDaily=async function(){await _rd102.apply(this,arguments);try{if(!s||s.dead)return;for(const k of ['pol102a','pol102b'])if(rfDue(k))r102Pol()}catch(e){console.error(e)}}}
+
+/* ================= 개편 103: 다른 인물 이야기 절반으로 ================= */
+{const _np=npScene;npScene=async function(){if(R()<.5)return;return _np.apply(this,arguments)}}
+{const _nr=npReact;npReact=function(r){if(R()<.5)return;return _nr.apply(this,arguments)}}
+{const _re=relEvent;relEvent=async function(r){if(R()<.5)return;return _re.apply(this,arguments)}}
+{const _ne=npEv;npEv=function(r,t,big){if(!big&&R()<.5){npFate(r,t);return}return _ne.apply(this,arguments)}}
+{const _rn=r88News;r88News=function(){const a=s&&s.newsMI92;const v=_rn.apply(this,arguments);try{if(s&&!s.dead&&s.newsMI92===MI()&&a!==MI()&&R()<.3){const dp=r88Pool();if(dp.length){const e=pick(dp),k='n:'+e.id;s.cd[k]=s.year+12;if(e.o)s.done[k]=1;L(localFamilyStory(e)?`이웃이 들려준 이야기다. “${e.t}”`:e.t,'ev')}}}catch(x){console.error(x)}return v}}
 </script>
 </body>
 </html>
