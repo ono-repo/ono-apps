@@ -18962,7 +18962,7 @@ const R72_TX={
   love:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 받자마자 거울 앞으로 달려가 이리저리 비춰 보았다. “역시 너는 볼 줄 알아. 이게 바로 ‘스마트’야.”`,
   like:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 그것을 이리저리 뜯어보더니 고개를 끄덕였다. “나쁘지 않아. 너치고는.”`,
   dislike:(N,g)=>`${N}에게 ${g}을(를) 보냈다. ${N}은(는) 끝으로 그것을 집어 들고 코를 찡그렸다. “이걸 나한테? 이건 좀… ‘베리 프렌치’다.”`,
-  villa:(N)=>`${N}에게 이에르의 별장 열쇠를 건넸다. ${N}은(는) 소리를 지르며 당신을 끌어안았다. “내 집이라고? 내 이름으로 된 집? 여름엔 꼭 놀러 와. 손님방은 네 이름으로 비워 둘게.”`}};
+  villa:(N)=>`${N}에게 이에르의 별장 열쇠를 건넸다. ${N}은(는) 소리를 지르며 당신을 끌어안았다. “우리 집이라고? 너랑 나랑? 그럼 이제부터 우리의 별장이야. 여름엔 꼭 같이 가자. 침실 휘장 색은 내가 고를래.”`}};
 const R72_SP={
  etienne_flower:N=>`${N}에게 꽃다발을 보냈다. ${N}은(는) 꽃을 빈 잉크병에 꽂아 책상 한가운데에 두었다. 잉크 냄새와 꽃 냄새가 뒤섞였다. “글이 좀 덜 사나워지겠지.”`,
  robespierre_flower:N=>`${N}에게 꽃다발을 보냈다. 그는 꽃을 책상 위 물컵에 꽂아 두었다. 다음 편지 끝에 꽃 이름이 하나하나 적혀 있었다.`,
@@ -18979,10 +18979,10 @@ function r72Give(r,g){const k=r72Key(r),N=r.n.split(' ')[0],gl=r72Val(g.l);const
   let tx=T0(N,gl,r).replace(/(\S+)을\(를\)/g,(m,w)=>jo(w,'을','를')).replace(/(\S+)은\(는\)/g,(m,w)=>jo(w,'은','는'));
   tx+=relFx(r,R72_FX[re]);if(g.rom&&re!=='dislike'&&re!=='burden')tx+=rf7RomAdd(r,ri(g.rom[0],g.rom[1]));
   r.gifts=r.gifts||[];r.gifts.push({k:g.k,n:gl,y:s.year,re});if(r.gifts.length>12)r.gifts.shift();
-  if(g.k==='villa'){if(re==='love'&&!r.villa107){r.villa107=s.year}else{s.money+=g.p;r.gifts.pop();tx+=' (별장 값은 그대로 돌아왔다)'}}
+  if(g.k==='villa'){if(re==='love'&&k==='gabriel'&&!s.own?.villa){s.own=s.own||{};s.own.villa=s.year;villa96.acquire(r);const v=villa96.house();if(v){v.from='gabriel';v.gab107=1}}else{s.money+=g.p;r.gifts.pop();tx+=' (별장 값은 그대로 돌아왔다)'}}
   if(T()>=1793.4&&T()<1794.6&&r72Tags(g).includes('lux'))fx({sus:2});
   return tx}
-function r72Refresh(){if(!s)return;try{RF7_GIFT.length=0;R72_GIFTS.filter(g=>{try{return (!g.c||g.c())}catch(e){return false}}).forEach(g=>RF7_GIFT.push({k:g.k,l:r72Val(g.l),p:g.p,s:r72Val(g.s),f:r=>r72Give(r,g)}))}catch(e){console.error(e)}}
+function r72Refresh(){if(!s)return;try{RF7_GIFT.length=0;R72_GIFTS.filter(g=>{try{return !(g.k==='villa'&&s.own?.villa)&&(!g.c||g.c())}catch(e){return false}}).forEach(g=>RF7_GIFT.push({k:g.k,l:r72Val(g.l),p:g.p,s:r72Val(g.s),f:r=>r72Give(r,g)}))}catch(e){console.error(e)}}
 r72Refresh();
 {const _pp72=personPage;personPage=function(r){r72Refresh();_pp72.apply(this,arguments);try{if(!r||!r.gifts||!r.gifts.length)return;const pin=$('#pin');if(!pin||pin.querySelector('.gifts72'))return;
   return;const p=el('p','mut small center gifts72',`당신이 준 선물: ${r.gifts.slice(-6).map(x=>`${x.n}(${x.y})`).join(' · ')}`);const g=pin.querySelector('.pf-stats');if(g)g.after(p);else pin.appendChild(p)}catch(e){console.error(e)}}}
@@ -21265,10 +21265,13 @@ const villa96=(()=>{
   function stay(v,yes){
     if(v.here===yes||!freeNow())return;
     v.here=yes;v.away=0;v.guest=null;
+    if(yes&&gabLock(v))v.guest='gabriel';
     const t=yes?'이에르에 도착했다. 열쇠를 두 번 돌리니 묵직한 현관문이 열렸다.':'침구를 덮고 덧문을 잠갔다. '+(v.pet?'기르는 '+pets[v.pet].name+'도 데리고 ':'')+'본가로 돌아갔다.';
     note(v,t,'big');L(t,'story')
   }
+  function gabLock(v){if(v&&v.from==='gabriel')v.gab107=1;const g=v&&v.gab107&&person('gabriel');return !!(g&&eligible(g))}
   function invite(v,id){
+    if(gabLock(v)&&id!=='gabriel'){note(v,'가브리엘은 손님방 문을 열어 보더니 도로 닫았다. “여긴 우리 집이야.”','sys');return}
     const r=person(id);
     if(id&&!eligible(r)||!v.here||v.guest===id)return;
     if(!id){const old=person(v.guest);if(old)note(v,jo(short(old),'과','와')+' 돌담 모퉁이에서 헤어졌다. 오늘부터는 혼자 지낸다.')}
@@ -21749,13 +21752,14 @@ const villa96=(()=>{
     }
     small(home,'계절이 바뀔 때 안락함 70 · 아름다움 60 · 청결함 55 이상이면 행복이 오릅니다.');
     const d=fold(home,'guest',r?r.n+' · '+(rev()?'피신 중':love(r)?'연인':'벗'):'함께 살 사람 고르기');
-    small(d,rev()?'혁명기에는 가브리엘, 쥘, 앙투안 중 한 명만 이곳에 숨을 수 있습니다.':'만난 벗이나 연인 한 명과 지냅니다. 본가로 돌아가면 함께 지내던 이도 떠납니다.');
+    if(gabLock(v)){small(d,'가브리엘과 함께 가진 별장입니다. 머무는 동안 가브리엘이 늘 함께 지냅니다.')}else{
+    small(d,villaPh107()==='rev'?'혁명기에는 가브리엘, 쥘, 앙투안 중 한 명만 이곳에 숨을 수 있습니다.':villaPh107()==='post'?'살아 있는 벗이나 연인 한 명과 지냅니다. 본가로 돌아가면 함께 지내던 이도 떠납니다.':'만난 벗이나 연인 한 명과 지냅니다. 본가로 돌아가면 함께 지내던 이도 떠납니다.');
     const options=row(d);
     if(r)action(options,'혼자 살기',()=>invite(v,null),!here);
     for(const other of (s.rel||[]).filter(eligible)){
       action(options,other.n+(other===r?' ✓':love(other)?' · 연인':''),()=>invite(v,who(other)),!here||other===r,other===r)
     }
-    if(!options.childElementCount)small(d,'지금 초대할 수 있는 사람이 없습니다.');
+    if(!options.childElementCount)small(d,'지금 초대할 수 있는 사람이 없습니다.');}
     const pet=fold(home,'pet',v.pet?pets[v.pet].name+' · 친밀도 '+v.aff:'함께 기를 동물 고르기');
     if(v.pet){
       small(pet,'한 철에 한 번 돌볼 수 있습니다. 본가에도 함께 갑니다.');
@@ -21884,7 +21888,7 @@ const villa96=(()=>{
       option(list,l,benefit,ready?'하기':'마침',()=>{mark(v,k);fx();note(v,typeof line==='function'?line():line)},!ready)
     })
   }
-  return {owned,canEnter,freeNow,atHome,hint,renderHome,enter,acquire,advance,house,person,note,love,core,short,eligible,invite,story,stay,friends,refuge}
+  return {owned,canEnter,freeNow,atHome,hint,renderHome,enter,acquire,advance,house,person,note,love,core,short,eligible,invite,story,stay,friends,refuge,gabLock}
 })();
 {const prior=advanceSeason;advanceSeason=async function(){
   const before=s,result=await prior.apply(this,arguments);
@@ -22058,28 +22062,12 @@ const VY107={
   robespierre:n=>`${jo(n,'은','는')} 바다를 등지고 오래 서 있었다. “살아 있다는 건 이상한 일이오.” 그날부터 그는 정원의 레몬나무를 돌봤다.`}};
 // ---------- 동거 제안 ----------
 const VP107={
- pre:{
-  louise:n=>`${jo(n,'이','가')} 빵 바구니를 내려놓으며 물었다. “네 이에르 집 말이야. 거기 화덕 있어? …아니, 그냥 궁금해서.” 귀끝이 빨갰다.`,
-  etienne:n=>`${jo(n,'은','는')} 하숙집 주인과 또 싸웠다. “방세가 또 올랐어. 이 도시는 글 쓰는 사람을 굶겨 죽여.” 그러고는 당신의 별장 이야기를 오래 물었다.`,
-  jules:n=>`${jo(n,'은','는')} 신학교 방학을 앞두고 갈 데가 없다고 했다. “고, 고향엔 안 가고 싶어. 아버지가 또…” 말끝을 흐렸다.`,
-  antoine:n=>`${jo(n,'은','는')} 공방이 문을 닫았다고 했다. “다른 데 자리 날 때까지 몇 달 쉬어야 해. 손이 근질거려 미치겠어.”`,
-  gabriel:n=>`${jo(n,'은','는')} 부채를 접었다 폈다 했다. “올여름 투렌은 지루할 것 같아. 네 남쪽 집 말이야, 거기 해변 산책로 있지?”`,
-  desmoulins:n=>`${jo(n,'은','는')} 원고가 또 출판업자에게 퇴짜를 맞았다. “파, 파리는 날 미치게 해. 어디 조용한 데 없을까.”`,
-  robespierre:n=>`${jo(n,'은','는')} 아라스 이야기를 하다가 문득 말했다. “남쪽 햇볕 아래서 루소를 다시 읽으면 어떨까 하오.”`},
  rev:{
   gabriel:n=>`밤늦게 ${jo(n,'이','가')} 하인 옷을 입고 찾아왔다. 가발도 문장도 없었다. “구청에서 내 이름을 적어 갔어. 망명자 명단에 오르기 전에… 어디든 좋아. 숨을 데가 필요해.”`,
   jules:n=>`${jo(n,'은','는')} 사제복 대신 장사꾼 옷을 입고 있었다. “선서를 안 했다고 성당에서 쫓겨났어. 사, 사람들이 날 찾고 있어. 며칠이면 돼.”`,
-  antoine:n=>`${jo(n,'은','는')} 손에 붕대를 감고 있었다. “구역 총회에서 잘못 말했어. 누가 날 고발했대. 파리에 있다간 끝이야.”`},
- post:{
-  louise:n=>`${jo(n,'은','는')} 빵집을 팔았다고 했다. “혼자 화덕 지키는 게 이제 힘들어. 그 난리 동안 다들 떠났잖아.”`,
-  etienne:n=>`${jo(n,'은','는')} 펜을 놓은 지 오래였다. “쓸 게 없어. 아니, 쓸 수 있는 게 없어. 어디 바다 보이는 데서 살고 싶어.”`,
-  jules:n=>`${jo(n,'은','는')} 새 정부와 교회가 다시 화해했다는 소식을 전하며 웃었다. 웃음이 오래 가지 않았다. “이, 이제 갈 데가 없네.”`,
-  antoine:n=>`${jo(n,'은','는')} 공방 열쇠를 반납하고 왔다. “다리가 예전 같지 않아. 남쪽은 겨울에도 따뜻하다며?”`,
-  gabriel:n=>`${jo(n,'은','는')} 망명에서 돌아왔지만 집은 남의 것이 되어 있었다. “돌려받을 수 있는 건 몇 개 없대. 웃기지. 나는 이제 손님방이 필요한 사람이야.”`,
-  desmoulins:n=>`${jo(n,'은','는')} 오래 말이 없었다. 그러다 아주 조용히 말했다. “사람들 틈에 있으면 숨이 막혀.”`,
-  robespierre:n=>`${jo(n,'은','는')} 이름을 바꾸고 산다고 했다. “아무도 나를 모르는 곳이 필요하오.”`}};
-function v107Cands(){try{if(!villa96.freeNow())return [];const v=villa96.house();if(!v||v.guest)return [];const ph=villaPh107();
-  return (s.rel||[]).filter(r=>{const k=villa96.core(r);return k&&VP107[ph][k]&&villa96.eligible(r)&&(r.close||0)>=45&&!((s.vp107n||{})[k]>s.year)})}catch(e){return []}}
+  antoine:n=>`${jo(n,'은','는')} 손에 붕대를 감고 있었다. “구역 총회에서 잘못 말했어. 누가 날 고발했대. 파리에 있다간 끝이야.”`}};
+function v107Cands(){try{if(!villa96.freeNow())return [];const v=villa96.house();if(!v||v.guest||villa96.gabLock(v))return [];const ph=villaPh107(),seen={};
+  return (s.rel||[]).filter(r=>{const k=villa96.core(r);return k&&(ph!=='rev'||VP107.rev[k])&&villa96.eligible(r)&&(r.close||0)>=45&&!((s.vp107n||{})[k]>s.year)&&!seen[k]&&(seen[k]=1)})}catch(e){return []}}
 async function v107Propose(){if(!s||s.dead||child()||sheetLive||r30Quiet()||s.year-(s.vp107||0)<2||R()>.45)return;
   const L0=v107Cands();if(!L0.length)return;const r=pick(L0),k=villa96.core(r),N=villa96.short(r),ph=villaPh107(),v=villa96.house();s.vp107=s.year;s.vp107n=s.vp107n||{};
   const go=()=>{if(!v.here)villa96.stay(v,true);villa96.invite(v,k)};
@@ -22089,10 +22077,10 @@ async function v107Propose(){if(!s||s.dead||child()||sheetLive||r30Quiet()||s.ye
      {l:'돈과 통행증을 구해 준다',a:'safe',f:()=>{const c=Math.min(s.money||0,Math.round(300*(typeof v101P==='function'?v101P():1)));s.money-=c;s.vp107n[k]=s.year+1;say(`구청 서기에게 손을 써 통행증을 한 장 얻었다. ${jo(N,'은','는')} 그것을 품에 넣고 남쪽 대신 국경 쪽으로 떠났다.`+relFx(r,{close:4,trust:6})+(c?` (재산 -${fmt(c)})`:''))}},
      {l:'지금은 안 된다고 한다',a:'cold',f:()=>{s.vp107n[k]=s.year+2;say(`${jo(N,'은','는')} 고개를 끄덕였다. 문을 나서며 한 번도 돌아보지 않았다.`+relFx(r,{close:-10,trust:-12}))}}]);
   }else{
-    await bfScene('함께 살자는 말','vivre ensemble',VP107[ph][k](N),[
-     {l:'“이에르에서 같이 살자.”',a:'family social',f:()=>{go();say(`${jo(N,'은','는')} 대답 대신 당신 손을 한 번 꽉 쥐었다.`+relFx(r,{close:6,trust:4}))}},
-     {l:'“여름 한철만 와 있어.”',a:'safe',f:()=>{s.vp107n[k]=s.year+2;try{villa96.note(v,`${jo(N,'이','가')} 여름 한철 손님방에 묵다 갔다. 떠나는 날 정원의 무화과를 한 바구니 따 갔다.`)}catch(e){}say(`${jo(N,'은','는')} 여름 내내 손님방에 묵다가 첫 미스트랄이 불 무렵 파리로 돌아갔다.`+relFx(r,{close:4})+fx({hap:2}))}},
-     {l:'아직은 혼자가 좋다고 한다',a:'cold',f:()=>{s.vp107n[k]=s.year+3;say(`${jo(N,'은','는')} “그래, 그렇지.” 하고 웃었다. 그날 저녁은 일찍 헤어졌다.`+relFx(r,{close:-3}))}}]);
+    const ch=L0.slice().sort(()=>R()-.5).slice(0,3);
+    await bfScene('함께 살자는 말','vivre ensemble',`${v.here?'이에르의 저녁, 긴 식탁에 의자가 하나만 나와 있었다.':'이에르 집 열쇠를 만지작거렸다. 혼자 지내기엔 방이 너무 많다.'} ${ph==='post'?'그 난리를 지나 살아남은 얼굴들이 떠올랐다.':'떠오르는 얼굴이 몇 있었다.'} 누구에게 함께 살자고 해 볼까?`,[
+     ...ch.map(x=>{const kk=villa96.core(x),NN=villa96.short(x);return {l:`${NN+'에게'} 말해 본다`,a:'family social',f:()=>{if(!v.here)villa96.stay(v,true);villa96.invite(v,kk);say(`${jo(NN,'은','는')} 대답 대신 당신 손을 한 번 꽉 쥐었다.`+relFx(x,{close:6,trust:4}))}}}),
+     {l:'아직은 혼자 지낸다',a:'safe',f:()=>say('열쇠를 서랍에 도로 넣었다. 조용한 집도 나쁘지 않았다.')}]);
   }
   if(sheetLive)await done()}
 // ---------- 별장에 머무는 동안: 프로방스 생활과 파리의 빈자리 ----------
@@ -22104,7 +22092,7 @@ const V107_LET=[
  N=>`${N}의 편지는 짧았다. ‘네 자리가 비어 있으니 카페가 조용해.’`,
  N=>`${N}에게 오렌지 한 상자를 부쳤다. 답장에 ‘반은 이웃 아이들이 먹었다’고 적혀 있었다.`,
  N=>`${N}에게 편지를 쓰다 말았다. 여기 바다 이야기를 파리 사람에게 어떻게 써야 할지 몰랐다.`];
-function v107Month(){if(!s||s.dead)return;v107Sync();if(!villa96.atHome()||child())return;const v=s.villa96,mi=MI(),m=s.month,t=T();v.m107=(v.m107||0)+1;
+function v107Month(){if(!s||s.dead)return;v107Sync();try{const v0=s.villa96;if(v0&&v0.here&&!v0.guest&&villa96.gabLock(v0)){v0.guest='gabriel';villa96.note(v0,'가브리엘이 돌아왔다. 현관에서부터 “우리 집!” 하고 외쳤다.','sys')}}catch(e){}if(!villa96.atHome()||child())return;const v=s.villa96,mi=MI(),m=s.month,t=T();v.m107=(v.m107||0)+1;
   // 일: 오래 비우면 업계에서 이름이 잊힌다
   try{const p=job();if(p&&!s.retired&&!v.ret107&&v.m107%3===0&&typeof file95==='function'){const d=file95(tradePath95(p));d.rep=Math.max(0,(d.rep||0)-1);if(!v.wk107){v.wk107=1;L('파리의 일자리를 오래 비웠다. 업계에서 당신 이름이 덜 오르내렸다.','story')}}}catch(e){}
   // 파리에 남은 벗의 편지
@@ -22146,15 +22134,8 @@ async function v107Year(){if(!s||s.dead||child()||sheetLive||r30Quiet())return;l
      {l:'이에르로 아주 내려간다',a:'family safe',f:()=>{v.ret107=s.year;villa96.stay(v,true);v107Sync();say('파리의 살림을 정리했다. 남은 날은 이에르에서 보내기로 했다.'+fx({hap:4}))}},
      {l:'아직은 파리에 남는다',a:'bold',f:()=>say('“아직은 아니야.” 당신은 지팡이를 짚고 다시 계단을 올랐다.')}]);
     if(sheetLive)await done()}}
-// ---------- 벗에게 준 별장 ----------
-function v107Gift(){if(!s||s.dead||child())return;for(const r of s.rel||[]){if(!r.villa107||!r.alive||r.cut)continue;const N=r.n.split(' ')[0];r.vg107=r.vg107||{};
-  if(r.cond==='emigre'&&!r.vg107.seal){r.vg107.seal=1;L(`${jo(N,'이','가')} 떠난 뒤, 당신이 선물한 이에르의 집 대문에 망명자 재산이라는 봉인이 붙었다.`,'story');continue}
-  if(s.month===7&&R()<.4&&!(r.cond&&r.cond!=='normal')){const mine=s.own?.villa;L(pick([
-    `${N}의 이에르 집에 초대받아 여름 두 주를 보냈다. 손님방 문에 당신 이름이 적힌 쪽지가 붙어 있었다.`,
-    `${jo(N,'은','는')} 당신이 준 집 정원에 레몬나무를 심었다며 편지에 잎사귀 하나를 넣어 보냈다.`,
-    mine?`${N}의 집과 당신 별장은 걸어서 한 시간 거리였다. 둘은 해 질 녘마다 중간의 소금밭 길에서 만났다.`:`${jo(N,'은','는')} 그 집에서 연 첫 만찬에 당신 자리를 맨 윗자리에 두었다.`]),'story')}}}
 {const _nm107=npcMonth;npcMonth=async function(){const v=await _nm107.apply(this,arguments);try{v107Month();await v107Hist()}catch(e){console.error(e);if(sheetLive)sheetClose()}return v}}
-{const _ny107=npcYear;npcYear=async function(){await _ny107.apply(this,arguments);if(!s||s.dead)return;try{v107Gift();await v107Year();await v107Propose()}catch(e){console.error(e);if(sheetLive)sheetClose()}}}
+{const _ny107=npcYear;npcYear=async function(){await _ny107.apply(this,arguments);if(!s||s.dead)return;try{await v107Year();await v107Propose()}catch(e){console.error(e);if(sheetLive)sheetClose()}}}
 </script>
 </body>
 </html>
