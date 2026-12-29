@@ -11328,8 +11328,10 @@ function rf2AgeIn(t){const m=String(t).match(/(?:^|[^가-힣])(열|스무|서른
 async function rfDaily(){if(!s||s.dead)return;
   occupationDay95();
   try{if(rfDue('cls'))mixClass()}catch(e){console.error(e)}
+  try{for(const k of ['cls2','cls3','cls4'])if(rfDue(k)){const c=ssClassLines(s.year,s.age,4).find(t=>canNarrate(t));if(c&&s.cond==='normal')L(c,'story')}}catch(e){console.error(e)}
   try{if(rfDue('bf'))mixFriend()}catch(e){console.error(e)}
   try{if(rfDue('party')&&!child())rfPartyYear()}catch(e){console.error(e)}
+  try{for(const k of ['party2','party3'])if(rfDue(k)&&!child()&&s.party&&FAC[s.party]&&s.cond==='normal'){const f=FAC[s.party],g=RF_GRP(f.id);const L0=RF_PLIFE[f.id]||(g==='rad'?['클럽의 저녁 회의에 빠지지 않았다.']:g==='roy'?['같은 편 사람들과 조용히 모였다. 창문은 닫았다.']:['카페에서 같은 편 신문을 읽었다.']);const t=L0.find(x=>canNarrate(x));if(t)L(t,'story')}}catch(e){console.error(e)}
   try{if(rfDue('side')&&!child())await rf2Side()}catch(e){console.error(e)}
   try{if(s.age>=7&&rfDue('side2')&&R()<.5)await rf2Side()}catch(e){console.error(e)}}
 
@@ -20642,89 +20644,7 @@ Object.assign(R85_CRUSH,{
  gabriel:['가브리엘은 늘 한 구절에서 노래를 멈췄다. 당신이 뒷소절을 이어 부르길 기다렸다며 오늘에야 털어놨다.','무도회에서 가브리엘은 춤 신청을 다 거절했다. 당신이 들어서는 순간에야 장갑을 벗었다.','가브리엘이 당신에게 받은 쪽지를 손수건에 싸서 가슴께에 넣고 다닌다고, 하녀가 몰래 일러 주었다.','가브리엘이 거울 앞에서 한 시간을 보냈다. 그리고 당신을 만나자 “아, 대충 나왔어.” 했다. 손끝이 떨리고 있었다.'],
  robespierre:['막시밀리앙의 편지 끝에 지워진 줄이 하나 있었다. 불빛에 비춰 보니 ‘자네가 보고 싶소’였다.','막시밀리앙이 연설을 마치고 객석을 훑었다. 당신을 찾자 아주 잠깐, 아무도 모르게 표정이 풀렸다.','막시밀리앙이 당신이 좋아한다던 오렌지를 한 바구니 보냈다. 쪽지에는 ‘건강을 위하여’라고만 적혀 있었다. 글씨가 평소보다 둥글었다.'],
  desmoulins:['카미유가 당신 앞에서 말을 더듬다 얼굴을 감쌌다. “이건 다 네 탓이야. 너만 보면 낱말이 도망가.”','카미유의 신문에 실린 짧은 연애시의 머리글자를 이어 읽으면 당신 이름이 되었다.','카미유가 밤새 쓴 편지를 아침에 찢었다고, 하숙집 아주머니가 바닥에 흩어진 종잇조각을 보여 주었다. 조각마다 당신 이름이 있었다.']});
-// ---------- 소문 ----------
-const R87_RUM={
- affair:{c:()=>wedNow()&&BF_KEYS.some(k=>{try{const r=bfR(k);return hidden91(r)}catch(e){return false}}),t:()=>{const k=BF_KEYS.find(k=>{const r=bfR(k);return hidden91(r)});return `당신이 ${jo(bN(k),'과','와')} 밤늦게 골목에서 헤어지는 걸 봤다는 사람이 있다`},fx:{rfam:-2,rloc:-1},
-  o:['“우리는 오랜 벗일 뿐”이라고 식구들 앞에서 맹세한다','한동안 그 벗과 낮에만 만난다','소문을 처음 낸 이웃의 약점을 슬쩍 흘린다']},
- debt:{c:()=>(s.debt83||[]).some(d=>d.who==='대금업자'&&d.amt>0),t:()=>'당신이 대금업자에게 목까지 빚을 졌고 곧 야반도주할 거라는 말이 돈다',fx:{rguild:-2,rloc:-1},
-  o:['장터 한복판에서 빚 일부를 보란 듯이 갚는다','“빚 없는 집이 어디 있소?”라며 웃어넘긴다','소문을 낸 사람에게 차용증을 보여 달라고 한다']},
- royal:{c:()=>T()>=1792.6&&T()<1794.6&&(s.pol||0)<=-20,t:()=>'당신이 망명 귀족과 편지를 주고받는다는 말이 구 위원회까지 들어갔다',fx:{sus:3},
-  o:['구 회의에 나가 공화국 만세를 가장 크게 외친다','시민 증명서를 받아 문에 붙여 둔다','붉은 모자를 쓰고 애국 헌금을 낸다']},
- gold:{c:()=>T()>=1793.4&&T()<1794.6&&(rich()||(s.gold83||0)>0),t:()=>'당신 집 지하실에 금화가 가득하다는 말이 빵 줄에서 돈다',fx:{sus:2,rpeople:-2},
-  o:['빵 줄에 선 사람들에게 빵값을 대신 치른다','지하실 문을 열어 이웃들에게 보여 준다','금붙이를 밤에 다른 곳으로 옮긴다']},
- jacobin:{c:()=>((T()>=1795&&T()<1800)||T()>=1815)&&(s.pol||0)>=40,t:()=>'당신이 옛 자코뱅이라 손에 피를 묻혔다는 말이 살롱에서 돈다',fx:{relite:-2,sus:1},
-  o:['살롱에 나가 옛일을 솔직하게 털어놓는다','온건한 신문에 기고해 생각이 바뀌었다고 밝힌다','그 살롱 사람들과 발길을 끊는다']},
- priest:{c:()=>T()>=1791.3&&T()<1801.6&&(s.faith||0)>=60,t:()=>'당신이 선서 거부 신부를 집에 숨겨 준다는 말이 돈다',fx:{sus:3},
-  o:['헌법 사제의 미사에 보란 듯이 나간다','다락을 비우고 이웃을 차 한잔하러 부른다','신부에게 다른 은신처를 구해 준다']},
- sick:{c:()=>s.st.hp<35,t:()=>'당신이 오래 못 산다는 말이 돌아 벌써 유산 이야기를 하는 친척이 있다',fx:{rfam:-1},
-  o:['말끔히 차려입고 일요일 산책에 나선다','공증인을 불러 유언장을 새로 쓴다','친척들을 불러 한 상 크게 차린다']},
- divorce:{c:()=>!!s.exSpouse,t:()=>'이혼한 사람이라 집안이 어떻게 됐는지 모른다고 수군댄다',fx:{rfam:-2},
-  o:['옛 배우자와 미사에서 정중히 인사를 나눈다','“새 법이 허락한 일”이라고 당당히 말한다','남의 집안일에 참견하지 말라고 한다']},
- dodge:{c:()=>s.kids.some(k=>k.alive&&k.ex86),t:()=>'당신이 아들을 징집에서 빼돌렸다는 말이 돈다',fx:{rpeople:-2},
-  o:['전사자 유족 모금에 큰돈을 낸다','“법대로 한 일”이라고 맞선다','아들의 사정을 구청에 직접 설명한다']},
- good:{c:()=>repMod('rpeople')>0||(s.faith||0)>=70,t:()=>'당신이 남몰래 가난한 집에 빵을 놓고 간다는 말이 돈다',fx:{rpeople:2,rloc:1},good:true,
-  o:['쑥스러워 아니라고 손을 내젓는다','이참에 빈민 구호회를 꾸린다','그냥 하던 대로 조용히 계속한다']}};
-const R87_TELL={
- louise:k=>`${jo(bN(k),'이','가')} 빨래터에서 들은 말을 전해 주었다. 앞치마를 비틀며 “나는 하나도 안 믿어.” 했다.`,
- etienne:k=>`${jo(bN(k),'이','가')} 클럽에서 들은 말을 전해 주었다. “누가 퍼뜨렸는지 알아내 줄까?”`,
- jules:k=>`${jo(bN(k),'이','가')} 성당 앞에서 아낙들이 수군대는 걸 들었다며 조심스레 말을 꺼냈다. “나, 나는 너를 위해 기도할게.”`,
- antoine:k=>`${jo(bN(k),'이','가')} 장터에서 돈 말을 전해 주었다. “손님들이 그러던데. 장사에는 안 좋아.”`,
- gabriel:k=>`${jo(bN(k),'이','가')} 살롱에서 들은 말을 부채 뒤로 속삭였다. 조금 신이 나 보였다.`,
- robespierre:k=>`${jo(bN(k),'이','가')} 짧은 쪽지를 보냈다. ‘이런 말이 돌고 있소. 조심하시오.’`,
- desmoulins:k=>`${jo(bN(k),'이','가')} 카페에서 들은 말을 흉내 내며 전해 주었다. 웃기려 했지만 눈은 웃지 않았다.`};
-const R87_DEF={
- louise:k=>`${jo(bN(k),'이','가')} 빨래터에서 당신 험담을 하던 아낙에게 방망이를 들이댔다. 그 뒤로 그 이야기는 쏙 들어갔다.`,
- etienne:k=>`${jo(bN(k),'이','가')} 클럽 연단에서 “근거 없는 비방은 반혁명의 무기”라며 당신을 감쌌다.`,
- jules:k=>`${jo(bN(k),'이','가')} 강론에서 남의 말을 옮기는 죄를 길게 이야기했다. 몇몇 아낙이 고개를 숙였다.`,
- antoine:k=>`${jo(bN(k),'이','가')} 장터에서 “그 사람 셈은 내가 보증해.”라고 큰소리쳤다.`,
- gabriel:k=>`${jo(bN(k),'이','가')} 살롱에서 그 소문을 꺼낸 사람을 우아하게 망신 주었다. 다들 웃었고 소문은 시들었다.`,
- robespierre:k=>`${jo(bN(k),'이','가')} 위원회에서 당신 이름이 나오자 짧게 말했다. “내가 아는 시민이오.” 그걸로 끝이었다.`,
- desmoulins:k=>`${jo(bN(k),'이','가')} 신문에 그 소문을 낸 자를 비꼬는 풍자를 실었다. 파리가 웃었다.`};
-function r87Friend(minC){try{return BF_KEYS.filter(k=>r80Ok(k)&&(bfR(k).close||0)>=minC&&(bfR(k).hate||0)<40).sort((a,b)=>bfR(b).close-bfR(a).close)[0]}catch(e){return null}}
-function r87Month(){if(!s||s.dead||child()||s.cond!=='normal')return;s.rum87=s.rum87||[];
-  if(R()<.04){const ks=Object.keys(R87_RUM).filter(k=>!s.rum87.some(x=>x.k===k)&&(()=>{try{return R87_RUM[k].c()}catch(e){return false}})());if(ks.length){const k=pick(ks);s.rum87.push({k,t:R87_RUM[k].t(),h:ri(15,30),y:s.year,kn:0})}}
-  for(const x of s.rum87){const D=R87_RUM[x.k];let ok=false;try{ok=D.c()}catch(e){}x.h=clamp(x.h+(ok?(x.h<60?ri(1,4)+(r80Ok('gabriel')?1:0):ri(-2,1)):-ri(2,5)),0,100);
-    if(!x.kn&&x.h>=35){x.kn=1;const f=r87Friend(30);
-      const reaction=D.good?(f?`${jo(bN(f),'이','가')} 웃으며 귀띔했다. “아무도 모를 줄 알았어?”`:'빵집 주인이 당신 몫이라며 따뜻한 빵을 하나 더 얹었다.')
-        :(f&&R87_TELL[f]?R87_TELL[f](f):'이웃 아낙이 일부러 들으라는 듯 큰 소리로 말했다.');
-      L(`소문: ${x.t}. `+reaction,'ev')}}
-  s.rum87=s.rum87.filter(x=>x.h>0)}
-function r87Year(){if(!s.rum87)return;for(const x of s.rum87){if(x.h<25)continue;const D=R87_RUM[x.k],m=x.h>=70?2:1,o={};for(const k in D.fx)o[k]=D.fx[k]*m;const t=fx(o);if(x.kn&&x.h>=70&&(s.year-(x.ly||0))>=4){x.ly=s.year;L(stPick('rumy',D.good?['어디를 가나 사람들이 당신에게 먼저 인사했다. 그 좋은 소문 덕이었다.','모르는 아낙이 당신 손을 잡고 고맙다고 했다. 무엇이 고마운지는 말하지 않았다.']:['그 소문은 좀처럼 사그라들지 않았다. 가게 주인이 거스름돈을 셀 때도 당신을 흘끔거렸다.','길 건너편에서 아이들이 당신을 손가락질하며 무언가 속삭였다.','새로 이사 온 이웃마저 그 이야기를 알고 있었다.'])+t,'ev')}
-  if(!D.good&&x.h>=40&&R()<.4){const f=r87Friend(60);if(f&&R87_DEF[f]){x.h=clamp(x.h-15,0,100);L(R87_DEF[f](f),'story');bfRel(f,{trust:2})}}}}
-async function r87Scene(){if(!s||!s.rum87||s.dead||!free())return;
-  const x=s.rum87.find(x=>x.kn&&x.h>=45&&s.year-(x.sc||0)>=2&&canNarrate(x.t));
-  if(!x)return;
-  x.sc=s.year;rememberLine(x.t);
-  const D=R87_RUM[x.k];
-  // 재산을 쓰는 대응은 가격을 먼저 알리고, 설득 성공 여부와 무관하게 거래를 반영한다.
-  const debt=x.k==='debt'&&(s.debt83||[]).find(d=>d.who==='대금업자'&&d.amt>0);
-  const pay=debt?Math.min(Math.ceil(debt.amt/4),Math.max(0,Math.floor(s.money))):0;
-  const gift=Math.max(1,Math.round(30*econ().price));
-  const cost=(x.k==='gold'||x.k==='dodge')?gift:0;
-  if(D.good){
-    await bfScene('좋은 소문','la rumeur',`${x.t}. 빵집 앞에서 낯선 이가 모자를 벗고 인사를 건넨다.`,[
-      {l:D.o[0],a:'safe',f:()=>{x.h=Math.max(0,x.h-25);say('두 손을 내저었다. 그 사람은 알겠다는 듯 눈을 찡긋했다.'+fx({soc:1}))}},
-      {l:`${D.o[1]} (${fmt(gift)} ${money()})`,a:'social',dis:s.money<gift,f:()=>{x.h=Math.max(0,x.h-15);say('빵집에 첫 모금함을 놓았다. 동전 떨어지는 소리가 저녁까지 이어졌다.'+fx({money:-gift,rpeople:2}))}},
-      {l:D.o[2],a:'family',f:()=>{x.h=Math.max(0,x.h-20);say('다음 날도 문 앞에 빵을 놓고 돌아왔다. 이번에는 아무도 보지 못했다.'+fx({hap:2}))}}]);return
-  }
-  const first=debt?`${D.o[0]} (${fmt(pay)} ${money()})`:x.k==='debt'?'빚을 다 갚은 영수증을 보여 준다':cost?`${D.o[0]} (${fmt(cost)} ${money()})`:D.o[0];
-  const donation=x.k==='royal'?gift:0;
-  await bfScene('소문이 돈다','la rumeur',`${x.t}. 어디를 가도 사람들이 말을 멈추고 당신을 본다.`,[
-   {l:first,a:'social bold',dis:debt?!pay:cost>s.money,f:()=>{
-      if(debt){
-        debt.amt-=pay;if(!debt.amt)s.debt83.splice(s.debt83.indexOf(debt),1);
-        x.h=Math.max(0,x.h-40);
-        say(`대금업자가 장부에서 ${fmt(pay)} ${money()}를 지웠다. ${debt.amt?`남은 빚은 ${fmt(debt.amt)} ${money()}다.`:'이제 그 빚은 없다.'}`+fx({money:-pay}));return
-      }
-      const ok=R()<(.45+s.st.soc/200);x.h=clamp(x.h+(ok?-40:10),0,100);
-      say((ok?'사람들이 고개를 끄덕였다. 소문은 한풀 꺾였다.':'오히려 “찔리는 게 있으니 저러지.” 하는 말이 돌았다.')+fx({money:-cost,soc:1}))}},
-   {l:D.o[1],a:'safe',f:()=>{x.h=Math.max(0,x.h-25);say(x.k==='debt'?'옆 사람이 따라 웃었다. 이야기는 어느새 빵값으로 넘어갔다.':'며칠 뒤부터 수군거리는 소리가 잦아들었다.')}},
-   {l:donation?`${D.o[2]} (${fmt(donation)} ${money()})`:D.o[2],dis:donation>s.money,a:'bold',f:()=>{
-      const ok=R()<.6;x.h=clamp(x.h+(ok?-30:5),0,100);
-      say((ok?'사람들의 입은 금세 다른 이야깃거리로 옮겨 갔다.':successiveLine('failedRumour',['일이 꼬였다. 이번엔 그 일까지 소문에 붙었다.',`소문을 잠재우려고 한 일마저 새 구설이 되었다.`,`돌아오는 길에 뒤에서 수군거리는 소리가 들렸다. 이젠 왜 그렇게까지 하느냐는 얘기였다.`]))+fx({money:-donation,rloc:ok?0:-1}))}}])}
-{const _nm87=npcMonth;npcMonth=async function(){const v=await _nm87.apply(this,arguments);try{r87Month()}catch(e){console.error(e)}return v}}
-{const _ny87=npcYear;npcYear=async function(){await _ny87.apply(this,arguments);if(!s||s.dead)return;try{r87Year();await r87Scene();if(sheetLive)await done()}catch(e){console.error(e)}}}
-// ---------- 생활 탭: 집안 · 소문 ----------
+// ---------- 생활 탭: 집안 ----------
 const R87_CL=v=>v>=80?'깊은 정':v>=60?'다정함':v>=40?'무난함':v>=20?'서먹함':'냉랭함';
 function r87Card(H,t,sub){const c=el('section','card');const hd=el('div','ch');hd.innerHTML=`<h2>${t}</h2><span class="fr">${sub}</span>`;c.appendChild(hd);H.appendChild(c);return c}
 {const _lt87=lifeTab;lifeTab=function(H){_lt87.apply(this,arguments);try{if(!s||child())return;
@@ -20733,8 +20653,7 @@ function r87Card(H,t,sub){const c=el('section','card');const hd=el('div','ch');h
     if(p){const x=el('li');x.innerHTML=`<span>${r84Spouse()} ${p.n.split(' ')[0]} · ${R86_ST[p.tr86].n} 사람</span><b>${R87_CL(p.cl86)}</b>`;ul.appendChild(x)}
     ks.forEach(k=>{const a=r86Age(k),x=el('li');x.innerHTML=`<span>${r86Ch(k)} ${k.n} · ${a}세${k.tr86?` · ${R86_KT[k.tr86].n}`:''}</span><b>${k.army86?'군대에 있음':k.mar83||k.mar86?'혼인함':k.job86||(a<7?'어린아이':'')}</b>`;ul.appendChild(x)});
     if(s.gk86)ul.appendChild(Object.assign(el('li'),{innerHTML:`<span>손주</span><b>${s.gk86}명</b>`}));c.appendChild(ul)}
-  const rs=(s.rum87||[]).filter(x=>x.kn&&x.h>0);if(rs.length){const c=r87Card(H,'도는 소문','les on-dit');const ul=el('ul','basket');
-    rs.forEach(x=>{const li=el('li');li.innerHTML=`<span>${x.t}</span><b style="white-space:nowrap;padding-left:8px" class="${R87_RUM[x.k].good?'':'neg'}">${x.h>=70?'파다함':x.h>=45?'퍼지는 중':'수군거림'}</b>`;ul.appendChild(li)});c.appendChild(ul)}}catch(e){console.error(e)}}}
+}catch(e){console.error(e)}}}
 /* ================= 개편 88: 이웃·세상 소식 (생활사 자료 가운데 남의 이야기) · 가브리엘 짝사랑 ================= */
 R85_CRUSH.gabriel=['가브리엘이 살롱에서 당신 이야기만 나오면 말이 빨라졌다. 누가 “그 사람 좋아해요?” 하고 묻자 부채를 너무 세게 펴다가 살이 하나 부러졌다.'];
 
@@ -20762,7 +20681,7 @@ function streetScene92(){
   s.done['street92:'+line[0]]=1;s.newsMI92=MI();L(line[2],'story');return true
 }
 function r88Pool(){if(typeof LIFE_DATA==='undefined')return [];s.cd=s.cd||{};return LIFE_DATA.filter(e=>{const k='n:'+e.id;if(s.cd[k]>s.year||!canNarrate(e.t)||(e.o&&s.done[k]))return false;if(!otherNews(e))return false;try{return dataOk(e)}catch(x){return false}})}
-function r88News(){if(!s||s.dead||s.age<8||s.cond!=='normal'||r30Mourn()||sheetLive||r30Quiet()||MI()-(s.newsMI92??-100)<2||R()>.24)return;const dp=r88Pool();if((!dp.length||R()<.28)&&streetScene92())return;if(!dp.length)return;
+function r88News(){if(!s||s.dead||s.age<8||s.cond!=='normal'||r30Mourn()||sheetLive||r30Quiet()||MI()-(s.newsMI92??-100)<1||R()>.6)return;const dp=r88Pool();if((!dp.length||R()<.28)&&streetScene92())return;if(!dp.length)return;
   const tot=dp.reduce((a,e)=>a+(e.w||1),0);let r=R()*tot,e=dp[dp.length-1];for(const x of dp){r-=(x.w||1);if(r<=0){e=x;break}}
   s.newsMI92=MI();const k='n:'+e.id;s.cd[k]=s.year+12;rememberLine(e.t);if(e.o)s.done[k]=1;
   L(localFamilyStory(e)?`이웃이 들려준 이야기다. “${e.t}”`:e.t,'ev')}
@@ -21986,7 +21905,7 @@ function v101End(o,why,line){const {v,r,N}=o;v.guest=null;v.co101=null;(s.co101x
 // ---------- 함께 사는 동안의 장면 ----------
 async function v101Scene(o){const {v,r,C,N,k}=o,E=C.ev,t=T(),yrs=s.year-C.y;
   if(v101Mar()){const p=typeof r86Sp==='function'?r86Sp():null;if(p)p.cl86=clamp(p.cl86-8,0,100);
-    if(s.rum87&&!s.rum87.some(x=>x.co101))s.rum87.push({co101:1,k:'affair',t:`당신이 이에르의 별장에 ${jo(N,'과','와')} 산다는 말이 돈다`,h:35,y:s.year,kn:1});
+
     if(!E.sp&&yrs>=1){E.sp=s.year;const SP=s.sex==='M'?'아내':'남편';await bfScene('배우자가 알았다','le scandale',`${jo(SP,'이','가')} 이에르까지 마차를 몰고 왔다. 돌담 너머로 ${jo(N,'이','가')} 빨래를 걷고 있었다. “이 집에서 나가든지, 저 사람을 내보내든지 해.”`,[
       {l:`${jo(N,'을','를')} 보내겠다고 약속한다`,a:'family safe',f:()=>{say(`${jo(N,'은','는')} 아무 말 없이 짐을 쌌다. 떠나는 마차를 덧문 틈으로 지켜보았다.`+fx({hap:-8}));v101End(o,'spouse')}},
       {l:`${SP}에게 따로 살자고 한다`,a:'bold',f:()=>{if(p)p.cl86=0;say(`${jo(SP,'은','는')} 아이들을 데리고 친정으로 갔다. 별장은 조용해졌다.`+fx({hap:-2,rfam:-8}))}},
@@ -22057,8 +21976,57 @@ function v101Death(){try{if(!VILLA_VISITS_ENABLED)return;const v=s.villa96;if(!v
 {const _nm101=npcMonth;npcMonth=function(){const v=_nm101.apply(this,arguments);try{if(s&&!s.dead)v101Death()}catch(e){console.error(e)}return v}}
 {const _ny101=npcYear;npcYear=async function(){await _ny101.apply(this,arguments);if(!s||s.dead)return;try{let o=V101();if(!o)return;
   relFx(o.r,{close:2});rf7RomAdd(o.r,1);fx({hap:2});
-  if(T()<1789.25&&!v101Mar()&&s.rum87&&!s.rum87.some(x=>x.co101))s.rum87.push({co101:1,k:'affair',t:`당신이 혼인도 하지 않고 ${jo(o.N,'과','와')} 이에르의 별장에 산다고 수군댄다`,h:30,y:s.year,kn:1});
   if(await v101Break(o)){if(sheetLive)await done();return}if(sheetLive)await done();o=V101();if(o){await v101Scene(o);if(sheetLive)await done()}}catch(e){console.error(e)}}}
+
+/* ================= 개편 102: 신분별 일상 · 정치 일상 늘리기 ================= */
+{const A={
+ epee:{
+  kid:['당신의 첫 칼은 나무로 깎은 것이었다. 하인 아이가 늘 지는 역을 맡았다.','가정교사가 무릎을 굽혀 인사하는 법을 하루에 스무 번 시켰다.','어머니를 보려면 시녀에게 먼저 말해야 했다. 오늘은 바쁘시다고 했다.'],
+  sch:['춤 선생이 오는 날이면 아침부터 가발 분을 털었다. 미뉴에트의 첫 걸음은 늘 오른발이었다.','가문의 족보를 외웠다. 십자군에 나간 조상의 이름에서 매번 혀가 꼬였다.','사냥철, 처음으로 말을 타고 몰이꾼 뒤를 따랐다. 사슴보다 진흙이 먼저 기억에 남았다.'],
+  yth:['^연대장 자리 하나에 집안 땅 한 자락 값이 붙어 있었다. 아버지는 아무렇지 않게 서명했다.','^궁정 무도회에서 누가 누구에게 먼저 인사했는지가 사흘 동안 이야깃거리였다.','카드 탁자에서 하룻밤에 하인 일 년 품삯을 잃었다. 아무도 놀라지 않았다.','결투 이야기가 나오자 다들 목소리를 낮췄다. 금지된 일이라 더 자주 이야기했다.'],
+  adl:['영지 관리인이 보낸 장부가 왔다. 숫자는 늘 지난해보다 조금씩 줄어 있었다.','^베르사유의 계단에서 반나절을 기다렸다. 대신의 눈길 한 번이 그날의 수확이었다.','빚쟁이가 현관에서 모자를 벗고 기다렸다. 집사가 “나리께서는 외출 중”이라고 말했다.','파리 저택의 겨울 장작값이 시골 마을 하나의 세금만큼 나왔다.','오페라 칸막이석에서 무대보다 맞은편 칸을 더 오래 보았다. 누가 누구와 왔는지가 공연이었다.'],
+  old:['손자들이 문장이 새겨진 은수저를 가지고 놀았다. 그 문장의 뜻을 아는 아이는 없었다.','젊은 시절 궁정 이야기를 하면 다들 공손히 들었다. 같은 이야기를 세 번째 하는 중이었다.','~영지의 오래된 비둘기장 앞에 섰다. 비둘기를 기를 권리는 이제 아무 의미가 없었다.']},
+ robe:{
+  kid:['아버지의 서재에는 들어가면 안 되었다. 문틈으로 법전 냄새가 났다.','법복을 입은 손님들이 오면 계단에서 숨을 죽이고 지켜보았다.'],
+  sch:['라틴어 문법을 틀리면 저녁을 굶었다. 키케로는 배고픈 아이의 적이었다.','아버지가 고등법원 판결문을 소리 내어 읽어 주었다. 잠자리 동화 대신이었다.','사촌들과 모의 재판 놀이를 했다. 늘 피고 역은 막내였다.'],
+  yth:['^법학부 강의는 라틴어로 웅얼거렸다. 진짜 공부는 선배 변호사의 사무실에서 했다.','^관직 값을 셈해 보니 집 세 채였다. 집안이 그 값을 대기로 했다.','처음 검은 법복을 입던 날, 소매가 너무 길었다. 아버지의 옛 법복이었다.'],
+  adl:['새벽부터 소송 서류를 읽었다. 한 집안의 상속 다툼이 사십 년째였다.','법정에서 돌아오니 청원인 셋이 응접실에서 기다리고 있었다. 저마다 선물을 들고 있었다.','^고등법원이 왕의 칙령 등록을 거부한 날, 거리의 사람들이 당신들에게 박수를 쳤다.','^대검 귀족 집안과 혼담이 오갔다. 그쪽은 당신 집안의 돈을, 이쪽은 그쪽의 이름을 원했다.','서재의 책이 또 한 칸 늘었다. 읽을 시간은 줄었다.'],
+  old:['^관직을 아들에게 넘기는 서류에 서명했다. 이 자리는 이제 집안의 것이다.','젊은 판사들이 당신의 옛 판결을 인용했다. 기억나지 않는 판결이었다.']},
+ hobereau:{
+  kid:['성이라 부르지만 지붕이 새는 집이었다. 빗물 받는 대야가 당신 장난감이었다.','농부 아이들과 개울에서 가재를 잡았다. 저녁에는 어머니가 그러지 말라고 했다.'],
+  sch:['본당 신부에게 글을 배웠다. 수업료는 장작 한 수레였다.','아버지는 낡은 칼을 벽에서 내려 닦아 주었다. 쓸 일은 없을 거라고 했다.','마을 아이들이 당신을 “도련님”이라 불렀다. 신발은 그 아이들보다 나을 게 없었다.'],
+  yth:['^군대에 들어가려 했지만 말과 장비를 살 돈이 없었다. 귀족 칭호만으로는 연대에 못 갔다.','소작인들과 같이 건초를 날랐다. 귀족 체면은 겨울을 나게 해 주지 않았다.','이웃 대농의 딸과 춤을 추었다. 그 집이 당신 집보다 부자라는 건 다들 알았다.'],
+  adl:['^영주 연공을 거두러 다녔다. 받는 쪽도 주는 쪽도 표정이 어두웠다.','^비둘기장의 비둘기가 농부들의 씨앗을 쪼아 먹었다. 원망은 당신에게 돌아왔다.','^교회 앞 영주석에 앉았다. 방석 솔기가 터져 있었다.','^오래된 토지 문서를 뒤져 잊힌 권리를 찾았다. 변호사 비용이 그 권리보다 비쌌다.','사냥을 나갔다가 빈손으로 돌아왔다. 마을 사람들이 몰래 덫을 놓아 토끼가 남지 않았다.'],
+  old:['아들이 도시로 떠났다. 성의 방 절반을 닫았다.','난롯가에서 조상들의 초상화를 바라보았다. 액자 금박이 다 벗겨졌다.']},
+ bourgeois:{
+  kid:['가게 위층 창가에서 마차들을 셌다. 아버지는 바퀴만 보고도 누구네 마차인지 알았다.','일요일마다 가장 좋은 옷을 입고 산책로를 걸었다. 옷이 불편해 빨리 걸었다.','하녀가 동화를 들려주었다. 어머니는 그런 미신을 가르치지 말라고 했다.'],
+  sch:['콜레주 친구의 아버지가 귀족이었다. 그 애는 당신 아버지 직업을 물었다.','장부 쓰는 법을 배웠다. 차변과 대변이 맞을 때 이상한 기쁨이 있었다.','아버지가 『백과전서』 한 권을 사 왔다. 값을 듣고 어머니가 한숨을 쉬었다.'],
+  yth:['카페에서 신문을 읽으며 처음으로 정치 이야기에 끼었다. 다들 당신보다 목소리가 컸다.','^아버지는 관직을 사서 귀족이 되자고 했다. “비서관” 자리 하나에 십만 리브르였다.','공증인 사무실에서 수습을 했다. 남의 유언장을 베끼며 남의 집안 사정을 다 알게 되었다.'],
+  adl:['거래처 어음이 부도났다. 그날 밤 장부를 세 번 다시 맞춰 보았다.','살롱에 초대받았다. 귀족 부인이 당신 말에 웃었다. 진짜 웃음인지는 알 수 없었다.','시골에 작은 땅을 샀다. 땅이 있어야 사람 대접을 받았다.','딸의 지참금을 마련하려고 은 식기를 담보로 잡혔다.','극장 일층 입석에서 연극을 보았다. 박스석의 귀족들은 무대보다 서로를 보고 있었다.'],
+  old:['가게를 아들에게 넘겼다. 아침마다 버릇처럼 셔터 내리는 소리에 깼다.','손자가 콜레주에 들어갔다. 이 집안에서 라틴어를 하는 사람이 또 하나 늘었다.']},
+ artisan:{
+  kid:['공방 바닥의 대팻밥 더미가 당신 침대였다. 아버지의 망치 소리가 자장가였다.','아침마다 우물에서 물을 길었다. 물통이 당신 몸만 했다.','^길드 축일 행렬에서 아버지는 깃발을 들었다. 그날만은 아버지가 높아 보였다.'],
+  sch:['자선 학교에서 글을 배웠다. 수사는 회초리를 늘 손에 쥐고 있었다.','공방 심부름을 다니며 거리의 간판을 읽었다. 그게 당신의 진짜 학교였다.','아버지의 연장을 처음 쥐어 보았다. 무거워서 두 손으로 들어야 했다.'],
+  yth:['도제 계약서에 이름을 적었다. 칠 년 동안 장인의 집에서 먹고 자며 일한다.','^동업조합 직인들이 밤에 몰래 모였다. 품삯 이야기를 하다 문소리에 다들 입을 다물었다.','프랑스 일주 순례를 떠나는 직인들을 배웅했다. 그들의 지팡이에는 리본이 달려 있었다.'],
+  adl:['^장인 시험 작품을 만들었다. 재료값과 길드 회비를 내고 나니 일 년 저축이 사라졌다.','주문한 손님이 석 달째 값을 치르지 않았다. 귀족은 늘 그랬다.','월요일은 일을 쉬고 선술집에 갔다. 다들 그날을 “성 월요일”이라 불렀다.','빵값이 오르자 일감이 줄었다. 사람들은 빵 말고는 아무것도 사지 않았다.','도제 아이가 손을 다쳤다. 당신도 그 나이에 같은 자리를 다쳤다.'],
+  old:['눈이 침침해 바늘구멍이 보이지 않았다. 아들이 실을 꿰어 주었다.','^길드 모임에서 젊은 장인들이 당신 이야기를 듣지 않았다. 세상이 바뀌고 있었다.']},
+ peasant:{
+  kid:['새벽마다 거위를 몰고 풀밭에 갔다. 거위가 당신보다 컸다.','겨울이면 가축과 한 지붕 아래서 잤다. 소의 숨이 방을 데웠다.'],
+  sch:['겨울 석 달만 학교에 갔다. 봄이 오면 밭으로 불려 나갔다.','^이삭줍기를 했다. 영주의 밭에서는 주울 수 없었다.','양치기 노인에게 별 이름을 배웠다. 학교에서는 가르쳐 주지 않는 것들이었다.'],
+  yth:['^부역으로 길을 닦으러 갔다. 품삯은 없었고, 그 길로 지나가는 마차도 당신 것이 아니었다.','장날 처음으로 혼자 곡식을 팔러 갔다. 상인이 저울을 슬쩍 눌렀다.','마을 무도회에서 손을 잡은 처녀가 있었다. 그 집 밭이 몇 아르팡인지 어머니가 먼저 물었다.'],
+  adl:['^십일조 걷는 사람이 밭에 와서 열 다발째마다 하나씩 실어 갔다.','^우박이 지나가자 한 해 농사가 끝났다. 그래도 타유세는 그대로 나왔다.','^소금세 때문에 소금을 아껴 먹었다. 국은 늘 싱거웠다.','^영주의 방앗간에서만 밀을 빻을 수 있었다. 방앗간지기는 늘 한 움큼씩 더 덜어 갔다.','^밤에 몰래 토끼 덫을 놓았다. 들키면 갤리선이었다.'],
+  old:['허리가 굽어 쟁기를 아들에게 넘겼다. 밭머리에 서서 고랑이 곧은지만 보았다.','마을에서 가장 나이 많은 사람이 되었다. 젊은이들이 날씨를 물으러 왔다.']}};
+ for(const e in A)for(const ph in A[e]){const C=SS_CLASS[e]||(SS_CLASS[e]={});let add=A[e][ph];const d=Object.getOwnPropertyDescriptor(C,ph);
+  if(d&&d.get){add=add.map(x=>x[0]==='^'?x:'^'+x);Object.defineProperty(C,ph,{configurable:true,enumerable:true,get(){return (d.get.call(C)||[]).concat(add)}})}else C[ph]=(C[ph]||[]).concat(add)}}
+{const _ss102=ssClassLines;ssClassLines=function(y,a,n){const t=T();return _ss102(y,a,(n||1)+6).filter(x=>!(x[0]==='^'&&t>=1789.5)&&!(x[0]==='~'&&t<1789.6)).map(x=>x[0]==='^'||x[0]==='~'?x.slice(1):x).slice(0,n||1)}}
+// 시대별 정치 일상 (당파와 상관없이, 어른만)
+const R102_POL={
+ old:['카페에서 『가제트 드 프랑스』를 읽었다. 왕실 소식 말고는 아무것도 실려 있지 않았다.','네케르의 재정 보고서가 서점에 깔렸다. 왕의 돈이 어디로 가는지 처음으로 숫자로 보았다.','고등법원 판사들이 유배되었다는 소식에 거리에서 사람들이 수군거렸다.','팔레루아얄 회랑에서 금서가 팔렸다. 왕비를 조롱하는 그림이 실려 있었다.','미국 독립 전쟁 소식이 들렸다. 라파예트라는 젊은 귀족 이야기가 끝이 없었다.','타유세 고지서가 왔다. 지난해보다 또 올랐다.'],
+ rev:['구 총회에 나갔다. 의장이 종을 흔들어도 아무도 조용해지지 않았다.','벽마다 포고문이 붙었다. 어제 붙은 것 위에 오늘 것이 덧붙었다.','신문팔이가 “마라의 『인민의 벗』!” 하고 외쳤다. 사람들이 몰려들었다.','국민방위대 순찰을 섰다. 밤새 한 일은 술 취한 사람 둘을 집에 데려다준 것뿐이었다.','애국 헌금 명단에 이름을 올렸다. 금액이 벽보에 공개되었다.','새 달력으로 날짜를 적는 게 아직 어색했다. ‘방데미에르’를 두 번 틀렸다.','투표하러 갔다. 줄에서 앞사람이 누구를 찍을지 큰 소리로 말했다.'],
+ emp:['『모니퇴르』에 승전 소식이 실렸다. 사망자 숫자는 작은 글씨였다.','경찰 끄나풀이 카페 구석에 앉아 있었다. 다들 날씨 이야기만 했다.','황제의 생일 축제에 불꽃놀이가 올랐다. 다음 날 징집 명단이 붙었다.','새 민법전 이야기가 나왔다. 상속이 자식들에게 똑같이 나뉜다고 했다.','신문이 네 개로 줄었다. 넷 다 같은 이야기를 했다.'],
+ rest:['선거권은 세금을 많이 내는 사람만 가졌다. 당신 이웃 중에는 몇 명뿐이었다.','카페에서 자유주의 신문과 왕당파 신문이 서로를 비웃는 기사를 냈다. 사람들은 둘 다 읽었다.','검열관이 신문 한 면을 하얗게 비웠다. 그 빈 칸이 가장 많이 읽혔다.','옛 군인들이 술집에서 황제 이야기를 했다. 경찰이 들어오자 노래를 바꿨다.']};
+function r102Pol(){if(!s||s.dead||child()||s.age<16||s.cond!=='normal')return;const t=T(),k=t<1789.25?'old':t<1799.9?'rev':t<1814.3?'emp':'rest';const L0=R102_POL[k].filter(x=>canNarrate(x));if(!L0.length)return;const x=pick(L0);L(x,'story')}
+{const _rd102=rfDaily;rfDaily=async function(){await _rd102.apply(this,arguments);try{if(!s||s.dead)return;for(const k of ['pol102a','pol102b'])if(rfDue(k))r102Pol()}catch(e){console.error(e)}}}
 </script>
 </body>
 </html>
