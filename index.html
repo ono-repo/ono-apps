@@ -3990,12 +3990,21 @@ function admissions95(x){
       add('lisieux','count','통학 · 제도와 셈','',true)
     }else if(e>=0&&e!==2){
       if(p.means&&(t>=1789.67||cat)){
-        add('llg','letters','기숙 · 작문과 공개 변론','placement');
-        add('harcourt','geo','통학 · 도형과 자연철학','placement',true);
-        add('mazarin','count','통학 · 기초 산술과 서간','placement',true)
+        // 성적과 집안에 따라 원서를 받아 주는 곳이 다르다. 갈래마다 문이 열린 곳 가운데 가장 나은 한 곳이 나온다.
+        const g=x.grade||0,E=s.estate,nb=noble(),name=E==='robe'||E==='epee',used=new Set(),shut=[];
+        const slot=(route,list)=>{for(const [id,ok,note,ext] of list){if(used.has(id)||!college95(id)||ok==null)continue;if(!ok){shut.push(college95(id));continue}used.add(id);add(id,route,note,'placement',!!ext);return}};
+        slot('letters',[['llg',g>=62||name,'기숙 · 작문과 공개 변론'],['plessis',e<=1?(nb||g>=50):null,'기숙 · 수사학과 라틴어 작문'],['stbarbe',e>=3?(nb||g>=50):null,'기숙 학원 · 작문 보습'],['montaigu',e<=1||null,'통학 · 엄한 규율과 라틴어 문법',1],['lisieux',true,'통학 · 문법과 받아쓰기',1]]);
+        slot('geo',[['juilly',E==='epee'||(E==='bourgeois'&&g>=50&&g<58)||null,'기숙 · 오라토리오회의 역사와 지리, 자연학'],['harcourt',nb||g>=58,'통학 · 도형과 자연철학',1],['juilly',E==='bourgeois'&&g>=50||null,'기숙 · 오라토리오회의 역사와 지리, 자연학'],['grassins',e<=1||null,'통학 · 지리와 기초 기하',1],['lisieux',true,'통학 · 지리와 기초 기하',1],['stbarbe',true,'기숙 학원 · 지리와 제도']]);
+        slot('count',[['mazarin',g>=55,'통학 · 수학 강좌와 서간',1],['lisieux',true,'통학 · 기초 산술과 서간',1],['stbarbe',true,'기숙 학원 · 산술과 장부'],['grassins',e<=1||null,'통학 · 기초 산술과 서간',1]]);
+        x.shut119=[...new Set(shut)].filter(n=>![...used].some(id=>college95(id)===n)).slice(0,3)
       }
-      if((p.poor||p.stipend)&&(t>=1789.67||cat))
-        add('llg','letters',e>=3?'국비 기숙 · 추천과 선발':'장학 재단 · 추천서와 라틴어','grant');
+      // 가난한 집: 성적이 좋으면 루이르그랑의 장학 자리, 아니면 허드렛일로 숙식을 버는 자리
+      if((p.poor||p.stipend)&&(t>=1789.67||cat)){
+        const g=x.grade||0;
+        if(g>=55||p.stipend)add('llg','letters',e>=3?'국비 기숙 · 추천과 선발':'장학 재단 · 추천서와 라틴어','grant');
+        else if(e<=1&&college95('montaigu'))add('montaigu','letters','가난한 학생 자리 · 허드렛일로 숙식을 번다','grant');
+        else add('lisieux','count',e>=3?'통학 급비 · 추천과 선발':'본당 추천 · 통학 급비','grant',true)
+      }
       if(p.line&&cat&&t>=1776.25&&t<1790.5&&s.age<=12)
         add('brienne','geo',p.stipend?'왕실 급비 생도 · 가계와 귀족 증명':'자비 기숙 · 군사 예비교육','military');
       if(p.line&&cat&&p.stipend&&t>=1753.5&&t<1776.25&&s.age<=12)
@@ -4031,7 +4040,7 @@ function placement97(o,k){
   return '창가 책상에 잉크와 새로 깎은 깃펜이 놓였다. 선생이 편지 한 장을 건넨다. “읽고 쓰는 걸 좀 볼까? 네게 맞는 반을 찾아 주려는 거란다.”';
 }
 async function chooseSchool92(localOnly=false){
-  const x=SCH(),p=family95(x),t=T(),opts=admissions95(x).filter(o=>!localOnly||!o.id);
+  const x=SCH(),p=family95(x),t=T();x.shut119=null;const opts=admissions95(x).filter(o=>!localOnly||!o.id);
   const note=isM()?(colEra(t)===2?'중앙학교의 제1부는 열두 살부터다. 열네 살에는 수학, 열여섯 살에는 입법 강의도 열린다.':
     colEra(t)<0?'대부분의 콜레주가 문을 닫았다. 동네나 집에서 공부를 잇는다.':
     t<1789.67&&s.faithKind!=='catholic'?'가톨릭 세례 증서가 없어 집이나 사설 글방에서 진도를 나간다.':
@@ -4039,7 +4048,8 @@ async function chooseSchool92(localOnly=false){
     t>=1776.25&&t<1790.5?'이 집안이 군사 예비학교에 낼 귀족 증명은 '+(p.line?'갖춰져 있다.':'갖춰지지 않았다.'):'종이 울리자 통학생들이 책을 끼고 골목으로 쏟아진다. 기숙사에 남으려면 집에서 숙식비를 대야 한다.'):
     (t>=1792.6&&t<1802?'수도회가 해산했다. 사설 학원과 집에서 배우는 길이 남았다.':'콜레주와 대학의 문은 여자아이에게 닫혀 있다. 글과 셈을 익힐 다른 길을 찾아야 한다.')+
     (t>=1807.7&&t<1814.3&&!s.fa.legion95?' 에쿠앙에선 수훈자의 딸만 받는다.':'');
-  const i=await Q('배움터를 고르다','les études',(localOnly?'집에서 무엇을 더 배울지 고를 차례다.':note)+turn91('studyGoal',[' 훗날 일자리를 구할 때, 여기서 익힌 솜씨가 밑천이 된다.',' 이곳에서 익힐 것 가운데 오래 붙들고 싶은 게 있을까?',' 어디서 배워야 지금껏 익힌 솜씨를 더 키울 수 있을까?']),opts);
+  const shut=!localOnly&&isM()&&x.shut119&&x.shut119.length?` ${x.shut119.join(', ')}의 문은 지금 성적과 집안으로는 열리지 않는다.`:'';
+  const i=await Q('배움터를 고르다','les études',(localOnly?'집에서 무엇을 더 배울지 고를 차례다.':note+shut)+turn91('studyGoal',[' 훗날 일자리를 구할 때, 여기서 익힌 솜씨가 밑천이 된다.',' 이곳에서 익힐 것 가운데 오래 붙들고 싶은 게 있을까?',' 어디서 배워야 지금껏 익힌 솜씨를 더 키울 수 있을까?']),opts);
   const o=opts[i];await done();
   if(o.test){
     const exam=o.test==='placement',mil=o.test==='military',royal=mil&&p.stipend;
