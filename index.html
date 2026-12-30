@@ -1578,6 +1578,9 @@ const MI=()=>s.year*12+s.month;
 // 이에르 별장에 머무는 동안에는 혁명 전에도 한 달씩 흐른다.
 const villaMonth=()=>{try{return villa96.atHome()}catch(e){return false}};
 const monthly=()=>MI()>=REV_START||villaMonth();
+// 혁명 전 별장의 한 달 턴 가운데 계절 달(3·6·9·12월)이 아닌 달. 본편은 역사·생사 같은 큰일만 처리하고
+// 일상과 사건은 계절 달에 평소 횟수대로만 낸다.
+const villaSkip=()=>!!s&&MI()<REV_START&&s.month%3!==2&&villaMonth();
 function tickMonths(){return monthly()?1:3}
 const seasonOf=m=>m>=2&&m<=4?0:m>=5&&m<=7?1:m>=8&&m<=10?2:3;
 const quarter=()=>s.month%3===2; // 3·6·9·12월: 계절이 바뀌는 달
@@ -1626,8 +1629,10 @@ async function advanceSeason(){
   await schoolTick();workEcho95();await firstWork92();if(s.dead)return;
   if(s.age>=14&&!s.flags.adult)await comingOfAge();
   if(s.dead)return;
-  await randomEvent(monthly()?.42:.72);if(s.dead)return;
+  if(!villaSkip()){
+  await randomEvent(MI()>=REV_START?.42:.72);if(s.dead)return;
   if(typeof rfDaily==='function'){await rfDaily();if(s.dead)return}
+  }
   if(rfDue('yr')){await family();if(s.dead)return;await relTick();if(s.dead)return;if(typeof npcYear==='function'){await npcYear();if(s.dead)return}await seeds();if(s.dead)return;if(!child()&&s.cond==='normal')await marriageCheck();goalCheck()}
 }
 // 한 해의 무작위 달: 해마다 일마다 다른 달을 뽑고, 그달이 지나면 한 번만 참이 된다
@@ -23288,6 +23293,8 @@ function rvDeathTick(){if(!s||s.dead||!bfAtVilla())return;const v=s.villa96;if(!
   const t=`${head} ${d[5]} 당신은 이에르에 있었다.`;
   bfDie(who,d[0],d[4],true);bfReg('r_rvdeath','group',`${bI(who)} 죽던 달에 이에르에 피해 있었다.`);
   try{villa96.note(v,t,'big')}catch(e){}say(t,'dark');try{fx({hap:-8})}catch(e){}}
+// 여기까지 쌓인 본편의 달 처리(벗 장면·소식·주변 인물)는 별장의 사이 달에는 건너뛴다. 아래의 별장 처리는 달마다 돈다.
+{const _nmV=npcMonth;npcMonth=async function(){if(villaSkip())return;return _nmV.apply(this,arguments)}}
 {const _nmR=npcMonth;npcMonth=async function(a,b){await _nmR(a,b);try{rvDeathTick()}catch(e){console.error(e)}}}
 /* ---------- 별장에서 보내는 생일: 벗의 생일, 그리고 당신의 생일 ----------
    처음 맞는 해에는 장면으로, 그 뒤로는 해마다 한 줄로 적는다. */
