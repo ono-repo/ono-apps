@@ -4677,7 +4677,7 @@ async function relTick(){if((child()&&!(s.age>=9&&inSchool()))||s.cond!=='normal
   if(s.party)ctx.push(['동료',.25,'파벌']);
   if(!wedNow()&&!hasLover()&&s.age>=16&&s.age<=32&&!priest()&&!nun())ctx.push(['연인',.12+(s.st.soc>=50?.05:0),'']);
   if(!rl.some(r=>r.role==='친구'))ctx.push(['친구',.3,'이웃']);
-  for(const [role,p,w] of ctx){if(rl.filter(r=>r.role===role).length>=(role==='동료'?3:2))continue;if(R()<p){const r=addRel(role);if(r){const P=perOf(r);L(`${r.w||'알게 되었다'} — ${P.n}(${P.fr}, ${P.b}~${P.d}). ${P.bio}`,'ev');break}}}
+  for(const [role,p,w] of ctx){if(rl.filter(r=>r.role===role).length>=(role==='동료'?3:2))continue;if(R()<p){const r=addRel(role);if(r){const P=perOf(r);L(`${r.w||'알게 되었다'} — ${P.n}(${P.fr}, ${lifeNow(P)}). ${bioNow(P)}`.trim(),'ev');break}}}
   relSync();
   for(const r of relsAlive())if(r.close<15&&r.role!=='경쟁자'&&!r.core&&R()<.5){r.alive=false;r.lost=1;L(`${r.n}${bat(r.n)?'과':'와'}는 연락이 끊겼다.`,'sys')}
   // 한 해의 사귐
@@ -9432,8 +9432,8 @@ function skillGroups(min=0){return SKG.map(([base,gn,keys])=>{const src=base==='
 function statusLine(){const j=job();return [ESTATES[s.estate].n,child()?(inSchool()?schoolStatus():s.age<7?'어린아이':'아이'):statusText()].filter(Boolean).join(' · ')}
 function docTitle(){const t=T();return t<1792.6?['세례 증서','Extrait baptistaire']:t<1795.8?['시민증','Carte de civisme']:t<1814.3?['신분증','Carte de sûreté']:['여권','Passeport']}
 function relRow(r,full){const d=el('div','rel');const f=r.fac&&FAC[r.fac];const P=perOf(r);
-  d.innerHTML=`<div class="rh"><b>${r.n}</b>${P?`<span class="mut small">${P.fr} · ${P.b}~${P.d}</span>`:''}<span class="tag">${r.role}</span>${f?`<span class="tag f" style="--fc:${facColor(f)}">${f.n}</span>`:''}</div>`+
-   (full&&P?`<p class="small mut">${P.bio}${r.w?` ${r.w}.`:''}</p>`:'')+`<div class="rv"><span>친밀 ${r.close}</span><span>신뢰 ${r.trust}</span><span>존경 ${r.resp}</span>${r.riv>=20?`<span class="warn">질투 ${r.riv}</span>`:''}</div>`;return d}
+  d.innerHTML=`<div class="rh"><b>${r.n}</b>${P?`<span class="mut small">${P.fr} · ${lifeNow(P)}</span>`:''}<span class="tag">${r.role}</span>${f?`<span class="tag f" style="--fc:${facColor(f)}">${f.n}</span>`:''}</div>`+
+   (full&&P?`<p class="small mut">${bioNow(P)}${r.w?` ${r.w}.`:''}</p>`:'')+`<div class="rv"><span>친밀 ${r.close}</span><span>신뢰 ${r.trust}</span><span>존경 ${r.resp}</span>${r.riv>=20?`<span class="warn">질투 ${r.riv}</span>`:''}</div>`;return d}
 function buildInfo(pin){if(!s)return;
   pin.appendChild(el('h3',null,'건강 (CON)'));const hg=el('div','cgrid');hg.innerHTML=HSUB.map(([k,n])=>`<div><span class="lab">${n}</span><b>${hsub(k)}</b>${bar(hsub(k),0,100,'var(--green)')}</div>`).join('');pin.appendChild(hg);
   if(s.ill)pin.appendChild(el('p','warn',`지금 앓는 병: ${illName()}`));
@@ -9519,7 +9519,7 @@ function famPeople(){const o=[];if(s.fa)o.push({fam:'fa',n:'아버지',role:'가
   if(s.spouse)o.push({fam:'sp',n:s.spouse.n||(isM()?'아내':'남편'),role:isM()?'아내':'남편',alive:s.spouse.alive,age:s.spouse.age,sex:isM()?'F':'M',estate:s.spouse.estate||s.estate,note:s.spouse.alive?`${s.spouse.age}세`:s.divorced?'이혼':'사별'});
   s.kids.forEach((k,i)=>o.push({fam:'k'+i,n:k.n,role:k.sex==='M'?'아들':'딸',alive:k.alive,age:s.year-k.y,sex:k.sex,estate:s.estate,note:k.alive?`${s.year-k.y}세`:`${k.dy||''}년에 잃음`}));return o}
 function relCat(r){const b=relBond(r);if(['스승','후원자'].includes(r.role)||b==='존경')return 'mentor';return 'friend'}
-function relNote(r){if(!r.alive)return relEnd(r)||'떠난 사람';if(r.kind==='fic'&&r.fate&&r.fate.length)return String(r.fate[r.fate.length-1]).slice(0,40);const P=perOf(r);if(P)return (r.w||P.bio||'').slice(0,40);return r.w||''}
+function relNote(r){if(!r.alive)return relEnd(r)||'떠난 사람';if(r.kind==='fic'&&r.fate&&r.fate.length)return String(r.fate[r.fate.length-1]).slice(0,40);const P=perOf(r);if(P)return (r.w||bioNow(P)||'').slice(0,40);return r.w||''}
 const BOND_IC={친우:'♥',연인:'♥',존경:'✦',라이벌:'⚔',혐오:'✕',경쟁자:'⚔'};
 function renderRel(){const C=$('#relCard');if(!C||!s)return;C.innerHTML='';const h=el('div','ch');h.innerHTML=`<h2>인간관계</h2><span class="mut small">${relsAlive().length}명과 인연</span>`;C.appendChild(h);
   const seg=el('div','seg');[['all','전체'],['fam','가족'],['friend','친구·동료'],['mentor','스승·후원'],['gone','떠난 이']].forEach(([k,n])=>{const b=el('button',null,n);b.type='button';b.setAttribute('aria-pressed',String(relFilter===k));b.onclick=()=>{relFilter=k;renderTab('rel')};seg.appendChild(b)});C.appendChild(seg)}
@@ -9538,16 +9538,16 @@ function relMore(H){H.innerHTML='';const list=el('div','plist');const fam=famPeo
 let ppTab='sum';
 function personPage(r){const pin=openPanel('인물 기록');pin.innerHTML='';const P=perOf(r);
   const top=el('div','pp-top noimg');
-  const id=el('div');id.innerHTML=`<div class="hm-n">${r.n}</div><div class="hm-fr">${P?P.fr:''}</div><div class="small mut">${[...new Set([r.role,relBond(r)])].join(' · ')}${P?` · ${P.b}~${P.d}`:r.by?` · ${r.by}년생`:''}${r.home?` · ${r.home}`:''}</div>`;top.appendChild(id);pin.appendChild(top);
+  const id=el('div');id.innerHTML=`<div class="hm-n">${r.n}</div><div class="hm-fr">${P?P.fr:''}</div><div class="small mut">${[...new Set([r.role,relBond(r)])].join(' · ')}${P?` · ${lifeNow(P)}`:r.by?` · ${r.by}년생`:''}${r.home?` · ${r.home}`:''}</div>`;top.appendChild(id);pin.appendChild(top);
   if(ppTab==='log')ppTab='sum';const seg=el('div','seg');[['sum','개요'],['rel','관계']].forEach(([k,n])=>{const b=el('button',null,n);b.type='button';b.setAttribute('aria-pressed',String(ppTab===k));b.onclick=()=>{ppTab=k;personPage(r)};seg.appendChild(b)});pin.appendChild(seg);
-  if(ppTab==='sum'){if(P)pin.appendChild(el('p',null,P.bio));const LK=r.core&&typeof BF_LOOK!=='undefined'?BF_LOOK[r.core]:null;if(LK){pin.appendChild(el('div','lab','외모'));pin.appendChild(el('p','small',typeof LK==='function'?LK(r):LK))}
+  if(ppTab==='sum'){if(P&&bioNow(P))pin.appendChild(el('p',null,bioNow(P)));const LK=r.core&&typeof BF_LOOK!=='undefined'?BF_LOOK[r.core]:null;if(LK){pin.appendChild(el('div','lab','외모'));pin.appendChild(el('p','small',typeof LK==='function'?LK(r):LK))}
     if(r.core&&typeof bfProfileView==='function')bfProfileView(pin,r);
     const pers=[];if(r.tr)pers.push(r.tr);if(r.v)pers.push(PERS_V[r.v]||'');pin.appendChild(el('div','lab','성격'));const pc=el('div','chips');pers.filter(Boolean).forEach(x=>pc.appendChild(el('span','chip',x)));pin.appendChild(pc);
     pin.appendChild(el('div','lab','관심사'));const ic=el('div','chips');[r.fac&&FAC[r.fac]?FAC[r.fac].n:'',P&&P.ctx&&P.ctx[0]?'':'',r.kind==='fic'&&typeof npJob==='function'?(()=>{try{return npJob(r)}catch(e){return ''}})():'',VALUES.find(x=>x[0]===r.v)?.[1]||''].filter(Boolean).forEach(x=>ic.appendChild(el('span','chip',x)));pin.appendChild(ic);
     if(!LK){pin.appendChild(el('div','lab','최근 소식'));pin.appendChild(el('p','small',relNote(r)||'별다른 소식이 없다.'))}}
   if(ppTab==='rel'){pin.appendChild(el('div','lab','관계 상태'));const g=el('div','pf-stats');g.innerHTML=[['친밀도',r.close],['신뢰',r.trust],['존경',r.resp],['질투',r.riv],['분노',r.hate||0]].map(([n,v])=>`<div class="ps"><span>${n}</span><s><u style="width:${v}%"></u></s><b>${v}</b></div>`).join('');pin.appendChild(g);
     {const t85=`${r.fac&&FAC[r.fac]?`${FAC[r.fac].n} 사람이다. `:''}${s.party&&r.fac?(facPair(s.party,r.fac)<=-40?'당신의 파벌과 적대 관계다.':facPair(s.party,r.fac)>=40?'당신의 파벌과 손잡은 쪽이다.':''):''}`;if(t85.trim())pin.appendChild(el('p','small mut',t85))}}
-  if(ppTab==='log'){const ul=el('ul','tl');const f=(r.fate||[]).slice().reverse();if(P){ul.appendChild(el('li',null,`${P.d}년 — ${P.dc||'세상을 떠났다'}`));(P.fac||[]).slice().reverse().forEach(([a,b,id])=>FAC[id]&&ul.appendChild(el('li',null,`${Math.floor(a)}~${Math.floor(b)}년 — ${FAC[id].n}`)));ul.appendChild(el('li',null,`${P.b}년 — 태어났다`))}
+  if(ppTab==='log'){const ul=el('ul','tl');const f=(r.fate||[]).slice().reverse();if(P){if(P.d<=s.year)ul.appendChild(el('li',null,`${P.d}년 — ${P.dc||'세상을 떠났다'}`));(P.fac||[]).slice().reverse().forEach(([a,b,id])=>FAC[id]&&a<=T()&&ul.appendChild(el('li',null,b<=T()?`${Math.floor(a)}~${Math.floor(b)}년 — ${FAC[id].n}`:`${Math.floor(a)}년부터 — ${FAC[id].n}`)));ul.appendChild(el('li',null,`${P.b}년 — 태어났다`))}
     f.forEach(x=>ul.appendChild(el('li',null,String(x))));ul.appendChild(el('li',null,`${r.y}년 — 당신과 처음 만났다`));pin.appendChild(ul)}
 }
 
@@ -20593,6 +20593,16 @@ function r82Var(t){try{if(typeof t!=='string'||!s)return t;const m=t.match(/^(.*
   for(const [re,f] of R82_PAT){const x=main.match(re);if(x)return stPick('v82_'+re.source.slice(8,20),f(x[1]))+tail}}catch(e){}return t}
 const r82Key=t=>String(t).replace(/(\s*\((?:[^()]|\([^()]*\))*\))+\s*$/,'').replace(/\d+/g,'#').trim();
 // 일상은 효과를 적용하기 전에 검사한다. 직접 선택한 행동의 결과는 항상 표시한다.
+// 인물 소개와 고증 설명은 그 시점까지 일어난 일만 적는다.
+const FUT_WORDS=[[/혁명|국민의회|제헌의회|삼색/,1789.5],[/망명/,1789.55],[/자코뱅/,1789.8],[/아시냐/,1790],[/입법의회|지롱드/,1791.75],[/단두대|기요틴/,1792.3],[/공화국|국민공회|공화력/,1792.7],[/공포정치|공안위원회|혁명력/,1793.7],[/테르미도르/,1794.55],[/총재정부|총재/,1795.8],[/나폴레옹|보나파르트/,1796.2],[/통령/,1799.85],[/정교협약|콩코르다/,1801.55],[/민법전/,1804.2],[/제정|황제|제국/,1804.4,/오스트리아|러시아|로마|신성|독일|청나라|중국/],[/왕정복고|복고|루이 18세/,1814.3],[/7월 왕정|7월 혁명|루이 필리프/,1830.55],[/훗날|나중에|말년|만년|회고록|후대|오늘날/,9999]];
+function futureFits(t,now){try{if(typeof t!=='string'||!s)return true;now=now==null?T():now;const y=Math.floor(now);
+  const txt=t.replace(/(1[5-9]\d\d)\s*[~\-–]\s*(\d{2,4})/g,(m,a,b)=>a+' '+(b.length===4?b:a.slice(0,4-b.length)+b));
+  for(const m of txt.matchAll(/(1[5-9]\d\d)/g))if(+m[1]>y)return false;
+  for(const m of txt.matchAll(/(1[5-9]|20)세기( 말| 후반)?/g)){const c=+m[1];if((m[2]?(c-1)*100+70:(c-1)*100+1)>y)return false}
+  for(const [re,a,not] of FUT_WORDS){if(re.test(txt)&&!(not&&not.test(txt))&&now<a)return false}}catch(e){}return true}
+function bioNow(P){try{if(!P||!P.bio)return '';if(P.d&&P.d<=s.year)return P.bio;if(futureFits(P.bio))return P.bio;
+  const m=P.bio.match(/^(.{2,40}?)(?:으로|로)\s/);if(m&&futureFits(m[1]))return m[1]+'.';return ''}catch(e){return P&&P.bio||''}}
+const lifeNow=P=>P.d&&P.d<=s.year?`${P.b}~${P.d}`:`${P.b}년생`;
 // 일상 문장이 그 해와 그 철에 맞는지 본다. [문장 속 낱말, 시작, 끝, 나올 수 있는 달(1~12)]
 const TIME_FIT=[
  [/황제/,1804.4,9999,null,/오스트리아|러시아|로마|독일|청나라|중국/],
@@ -20622,6 +20632,7 @@ function rememberLine(t){
 }
 let r82In=false;
 {const _L82=L;L=function(t,k,d){if(!r82In)t=r82Var(t);
+  try{if(k==='fact'&&s&&!futureFits(t))return}catch(e){}
   try{if(k==='story'&&s&&typeof t==='string'){if(!canNarrate(t))return;rememberLine(t)}}catch(e){}
   return _L82.call(this,t,k,d)}}
 {const _s82=say;say=function(t,k){t=r82Var(t);r82In=true;try{return _s82(t,k)}finally{r82In=false}}}
