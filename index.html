@@ -13106,7 +13106,12 @@ const correspondence=(()=>{
     관형:['꾸'],지난관형:['꾸'],미래관형:['꾸'],회상:['꾸'],지난회상:['꾸'],감정관형:['꾸']
   };
   // 화면에 보이는 종류 이름. 뜻이 바로 떠오르지 않는 것은 어미로 적는다.
-  const kindNames={의향:'~ㄹ래',궁리:'~ㄹ까',확인:'~지',감탄:'~네',바람:'~었으면','남의 마음':'~어 해'};
+  // 종류·때·부정은 뜻 이름 대신 말끝으로 적는다. 칸은 반말, 높임말, 하오체 순이다.
+  const kindNames={말함:['-어','-ㅂ니다','-오'],다짐:['-ㄹ게','-겠습니다','-겠소'],권함:['-자','-ㅂ시다','-ㅂ시다'],시킴:['-어!','-십시오','-시오'],
+    의향:['-ㄹ래','-시겠어요','-겠소 · 뜻'],궁리:['-ㄹ까','-ㄹ까요','-겠소 · 궁리'],확인:['-지','-지요','-지요'],감탄:['-네','-네요','-구려'],
+    바람:['-었으면','-었으면','-었으면'],'남의 마음':['-어 해','-어 합니다','-어 하오']};
+  const timeNames={지난:['-었-','-었-','-었-'],지금:['지금','지금','지금'],앞으로:['-ㄹ 거야','-ㄹ 겁니다','-ㄹ 거요']};
+  const negNames={'':'그대로',안:'-지 않-',못:'-지 못-'};
   // 한 낱말이 실제로 만들 수 있는 꼴만 갈래별로 모은다. 만들 수 없는 조합은 목록에 없다.
   function verbChoices(t){
     const forms=verbs[t.action].forms,out={끝:[],잇:[],꾸:[]};
@@ -15145,19 +15150,19 @@ const correspondence=(()=>{
                 keys.find(k=>m(k)[1]===kind&&m(k)[2]===time&&!m(k)[3])||keys.find(k=>m(k)[1]===kind&&!m(k)[3])||keys.find(k=>m(k)[1]===kind);
               const kinds=row('종류');
               for(const kind of new Set(keys.map(k=>m(k)[1]))){
-                button(kinds,kindNames[kind]||kind,()=>set(best(kind,c[2],c[3])),'ep-tool',!!cur&&cur[0]==='끝'&&c[1]===kind)
+                button(kinds,kindNames[kind]?.[+d.polite]||kind,()=>set(best(kind,c[2],c[3])),'ep-tool',!!cur&&cur[0]==='끝'&&c[1]===kind)
               }
               const times=[...new Set(keys.filter(k=>m(k)[1]===c[1]).map(k=>m(k)[2]))];
               if(times.length>1){
                 const g=row('때');
                 for(const time of ['지난','지금','앞으로'])if(times.includes(time))
-                  button(g,time,()=>set(best(c[1],time,c[3])),'ep-tool',!!cur&&cur[0]==='끝'&&c[2]===time)
+                  button(g,timeNames[time][+d.polite],()=>set(best(c[1],time,c[3])),'ep-tool',!!cur&&cur[0]==='끝'&&c[2]===time)
               }
               const negs=[...new Set(keys.filter(k=>m(k)[1]===c[1]&&m(k)[2]===c[2]).map(k=>m(k)[3]))];
               if(negs.length>1){
                 const g=row('부정');
                 for(const neg of ['','안','못'])if(negs.includes(neg))
-                  button(g,neg||'그대로',()=>set(best(c[1],c[2],neg)),'ep-tool',!!cur&&cur[0]==='끝'&&c[3]===neg)
+                  button(g,negNames[neg],()=>set(best(c[1],c[2],neg)),'ep-tool',!!cur&&cur[0]==='끝'&&c[3]===neg)
               }
             }else{
               const g=row(pick.mode==='잇'?'이어 쓰기':'꾸미기');
