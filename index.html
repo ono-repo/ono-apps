@@ -917,24 +917,37 @@ body:has(.v96pick){overflow:hidden}
 #top.villa-view #villaSpd button{min-width:40px;padding-block:4px;font-size:1.3rem;font-weight:700;line-height:1}
 #top.villa-view #villaSpd button[aria-pressed="true"]{background:rgba(62,34,17,.8);color:#fff9eb}
 #top.villa-view #saveB{font-weight:400}
-.v96garden{padding:14px 10px 12px}
-.v96q{position:relative;width:min(100%,440px);aspect-ratio:1;margin:0 auto 6px}
-.v96q>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 5px rgba(60,40,10,.3))}
-.v96q-date{position:absolute;left:0;right:0;top:8.5%;text-align:center;color:#fff8e6;font-style:italic;font-size:.95rem;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.v96q-title{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;pointer-events:none;line-height:1.05}
-.v96q-title b{display:block;font-size:1.4rem;text-shadow:0 1px 4px rgba(0,0,0,.75)}
-.v96q-title i{display:block;font-family:'Monsieur La Doulaise',cursive;font-style:normal;font-size:1.25rem;color:#f3e6b8;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.v96q-orn{position:absolute;top:50%;width:6%;transform:translateY(-50%);opacity:.92;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.v96q-orn svg{display:block;width:100%}
-.v96q-orn.l{left:5.5%}.v96q-orn.r{right:5.5%;transform:translateY(-50%) scaleX(-1)}
-.v96bed{position:absolute;width:25.5%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#f2eadd;color:#2a1c12;border:2px solid rgba(255,255,255,.85);
-  box-shadow:0 0 0 1px #b99a55,0 3px 9px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;font:inherit;cursor:pointer;line-height:1.2}
-.v96bed b{font-size:.9rem;word-break:keep-all;text-align:center}.v96bed small{font-size:.7rem;color:#6b5a48;text-align:center}
-.v96bed .v96bud{color:#a8843a;font-size:1rem}
-.v96bed.ready{background:#d3e8f6}.v96bed.ready small{color:#3c5568}
-.v96bed[aria-pressed=true]{box-shadow:0 0 0 3px #ecd07c,0 3px 9px rgba(0,0,0,.45)}
-.v96water{position:absolute;left:50%;top:88%;transform:translate(-50%,-50%);background:#f7f1e3;color:#2a1c12;border:1px solid #b99a55;border-radius:2px;padding:5px 12px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;white-space:nowrap}
-.v96water:disabled{opacity:.75;cursor:default;font-weight:400}
-.v96garden .v96plot:first-of-type{border-top:0}
+#tVilla .v96garden{position:relative;justify-self:center;width:min(100%,480px);margin-inline:auto;aspect-ratio:1;box-shadow:none;outline:none;border:0;background:none;padding:0;container-type:inline-size}
+#tVilla .v96garden::before,#tVilla .v96garden::after{content:none}
+.v96garden,.v96garden *{box-sizing:border-box}
+.v96frame,.v96frame>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.v96frame{filter:drop-shadow(0 2px 1px #42291319)}
+.v96frame::before,.v96frame::after{content:"";position:absolute;z-index:1;top:34%;height:32%;width:13%;background:#ffebbc;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='3.2' d='M22 97C24 80 8 74 9 58c1-11 13-13 15-5 1 5-4 8-7 5'/%3E%3Cpath stroke-width='3.2' d='M22 3c2 17-14 23-13 39 1 11 13 13 15 5 1-5-4-8-7-5'/%3E%3Cpath stroke-width='2.4' d='M22 97c0-12 12-13 13-24 1-7-6-9-9-5M22 3c0 12 12 13 13 24 1 7-6 9-9 5'/%3E%3Cpath stroke-width='2.4' d='M12 50c5-6 12-6 17 0-5 6-12 6-17 0z' fill='%23000'/%3E%3Cpath stroke-width='2' d='M9 58C3 62 3 70 8 74M9 42C3 38 3 30 8 26'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='3.2' d='M22 97C24 80 8 74 9 58c1-11 13-13 15-5 1 5-4 8-7 5'/%3E%3Cpath stroke-width='3.2' d='M22 3c2 17-14 23-13 39 1 11 13 13 15 5 1-5-4-8-7-5'/%3E%3Cpath stroke-width='2.4' d='M22 97c0-12 12-13 13-24 1-7-6-9-9-5M22 3c0 12 12 13 13 24 1 7-6 9-9 5'/%3E%3Cpath stroke-width='2.4' d='M12 50c5-6 12-6 17 0-5 6-12 6-17 0z' fill='%23000'/%3E%3Cpath stroke-width='2' d='M9 58C3 62 3 70 8 74M9 42C3 38 3 30 8 26'/%3E%3C/svg%3E") center/contain no-repeat}
+.v96frame::before{left:5%}.v96frame::after{right:5%;transform:scaleX(-1)}
+#tVilla .v96garden>:not(.v96frame){position:absolute;z-index:1;left:50%;transform:translate(-50%,-50%)}
+#tVilla .v96garden .ch{display:flex;flex-direction:column;align-items:center;justify-content:center;top:50%;width:100%;margin:0;padding:0;gap:0;text-align:center;background:none;border:none;pointer-events:none}
+#tVilla .v96garden .ch::before,#tVilla .v96garden .ch::after{content:none}
+.v96garden .ch h2{margin:0;font-family:var(--fd);font-size:1.45rem;font-weight:600;line-height:1.15;letter-spacing:.02em}
+.v96garden .ch .fr{margin:0;font-family:var(--scr);font-size:1.02rem;font-weight:400;line-height:1.1}
+#tVilla .v96garden :is(.ch h2,.ch .fr,.v96month){color:#fff7e3;text-shadow:0 1px 3px #0b1e10,0 0 6px #102515}
+#tVilla .v96garden .ch .fr{color:#ffe3a1}
+.v96month{top:12%;font-family:var(--fd);font-style:italic;white-space:nowrap}
+#tVilla .v96garden>.v96plot{width:26%;aspect-ratio:1;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex-wrap:nowrap;border:1px solid var(--gold);border-radius:50%;background:var(--card2);
+  box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--line);color:var(--ink);font-family:var(--fd);font-size:clamp(.82rem,4cqi,1rem);line-height:1.4;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v96garden>.v96plot b{max-width:88%;font-weight:600;word-break:keep-all;text-wrap:balance}
+.v96garden>.v96plot small{margin-top:2px;font-family:inherit;font-size:.85em;color:var(--mut)}
+.v96floret{width:1.32em;height:1.32em;margin-bottom:4px;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='translate(20 20)'%3E%3Cg id='p'%3E%3Cellipse cy='-10.5' rx='6' ry='7.5'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='translate(20 20)'%3E%3Cg id='p'%3E%3Cellipse cy='-10.5' rx='6' ry='7.5'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#tVilla .v96garden>.v96plot.ripe{background:#cceafa;color:#233f52}.v96garden>.v96plot.ripe small{color:inherit}
+#tVilla .v96garden>.v96plot[aria-pressed=true]{outline:2px solid #ffe3a1;outline-offset:2px}
+.v96garden>.v96plot:disabled{opacity:.6;cursor:default}
+@media(hover:hover){.v96garden>.v96plot:hover:not(:disabled){outline:1px solid var(--gold);outline-offset:2px}}
+#tVilla #v96plot0,#tVilla #v96plot1{top:30.5%}#tVilla #v96plot2,#tVilla #v96plot3{top:69.5%}
+#tVilla #v96plot0,#tVilla #v96plot2{left:32%}#tVilla #v96plot1,#tVilla #v96plot3{left:68%}
+#tVilla .v96water{top:87.5%;min-height:32px;padding:4px 9px;border:1px solid var(--gold);border-radius:2px;background:rgba(255,249,233,.88);color:var(--ink);font-family:var(--fd);font-size:.9rem;font-weight:600;line-height:1.65;letter-spacing:.06em;white-space:nowrap;cursor:pointer}
+#tVilla .v96garden .v96water:disabled{opacity:1;color:var(--mut);background:var(--card2);cursor:default}
+.v96garden button:focus-visible{outline:2px solid #fff7e3;outline-offset:2px}
+@container (max-width:350px){.v96garden .ch h2{font-size:1.22rem}.v96garden .ch .fr{font-size:.9rem}.v96month{font-size:.88rem}#tVilla .v96water{min-height:29px;font-size:.83rem;padding:3px 7px}.v96garden>.v96plot{line-height:1.28}.v96garden>.v96plot b{font-size:.95em}}
+.v96beds .v96plot:first-of-type{border-top:0}
 .v96now{padding:12px 14px}
 .v96slots{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .v96dots{display:flex;gap:6px}.v96dots i{font-style:normal;font-size:.78rem;padding:2px 9px;border:1px solid var(--line);border-radius:99px;color:var(--mut)}
@@ -22685,33 +22698,33 @@ const villa96=(()=>{
       },i===v.display,i===v.display))
     }else small(cabinet,'그림과 조각, 진기한 자연물과 과학 기구를 모아 둡니다. 마을 시장에서 들인 작품이 여기 놓입니다.');
     try{v114RenderGifts(cabinet,put,small,v)}catch(e){}
-    const yard=put(h,'section','card v96garden');
+    const gard=put(h,'section','card v96garden');gard.setAttribute('aria-label','정원');
     const wet=watered(v);
-    const q=put(yard,'div','v96q');
-    q.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="v96qc"><path d="M15,15H26A26.7,26.7 0 0 1 74,15H85V26A26.7,26.7 0 0 1 85,74V85H74A26.7,26.7 0 0 1 26,85H15V74A26.7,26.7 0 0 1 15,26Z"/></clipPath></defs>'+
-      '<g clip-path="url(#v96qc)"><image href="img/garden.jpg" x="-8" y="-8" width="116" height="116" preserveAspectRatio="xMidYMid slice"/><rect width="100" height="100" fill="#15301f" opacity=".5"/></g>'+
-      '<path d="M15,15H26A26.7,26.7 0 0 1 74,15H85V26A26.7,26.7 0 0 1 85,74V85H74A26.7,26.7 0 0 1 26,85H15V74A26.7,26.7 0 0 1 15,26Z" fill="none" stroke="#8a7335" stroke-width="1.1"/>'+
-      '<path d="M15,15H26A26.7,26.7 0 0 1 74,15H85V26A26.7,26.7 0 0 1 85,74V85H74A26.7,26.7 0 0 1 26,85H15V74A26.7,26.7 0 0 1 15,26Z" fill="none" stroke="#efe2b4" stroke-width=".35" transform="translate(50 50) scale(.955) translate(-50 -50)"/></svg>');
-    put(q,'div','v96q-date',seasons[season()]+' · '+(s.month+1)+'월');
-    for(const side of ['l','r'])put(q,'span','v96q-orn '+side).innerHTML='<svg viewBox="0 0 24 60" aria-hidden="true"><g fill="none" stroke="#f3e6b8" stroke-width="1.5" stroke-linecap="round"><path d="M12 58C12 46 5 42 5 34c0-6 6-8 8-4 1.5 3-2 5-3.5 3"/><path d="M12 2c0 12 7 16 7 24 0 6-6 8-8 4-1.5-3 2-5 3.5-3"/><path d="M12 58c1-7 7-8 8-14 .7-4-3-6-5-3"/><path d="M12 2C11 9 5 10 4 16c-.7 4 3 6 5 3"/><path d="M9 30c2-2 4-2 6 0"/></g></svg>';
-    const heading=put(q,'div','v96q-title');put(heading,'b','','정원');put(heading,'i','','Le potager');
+    const head=put(gard,'div','ch');put(head,'h2','','정원');put(head,'span','fr','Le potager').lang='fr';
+    const frame=put(gard,'div','v96frame');frame.setAttribute('aria-hidden','true');
+    frame.innerHTML='<svg viewBox="0 0 400 400" fill="none" stroke-linejoin="round"><defs><path id="villaGardenOutline" d="M106 63C136 -15 264 -15 294 63H337V106C415 136 415 264 337 294V337H294C264 415 136 415 106 337H63V294C-15 264 -15 136 63 106V63Z"/><clipPath id="villaGardenEdge"><use href="#villaGardenOutline"/></clipPath>'+
+      '<radialGradient id="villaGardenShade"><stop offset="0" stop-color="#102515" stop-opacity=".8"/><stop offset="1" stop-color="#102515" stop-opacity="0"/></radialGradient></defs>'+
+      '<g clip-path="url(#villaGardenEdge)"><rect width="400" height="400" fill="var(--card)"/><image href="img/garden.jpg" width="400" height="400" preserveAspectRatio="xMidYMid slice" opacity=".86"/>'+
+      '<ellipse cx="200" cy="205" rx="93" ry="67" fill="url(#villaGardenShade)"/><ellipse cx="200" cy="46" rx="108" ry="50" fill="url(#villaGardenShade)"/></g>'+
+      '<use href="#villaGardenOutline" stroke="var(--gold)" stroke-width="2"/><use href="#villaGardenOutline" transform="translate(6 6) scale(.97)" stroke="#f2dfad" stroke-width="1.4"/></svg>';
+    put(gard,'div','v96month',seasons[season()]+' · '+(s.month+1)+'월');
     const stateOf=(p,a)=>p.ready?'수확 가능':p.harvest===yearOf(MI()+(p.k==='orange'?1:0))?'다음 해 대기':
-      p.grown>=a.need?'제철 대기':season()===3&&!['orange','pea','lettuce'].includes(p.k)?'겨울잠':'자라는 중 '+p.grown+'/'+a.need;
+      p.grown>=a.need?'제철 대기':season()===3&&!['orange','pea','lettuce'].includes(p.k)?'겨울잠':p.grown+' / '+a.need+'개월';
     if(ui.plot==null||ui.plot>=v.plots.length)ui.plot=Math.max(0,v.plots.findIndex(p=>p?.ready));
     v.plots.forEach((p,i)=>{
       const a=p&&plants[p.k];
-      const b=action(q,'',()=>{ui.plot=i;ui.clear=null});
-      b.className='v96bed'+(p?.ready?' ready':'')+(p?'':' empty');
-      b.style.left=(i%2?68.3:31.7)+'%';b.style.top=(i<2?30:70)+'%';
+      const b=action(gard,'',()=>{ui.plot=i;ui.clear=null});
+      b.className='v96plot'+(p?.ready?' ripe':'');b.id='v96plot'+i;
       b.setAttribute('aria-pressed',String(ui.plot===i));
       if(p){put(b,'b','',a.n);put(b,'small','',stateOf(p,a))}
-      else{put(b,'span','v96bud','❀');put(b,'b','',(i+1)+'번 밭')}
+      else{put(b,'span','v96floret').setAttribute('aria-hidden','true');put(b,'b','',(i+1)+'번 밭')}
     });
-    const waterB=action(q,wet?'이번 철 물을 줌':'물길 내기',()=>{
+    const waterB=action(gard,wet?'이번 철 물을 줌':'물길 내기',()=>{
       v.waterQ=quarterId();v.plots.forEach(p=>{if(p)p.water=quarterId()});
       note(v,'수로의 판자를 들었다. 가느다란 물줄기가 이랑 끝까지 흘렀다.','garden')
     },wet||!v.plots.some(Boolean));
-    waterB.className='v96water';
+    waterB.className='pill v96water';
+    const yard=put(h,'section','card v96beds');
     small(yard,'밭을 누르면 할 일이 나옵니다. 물길을 내면 여름 가뭄을 견디고 그 철의 수확이 두 배가 됩니다.');
     {
       const i=ui.plot,p=v.plots[i],a=p&&plants[p.k],line=put(yard,'div','v96plot');
