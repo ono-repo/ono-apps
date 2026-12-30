@@ -12400,6 +12400,136 @@ function rf7Minimize(on){const sh=$('#sheet');let pill=$('#shBack');
 {const _bi=buildInfo;buildInfo=function(pin){_bi(pin);try{const h=[...pin.querySelectorAll(':scope > h3')].find(x=>/^재능/.test(x.textContent.trim()));if(!h)return;
   const g=h.nextElementSibling;const d=el('details','fold');d.appendChild(el('summary',null,'재능'));h.replaceWith(d);if(g&&g.tagName!=='H3'&&g.tagName!=='DETAILS')d.appendChild(g)}catch(e){console.error(e)}}}
 
+/* ================= 개편 121: 한국어 활용 엔진 =================
+   사전형 하나에서 어미를 붙여 활용형을 만든다. 어미는 첫소리에 따라 세 부류로 나눈다.
+   ① 자음으로 시작(-고, -지, -기, -는, -네) ② '으'가 끼는 것(-(으)ㄴ, -(으)ㄹ, -(으)면, -(으)며, -(으)ㅂ시다, -(으)세요)
+   ③ '아/어'로 시작(-아/어, -았/었-, -아서, -아도, -아요). 불규칙은 한글 맞춤법 제18항을 따른다. */
+const KO=(()=>{
+  const H=0xAC00;
+  const isH=ch=>{const c=ch.charCodeAt(0);return c>=H&&c<=0xD7A3};
+  const sp=ch=>{const n=ch.charCodeAt(0)-H;return [Math.floor(n/588),Math.floor(n/28)%21,n%28]};
+  const mk=(i,v,f=0)=>String.fromCharCode(H+i*588+v*28+f);
+  const lastOf=w=>w.slice(-1),initOf=w=>w.slice(0,-1);
+  const setF=(w,f)=>{const [i,v]=sp(lastOf(w));return initOf(w)+mk(i,v,f)};
+  const finOf=w=>sp(lastOf(w))[2],vowOf=w=>sp(lastOf(w))[1];
+  // 모음 번호: ㅏ0 ㅐ1 ㅑ2 ㅒ3 ㅓ4 ㅔ5 ㅕ6 ㅖ7 ㅗ8 ㅘ9 ㅙ10 ㅚ11 ㅛ12 ㅜ13 ㅝ14 ㅞ15 ㅟ16 ㅠ17 ㅡ18 ㅢ19 ㅣ20
+  // 받침 번호: ㄱ1 ㄴ4 ㄷ7 ㄹ8 ㅁ16 ㅂ17 ㅅ19 ㅆ20 ㅇ21 ㅎ27
+  const ADJ=new Set('그립다/싫다/역겹다/밉다/고맙다/미안하다/부끄럽다/두렵다/소중하다/궁금하다/반갑다/슬프다/기쁘다/아니다/아프다/바쁘다/좋다/곱다/춥다/덥다/어렵다/쉽다/가볍다/무겁다/즐겁다/괴롭다/외롭다/아름답다/그렇다/이렇다/저렇다/어떻다/파랗다/하얗다/까맣다/빨갛다/노랗다/좁다/넓다/높다/낮다/길다/멀다/달다/작다/크다/많다/적다/같다/다르다/빠르다/이르다/푸르다/누르다/행복하다/편하다/따뜻하다/조용하다/착하다/건강하다/가엾다/서럽다/아깝다/귀엽다/새롭다/평화롭다/자유롭다/명예롭다/향기롭다/없다'.split('/'));
+  const B_VERB=new Set(['돕다','굽다','눕다','줍다','깁다']),B_REG=new Set(['좁다','잡다','뽑다','씹다','업다','입다','접다','집다','손잡다','붙잡다']);
+  const D_IRR=new Set(['걷다','듣다','묻다','싣다','깨닫다','일컫다','붇다','긷다']);
+  const S_IRR=new Set(['낫다','짓다','잇다','붓다','긋다','젓다']);
+  const REO=new Set(['이르다','푸르다','누르다']),EU_ONLY=new Set(['따르다','치르다','들르다','다다르다']);
+  const H_REG=new Set(['좋다','놓다','넣다','낳다','닿다','쌓다','않다','많다','괜찮다']);
+  const isAdj=d=>ADJ.has(d)||/(롭|스럽|답)다$/.test(d);
+  function kind(d){
+    const st=d.slice(0,-1),f=finOf(st);
+    if(/하다$/.test(d))return 'ha';
+    if(f===17)return (B_REG.has(d)?'':(isAdj(d)||B_VERB.has(d))?'b':'');
+    if(f===7)return D_IRR.has(d)?'d':'';
+    if(f===19)return S_IRR.has(d)?'s':'';
+    if(f===27)return (isAdj(d)&&!H_REG.has(d))?'h':'';
+    if(f===8)return 'l';
+    if(!f&&lastOf(st)==='르')return REO.has(d)?'reo':EU_ONLY.has(d)?'eu':'reu';
+    if(!f&&vowOf(st)===18)return 'eu';
+    return ''
+  }
+  const bright=v=>v===0||v===8||v===2||v===9; // ㅏ ㅗ ㅑ ㅘ
+  // ③ 아/어 꼴
+  // 준말은 모음 어미 앞에서 본말로 활용한다(머물다→머물러, 서툴다→서툴러).
+  const SHORT={머물다:'머무르다',서툴다:'서투르다',갖다:'가지다',딛다:'디디다',외다:'외우다'};
+  function eo(d){
+    if(SHORT[d])return eo(SHORT[d]);
+    const st=d.slice(0,-1),k=kind(d);
+    if(d==='아니다')return '아니어';
+    if(d==='푸다')return '퍼';
+    if(k==='ha')return initOf(st)+'해';
+    if(k==='b'){const s0=setF(st,0);return s0+(d==='돕다'||d==='곱다'?'와':'워')}
+    if(k==='d')return setF(st,8)+(bright(vowOf(st))?'아':'어');
+    if(k==='s')return setF(st,0)+(bright(vowOf(st))?'아':'어');
+    if(k==='h'){const [i,v]=sp(lastOf(st));const nv=v===2?3:v===6?7:1;return initOf(st)+mk(i,nv)}
+    if(k==='reu'||k==='reo'){
+      if(k==='reo')return st+'러';
+      const pre=initOf(st),pv=pre?vowOf(pre):4;
+      return setF(pre,8)+(bright(pv)?'라':'러')
+    }
+    if(k==='eu'){
+      const pre=initOf(st),[i]=sp(lastOf(st));
+      const nv=pre?(bright(vowOf(pre))?0:4):4;
+      return pre+mk(i,nv)
+    }
+    const [i,v,f]=sp(lastOf(st));
+    if(f)return st+(bright(v)?'아':'어');
+    const body=initOf(st);
+    if(v===0||v===4||v===1||v===5||v===6)return st; // 가, 서, 보내, 세, 펴
+    if(v===8)return body+mk(i,9);   // 보→봐, 오→와
+    if(v===13)return body+mk(i,14); // 주→줘, 나누→나눠
+    if(v===20)return body+mk(i,6);  // 기다리→기다려
+    if(v===11)return body+mk(i,10); // 되→돼
+    return st+'어'
+  }
+  const past=d=>setF(eo(d),20); // 그리웠-, 했-, 봤-
+  // ① 자음 꼴. ㄹ은 ㄴ·ㅅ·ㅂ 앞과 '-네' 앞에서 빠진다.
+  function cons(d,e){
+    const st=d.slice(0,-1);
+    if(kind(d)==='l'&&/^[ㄴ니네는세시]/.test(e))return setF(st,0)+e;
+    return st+e
+  }
+  // ② 으 꼴. e는 'ㄴ','ㄹ','ㅂ시다','면','며','니','세요','시'
+  function eu(d,e){
+    if(SHORT[d]&&d!=='머물다'&&d!=='서툴다')return eu(SHORT[d],e);
+    const st=d.slice(0,-1),k=kind(d),f=finOf(st);
+    let base;
+    if(k==='l'){
+      base=setF(st,0);
+      if(/^[ㄴㄹㅂ니세시]/.test(e))return /^[ㄴㄹㅂ]/.test(e)?setF(base,{ㄴ:4,ㄹ:8,ㅂ:17}[e[0]])+e.slice(1):base+e;
+      return st+e // 살면, 머물며
+    }
+    if(k==='b')base=setF(st,0)+'우';
+    else if(k==='d')base=setF(st,8)+'으';
+    else if(k==='s')base=setF(st,0)+'으';
+    else if(k==='h')base=setF(st,0);
+    else base=f?st+'으':st;
+    const J={ㄴ:4,ㄹ:8,ㅂ:17}[e[0]];
+    return J?setF(base,J)+e.slice(1):base+e
+  }
+  // 합니다체: 받침 뒤 -습니다, 모음 뒤 -ㅂ니다, ㄹ은 빠진다
+  function formal(d,e='니다'){
+    const st=d.slice(0,-1),f=finOf(st);
+    if(kind(d)==='l')return setF(setF(st,0),17)+e;
+    return f?st+'습'+e:setF(st,17)+e
+  }
+  const pastFormal=d=>past(d)+'습니다';
+  // 해라체 평서: 동사 받침 뒤 -는다, 모음·ㄹ 뒤 -ㄴ다, 형용사 -다
+  function plain(d){
+    if(isAdj(d)||['있다','없다','싶다'].includes(d))return d;
+    const st=d.slice(0,-1);
+    if(kind(d)==='l')return setF(setF(st,0),4)+'다';
+    return finOf(st)?st+'는다':setF(st,4)+'다'
+  }
+  // 여러 낱말로 된 표현은 마지막 낱말만 활용한다.
+  function wrap(fn){return (d,...a)=>{const i=d.lastIndexOf(' ');return i<0?fn(d,...a):d.slice(0,i+1)+fn(d.slice(i+1),...a)}}
+  const W={eo:wrap(eo),past:wrap(past),cons:wrap(cons),eu:wrap(eu),formal:wrap(formal),pastFormal:wrap(pastFormal),plain:wrap(plain)};
+  const headOf=d=>d.slice(d.lastIndexOf(' ')+1);
+  // 품사에 따라 만들 수 없는 꼴은 아예 만들지 않는다.
+  function canDo(d,key){
+    const h=headOf(d),adj=isAdj(h)||h==='싶다';
+    if(['청유','명령','요청','미래','보조','진행','지난관형'].includes(key))return !adj&&d!=='아니다';
+    if(key==='금지')return !adj&&d!=='아니다';
+    return true
+  }
+  // 기본 활용표: '반말|합니다체'
+  function table(d){
+    const h=headOf(d),adj=isAdj(h)||h==='싶다';
+    const t={
+      현재:(h==='아니다'?'아니야':W.eo(d))+'|'+W.formal(d),
+      과거:W.past(d)+'어|'+W.pastFormal(d),
+      부정:h==='있다'?d.slice(0,-2)+'없어|'+d.slice(0,-2)+'없습니다':W.cons(d,'지 않아')+'|'+W.cons(d,'지 않습니다')
+    };
+    if(h==='아니다')delete t.부정;
+    return t
+  }
+  return {kind,eo:W.eo,past:W.past,cons:W.cons,eu:W.eu,formal:W.formal,pastFormal:W.pastFormal,plain:W.plain,isAdj:d=>isAdj(headOf(d))||headOf(d)==='싶다',canDo,table,headOf}
+})();
 /* ================= 관계 탭: 편지 · 선물 · 로맨틱 ================= */
 const romBan=r=>!!(r&&(r.core||r.pid)==='desmoulins')||!!(r&&['robespierre'].includes(r.core||r.pid)&&!(typeof s!=='undefined'&&s&&s.by===1758));
 const oldFriendRB=r=>r.rbOldFriend??((r.core==='robespierre'||r.role==='친구')&&
@@ -12417,150 +12547,111 @@ const correspondence=(()=>{
     return cases[role]?jo(word,...cases[role]):word+role
   }
   // 사전형에서 어미를 잘라 붙이지 않는다. 각 서술어가 취할 수 있는 격과 활용형을 짝으로 둔다.
+  // 서술어는 사전형과 격, 관계 판정 꼬리표만 적는다. 활용형은 KO 엔진이 만들고, 엔진과 다르게 쓰고 싶은 꼴만 손으로 덮어쓴다.
   const verbs={};
-  function verb(id,role,tag,now,past='',no=''){
-    verbs[id]={role,tag,forms:{현재:now,과거:past,부정:no}}
+  function verb(id,role,tag,over={}){
+    verbs[id]={role,tag,forms:id.endsWith('다')?{...KO.table(id),...over}:over}
   }
-  verb('그립다','주격','miss','그리워|그립습니다','그리웠어|그리웠습니다','그립지 않아|그립지 않습니다');
-  verb('보고 싶다','주격','long','보고 싶어|보고 싶습니다','보고 싶었어|보고 싶었습니다','보고 싶지 않아|보고 싶지 않습니다');
-  verb('싫다','주격','hurt','싫어|싫습니다','싫었어|싫었습니다','싫지 않아|싫지 않습니다');
-  verb('경멸하다','목적','slight','경멸해|경멸합니다','경멸했어|경멸했습니다','경멸하지 않아|경멸하지 않습니다');
-  verb('혐오하다','목적','hurt','혐오해|혐오합니다','혐오했어|혐오했습니다','혐오하지 않아|혐오하지 않습니다');
-  verb('증오하다','목적','resent','증오해|증오합니다','증오했어|증오했습니다','증오하지 않아|증오하지 않습니다');
-  verb('역겹다','주격','hurt','역겨워|역겹습니다','역겨웠어|역겨웠습니다','역겹지 않아|역겹지 않습니다');
-  verb('밉다','주격','hurt','미워|밉습니다','미웠어|미웠습니다','밉지 않아|밉지 않습니다');
-  verb('기다리다','목적','wait','기다려|기다립니다','기다렸어|기다렸습니다','기다리지 않아|기다리지 않습니다');
-  verb('사랑하다','목적','love','사랑해|사랑합니다','사랑했어|사랑했습니다','사랑하지 않아|사랑하지 않습니다');
-  verb('좋아하다','목적','fond','좋아해|좋아합니다','좋아했어|좋아했습니다','좋아하지 않아|좋아하지 않습니다');
-  verb('믿다','목적','trust','믿어|믿습니다','믿었어|믿었습니다','믿지 않아|믿지 않습니다');
-  verb('의심하다','목적','doubt','의심해|의심합니다','의심했어|의심했습니다','의심하지 않아|의심하지 않습니다');
-  verb('걱정하다','목적','care','걱정해|걱정합니다','걱정했어|걱정했습니다');
-  verb('존경하다','목적','esteem','존경해|존경합니다','존경했어|존경했습니다');
-  verb('부러워하다','목적','envy','부러워해|부러워합니다','부러워했어|부러워했습니다');
-  verb('질투하다','목적','jealous','질투해|질투합니다','질투했어|질투했습니다');
-  verb('원망하다','목적','hurt','원망해|원망합니다','원망했어|원망했습니다','원망하지 않아|원망하지 않습니다');
-  verb('용서하다','목적','forgive','용서해|용서합니다','용서했어|용서했습니다','용서하지 않아|용서하지 않습니다');
-  verb('떠올리다','목적','recall','떠올려|떠올립니다','떠올렸어|떠올렸습니다');
-  verb('잊다','목적','forget','잊어|잊습니다','잊었어|잊었습니다','잊지 못해|잊지 못합니다');
-  verb('간직하다','목적','keep','간직해|간직합니다','간직했어|간직했습니다');
-  verb('고맙다','에','thanks','고마워|고맙습니다','고마웠어|고마웠습니다');
-  verb('미안하다','주격','sorry','미안해|미안합니다','미안했어|미안했습니다');
-  verb('부끄럽다','주격','sorry','부끄러워|부끄럽습니다','부끄러웠어|부끄러웠습니다');
-  verb('후회하다','목적','sorry','후회해|후회합니다','후회했어|후회했습니다','후회하지 않아|후회하지 않습니다');
-  verb('두렵다','주격','fear','두려워|두렵습니다','두려웠어|두려웠습니다','두렵지 않아|두렵지 않습니다');
-  verb('느끼다','목적','feel','느껴|느낍니다','느꼈어|느꼈습니다','느끼지 않아|느끼지 않습니다');
-  verb('주다','목적','share','줘|줍니다','줬어|줬습니다','주지 않아|주지 않습니다');
-  verb('위하다','목적','care','위해|위합니다','위했어|위했습니다','위하지 않아|위하지 않습니다');
+  const verbs_=(role,tag,ids)=>ids.split('/').forEach(id=>verb(id,role,tag));
+  verbs_('주격','miss','그립다');
+  verbs_('주격','long','보고 싶다');
+  verbs_('주격','hurt','싫다/역겹다/밉다');
+  verbs_('목적','slight','경멸하다/외면하다');
+  verbs_('목적','hurt','혐오하다/원망하다');
+  verbs_('목적','resent','증오하다');
+  verbs_('목적','wait','기다리다/찾다');
+  verbs_('목적','love','사랑하다');
+  verbs_('목적','fond','좋아하다');
+  verbs_('목적','trust','믿다');
+  verbs_('목적','doubt','의심하다');
+  verbs_('목적','care','걱정하다/위하다');
+  verbs_('목적','esteem','존경하다');
+  verbs_('목적','envy','부러워하다');
+  verbs_('목적','jealous','질투하다');
+  verbs_('목적','forgive','용서하다');
+  verbs_('목적','recall','떠올리다/기억하다');
+  verb('잊다','목적','forget',{부정:'잊지 못해|잊지 못합니다'});
+  verbs_('목적','keep','간직하다');
+  verbs_('에','thanks','고맙다');
+  verbs_('주격','sorry','미안하다/부끄럽다');
+  verbs_('목적','sorry','후회하다');
+  verbs_('주격','fear','두렵다/슬프다');
+  verbs_('목적','feel','느끼다');
+  verbs_('목적','share','주다/나누다');
+  verbs_('주격','plain','있다/달라지다/잘못되다/아니다');
+  verb('말라','','firm',{현재:'마|마세요'});
+  verb('하자','목적','plain',{현재:'하자|합시다'});
+  verb('하지','목적','plain',{현재:'하지|하지요'});
+  verb('했지','목적','plain',{현재:'했지|했지요'});
+  verb('하네','목적','plain',{현재:'하네|하네요'});
+  verbs_('목적','hope','싶다/바라다');
+  verbs_('목적','talk','말하고 싶다');
+  verbs_('에게','ask','생각을 묻다');
+  verb('들려 달라','목적','listen',{현재:'들려줄래|들려주시겠어요'});
+  verbs_('목적','news','들려주다/쓰다/보내다');
+  verbs_('목적','stand','지키다/지지하다');
+  verbs_('에','oppose','반대하다');
+  verbs_('목적','meet','만나다');
+  verbs_('목적','walk','걷다');
+  verbs_('주격','walk','오다');
+  verbs_('방향','walk','가다');
+  verb('부탁하다','목적','please',{현재:'부탁할게|부탁드립니다',과거:'부탁했어|부탁드렸습니다'});
+  verb('보내 달라','목적','please',{현재:'보내 줄래|보내 주시겠어요'});
+  verbs_('목적','seen','보다');
+  verbs_('목적','read','읽다');
+  verbs_('목적','pray','위해 기도하다');
+  verbs_('목적','warm','아끼다');
+  verbs_('주격','warm','소중하다/반갑다/기쁘다');
+  verbs_('주격','listen','궁금하다');
+  verbs_('주격','recall','생각나다');
+  verbs_('에게','confide','기대다');
+  verbs_('곁','loyal','곁에 있다');
+  verbs_('동반','loyal','손잡다');
+  verb('어떻게 생각하니','목적','ask',{현재:'어떻게 생각해|어떻게 생각하십니까'});
+  verbs_('목적','listen','듣다');
+  verbs_('목적','plain','떠나다');
+  verbs_('방향','plain','돌아가다');
+  verbs_('에','plain','머물다');
+  verbs_('에서','plain','잠들다');
+  verbs_('동반','warm','웃다');
+  verbs_('동반','fear','울다');
+  verbs_('목적','miss','보고 싶어 하다');
+  verbs_('에','hurt','화나다');
   verbs.위하다.forms.연결='위하여';
-  verb('있다','주격','plain','있어|있습니다','있었어|있었습니다','없어|없습니다');
-  verb('달라지다','주격','plain','달라져|달라집니다','달라졌어|달라졌습니다','달라지지 않아|달라지지 않습니다');
-  verb('잘못되다','주격','plain','잘못돼|잘못됩니다','잘못됐어|잘못됐습니다','잘못되지 않아|잘못되지 않습니다');
-  verb('아니다','주격','plain','아니야|아닙니다','아니었어|아니었습니다');
-  verb('말라','','firm','마|마세요');
-  verb('하자','목적','plain','하자|합시다');
-  verb('하지','목적','plain','하지|하지요');
-  verb('했지','목적','plain','했지|했지요');
-  verb('하네','목적','plain','하네|하네요');
-  verb('싶다','목적','hope','싶어|싶습니다','싶었어|싶었습니다','싶지 않아|싶지 않습니다');
-  verb('바라다','목적','hope','바라|바랍니다','바랐어|바랐습니다','바라지 않아|바라지 않습니다');
-  verb('말하고 싶다','목적','talk','말하고 싶어|말하고 싶습니다','말하고 싶었어|말하고 싶었습니다');
-  verb('생각을 묻다','에게','ask','생각을 물어|생각을 묻습니다','생각을 물었어|생각을 물었습니다');
-  verb('들려 달라','목적','listen','들려줄래|들려주시겠어요');
-  verb('들려주다','목적','news','들려줘|들려줍니다','들려줬어|들려줬습니다');
-  verb('지키다','목적','stand','지켜|지킵니다','지켰어|지켰습니다');
-  verb('지지하다','목적','stand','지지해|지지합니다','지지했어|지지했습니다','지지하지 않아|지지하지 않습니다');
-  verb('반대하다','에','oppose','반대해|반대합니다','반대했어|반대했습니다','반대하지 않아|반대하지 않습니다');
-  verb('외면하다','목적','slight','외면해|외면합니다','외면했어|외면했습니다','외면하지 않아|외면하지 않습니다');
-  verb('만나다','목적','meet','만나|만납니다','만났어|만났습니다');
-  verb('걷다','목적','walk','걸어|걷습니다','걸었어|걸었습니다');
-  verb('오다','주격','walk','와|옵니다','왔어|왔습니다');
-  verb('가다','방향','walk','가|갑니다','갔어|갔습니다');
-  verb('나누다','목적','share','나눠|나눕니다','나눴어|나눴습니다');
-  verb('부탁하다','목적','please','부탁할게|부탁드립니다','부탁했어|부탁드렸습니다');
-  verb('보내 달라','목적','please','보내 줄래|보내 주시겠어요');
-  verb('보다','목적','seen','봐|봅니다','보았어|보았습니다');
-  verb('읽다','목적','read','읽어|읽습니다','읽었어|읽었습니다');
-  verb('위해 기도하다','목적','pray','위해 기도해|위해 기도합니다','위해 기도했어|위해 기도했습니다');
-  verb('아끼다','목적','warm','아껴|아낍니다','아꼈어|아꼈습니다');
-  verb('소중하다','주격','warm','소중해|소중합니다','소중했어|소중했습니다');
-  verb('궁금하다','주격','listen','궁금해|궁금합니다','궁금했어|궁금했습니다');
-  verb('생각나다','주격','recall','생각나|생각납니다','생각났어|생각났습니다');
-  verb('기대다','에게','confide','기대|기댑니다','기댔어|기댔습니다');
-  verb('곁에 있다','곁','loyal','곁에 있어|곁에 있습니다','곁에 있었어|곁에 있었습니다');
-  verb('손잡다','동반','loyal','손잡아|손잡습니다','손잡았어|손잡았습니다');
-  verb('어떻게 생각하니','목적','ask','어떻게 생각해|어떻게 생각하십니까');
-  verb('쓰다','목적','news','써|씁니다','썼어|썼습니다');
-  verb('보내다','목적','news','보내|보냅니다','보냈어|보냈습니다');
-  verb('듣다','목적','listen','들어|듣습니다','들었어|들었습니다');
-  verb('찾다','목적','wait','찾아|찾습니다','찾았어|찾았습니다');
-  verb('떠나다','목적','plain','떠나|떠납니다','떠났어|떠났습니다');
-  verb('돌아가다','방향','plain','돌아가|돌아갑니다','돌아갔어|돌아갔습니다');
-  verb('머물다','에','plain','머물러|머뭅니다','머물렀어|머물렀습니다');
-  verb('잠들다','에서','plain','잠들어|잠듭니다','잠들었어|잠들었습니다');
-  verb('웃다','동반','warm','웃어|웃습니다','웃었어|웃었습니다');
-  verb('울다','동반','fear','울어|웁니다','울었어|울었습니다');
-  verb('기억하다','목적','recall','기억해|기억합니다','기억했어|기억했습니다');
-  verb('보고 싶어 하다','목적','miss','보고 싶어 해|보고 싶어 합니다','보고 싶어 했어|보고 싶어 했습니다');
-  verb('반갑다','주격','warm','반가워|반갑습니다','반가웠어|반가웠습니다');
-  verb('슬프다','주격','fear','슬퍼|슬픕니다','슬펐어|슬펐습니다');
-  verb('기쁘다','주격','warm','기뻐|기쁩니다','기뻤어|기뻤습니다');
-  verb('화나다','에','hurt','화나|화납니다','화났어|화났습니다');
-  const plans={
-    주다:'줄게|주겠습니다',있다:'있을게|있겠습니다',달라지다:'달라질게|달라지겠습니다',
-    가다:'갈게|가겠습니다',오다:'올게|오겠습니다',걷다:'걸을게|걷겠습니다',돌아가다:'돌아갈게|돌아가겠습니다',떠나다:'떠날게|떠나겠습니다',
-    머물다:'머물게|머물겠습니다',만나다:'만날게|만나겠습니다',쓰다:'쓸게|쓰겠습니다',보내다:'보낼게|보내겠습니다',
-    찾다:'찾을게|찾겠습니다',읽다:'읽을게|읽겠습니다',듣다:'들을게|듣겠습니다',보다:'볼게|보겠습니다',
-    기다리다:'기다릴게|기다리겠습니다',지키다:'지킬게|지키겠습니다',간직하다:'간직할게|간직하겠습니다',
-    '위해 기도하다':'위해 기도할게|위해 기도하겠습니다','곁에 있다':'곁에 있을게|곁에 있겠습니다',
-    용서하다:'용서할게|용서하겠습니다',들려주다:'들려줄게|들려주겠습니다',나누다:'나눌게|나누겠습니다'
-  };
-  for(const [action,forms] of Object.entries(plans))verbs[action].forms.미래=forms;
-  const invitations={가다:'가자|갑시다',오다:'오자|옵시다',걷다:'걷자|걸읍시다',만나다:'만나자|만납시다',나누다:'나누자|나눕시다',손잡다:'손잡자|손잡읍시다'};
-  for(const [action,forms] of Object.entries(invitations))verbs[action].forms.청유=forms;
+  // 다짐(-ㄹ게)과 권유(-자)는 말하는 사람이 스스로 할 수 있는 동작에만 둔다. 활용형은 엔진이 만든다.
+  for(const id of '주다/있다/달라지다/가다/오다/걷다/돌아가다/떠나다/머물다/만나다/쓰다/보내다/찾다/읽다/듣다/보다/기다리다/지키다/간직하다/위해 기도하다/곁에 있다/용서하다/들려주다/나누다'.split('/'))
+    verbs[id].forms.미래=KO.eu(id,'ㄹ게')+'|'+KO.cons(id,'겠습니다');
+  for(const id of '가다/오다/걷다/만나다/나누다/손잡다'.split('/'))
+    verbs[id].forms.청유=KO.cons(id,'자')+'|'+KO.eu(id,'ㅂ시다');
   // 활용형은 편지 사전을 만들 때 한 번만 만든다. 동사의 현재 관형형과 형용사의
   // 관형형은 다르며, '그리운'과 '그리워하는'은 쓰임이 달라 둘 다 남긴다.
   const adjectives=new Set('그립다/싫다/역겹다/밉다/고맙다/미안하다/부끄럽다/두렵다/소중하다/궁금하다/반갑다/슬프다/기쁘다/아니다'.split('/'));
-  const emotionalForms={
-    그립다:'그리워하는',싫다:'싫어하는',역겹다:'역겨워하는',밉다:'미워하는',
-    고맙다:'고마워하는',미안하다:'미안해하는',부끄럽다:'부끄러워하는',두렵다:'두려워하는',
-    궁금하다:'궁금해하는',반갑다:'반가워하는',슬프다:'슬퍼하는',기쁘다:'기뻐하는',
-    '보고 싶다':'보고 싶어 하는','말하고 싶다':'말하고 싶어 하는',싶다:'싶어 하는'
-  };
+  // 형용사의 '-어하다' 꼴(그리워하는)은 엔진의 '-아/어' 꼴에서 만든다.
+  const emotionalForms=id=>adjectives.has(id)&&!['아니다','소중하다'].includes(id)?KO.eo(id)+'하는':
+    {'보고 싶다':'보고 싶어 하는','말하고 싶다':'말하고 싶어 하는',싶다:'싶어 하는'}[id];
   function letterForms(id,base){
-    const stem=id.slice(0,-1),final=bat(stem);
     const adj=adjectives.has(id),state=adj||id.endsWith('있다')||id.endsWith('싶다');
-    const setFinal=(word,c)=>word.slice(0,-1)+String.fromCharCode(word.charCodeAt(word.length-1)-bat(word)+c);
-    // ㄹ은 ㄴ, ㅅ 앞에서 빠진다. 손잡다·믿다는 규칙 활용이다.
-    const short=final===8?setFinal(stem,0):stem;
-    const dIrregular=['걷다','듣다','생각을 묻다'].includes(id);
-    const bIrregular=final===17&&adj;
-    const vowelStem=dIrregular?setFinal(stem,8)+'으':bIrregular?setFinal(stem,0)+'우':
-      final&&final!==8?stem+'으':stem;
-    const future=final===8?stem:setFinal(vowelStem,8);
-    const past=setFinal(vowelStem,4);
-    const modifier=(adj||id.endsWith('싶다'))?past:short+'는';
-    const plain=state?id:bat(short)?short+'는다':setFinal(short,4)+'다';
-    // '-아/어'는 기존 사전의 실제 어형을 쓴다. 줄기와 다른 표기만 따로 둔다.
-    const informal={부탁하다:'부탁해',아니다:'아니어'}[id]||
-      base.현재.split('|')[0];
-    const pastStem=base.과거.split('|')[0].slice(0,-1);
+    // 형용사와 '-싶다'는 '-(으)ㄴ', 동사와 '있다'는 '-는'이 현재 관형형이다.
+    const modifier=(adj||id.endsWith('싶다'))?KO.eu(id,'ㄴ'):KO.cons(id,'는');
+    const future=KO.eu(id,'ㄹ'),past=KO.past(id),informal=KO.eo(id);
     const voice=line=>line+'|'+line+'요';
+    const no=id==='아니다';
     const forms={
-      현재:base.현재, 과거:base.과거, 관형:modifier, 감정관형:emotionalForms[id],
-      확인:voice(stem+'지'), 과거확인:voice(pastStem+'지'),
-      지난관형:!state&&past, 미래관형:future, 회상:stem+'던',
+      현재:base.현재, 과거:base.과거, 관형:modifier, 감정관형:emotionalForms(id),
+      확인:voice(KO.cons(id,'지')), 과거확인:voice(past+'지'),
+      지난관형:!state&&KO.eu(id,'ㄴ'), 미래관형:future, 회상:KO.cons(id,'던'),
       미래:base.미래, 예상:base.미래&&future+' 거야|'+future+' 겁니다', 청유:base.청유,
-      요청:id==='주다'&&'줘|주세요', 보조:!state&&informal, 금지:id!=='아니다'&&stem+'지',
-      지난회상:pastStem+'던',
-      부정:base.부정||(id!=='아니다'&&stem+'지 않아|'+stem+'지 않습니다'),
-      나열:stem+'고', 동시:vowelStem+'며', 조건:vowelStem+'면', 대조:stem+'지만',
+      요청:id==='주다'&&'줘|주세요', 보조:!state&&informal, 금지:!no&&KO.cons(id,'지'),
+      지난회상:past+'던',
+      부정:base.부정, 나열:KO.cons(id,'고'), 동시:KO.eu(id,'며'), 조건:KO.eu(id,'면'), 대조:KO.cons(id,'지만'),
       배경:modifier+'데',
-      이유:id==='아니다'?'아니라서':informal+'서', 양보:informal+'도',
-      인용:id==='아니다'?'아니라고':plain+'고', 명사:stem+'기', 소망:stem+'기를',
-      감탄:voice(short+'네'), 의문:voice(future+'까'),
-      연결:base.연결, 바람:pastStem+'으면', 정정:id==='아니다'&&'아니라'
+      이유:no?'아니라서':informal+'서', 양보:informal+'도',
+      인용:no?'아니라고':KO.plain(id)+'고', 명사:KO.cons(id,'기'), 소망:KO.cons(id,'기를'),
+      감탄:voice(KO.cons(id,'네')), 의문:voice(KO.eu(id,'ㄹ까')),
+      연결:base.연결, 바람:past+'으면', 정정:no&&'아니라'
     };
-    return Object.fromEntries(Object.entries(forms).filter(([,value])=>value))
+    // 만들 수 없는 꼴(형용사의 다짐·권유 등)은 비워 두어 선택지에도 나오지 않게 한다.
+    return Object.fromEntries(Object.entries(forms).filter(([key,value])=>value&&KO.canDo(id,key)))
   }
   for(const [id,v] of Object.entries(verbs))if(id.endsWith('다'))v.forms=letterForms(id,v.forms);
   function romance(r){
@@ -13034,7 +13125,8 @@ const correspondence=(()=>{
     else if(b==='싶다'&&dynamic)link='나열';
     else if(b==='있다'&&dynamic&&!['생각나다','잘못되다','화나다'].includes(a))link='나열';
     else if(b==='바라다'&&a!=='바라다')link='소망';
-    if(!link||t.tense&&t.tense!==link)return;
+    // 엔진이 만들지 않은 꼴(형용사 + 말라 등)은 잇지 않는다.
+    if(!link||!verbs[a].forms[link]||t.tense&&t.tense!==link)return;
     return link
   }
   // 단순한 관형절만 자동으로 묶는다. '어제 쓴 편지'의 과거는 뒤의 '보내다'로 넘어가지 않는다.
@@ -14822,8 +14914,12 @@ const correspondence=(()=>{
         for(const group of sections.keys())button(sub,group,()=>{groups[cat]=group;draw()},'ep-tool',group===groups[cat])
       }
       const bank=el('div','ep-bank ep-words');host.append(bank);
+      // 앞 낱말과 이을 수 없는 낱말은 아예 보이지 않는다(형용사 + 말라: '그립지 마' 같은 꼴).
+      const before=d.body[selected<0?d.body.length-1:selected],prev=before&&vocab.items[before.index];
+      const blocked=item=>item.action==='말라'&&prev?.action&&verbs[prev.action]&&!verbs[prev.action].forms.금지;
       for(const index of sections.get(groups[cat])){
         const item=vocab.items[index];
+        if(blocked(item))continue;
         const chip=button(bank,item.word,()=>put({index}),'ep-chip');
         if(item.family){
           chip.classList.add('ep-related');
