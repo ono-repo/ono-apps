@@ -8989,7 +8989,7 @@ function dataOk(e){const w=e.wh||{},o=e.who||{};
   const age=o.age||[12,120];if(s.age<age[0]||s.age>age[1])return false;
   if(o.sex&&o.sex!==s.sex)return false;
   if(o.estate&&!o.estate.includes(s.estate))return false;
-  if(o.region&&!o.region.includes(loc())&&!o.region.includes(s.region))return false;
+  if(o.region&&!o.region.includes(loc())&&!(o.region.includes(s.region)&&!(typeof villa96!=='undefined'&&villa96.atHome())))return false;
   if(o.urban!=null&&o.urban!==URBAN_REG.includes(loc()))return false;
   if(o.married!=null&&o.married!==!!(s.spouse&&s.spouse.alive))return false;
   if(o.literate!=null&&o.literate!==lit())return false;
@@ -23174,6 +23174,17 @@ async function v107Propose(){if(!s||s.dead||child()||sheetLive||r30Quiet()||s.ye
 function v107Sync(){try{const v=s.villa96;if(!v)return;const here=villa96.atHome();
   if(here&&s.loc!=='provence'){v.loc107=s.loc??null;v.loc107s=1;s.loc='provence'}
   else if(!here&&v.loc107s){s.loc=v.loc107;v.loc107s=0;v.loc107=null}}catch(e){console.error(e)}}
+// 이에르에 머무는 동안에는 파리가 무대인 일상을 내지 않고, 파리에 남은 벗의 일은 소식으로 전한다.
+const V_PARIS=/파리|센 강|그레브|팔레루아얄|퐁뇌프|퐁마리|레알|생앙투안|튈르리|베르사유|궁정|살롱|샤틀레|구 회의|구민 회의|카페|루브르|노트르담|생폴 나루/;
+const V_LOCAL=/이에르|별장|광귤|올리브|성터|알마나르|어항|지앙|툴롱|과수원|프로방스/;
+const V_MAIL=/편지|답장|소식|부쳤|신문|떠올|그립|생각/;
+{const _Lv=L;L=function(t,k,d){try{if(s&&!s.dead&&typeof t==='string'&&(k==='story'||k==='ev'||k==null)&&villa96.atHome()&&!sheetLive&&!(typeof r74Act!=='undefined'&&r74Act)){
+    const v=s.villa96,g=v.guest,kk=k||'ev';
+    const away=(s.rel||[]).filter(r=>r.alive&&villa96.core(r)&&villa96.core(r)!==g).map(r=>villa96.short(r)).filter(n=>n&&new RegExp(n+'(은|는|이|가|과|와|의|에게|을|를| )').test(t));
+    const local=V_LOCAL.test(t),mail=V_MAIL.test(t),paris=V_PARIS.test(t);
+    if(kk==='story'){if(!local&&!mail&&(paris||away.length))return}
+    else if(away.length&&!local&&!mail&&!/\([^()]*[+-]\d+[^()]*\)\s*$/.test(t))t='파리에서 소식이 왔다. '+t}}catch(e){}
+  return _Lv.call(this,t,k,d)}}
 const V107_LET=[
  N=>`파리의 ${N}에게서 편지가 왔다. 빵값과 ${T()<1790.4?'골목 소식이':T()<1795.8?'구역 총회 이야기가':'이웃들 소식이'} 빼곡했다. 마지막 줄은 언제 돌아오느냐는 물음이었다.`,
  N=>`${N}의 편지는 짧았다. ‘네 자리가 비어 있으니 카페가 조용해.’`,
