@@ -23183,7 +23183,7 @@ const V_MAIL=/편지|답장|소식|부쳤|신문|떠올|그립|생각/;
     const away=(s.rel||[]).filter(r=>r.alive&&villa96.core(r)&&villa96.core(r)!==g).map(r=>villa96.short(r)).filter(n=>n&&new RegExp(n+'(은|는|이|가|과|와|의|에게|을|를| )').test(t));
     const local=V_LOCAL.test(t),mail=V_MAIL.test(t),paris=V_PARIS.test(t);
     if(kk==='story'){if(!local&&!mail&&(paris||away.length))return}
-    else if(away.length&&!local&&!mail&&!/\([^()]*[+-]\d+[^()]*\)\s*$/.test(t))t='파리에서 소식이 왔다. '+t}}catch(e){}
+    else if(!local&&!mail&&!/\([^()]*[+-]\d+[^()]*\)\s*$/.test(t)){if(away.length)t='파리에서 소식이 왔다. '+t;else{const gr=villa96.person(g),gn=gr&&villa96.short(gr);if(gn&&paris&&t.includes(gn))return}}}}catch(e){}
   return _Lv.call(this,t,k,d)}}
 const V107_LET=[
  N=>`파리의 ${N}에게서 편지가 왔다. 빵값과 ${T()<1790.4?'골목 소식이':T()<1795.8?'구역 총회 이야기가':'이웃들 소식이'} 빼곡했다. 마지막 줄은 언제 돌아오느냐는 물음이었다.`,
