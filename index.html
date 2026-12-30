@@ -9473,7 +9473,7 @@ function buildInfo(pin){if(!s)return;
 /* ================= 하단 메뉴: 프로필 · 관계 · 일상 · 생활 · 시대 ================= */
 let curTab='daily';
 // 별장 소유·매매와 선물은 유지한다. 방문과 살림 진행을 재개할 때만 true로 바꾼다.
-const VILLA_VISITS_ENABLED=false;
+const VILLA_VISITS_ENABLED=true;
 const TABS={profile:'#tProfile',rel:'#tRel',daily:'#tDaily',life:'#tLife',era:'#tEra',villa:'#tVilla'};
 function setTab(t){if(!TABS[t]||t==='villa'&&!villa96.canEnter())return;curTab=t;Object.entries(TABS).forEach(([k,q])=>{$(q).hidden=k!==t});document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.t===t||t==='villa'&&b.dataset.t==='daily')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const villa=t==='villa',top=$('#top');
@@ -22163,65 +22163,62 @@ function v110Name(t,from,to){if(!to||from===to)return t;const P={이:['이','가
 
 /* 개편 114 · 수확 팔기·나누기 (villa96보다 먼저) */
 const V114_GOODS={oil:{item:'올리브기름',use:'구운 빵에 마늘을 문지르고 새 기름을 부었다. 겨울이 오는 맛이었다.',gain:[6,0,2]}};
-const V114_PRICE={rose:3,lavender:4,orange:6,fig:4,lettuce:1,bean:2,pea:2,olive:3,oil:12};
+// 별장 지갑으로 들어오는 값. 씨앗값(상추 2 … 광귤나무 35)과 살림값(4~75)에 맞춘 것이다.
+const V114_PRICE={rose:18,lavender:15,orange:33,fig:21,lettuce:4,bean:9,pea:8,olive:18,oil:60};
 function v114Sell(v,k,a){let n=V114_PRICE[k]||2;const t=T(),asg=t>=1792.5&&t<1796.2;if(asg)n=Math.max(1,Math.round(n*.6));
   const g=villa96.person(v.guest),who=g&&g.alive?villa96.short(g):'';
   const lead=who&&villa96.core(g)==='antoine'?'앙투안이 값을 흥정해 주었다. ':who&&villa96.core(g)==='louise'?'루이즈가 좌판 앞에서 손님을 끌었다. ':'';
-  return lead+a.item+' 한 바구니를 이에르 장에 내다 팔았다.'+(asg?' 값은 아시냐로 받았다.':'')+fx({money:n})}
+  v.purse=(v.purse||0)+n;
+  return lead+a.item+' 한 바구니를 이에르 장에 내다 팔았다.'+(asg?' 값은 아시냐로 받았다.':'')+' (별장 지갑 +'+n+')'}
 function v114Share(v,k,a){const nb=pick(V114_NB);try{v114Nb(v,nb.k,1)}catch(e){}
   return a.item+' 한 바구니를 '+nb.n+'에게 나눠 주었다. '+pick(['며칠 뒤 대문 앞에 답례가 놓여 있었다.','“파리 분 정원 것이라 그런지 때깔이 좋소.” 하는 말을 들었다.','장날마다 인사가 한 마디씩 길어졌다.'])+fx({rloc:1,hap:1})}
 const villaYes101={louise:n=>`${jo(n,'은','는')} 앞치마를 벗어 접으며 웃었다. “큰 집은 무서운데… 네가 있으면 괜찮겠지. 대신 부엌 화덕은 내 거야.” 밀가루 포대 둘이 짐보다 먼저 들어왔다.`,etienne:n=>`${jo(n,'은','는')} “이건 평등하지 않아.” 하고 한참 투덜대더니 책 상자부터 날랐다. 서재 창가 자리를 차지하고는 다시 나오지 않았다.`,jules:n=>`${jo(n,'은','는')} 오래 말이 없다가 묵주를 쥔 손으로 당신 손을 잡았다. “하, 하느님께는 내가 따로 말씀드릴게.” 짐은 기도서와 낡은 해도 한 장이 전부였다.`,antoine:n=>`${jo(n,'은','는')} 수첩부터 꺼냈다. “장작값, 양초값, 하인 품삯… 반반이야.” 그러고는 수첩을 덮고 당신을 안았다. “셈은 나중에 하자.”`,gabriel:n=>`${jo(n,'은','는')} 소리를 지르며 당신 목에 매달렸다. 이튿날부터 벽지 견본 마흔 장이 쌓였다. “침실은 ‘에그셸 블루’야. 반대는 안 받아.”`};
 /* ================= 개편 119: 도전 과제 — 여러 생에 걸쳐 쌓이고, 이에르 시장의 물건을 연다 ================= */
 const FEAT_KEY=KEY+'_feat';
 const featAll=()=>{try{return JSON.parse(localStorage.getItem(FEAT_KEY)||'{}')||{}}catch(e){return {}}};
-const featPast=()=>{try{return loadLives().filter(l=>!s||l.id!==s.lifeId).length}catch(e){return 0}};
+// 본편은 1804년 여름에 끝난다. 과제는 모두 그 안에서 이룰 수 있는 것만 둔다.
+// t는 살아 있는 동안, dt는 생이 끝날 때 본다. 끝맺음의 원인은 사망 원인이거나 'ep'(1804년 여름까지 생존).
+const featTitle=()=>!!(s.flags.title||s.flags.anobli);
 const FEATS={
-  life2:{n:'두 번째 삶',d:'한 생을 끝까지 살고 새 삶을 시작하기'},
   rank1:{n:'수석',d:'학교에서 석차 1등 하기',t:()=>inSchool()&&/^1 \//.test(marks95(SCH()).rank||'')},
   deputy:{n:'인민의 대표',d:'의원으로 뽑히기',t:()=>!!s.flags.wasDeputy},
   legion:{n:'붉은 리본',d:'레지옹 도뇌르 훈장 받기',t:()=>!!s.flags.legion},
-  fame80:{n:'이름난 사람',d:'명성 80에 이르기',t:()=>s.fame>=80},
-  friends5:{n:'다섯이서',d:'다섯 벗이 모두 살아서 1815년을 맞기',t:()=>s.year>=1815&&BF5.every(k=>bfR(k)&&bfAlive(k))},
+  friends5:{n:'다섯이서',d:'다섯 벗이 모두 살아서 1804년 여름을 맞기',dt:c=>c==='ep'&&BF5.every(k=>bfR(k)&&bfAlive(k))},
   dncLover:{n:'가장 가까운 손',d:'연인에게 고발당하기',t:()=>!!(s.dncBy&&bfR(s.dncBy)&&bfR(s.dncBy).role==='연인')},
   loveGuest:{n:'같은 지붕',d:'연인과 이에르 별장에서 함께 살기',t:()=>{const v=s.villa96;return !!(v&&villa96.atHome()&&v.guest&&villa96.love(villa96.person(v.guest)))}},
-  kids6:{n:'북적이는 집',d:'살아 있는 자녀 여섯을 두기',t:()=>kidsAlive().length>=6},
-  old90:{n:'아흔 해',d:'아흔 살까지 살기',t:()=>s.age>=90},
+  kids5:{n:'북적이는 집',d:'살아 있는 자녀 다섯을 두기',t:()=>kidsAlive().length>=5},
   guillotine:{n:'혁명 광장',d:'단두대에서 죽기',dt:c=>c==='guillotine'},
-  book:{n:'월계관',d:'아카데미 현상 공모에 당선되기',t:()=>!!s.flags.book},
-  edu95:{n:'박학',d:'학식 95에 이르기',t:()=>s.st.edu>=95},
+  book:{n:'내 이름이 찍힌 책',d:'책을 펴내거나 현상 공모에 당선되기',t:()=>!!s.flags.book},
+  edu85:{n:'박학',d:'학식 85에 이르기',t:()=>s.st.edu>=85},
   regicide:{n:'“사형.”',d:'국왕의 사형에 표를 던지기',t:()=>!!s.flags.regicide},
-  bac:{n:'바칼로레아',d:'문학 바칼로레아 따기',t:()=>!!s.flags.schBac},
   prison:{n:'열린 감옥 문',d:'공포정치의 감옥에 갇혔다가 살아서 나오기',t:()=>{if(s.cond==='prison'&&inTerror())s.f119p=1;return !!(s.f119p&&s.cond==='normal'&&!inTerror())}},
   famine:{n:'빈 빵 궤',d:'굶어 죽기',dt:c=>c==='famine'},
-  million:{n:'백만장자',d:'재산 100만 리브르 모으기',t:()=>s.money>=1000000},
-  peasantRich:{n:'흙에서 금으로',d:'농민으로 태어나 재산 5만 리브르 모으기',t:()=>s.estate==='peasant'&&s.money>=50000},
-  russia:{n:'눈 속의 퇴각',d:'러시아 원정에서 살아 돌아오기',t:()=>!!s.flags.russia&&s.year>=1813},
-  cholera:{n:'1832년',d:'콜레라로 죽기',dt:c=>c==='cholera'},
-  poor70:{n:'굳은살',d:'도시 서민이나 농민으로 일흔 살까지 살기',t:()=>['artisan','peasant'].includes(s.estate)&&s.age>=70},
-  debtDeath:{n:'빈손',d:'재산 한 푼 없이 죽기',dt:()=>s.money<=0},
+  rich:{n:'금고',d:'재산 15만 리브르 모으기',t:()=>s.money>=150000},
+  peasantRich:{n:'흙에서 금으로',d:'농민으로 태어나 재산 8천 리브르 모으기',t:()=>s.estate==='peasant'&&s.money>=8000},
+  riot:{n:'거리의 총성',d:'봉기의 한복판에서 죽기',dt:c=>c==='riot'},
+  poorEnd:{n:'굳은살',d:'도시 서민이나 농민으로 1804년 여름까지 살아남기',dt:c=>c==='ep'&&['artisan','peasant'].includes(s.estate)},
+  debtDeath:{n:'빈손',d:'재산 한 푼 없이 죽기',dt:c=>c!=='ep'&&s.money<=0},
   plots4:{n:'가득 찬 밭',d:'별장의 밭 네 곳에 모두 심기',t:()=>!!(s.villa96&&s.villa96.plots.every(Boolean))},
   battle:{n:'전장의 흙',d:'전사하기',dt:c=>c==='battle'},
-  faith100:{n:'한결같은 믿음',d:'신앙 100에 이르기',t:()=>s.faith>=100},
   duel:{n:'새벽의 숲',d:'결투로 죽기',dt:c=>c==='duel'},
   pet100:{n:'발치의 벗',d:'반려동물의 친밀도를 100까지 올리기',t:()=>!!(s.villa96&&s.villa96.pet&&s.villa96.aff>=100)},
-  title:{n:'새 문장',d:'작위를 받기',t:()=>!!(s.flags.title||s.flags.anobli||s.flags.nobTitle)},
-  vendeen:{n:'흰 깃발',d:'방데의 가톨릭 왕당군에 들기',t:()=>!!s.flags.vendeen},
+  emigre:{n:'돌아온 망명자',d:'망명했다가 프랑스로 돌아오기',t:()=>{if(s.cond==='emigre')s.f119e=1;return !!(s.f119e&&s.cond==='normal')}},
   life3:{n:'세 번의 삶',d:'세 생을 끝까지 살기'},
   est6:{n:'여섯 개의 요람',d:'여섯 신분으로 모두 태어나 한 생씩 끝까지 살기'},
-  mil5:{n:'크로이소스',d:'재산 500만 리브르 모으기',t:()=>s.money>=5000000},
-  feat20:{n:'수집가',d:'다른 도전 과제 스무 개 이루기'},
-  regOld:{n:'살아남은 국왕 시해자',d:'국왕의 사형에 표를 던지고 1830년까지 살기',t:()=>!!s.flags.regicide&&s.year>=1830},
-  cent:{n:'한 세기',d:'백 살까지 살기',t:()=>s.age>=100},
-  glory:{n:'세 가지 영광',d:'한 생에 훈장과 작위를 받고 명성 90에 이르기',t:()=>!!(s.flags.legion&&(s.flags.title||s.flags.anobli||s.flags.nobTitle)&&s.fame>=90)}
+  rich4:{n:'크로이소스',d:'재산 30만 리브르 모으기',t:()=>s.money>=300000},
+  feat15:{n:'수집가',d:'다른 도전 과제 열다섯 개 이루기'},
+  fame40:{n:'이름난 사람',d:'명성 40에 이르기',t:()=>s.fame>=40},
+  regEnd:{n:'살아남은 국왕 시해자',d:'국왕의 사형에 표를 던지고 1804년 여름까지 살아남기',dt:c=>c==='ep'&&!!s.flags.regicide},
+  glory:{n:'끝까지 남은 의원',d:'의원으로 뽑히고 1804년 여름까지 살아남기',dt:c=>c==='ep'&&!!s.flags.wasDeputy}
 };
 const featCount=()=>{const f=featAll();return Object.keys(FEATS).filter(k=>f[k]).length};
 function featDone(id){
   if(!id)return true;
-  if(id==='life2')return featPast()>=1;
-  if(id==='life3')return featPast()>=3;
-  if(id==='est6')return Object.keys(featAll()._est||{}).length>=6;
-  if(id==='feat20')return featCount()>=20;
-  return !!featAll()[id]
+  const f=featAll();
+  if(id==='life3')return (f._n||0)>=3;
+  if(id==='est6')return Object.keys(f._est||{}).length>=6;
+  if(id==='feat15')return featCount()>=15;
+  return !!f[id]
 }
 function featWin(id){
   const f=featAll();if(f[id])return false;
@@ -22230,9 +22227,9 @@ function featWin(id){
   return true
 }
 function featScan(cause){
-  if(!s||s.demo)return;
+  if(!s)return;
   for(const id in FEATS){const a=FEATS[id];try{if(cause?(a.dt&&a.dt(cause)):(a.t&&a.t()))featWin(id)}catch(e){}}
-  if(cause){const f=featAll();f._est=f._est||{};f._est[s.estate]=1;try{localStorage.setItem(FEAT_KEY,JSON.stringify(f))}catch(e){}}
+  if(cause&&!s.f119end){s.f119end=1;const f=featAll();f._est=f._est||{};f._est[s.estate]=1;f._n=(f._n||0)+1;try{localStorage.setItem(FEAT_KEY,JSON.stringify(f))}catch(e){}}
 }
 // 굶주림: 스무 살이 넘은 사람이 돈이 바닥나고 몸이 쇠한 채 흉년을 만나면 굶어 죽을 수 있다.
 function famine119(){
@@ -22300,6 +22297,8 @@ const villa96=(()=>{
   const happy=(n=1)=>{if(s.st.hap!=null)s.st.hap=clamp(s.st.hap+n,0,100)};
   function reconcile(v){
     while(v.plots.length<4)v.plots.push(null);
+    // 별장 지갑: 본편의 재산과 따로 센다. 밑천 12리브르로 시작하고 수확을 팔아 불린다.
+    if(v.purse==null)v.purse=12;
     if(!freeNow()&&v.here){
       v.here=false;v.guest=null;v.away=0;
       note(v,'정원 열쇠를 이웃에게 맡겼다. 당분간 이에르에는 갈 수 없다.','sys')
@@ -22378,33 +22377,33 @@ const villa96=(()=>{
     pea:{n:'완두',type:'채소',cost:3,need:3,bloom:[0,1],sow:[0,2,3],item:'완두',use:'완두를 꼬투리째 들고 와 잘게 썬 양파와 함께 익혔다.',gain:[5,0,0]}
   };
   const rooms=[
-    ['응접실','Salon','벽난로 옆 낮은 의자 두 개가 창을 향한다.','곡선 다리 안락의자',130,[9,4,0]],
-    ['침실','Chambre','안쪽 벽감에 침상을 들이고 휘장을 둘렀다.','누빈 인도산 면 이불',85,[11,3,0]],
-    ['서재','Cabinet de travail','빛이 왼쪽 어깨 너머로 드는 작은 필사실이다.','접이식 호두나무 서안',115,[7,6,0]],
-    ['식당','Salle à manger','식기를 놓는 찬장과 긴 식탁이 마주 섰다.','무스티에 채색 도기',75,[4,9,0]],
-    ['부엌','Cuisine','숯불을 담는 작은 화구가 창 아래로 이어진다.','뚜껑 달린 구리 솥',42,[5,0,7]],
-    ['세면실','Cabinet de toilette','물병과 세숫대야, 빗을 두는 작은 방이다.','물받이와 도기 물통',64,[3,4,10]]
+    ['응접실','Salon','벽난로 옆 낮은 의자 두 개가 창을 향한다.','곡선 다리 안락의자',16,[9,4,0]],
+    ['침실','Chambre','안쪽 벽감에 침상을 들이고 휘장을 둘렀다.','누빈 인도산 면 이불',11,[11,3,0]],
+    ['서재','Cabinet de travail','빛이 왼쪽 어깨 너머로 드는 작은 필사실이다.','접이식 호두나무 서안',15,[7,6,0]],
+    ['식당','Salle à manger','식기를 놓는 찬장과 긴 식탁이 마주 섰다.','무스티에 채색 도기',10,[4,9,0]],
+    ['부엌','Cuisine','숯불을 담는 작은 화구가 창 아래로 이어진다.','뚜껑 달린 구리 솥',5,[5,0,7]],
+    ['세면실','Cabinet de toilette','물병과 세숫대야, 빗을 두는 작은 방이다.','물받이와 도기 물통',8,[3,4,10]]
   ];
   const art=[
-    ['청색 옷의 여인','타원형 세밀화',175,'잔붓으로 진주 목걸이에 빛을 한 점씩 얹었다. 뒷면에는 머리카락 한 올이 끼어 있었다.'],
-    ['툴롱의 정박지','캔버스에 유채',290,'바람을 등지고 항구로 들어오는 돛배들. 부두에서 세관원이 기다리는 모습까지 그려져 있다.'],
-    ['뮤즈의 흉상','석고 본뜨기',110,'대리석 원작에서 본을 뜬 석고상이다. 옆에서 보면 귀밑에 거푸집 이음매가 보인다.'],
-    ['장미와 은잔','꽃 정물화',210,'시들기 시작한 꽃잎 하나가 화병 아래에 떨어졌다. 물방울 속에 창문이 거꾸로 맺혔다.'],
-    ['금세공 앵무조개','조개와 금도금 황동',260,'마르세유에서 온 상인이 건넨 조개다. 장인은 껍데기의 나선을 따라 받침을 감아 올렸다.'],
-    ['별자리를 새긴 천구의','채색 종이와 황동',330,'종이 열두 쪽을 구에 발라 별자리를 이었다. 금속 고리를 돌리자 남쪽 하늘이 모습을 드러냈다.']
+    ['청색 옷의 여인','타원형 세밀화',55,'잔붓으로 진주 목걸이에 빛을 한 점씩 얹었다. 뒷면에는 머리카락 한 올이 끼어 있었다.'],
+    ['툴롱의 정박지','캔버스에 유채',85,'바람을 등지고 항구로 들어오는 돛배들. 부두에서 세관원이 기다리는 모습까지 그려져 있다.'],
+    ['뮤즈의 흉상','석고 본뜨기',36,'대리석 원작에서 본을 뜬 석고상이다. 옆에서 보면 귀밑에 거푸집 이음매가 보인다.'],
+    ['장미와 은잔','꽃 정물화',62,'시들기 시작한 꽃잎 하나가 화병 아래에 떨어졌다. 물방울 속에 창문이 거꾸로 맺혔다.'],
+    ['금세공 앵무조개','조개와 금도금 황동',78,'마르세유에서 온 상인이 건넨 조개다. 장인은 껍데기의 나선을 따라 받침을 감아 올렸다.'],
+    ['별자리를 새긴 천구의','채색 종이와 황동',99,'종이 열두 쪽을 구에 발라 별자리를 이었다. 금속 고리를 돌리자 남쪽 하늘이 모습을 드러냈다.']
   ];
   // 방마다 더 들일 수 있는 살림 여섯 가지. [이름, 값, [안락함, 아름다움, 청결함], 여는 도전 과제]
   const extra119=[
-    [['트릭트랙 놀이판 탁자',90,[5,5,0],'life2'],['금테 벽거울',220,[2,12,0],'rank1'],['오뷔송 양탄자',300,[8,10,0],'deputy'],['청동 추시계',280,[2,13,0],'legion'],['클라브생',420,[6,14,0],'fame80'],['여섯이 앉는 긴 소파',260,[14,5,0],'friends5']],
-    [['침상 곁 촛대 탁자',55,[6,3,0],'life2'],['자물쇠 달린 편지함',120,[4,9,0],'dncLover'],['깃털 베개 한 쌍과 덧이불',95,[12,3,0],'loveGuest'],['버들가지 요람',70,[6,6,0],'kids6'],['등받이 높은 날개 의자',160,[13,4,0],'old90'],['흑단 기도대',140,[5,8,0],'guillotine']],
-    [['거위 깃펜과 백랍 잉크병',38,[3,5,0],'life2'],['유리문 책장',240,[5,11,0],'book'],['백과전서 한 질',380,[6,12,0],'edu95'],['초록 나사를 덮은 서류 궤',150,[6,6,0],'regicide'],['채색 지구의',190,[3,10,0],'bac'],['철테 두른 여행 궤짝',110,[7,4,0],'prison']],
-    [['밀랍 먹인 호두나무 걸상 여섯',80,[7,3,0],'life2'],['벽에 거는 빵 궤',130,[5,8,0],'famine'],['은 식기 한 벌',600,[4,15,0],'million'],['마르세유 파이앙스 큰 접시',170,[3,10,0],'peasantRich'],['러시아에서 가져온 놋 주전자',150,[7,6,0],'russia'],['검은 테 두른 식탁보',90,[4,7,3],'cholera']],
-    [['올리브나무 도마와 절구',30,[4,0,4],'life2'],['밀가루 반죽 통',90,[6,2,5],'poor70'],['소금 상자와 양념 선반',60,[4,2,6],'debtDeath'],['마늘과 고추 타래 걸이',45,[3,5,4],'plots4'],['쇠 꼬치 구이 틀',140,[8,0,6],'battle'],['기름 항아리 셋',110,[6,3,6],'faith100']],
-    [['마르세유 비누와 리넨 수건',28,[2,2,8],'life2'],['면도 거울과 가죽 숫돌',75,[3,5,8],'duel'],['구리 발 욕조',210,[9,3,12],'pet100'],['분첩과 가발 받침',130,[2,9,6],'title'],['오렌지꽃 물 병',65,[3,6,7],'vendeen'],['세 폭 칸막이 병풍',120,[5,8,6],'life3']]
+    [['트릭트랙 놀이판 탁자',11,[5,5,0],null],['금테 벽거울',19,[2,12,0],null],['오뷔송 양탄자',38,[8,10,0],'rank1'],['청동 추시계',35,[2,13,0],'deputy'],['클라브생',52,[6,14,0],'legion'],['여섯이 앉는 긴 소파',32,[14,5,0],'friends5']],
+    [['침상 곁 촛대 탁자',7,[6,3,0],null],['등받이 높은 날개 의자',20,[13,4,0],null],['자물쇠 달린 편지함',15,[4,9,0],'dncLover'],['깃털 베개 한 쌍과 덧이불',12,[12,3,0],'loveGuest'],['버들가지 요람',9,[6,6,0],'kids5'],['흑단 기도대',18,[5,8,0],'guillotine']],
+    [['거위 깃펜과 백랍 잉크병',5,[3,5,0],null],['채색 지구의',22,[3,10,0],null],['유리문 책장',30,[5,11,0],'book'],['백과전서 한 질',48,[6,12,0],'edu85'],['초록 나사를 덮은 서류 궤',19,[6,6,0],'regicide'],['철테 두른 여행 궤짝',14,[7,4,0],'prison']],
+    [['밀랍 먹인 호두나무 걸상 여섯',10,[7,3,0],null],['마르세유 파이앙스 큰 접시',21,[3,10,0],null],['벽에 거는 빵 궤',16,[5,8,0],'famine'],['은 식기 한 벌',75,[4,15,0],'rich'],['포도주 식히는 구리 통',15,[6,5,0],'peasantRich'],['검은 테 두른 식탁보',11,[4,7,3],'riot']],
+    [['올리브나무 도마와 절구',4,[4,0,4],null],['소금 상자와 양념 선반',8,[4,2,6],null],['밀가루 반죽 통',11,[6,2,5],'poorEnd'],['마늘과 고추 타래 걸이',6,[3,5,4],'plots4'],['쇠 꼬치 구이 틀',18,[8,0,6],'battle'],['기름 항아리 셋',14,[6,3,6],'debtDeath']],
+    [['마르세유 비누와 리넨 수건',4,[2,2,8],null],['오렌지꽃 물 병',8,[3,6,7],null],['면도 거울과 가죽 숫돌',10,[3,5,8],'duel'],['구리 발 욕조',26,[9,3,12],'pet100'],['분첩과 가발 받침',16,[2,9,6],'emigre'],['세 폭 칸막이 병풍',15,[5,8,6],'life3']]
   ];
   // 살림의 번호: 처음부터 있는 것은 방 번호, 나머지는 (순서+1)*10+방 번호.
   const roomItems=i=>[[rooms[i][3],rooms[i][4],rooms[i][5],null,i],...extra119[i].map((e,k)=>[...e,(k+1)*10+i])];
-  const artLock=['est6','mil5','feat20','regOld','cent','glory'];
+  const artLock=['est6','rich4','feat15','fame40','regEnd','glory'];
   const has=(v,i)=>v.furniture.includes(i);
   const seasonLabel=arr=>arr.map(i=>seasons[i]).join('·');
   const yearOf=at=>Math.floor(at/12);
@@ -22839,7 +22838,11 @@ const villa96=(()=>{
           stay(v,true);
           // 첫 일지는 벗의 반응과 이에르의 묘사만으로 시작한다.
           if(v.journal[0]){v.journal[0].t=pick(hyeres119[season()]);v.journal[0].kind='story'}
-          if(v.want){invite(v,v.want);v.want=null}
+          if(v.want){
+            const d=v.journal[0],n0=v.journal.length;invite(v,v.want);v.want=null;
+            // 벗의 반응 뒤에 이에르의 묘사를 붙여 한 덩이로 적는다.
+            if(d&&v.journal.length===n0+1&&v.journal[1]===d){v.journal[0].t+=' '+d.t;v.journal.splice(1,1)}
+          }
         }
       }
       close();
@@ -22895,11 +22898,11 @@ const villa96=(()=>{
     }
     function buy(h,title,detail,price,fn,done=false,label='구입'){
       return option(h,title,detail,done?'보유':label+' · '+fmt(price),()=>{
-        if(!atHome()||s.money<price||done)return;
-        s.money-=price;fn()
-      },!here||done||s.money<price)
+        if(!atHome()||v.purse<price||done)return;
+        v.purse-=price;fn()
+      },!here||done||v.purse<price)
     }
-    const funds=h=>small(h,'가진 돈 '+fmt(s.money)+' '+money());
+    const funds=h=>small(h,'별장 지갑 '+fmt(v.purse)+' '+money()+' · 살림과 씨앗은 수확을 판 돈으로만 삽니다.');
     const top=$('#top');
     top.classList.toggle('villa-art',v.style!==null);
     top.classList.toggle('villa-mourn',mourning(v));$('#tVilla').classList.toggle('v96mourn',mourning(v));
@@ -23038,13 +23041,15 @@ const villa96=(()=>{
           const line=put(yard,'div','v96plot'),left=put(line,'div');
           put(left,'strong','',a.n+' · '+a.type);
           small(left,seasonLabel(a.sow)+' 심기 · '+a.need+'개월 이상\n'+seasonLabel(a.bloom)+' 수확');
+          // 지갑이 비고 밭도 광도 비었으면 이웃이 상추 씨를 나눠 준다.
+          const cost=k==='lettuce'&&v.purse<a.cost&&!v.plots.some(Boolean)&&!Object.values(v.stock).some(Boolean)?0:a.cost;
           if(!a.sow.includes(season()))btn(line,'철이 아님',null,true);
-          else action(line,'심기 · '+fmt(a.cost),()=>{
-            if(!atHome()||s.money<a.cost)return;
-            s.money-=a.cost;
+          else action(line,cost?'심기 · '+fmt(cost):'심기 · 이웃이 준 씨앗',()=>{
+            if(!atHome()||v.purse<cost)return;
+            v.purse-=cost;
             v.plots[i]={k,grown:0,ready:0,water:wet?quarterId():null};
             note(v,(i+1)+'번 밭에 '+jo(a.n,'을','를')+' 심었다. 흙을 덮고 손바닥으로 가볍게 눌렀다.','garden')
-          },!here||s.money<a.cost)
+          },!here||v.purse<cost)
         }
       }
     }
@@ -23069,7 +23074,7 @@ const villa96=(()=>{
     const store=Object.keys(v.stock).filter(k=>v.stock[k]);
     if(!store.length)small(shop,'아직 거둔 것이 없습니다. 정원에서 수확하면 여기서 팔거나 나눌 수 있습니다.');
     else{
-      small(shop,'물건을 누르면 할 일이 나옵니다. 팔면 재산이, 나누면 이웃의 인심이 늘어납니다.');
+      small(shop,'물건을 누르면 할 일이 나옵니다. 팔면 별장 지갑이, 나누면 이웃의 인심이 늘어납니다.');
       if(!store.includes(ui.sel114))ui.sel114=null;
       const list=put(shop,'div','chips v114chips');
       store.forEach(k=>{
@@ -23517,6 +23522,7 @@ function v118Limit(){if(!s||s.dead||sheetLive||!villa96.atHome()||T()>=1789.5)re
   const t='이에르에서 한 해를 채웠다. 파리의 일과 사람들이 더는 기다려 주지 않았다.';villa96.note(v,t,'big');L(t,'story');
   villa96.stay(v,false);v.cool96=MI()+6;try{v107Sync()}catch(e){}}
 {const _nm119=npcMonth;npcMonth=async function(){const r=await _nm119.apply(this,arguments);try{famine119();if(s&&!s.dead)featScan()}catch(e){console.error(e)}return r}}
+{const _f119=finishSummer90;finishSummer90=function(){const r=_f119.apply(this,arguments);try{if(s&&s.epilogue90)featScan('ep')}catch(e){console.error(e)}return r}}
 {const _d119=die;die=function(c){const was=s&&s.dead;const r=_d119.apply(this,arguments);try{if(s&&s.dead&&!was)featScan(s.death&&s.death.cause||c)}catch(e){console.error(e)}return r}}
 {const _nm118=npcMonth;npcMonth=async function(){const r=await _nm118.apply(this,arguments);try{v118Limit()}catch(e){console.error(e)}return r}}
 
