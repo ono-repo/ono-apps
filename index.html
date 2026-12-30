@@ -220,6 +220,7 @@ main{display:grid;gap:16px;margin-top:16px}
 .pw>*,#pin{min-width:0}
 #pin{display:block}
 .ph,.ep-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2;border-bottom:3px double var(--ink)}
+.ph::before,.ep-head::before{content:'';position:absolute;left:-16px;right:-16px;bottom:100%;height:80px;background:var(--bg);pointer-events:none}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:.95rem}
 .kv dt{color:var(--mut)}
 .kv dd{margin:0;min-width:0}
@@ -11696,9 +11697,9 @@ const RF2_RX={
   lux:[()=>`${bU('etienne')} 새로 산 물건을 보고 입을 다물었다. 그날 저녁 내내 ${bHe('etienne')}는 평등에 대해서만 이야기했다.`],
   free:[()=>`${bU('etienne')} 당신이 풀려난 날 아무 말 없이 오래 끌어안았다. 그 어깨가 떨리고 있었다.`]},
  jules:{wed:[()=>bfR('jules').job&&/신부/.test(bfR('jules').job)?`혼배 미사는 ${bI('jules')} 집전했다. 강론은 짧았고 끝에 농담이 하나 섞여 있었다. 알아듣고 웃은 사람은 당신뿐이었다.`:`${bU('jules')} 혼례 선물로 고래 뼈에 새긴 작은 배를 들고 왔다. “두, 둘이 같은 배를 탔으니까. 바다는 내가 대신 꿈꿔 줄게.”`],
-  birth:[()=>`아이의 세례 날 ${bU('jules')} 말린 캐모마일 한 봉지를 들고 왔다. “아기 배앓이에. 엄마 몫도 들었어.”`],
+  birth:[()=>`아이의 세례 날 ${bU('jules')} 손수 깎은 나무 딸랑이를 들고 왔다. “소, 소리가 작아. 아기가 놀라면 안 되니까.”`],
   prison:[()=>`${bU('jules')} 감옥으로 쪽지를 보냈다. 서툰 글씨로 “매일 기도해.”라고만 적혀 있었다.`],
-  ill:[()=>`${bU('jules')} 보리수꽃과 세이지를 달인 탕약을 들고 왔다. 지독하게 썼다. “쓴 게 낫는 거야. 나, 나도 같이 한 모금 마실게.” 그는 당신이 다 마실 때까지 지켜보았다.`],
+  ill:[()=>`${bU('jules')} 닭고기 수프를 냄비째 들고 왔다. “내, 내가 끓였어. 좀 짤 거야.” 그는 당신이 그릇을 비울 때까지 침대맡에 앉아 있었다.`],
   job:[()=>`${bU('jules')} 축하한다며 종이에 싼 들꽃 한 다발을 내밀었다. 꽃잎이 몇 장 떨어져 있었다. “오, 오는 길이 멀었어.”`],
   lux:[()=>`${bU('jules')} 새로 산 물건을 보더니 조용히 말했다. “가난한 사람들도 잊지 마.”`],
   free:[()=>`${bU('jules')} 당신이 풀려나자 감사 미사를 드렸다. 성당에는 당신과 ${bHe('jules')} 둘뿐이었다.`]},
@@ -13600,7 +13601,7 @@ const correspondence=(()=>{
       '네가 그런 말을 할 때면 나는 꼭 한 박자 늦게 알아들어.',
       '너와 나 사이에 짐작으로 남겨 두기에는 소중한 말이야.',
       '눈앞에서 들었다면 딴청을 피웠을지도 몰라.',
-      '낯을 마주하고도 그렇게 솔직하게 말할 수 있으려나?',
+      '얼굴을 보고도 그렇게 솔직하게 말해 줄 거야?',
       ['누구를 떠올렸는지 내 멋대로 짐작하지 않을게.','누구 이야기인지 내가 지레 짐작하지는 않겠소.'],
       '내 얘기라면 두 귀를 다 열고 듣겠어. 남 얘기라면 한쪽만!'],
     시간마음:[
@@ -13942,13 +13943,13 @@ const correspondence=(()=>{
       ['나를 위해 기도해 줘서 고마워.','나를 위해 기도해 줬다니 고맙소.'],
       '내 장황한 이름도 기도 속에선 어울리던가? 고마워.'],
     friendship:[
-      '네가 내 벗이라서 난 참 좋아.',
-      '이런 마음을 터놓을 벗이 있다는 건 내 복이지.',
-      '내게도 너는 소중한 벗이야.',
-      '오래 볼 벗 하나 얻은 게 내가 제일 잘한 일이지.',
-      '내가 아끼는 벗의 명단에서 네 이름을 찾으려면 맨 위를 봐.',
-      ['나한테도 너는 둘도 없는 친구야.','내게도 우리 우정이 소중하오.'],
-      '이 기회에 단언하지. 너처럼 좋은 벗은 둘도 없어.']
+      '나도 네가 좋아. 너 같은 벗은 이 골목에 둘도 없어.',
+      '나도 네가 좋아. 이런 말을 터놓을 벗이 있다는 게 내 복이야.',
+      '나도 네가 좋아. 내게도 너는 소중한 벗이야.',
+      '나도 네가 좋아. 오래 볼 벗을 얻은 게 내가 제일 잘한 일이지.',
+      '나도 네가 좋아. 아끼는 벗을 꼽으라면 네 이름을 맨 먼저 댈 거야.',
+      ['나도 네가 좋아. 내게도 너는 둘도 없는 친구야.','나도 같은 마음이오. 내게도 우리 우정이 소중하오.'],
+      '나도 네가 좋아! 너처럼 좋은 벗은 둘도 없어.']
   };
   const bonds={
     bitter:[
@@ -14655,7 +14656,7 @@ const correspondence=(()=>{
        previous.text.split('\n').includes(readBody(d).text)&&stale(direct,1)){
       direct=voice(returning[kind])||direct
     }
-    if(hurt||cold||remote&&f.장소||['meeting','refrain','comfort','mixed','apology','forgive','thanks'].includes(kind))scene=null;
+    if(hurt||cold||remote&&f.장소||['meeting','refrain','comfort','mixed','apology','forgive','thanks','friendship'].includes(kind))scene=null;
     if(f.연정&&!intimate||info.last?.tense==='부정'||kind==='cautious')scene=null;
     if(kind==='request'&&['한 줄 소식','짧은 안부','충고 한마디','조언'].includes(f.부탁.word))scene=null;
     if(kind==='civic'&&topic==='시국행동'&&(f.시국.trait==='royal'||f.시국.word==='자유'&&info.last?.tag==='ask'))scene=null;
@@ -14758,7 +14759,7 @@ const correspondence=(()=>{
     if(rob&&!childhood)regards=['안부를 전하며','경의를 표하며'];
     else if(cold)regards=['이만 줄이며','안녕을 바라며','평안을 빌며'];
     else if(intimate)regards=rob?['마음을 다해','늘 생각하며']:['마음을 다해','그대를 그리며','언제나 그대의'];
-    else if(!rob)regards.unshift('그대의 벗');
+    else if(!rob)regards.unshift(s.age<16?'너의 벗':'그대의 벗');
     const sign=choose(regards)+'\n'+letterName(r.n,r);
     const body=lines.join('\n');
     return {date:MI(),meaning:kind,heading:dateline(''),from:r.n,to:s.given[0]+' '+s.sur[0],toFr:signText({}),salutation:true,closing:false,
@@ -18068,8 +18069,8 @@ const R35={
  jules:{
   newyear:[N=>`새해, ${jo(N,'은','는')} 주머니에서 설탕 입힌 아몬드를 꺼내 반으로 나눴다. 큰 쪽을 당신 손에 올려놓고 부스러기까지 털어 주었다.`,N=>`새해 첫 미사가 끝나고, ${jo(N,'은','는')} 올해는 꼭 바다를 보러 가겠다고 했다. 해마다 하는 말이었다.`],
   spring:[N=>`봄, ${jo(N,'은','는')} 성당 담장 틈에 둥지를 튼 박새를 보여 주었다. 가까이 가려 하자 손가락을 입술에 댔다.`,N=>`부활절 종이 울리던 아침, ${jo(N,'은','는')} 성가대 옷을 거꾸로 입고 나왔다. 아무도 몰랐다. 당신만 알았다.`],
-  summer:[N=>`여름, ${jo(N,'은','는')} 말린 세이지 다발을 성구실 창에 걸었다. 방 안 가득 냄새가 났다.`,N=>`긴 여름 저녁, ${jo(N,'은','는')} 성당 앞 분수에서 떠돌이 개 ‘아멘’을 씻겼다. 개보다 사람이 더 젖었다.`],
-  autumn:[N=>`가을, ${jo(N,'은','는')} 여름에 말려 둔 보리수꽃을 작은 봉지에 나눠 담았다. “겨울 기침용이야.” 그러고는 한 봉지를 당신에게 미리 주었다.`,N=>`만성절 무렵, ${jo(N,'은','는')} 묘지 길에서 이름 모를 무덤마다 들꽃을 하나씩 놓았다.`],
+  summer:[N=>`여름, ${jo(N,'은','는')} 성구실 창을 다 열어 놓고 제의를 볕에 널었다. 금실 수가 눈부셔서 둘 다 한참 실눈을 떴다.`,N=>`긴 여름 저녁, ${jo(N,'은','는')} 성당 앞 분수에서 떠돌이 개 ‘아멘’을 씻겼다. 개보다 사람이 더 젖었다.`],
+  autumn:[N=>`가을, ${jo(N,'은','는')} 성당 마당의 낙엽을 쓸어 모으다 말고 그 위에 드러누웠다. “하, 하늘이 높아졌어.” 당신도 옆에 누웠다.`,N=>`만성절 무렵, ${jo(N,'은','는')} 묘지 길에서 이름 모를 무덤마다 들꽃을 하나씩 놓았다.`],
   winter:[N=>`성탄 전야, ${jo(N,'은','는')} 자정 미사 성가에서 독창을 맡았다. 노래할 때만은 한 번도 막히지 않았다.`,N=>`눈 내린 아침, ${jo(N,'은','는')} 성당 계단의 눈을 쓸다 말고 당신 모자에 눈을 한 줌 얹었다.`]},
  antoine:{
   newyear:[N=>`새해, ${jo(N,'은','는')} 새 장부 첫 장에 당신 이름을 적고 ‘외상 없음’이라고 썼다.`,N=>`새해 선물 시장에서 ${jo(N,'은','는')} 다섯 좌판을 돌며 흥정했다. 당신이 눈여겨본 물건 앞에서는 값을 묻지도 않았다.`],
@@ -19256,7 +19257,7 @@ const FX62=[
  {id:'fx_theatre',when:()=>fx62All(['gabriel','antoine'])&&s.age>=13&&s.age<=20&&T()<1789,run:async()=>{const G=bN('gabriel'),A=bN('antoine');
   await bfScene('이층 특별석','Le Bourgeois gentilhomme',`${G}의 초대로 테아트르프랑세 특별석에서 『부르주아 귀족』을 본다. 다들 주르댕을 비웃는데, ${G}에게 빌린 비단 ${fW('antoine','숄을 두른','외투를 입은')} ${bU('antoine')} 그의 손짓을 하나하나 따라 한다.`,[
    {l:`막간에 “주르댕 흉내 내 봐.”라고 ${jo(A,'을','를')} 부추긴다`,a:'social',f:()=>{bfSet('antoine','jourdain');bfRel('antoine',{close:6});bfRel('gabriel',{close:3});bfMem('m_fx_theatre',['antoine','gabriel'],`${bU('gabriel')} 테아트르프랑세 특별석에 ${bW('antoine')} 나를 데려갔다. 『부르주아 귀족』 막간에 ${jo(A,'이','가')} 주르댕 흉내를 냈다. 옆 특별석 귀부인들까지 웃었다.`,{tone:'기쁨',place:'테아트르프랑세',their:'주르댕처럼 웃음거리는 되지 않겠다고 했다. 그 아이 앞에서. 지켜야 할 약속이 생겼다.'});
-     say(`${bU('antoine')} 특별석 난간에서 주르댕이 귀족 예법을 배우는 장면을 해 보였다. 귀부인들이 웃었고 ${bU('gabriel')} 박수를 쳤다. 돌아오는 길에 ${bI('antoine')} ${fW('antoine','숄을','외투를')} 돌려주며 말했다. “나는 주르댕처럼 웃음거리는 안 될 거야. 진짜로 될 거야.”`+fx({hap:3,soc:1}),'big')}},
+     say(`${bU('antoine')} 특별석 난간에서 주르댕이 귀족 예법을 배우는 장면을 해 보였다. 귀부인들이 웃었고 ${bU('gabriel')} 박수를 쳤다. 돌아오는 길에 ${bI('antoine')} ${fW('antoine','숄을','외투를')} 돌려주며 말했다. “나는 주르댕처럼 웃음거리로 끝나지 않을 거야. 진짜 귀족이 될 거야.”`+fx({hap:3,soc:1}),'big')}},
    {l:`${G}에게 “${fW('antoine','그 숄,','그 외투,')} 그냥 ${A} 줘.”라고 한다`,a:'family',f:()=>{bfRel('antoine',{trust:5,close:3});bfRel('gabriel',{close:2});bfMem('m_fx_theatre',['antoine','gabriel'],`테아트르프랑세에서 돌아오는 길, ${G}에게 빌려준 ${fW('antoine','숄을','외투를')} ${A}에게 그냥 주라고 했다. ${jo(A,'은','는')} 빌린 건 갚는 거라며 ${fW('antoine','숄을','외투를')} 곱게 개어 돌려주었다.`,{tone:'씁쓸함',place:'테아트르프랑세',their:'빌린 건 갚을 수 있다. 받은 건 못 갚는다. 그래서 돌려줬다.'});
      say(`${bU('gabriel')} “그래, 가져.”라고 쉽게 말했다. ${bU('antoine')} ${fW('antoine','숄을','외투를')} 한참 쥐고 있다가 고개를 저었다. “빌린 건 갚으면 되지만, 받은 건 못 갚아.” 그날 밤 ${bU('antoine')} ${fW('antoine','숄을','외투를')} 곱게 개어 돌려주었다.`)}},
    {l:`${A} 옆에서 같이 웃는다`,a:'safe',f:()=>{bfRel('antoine',{close:4});bfRel('gabriel',{close:3});bfMem('m_fx_theatre',['antoine','gabriel'],`${bU('gabriel')} 테아트르프랑세 특별석에 ${bW('antoine')} 나를 데려갔다. 『부르주아 귀족』을 보고 오는 마차 안에서 ${jo(A,'이','가')} 물었다. 주르댕은 돈이 많아서 우스운 거냐, 귀족이 아니어서 우스운 거냐고.`,{tone:'의문',place:'테아트르프랑세',their:'둘 다 대답하지 못했다. 나도 아직 모른다.'});
@@ -20177,7 +20178,7 @@ const R78_HOME={
   poor:J=>`${jo(J,'은','는')} 당신 방 창가의 화분을 들여다본다. “이, 이건 바실리쿰이야.” 자기 집 종탑 방이랑 비슷하다며 편하게 침대에 걸터앉는다. 둘은 멀리 성당 종소리를 들으며 아무 말 없이 앉아 있다.`,
   o:[{l:'같이 기도하고 성가를 부른다',a:'faith',r:J=>`${jo(J,'과','와')} 나란히 앉아 저녁 기도를 드렸다. 성가를 부를 때만은 ${J}의 말이 한 번도 막히지 않았다.`+fx({faith:1})},
      {l:'바다 이야기를 들어 준다',a:'social',r:J=>`${jo(J,'은','는')} 브레스트 항구 이야기를 한참 했다. 가 본 적도 없는 곳이었다. 당신은 끝까지 들었다. “어, 언젠가 같이 가자.”`},
-   {l:'창가 화분의 약초 이름을 배운다',a:'study',r:J=>`${jo(J,'은','는')} 창가 화분 앞에 쪼그려 앉아 잎을 하나씩 짚었다. 박하, 세이지, 바실리쿰. 라틴어 이름까지 따라 외우자 ${jo(J,'이','가')} 수줍게 웃었다.`+fx({edu:1})}]},
+   {l:'성가 한 소절을 배운다',a:'study',r:J=>`${jo(J,'은','는')} 창가에 서서 첫 음을 잡아 주었다. 당신이 세 번째에야 음을 맞추자 ${jo(J,'이','가')} 수줍게 웃었다. “이, 이제 둘이서 부를 수 있겠다.”`+fx({edu:1})}]},
  antoine:{
   grand:A=>`${jo(A,'은','는')} 저택 응접실을 천천히 한 바퀴 돈다. 촛대를 들어 바닥에 새겨진 은 공방 표시를 확인한다. “이거 진품이네. 얼마 줬어?” 그러고는 금박 의자에 앉아 다리를 꼬고, 귀족 흉내를 내며 하인을 부른다.`,
   hob:A=>`${jo(A,'은','는')} 성 안을 둘러보며 속으로 셈을 한다. “지붕 고치는 데만 이천 리브르. 땅을 팔면 금방이야.” 당신이 눈을 흘기자 “농담이야, 농담” 하고 웃는다. 눈은 웃지 않는다.`,
