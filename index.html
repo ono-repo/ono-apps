@@ -914,6 +914,11 @@ body:has(.v96pick){overflow:hidden}
 #top.villa-view #villaSpd button{min-width:40px;padding-block:4px;font-size:1.3rem;font-weight:700;line-height:1}
 #top.villa-view #villaSpd button[aria-pressed="true"]{background:rgba(62,34,17,.8);color:#fff9eb}
 #top.villa-view #saveB{font-weight:400}
+.v96yard .v96row{margin:9px 0;gap:7px}
+.v96yard .v96row>strong{font-size:.9rem;color:var(--rouge)}
+.v96yard .v96plot{font-size:.94rem;gap:7px}
+.v96yard .pill{white-space:normal;letter-spacing:0;min-height:38px;padding:7px 11px;font:inherit;font-size:.88rem;line-height:1.45}
+.v96yard .v96small{white-space:pre-line;font-size:.84rem;line-height:1.56;margin:5px 0}
 .v114chips{margin:12px 0 4px}
 .v114chip{font:inherit;font-size:.9rem;cursor:pointer;border-radius:999px;padding:5px 13px;background:var(--card2,#f6efe0);border:1px solid var(--line);color:var(--fg)}
 .v114chip.on,.v114chip.on:hover{background:#3e2211!important;border-color:#3e2211!important;color:#fff9eb!important}
@@ -22012,7 +22017,7 @@ const villa96=(()=>{
       },i===v.display,i===v.display))
     }else small(cabinet,'그림과 조각, 진기한 자연물과 과학 기구를 모아 둡니다. 마을 시장에서 들인 작품이 여기 놓입니다.');
     try{v114RenderGifts(cabinet,put,small,v)}catch(e){}
-    const yard=cardIn(h,'작은 정원','Le potager');
+    const yard=cardIn(h,'작은 정원','Le potager');(yard.closest('section')||yard).classList.add('v96yard');
     const watered=!due(v,'water');
     const tools=row(yard);put(tools,'strong','',seasons[season()]+' · '+(s.month+1)+'월');
     action(tools,watered?'이번 철 물을 줌':'물길 내기',()=>{
@@ -22041,16 +22046,17 @@ const villa96=(()=>{
       const seed=fold(yard,'seeds', (ui.plot+1)+'번 밭 · 씨앗과 묘목');
       funds(seed);small(seed,'꽃과 과수는 해마다 다시 거둡니다. 채소는 익은 뒤 넉 달 안에 거두지 않으면 시듭니다.');
       const seeds=Object.entries(plants).sort(([,a],[,b])=>Number(b.sow.includes(season()))-Number(a.sow.includes(season())));
-      const list=put(seed,'div','acts');
       for(const [k,a] of seeds){
-        const title=a.n+' · '+a.type;
-        const detail=seasonLabel(a.sow)+' 심기 · '+a.need+'개월 이상\n'+seasonLabel(a.bloom)+' 수확';
-        if(!a.sow.includes(season()))option(list,title,detail,'철이 아님',null,true);
-        else buy(list,title,detail,a.cost,()=>{
-          const i=ui.plot;
+        const line=put(seed,'div','v96plot'),left=put(line,'div');
+        put(left,'strong','',a.n+' · '+a.type);
+        small(left,seasonLabel(a.sow)+' 심기 · '+a.need+'개월 이상\n'+seasonLabel(a.bloom)+' 수확');
+        if(!a.sow.includes(season()))btn(line,'철이 아님',null,true);
+        else action(line,'심기 · '+fmt(a.cost),()=>{
+          if(!atHome()||s.money<a.cost)return;
+          s.money-=a.cost;const i=ui.plot;
           v.plots[i]={k,grown:0,ready:0,water:watered?quarterId():null};
           ui.open.delete('seeds');note(v,(i+1)+'번 밭에 '+jo(a.n,'을','를')+' 심었다. 흙을 덮고 손바닥으로 가볍게 눌렀다.','garden')
-        },false,'심기')
+        },!here||s.money<a.cost)
       }
     }
     const stored=Object.keys(v.stock).filter(k=>v.stock[k]);
