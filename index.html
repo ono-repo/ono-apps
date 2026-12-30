@@ -914,11 +914,12 @@ body:has(.v96pick){overflow:hidden}
 #top.villa-view #villaSpd button{min-width:40px;padding-block:4px;font-size:1.3rem;font-weight:700;line-height:1}
 #top.villa-view #villaSpd button[aria-pressed="true"]{background:rgba(62,34,17,.8);color:#fff9eb}
 #top.villa-view #saveB{font-weight:400}
-.v114it{padding:12px 0;border-top:1px solid rgba(155,120,60,.25)}
-.v114hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.v114it{padding:10px 0;border-top:1px solid rgba(155,120,60,.25)}
+.v114hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
 .v114hd small{opacity:.75;white-space:nowrap}
-.v114bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}
-.v114bk button{width:100%;margin:0;white-space:nowrap;padding-inline:4px}
+.v114bk{display:flex;flex-wrap:wrap;gap:4px 14px}
+.v114bk button{border:0!important;background:none!important;box-shadow:none!important;min-height:0!important;margin:0;padding:2px 0!important;font-size:.88em;color:#7a3b1d;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(122,59,29,.35)}
+.v114bk button:disabled{color:#a99a85;text-decoration:none}
 .v96row,.v96plot{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .v96row{margin:10px 0}
 .v96row .pill{flex:1 1 auto}
@@ -21390,7 +21391,7 @@ function v110Name(t,from,to){if(!to||from===to)return t;const P={이:['이','가
   return t.replace(new RegExp(from+'(이|가|은|는|과|와|을|를)?','g'),(m,p)=>p?jo(to,P[p][0],P[p][1]):to)}
 
 /* 개편 114 · 수확 팔기·나누기 (villa96보다 먼저) */
-const V114_GOODS={oil:{item:'새 올리브기름',use:'구운 빵에 마늘을 문지르고 새 기름을 부었다. 겨울이 오는 맛이었다.',gain:[6,0,2]}};
+const V114_GOODS={oil:{item:'올리브기름',use:'구운 빵에 마늘을 문지르고 새 기름을 부었다. 겨울이 오는 맛이었다.',gain:[6,0,2]}};
 const V114_PRICE={rose:3,lavender:4,orange:6,fig:4,lettuce:1,bean:2,pea:2,olive:3,oil:12};
 function v114Sell(v,k,a){let n=V114_PRICE[k]||2;const t=T(),asg=t>=1792.5&&t<1796.2;if(asg)n=Math.max(1,Math.round(n*.6));
   const g=villa96.person(v.guest),who=g&&g.alive?villa96.short(g):'';
@@ -22064,9 +22065,9 @@ const villa96=(()=>{
       small(shop,'팔면 재산이, 나누면 이웃의 인심이 늘어납니다.');
       store.forEach(k=>{
         const a=plants[k]||V114_GOODS[k],z=put(shop,'div','v114it');
-        const hd=put(z,'div','v114hd');put(hd,'strong','',a.item+' '+v.stock[k]+'바구니');
+        const hd=put(z,'div','v114hd');put(hd,'strong','',a.item+' × '+v.stock[k]);
         const pr=V114_PRICE[k]||2,asg=T()>=1792.5&&T()<1796.2;
-        put(hd,'small','','팔면 '+(asg?Math.max(1,Math.round(pr*.6))+'리브르(아시냐)':pr+'리브르'));
+        put(hd,'small','',(asg?Math.max(1,Math.round(pr*.6)):pr)+'리브르');
         const bs=put(z,'div','v114bk');
         action(bs,'쓰기',()=>{v.stock[k]--;change(v,...a.gain);note(v,a.use,'garden')});
         action(bs,'팔기',()=>{v.stock[k]--;note(v,v114Sell(v,k,a),'garden')});
