@@ -22262,12 +22262,17 @@ const villa96=(()=>{
   }
   const styles=[
     ["Wall Elevation of Bedroom Alcove", "푸른 비단과 금빛 술 장식", "Pierre Ranson", "18170907", "64038800"],
-    ["Elevation of Salon Chimney Wall", "두 조각상과 벽난로", "Unknown artist", "18170495", "64038589"],
+    ["Elevation of Salon Chimney Wall", "두 조각상과 벽난로", "Unknown artist", "18170495", "64038589", 1],
     ["Elevation of the Wall of a Salon", "타원 거울과 하늘빛 벽판", "Unknown artist", "18170915", "64572994"],
     ["Design for Elevation of Alcove Wall of Bedroom", "금빛 원형 장식과 갈색 휘장", "Unknown artist", "18171991", "64462928"],
-    ["Elevation of the Wall of a Bedroom with Alcove", "녹색 주름과 꽃다발", "Unknown artist", "18170901", "64326590"],
-    ["Wall Elevation of a Bedroom Alcove", "연푸른 휘장과 물새 그림", "Pierre Ranson", "18170895", "64572982"]
+    ["Elevation of the Wall of a Bedroom with Alcove", "녹색 주름과 꽃다발", "Unknown artist", "18170901", "64326590", 1],
+    ["Wall Elevation of a Bedroom Alcove", "연푸른 휘장과 물새 그림", "Pierre Ranson", "18170895", "64572982"],
+    // 아래 셋은 제공받은 그림이다. 소장처와 이용 조건을 아직 확인하지 못해 출처 칸을 비워 둔다.
+    ["", "대리석 무늬 벽과 아치 창", "", null, null],
+    ["", "큐피드 그림과 분홍 벽난로", "", null, null],
+    ["", "청록 비단 응접실", "", null, null]
   ];
+  // 여섯째 칸이 1인 도안은 고르는 화면에서 뺐다. 이미 고른 저장본을 위해 자리는 남긴다.
   const pets={bird:{name:'카나리아',action:'새장 손질하기'},cat:{name:'고양이',action:'실타래로 놀아 주기'},dog:{name:'개',action:'돌담길 산책하기'}};
   // 생육에는 여러 철이 걸린다. 여러해살이 꽃과 나무는 따고 나서도 다음 철에 다시 열린다.
   const plants={
@@ -22637,13 +22642,14 @@ const villa96=(()=>{
   }
   const artFile=i=>'hyeres-'+(i+1)+'.jpg';
   // 도안마다 다른 종이 여백을 헤더 바깥으로 밀고, 가운데 장식이 보이는 높이를 잡는다.
-  const artCrop=[[5.5,40],[15,35],[5,42],[6,39],[6,36],[3,34]];
+  const artCrop=[[5.5,40],[15,35],[5,42],[6,39],[6,36],[3,34],[0,45],[0,45],[0,40]];
   function artImage(h,i){
     const a=put(h,'img');a.alt=styles[i][1];a.src='img/'+artFile(i);return a
   }
   function credits(h,i){
     const [,,,id,page]=styles[i];
     h.replaceChildren();
+    if(!id){put(h,'span','',styles[i][1]+' · 출처 확인 중');return}
     const link=(t,url)=>{const a=put(h,'a','',t);a.href=url;a.target='_blank';a.rel='noopener noreferrer'};
     put(h,'span','',credLine(artFile(i)));put(h,'br');
     link('Cooper Hewitt','https://collection.cooperhewitt.org/objects/'+id);
@@ -22651,6 +22657,7 @@ const villa96=(()=>{
   }
   function addCredits(){
     styles.forEach(([title,,artist,,page],i)=>{
+      if(!page)return;
       const file=artFile(i);
       const credit={file,title,artist,date:'ca. 1780',license:'Public Domain Mark',source:'https://commons.wikimedia.org/?curid='+page};
       IMG_CREDITS.push(credit);
@@ -22722,9 +22729,10 @@ const villa96=(()=>{
       close();
       if(first)setTimeout(()=>{try{v117Pet()}catch(e){console.error(e)}},60)
     },choice===null,true);
-    const choices=styles.map((_,i)=>{
+    const offered=styles.map((_,i)=>i).filter(i=>!styles[i][5]||i===v.style);
+    const choices=offered.map(i=>{
       const b=btn(grid,'',()=>{
-        choice=i;choices.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));
+        choice=i;choices.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===offered[j])));
         confirm.disabled=false;credits(cred,i)
       });
       b.className='ps-it';b.setAttribute('aria-pressed',String(i===choice));
@@ -22732,7 +22740,7 @@ const villa96=(()=>{
     });
     if(choice!==null)credits(cred,choice);
     w.onkeydown=e=>{if(e.key==='Escape')back.click()};
-    choices[choice??0].focus({preventScroll:true})
+    choices[Math.max(0,offered.indexOf(choice))].focus({preventScroll:true})
   }
   function renderHome(){
     if(!canEnter())return;
