@@ -37,3 +37,9 @@ Elevation of the Wall of a Bedroom with Alcove, ca. 1780
 Wall Elevation of a Bedroom Alcove, ca. 1780
 
 피에르 랑송 · [Cooper Hewitt, Smithsonian Design Museum](https://collection.cooperhewitt.org/objects/18170895) · [Wikimedia Commons 및 이용 조건](https://commons.wikimedia.org/wiki/File:Drawing,_Wall_Elevation_of_a_Bedroom_Alcove,_ca._1780_%28CH_18170895%29.jpg)
+
+## 정원 카드 (garden.jpg)
+
+Les Hasards heureux de l'escarpolette (그네), 1767–68 · 부분
+
+장오노레 프라고나르 · [The Wallace Collection](https://wallacelive.wallacecollection.org/eMP/eMuseumPlus?service=ExternalInterface&module=collection&objectId=65152) · 퍼블릭 도메인. 나무와 하늘 부분만 잘라 900px로 줄였다.
