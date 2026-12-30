@@ -12524,7 +12524,7 @@ const KO=(()=>{
   // 품사에 따라 만들 수 없는 꼴은 아예 만들지 않는다.
   function canDo(d,key){
     const h=headOf(d),adj=isAdj(h)||h==='싶다';
-    if(['청유','명령','의향','요청','미래','보조','진행','지난관형','못','과거못','예상못','미래부정','청유부정','금지형'].includes(key))return !adj&&d!=='아니다';
+    if(['청유','명령','의향','요청','미래','보조','진행','지난관형','못','과거못','예상못','미래부정','청유부정','금지형','의도'].includes(key))return !adj&&d!=='아니다';
     if(key==='금지')return !adj&&d!=='아니다';
     return true
   }
@@ -12693,7 +12693,7 @@ const correspondence=(()=>{
       과거감탄:past+'네|'+past+'네요|'+past+'구려',
       나열:KO.cons(id,'고'), 동시:KO.eu(id,'며'), 조건:KO.eu(id,'면'), 대조:KO.cons(id,'지만'),
       배경:modifier+'데',
-      이유:no?'아니라서':informal+'서', 양보:informal+'도',
+      이유:no?'아니라서':informal+'서', 양보:informal+'도', 의도:act&&KO.eu(id,'려고'),
       인용:no?'아니라고':(as!==id&&state?id:KO.plain(id))+'고', 명사:KO.cons(id,'기'), 소망:KO.cons(id,'기를'),
       감탄:voice(KO.cons(id,'네')), 의문:voice(KO.eu(id,'ㄹ까')),
       연결:base.연결, 바람:past+'으면', 정정:no&&'아니라'
@@ -13102,7 +13102,7 @@ const correspondence=(()=>{
     확인:['끝','확인','지금',''],과거확인:['끝','확인','지난',''],
     감탄:['끝','감탄','지금',''],과거감탄:['끝','감탄','지난',''],
     바람:['끝','바람','지금',''],타인:['끝','남의 마음','지금',''],
-    나열:['잇'],동시:['잇'],조건:['잇'],대조:['잇'],배경:['잇'],이유:['잇'],양보:['잇'],인용:['잇'],소망:['잇'],명사:['잇'],정정:['잇'],연결:['잇'],
+    나열:['잇'],동시:['잇'],조건:['잇'],대조:['잇'],배경:['잇'],이유:['잇'],양보:['잇'],의도:['잇'],인용:['잇'],소망:['잇'],명사:['잇'],정정:['잇'],연결:['잇'],
     관형:['꾸'],지난관형:['꾸'],미래관형:['꾸'],회상:['꾸'],지난회상:['꾸'],감정관형:['꾸']
   };
   // 화면에 보이는 종류 이름. 뜻이 바로 떠오르지 않는 것은 어미로 적는다.
@@ -15179,14 +15179,36 @@ const correspondence=(()=>{
       const categories=el('div','ep-cats');host.append(categories);
       for(const k of vocab.shelves.keys())button(categories,k,()=>{cat=k;draw()},'ep-tab',cat===k);
       const sections=vocab.shelves.get(cat);
-      if(!sections.has(groups[cat]))groups[cat]=sections.keys().next().value;
+      // '말끝'은 낱말이 아니라 앞 서술어에 붙는 조각이다. 표현 갈래에 칸만 하나 더 둔다.
+      const tails=cat==='표현'&&groups[cat]==='말끝';
+      if(!tails&&!sections.has(groups[cat]))groups[cat]=sections.keys().next().value;
       if(sections.size>1){
         const sub=el('div','ep-groups ep-sections');host.append(sub);
-        for(const group of sections.keys())button(sub,group,()=>{groups[cat]=group;draw()},'ep-tool',group===groups[cat])
+        for(const group of sections.keys())button(sub,group,()=>{groups[cat]=group;draw()},'ep-tool',group===groups[cat]);
+        if(cat==='표현')button(sub,'말끝',()=>{groups[cat]='말끝';draw()},'ep-tool',tails)
       }
       const bank=el('div','ep-bank ep-words');host.append(bank);
       // 앞 낱말과 이을 수 없는 낱말은 아예 보이지 않는다(형용사 + 말라: '그립지 마' 같은 꼴).
-      const before=d.body[selected<0?d.body.length-1:selected],prev=before&&vocab.items[before.index];
+      const at=selected<0?d.body.length-1:selected;
+      const before=d.body[at],prev=before&&vocab.items[before.index];
+      if(tails){
+        // 붙일 수 있는 조각만 보인다. 누르면 앞 서술어의 꼴이 바뀌고, 다시 누르면 풀린다.
+        const verb=prev?.action&&verbs[prev.action]?.forms?.관형?prev:null;
+        const ch=verb?verbChoices(verb):null,can=new Set(ch?[...ch.끝,...ch.잇,...ch.꾸]:[]);
+        const adj=verb&&(adjectives.has(verb.action)||verb.action.endsWith('싶다'));
+        const tone=+d.polite;
+        const pieces=[['나열','-고'],['동시','-며'],['조건','-면'],['대조','-지만'],['배경',adj?'-ㄴ데':'-는데'],['이유','-서'],['양보','-도'],['의도','-려고'],
+          ['인용','-다고'],['소망','-기를'],['명사','-기'],['관형',adj?'-ㄴ':'-는'],['지난관형','-ㄴ'],['미래관형','-ㄹ'],['회상','-던'],
+          ['청유',tone?'-ㅂ시다':'-자'],['명령',['-어!','-십시오','-시오'][tone]]];
+        for(const [key,label] of pieces){
+          if(!can.has(key))continue;
+          const chip=button(bank,label,()=>{d.body[at]={...before,tense:before.tense===key?undefined:key};draw()},'ep-chip',before.tense===key);
+          chip.setAttribute('aria-label',form(verbs[verb.action].forms[key],d.polite))
+        }
+        if(!verb)bank.append(el('small','ep-instruction','‘기다리다’ 같은 움직임이나 마음의 말을 먼저 고르면, 그 뒤에 붙일 수 있는 말끝이 나와요.'));
+        bank.dataset.list=cat+'-말끝';
+        return
+      }
       const blocked=item=>item.action==='말라'&&prev?.action&&verbs[prev.action]&&!verbs[prev.action].forms.금지;
       for(const index of sections.get(groups[cat])){
         const item=vocab.items[index];
