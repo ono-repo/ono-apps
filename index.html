@@ -19365,7 +19365,7 @@ function r65Trim(arr){const n=arr.length;if(n<=3)return arr.map((o,i)=>i);const 
   if(opts.length<2){const ad=R65_ADD.find(([re])=>re.test(t));opts=opts.concat([ad?ad[1](t):R65_DEF()])}}catch(e){console.error(e)}
   return _bs65(title,fr,text,opts)}}
 // 사건 창 전체의 안전장치: 넷 이상이면 셋만 보인다(앞날을 정한다·진로·밤의 독서 같은 중요한 선택은 그대로)(고를 수 있는 것을 먼저 남기고, 고른 번호는 원래 번호로 돌려준다)
-{const R65_KEEP=/^(소지품|편지|벗을 부른다|벗을 찾아간다|앞날을 정한다|진로를 바꾼다|진로|배움터를 고르다|밤의 독서|테르미도르 10일|체포|살림이 모자라다|빌릴 곳|이사)$|의 마지막 수레$|의 말다툼$/;const _sb65=shButtons;shButtons=function(opts){try{const tt=($('#shT')||{}).textContent||'',ff=($('#shFr')||{}).textContent||'';
+{const R65_KEEP=/^(소지품|편지|벗을 부른다|벗을 찾아간다|앞날을 정한다|진로를 바꾼다|진로|배움터를 고르다|이에르의 열쇠|밤의 독서|테르미도르 10일|체포|살림이 모자라다|빌릴 곳|이사)$|의 마지막 수레$|의 말다툼$/;const _sb65=shButtons;shButtons=function(opts){try{const tt=($('#shT')||{}).textContent||'',ff=($('#shFr')||{}).textContent||'';
   if(Array.isArray(opts)&&opts.length>3&&!R65_KEEP.test(tt)&&ff!=='conscription'&&!tt.endsWith('의 업무')){const en=opts.map((o,i)=>i).filter(i=>!opts[i].dis),di=opts.map((o,i)=>i).filter(i=>opts[i].dis);
     let keep;if(en.length>=3){const k=r65Trim(en.map(i=>opts[i]));keep=k.map(j=>en[j])}else keep=en.concat(di).slice(0,3);keep.sort((x,y)=>x-y);
     return _sb65(keep.map(i=>opts[i])).then(j=>keep[j])}}catch(e){console.error(e)}return _sb65(opts)}}
@@ -22664,12 +22664,29 @@ const villa96=(()=>{
     if(!s.vhint109){s.vhint109=1;toast('이에르의 별장이에요. 일상 탭을 한 번 더 누르면 별장과 일상을 오갈 수 있어요.')}
     if(house().style===null)picker(house())
   }
+  // 함께 지낼 사람은 사건의 선택지로 고른다. 그 시기에 올 수 있는 이들만 나온다.
+  async function choose(v){
+    if(!canEnter()||s.dead||v!==s.villa96||gabLock(v))return;
+    const list=(s.rel||[]).filter(eligible);if(!list.length)return;
+    const rv=villaPh107()==='rev';
+    const opts=list.map(r=>({l:r.n+(love(r)?' · 연인':rv?' · 피신':' · 벗'),a:love(r)?'family':'social'}));
+    opts.push({l:'혼자 지낸다',a:'safe'});
+    // 직접 산 뒤에 묻는 일이라, 상점 창을 닫고 멈춰 둔 상태에서도 바로 보여 준다.
+    try{if(!$('#panel').hidden)closePanel()}catch(e){}
+    const show=setInterval(()=>{if(!sheetLive)return;clearInterval(show);if($('#sheet').hidden&&$('#shT').textContent==='이에르의 열쇠'){try{pzHold=false}catch(e){}$('#sheet').hidden=false;document.body.classList.add('modal')}},120);
+    setTimeout(()=>clearInterval(show),20000);
+    const i=await Q('이에르의 열쇠','la bastide',rv?'남쪽 집은 파리의 눈길에서 멀다. 몸을 숨겨야 하는 벗 하나를 데려갈 수 있다. 누구에게 열쇠를 건넬까?':'이에르 집의 열쇠는 두 벌이다. 한 벌을 누구에게 건넬까? 본가로 돌아오면 함께 지내던 이도 제집으로 돌아간다.',opts);
+    await globalThis.done();
+    const r=list[i];
+    if(r&&v===s.villa96){if(v.here)invite(v,who(r));else v.want=who(r)}
+    save();render()
+  }
   function acquire(r){
     const v=house();if(!v)return;
     if(r)v.from=who(r);
     save();
     if(!canEnter())return;
-    queueMicrotask(()=>{if(s?.villa96===v){$('#toast').hidden=true;enter()}})
+    queueMicrotask(async()=>{if(s?.villa96!==v)return;$('#toast').hidden=true;try{await choose(v)}catch(e){console.error(e)}for(let n=0;n<40&&(busy||sheetLive);n++)await new Promise(r=>setTimeout(r,150));if(s?.villa96===v)enter()})
   }
   function hint(){
     if(!canEnter())return;
@@ -22700,9 +22717,10 @@ const villa96=(()=>{
       const first=v.style===null;
       if(choice!==v.style){
         v.style=choice;note(v,'실내를 골랐다. '+jo(styles[choice][1],'이','가')+' 눈에 든다.','big');
-        if(first&&freeNow()){stay(v,true);story(v)}
+        if(first&&freeNow()){stay(v,true);if(v.want){invite(v,v.want);v.want=null}story(v)}
       }
-      close()
+      close();
+      if(first)setTimeout(()=>{try{v117Pet()}catch(e){console.error(e)}},60)
     },choice===null,true);
     const choices=styles.map((_,i)=>{
       const b=btn(grid,'',()=>{
@@ -22781,24 +22799,14 @@ const villa96=(()=>{
       else{
         // 혁명 전에는 한 번에 한 해까지 머물고, 돌아온 뒤 두 철은 파리에서 보낸다.
         const pre=T()<1789.5,wait=pre&&!here&&v.cool96?v.cool96-MI():0,left=pre&&here?12-(MI()-(v.at96??MI())):0;
-        action(controls,here?'본가로 돌아가기':'별장에 머물기',()=>{stay(v,!here);if(v.here)story(v)},!freeNow()||wait>0,!here);
+        action(controls,here?'본가로 돌아가기':'별장에 머물기',()=>{stay(v,!here);if(v.here){story(v);if(!v.guest)setTimeout(()=>choose(v).catch(e=>console.error(e)),60)}},!freeNow()||wait>0,!here);
         if(wait>0)small(home,`파리에서 ${wait}개월을 더 보낸 뒤에 다시 내려갈 수 있습니다.`);
         else if(pre&&here)small(home,`혁명 전에는 한 번에 한 해까지 머물 수 있습니다. 앞으로 ${Math.max(0,left)}개월.`)
       }
       return home
     }
     if(v.style===null){household();return}
-    if(here){
-      const now=put(h,'section','card v96now'),used=slotsUsed(v),unit=monthly()?'달':'철';
-      const line=put(now,'div','v96slots');
-      put(line,'strong','',(monthly()?(s.month+1)+'월':seasons[season()])+' · '+(used<slotNames.length?slotNames[used]:'밤'));
-      const dots=put(line,'span','v96dots');
-      slotNames.forEach((n,i)=>{const d=put(dots,'i',i<used?'on':'',n);d.title=n});
-      $('#villaEnd').textContent='이번 '+unit+' 마치기';
-      const end=action(now,'이번 '+unit+'을 마친다',()=>{},false,used>=slotNames.length);
-      end.onclick=()=>endMonth();end.classList.add('v96end');
-      small(now,used>=slotNames.length?'오늘 할 일을 다 했습니다. 이번 '+unit+'을 마치면 밭이 자라고 바깥소식이 들어옵니다.':'별장에 머무는 동안에는 시간이 저절로 흐르지 않습니다. 돌봄과 여가는 한 칸씩 쓰고, 밭일과 장보기는 칸을 쓰지 않습니다.')
-    }
+    if(here)$('#villaEnd').textContent='이번 '+(monthly()?'달':'철')+' 마치기';
     const daily=cardIn(h,'별장 일상','Journal de la bastide');
     daily.classList.add('logc');
     const entries=put(daily,'div','v96entries');
@@ -22984,6 +22992,7 @@ const villa96=(()=>{
     ];
     if(r)choices.push(['table',jo(short(r),'과','와')+' 저녁 먹기','친밀 +3 · 신뢰 +2',()=>relFx(r,{close:3,trust:2}),()=>draw(v,'supper')]);
     if(love(r))choices.push(['kiss','둘만의 밤','친밀 +2 · 행복 +2',()=>{relFx(r,{close:2});happy(2)},()=>draw(v,'lover')]);
+    if(v.pet)choices.push(['pet',(v.petName?v.petName+' · ':'')+pets[v.pet].action,'친밀도 +4 · 행복 +1',()=>{v.petQ=quarterId();v.aff=Math.min(100,v.aff+4);happy()},()=>draw(v,v.pet)]);
     if(v.objects.length)choices.push(['study','소장품 감상','행복 +2',()=>happy(2),()=>draw(v,'art')]);
     const list=put(acts,'div','acts fac-acts');
     choices.forEach(([k,l,benefit,fx,line])=>{
@@ -23344,7 +23353,7 @@ async function v117Pet(){const o=V113();if(!o||sheetLive)return;const v=o.v;if(v
   if(k==='jules'){v.pet='dog';v.aff=20;v.petName='아멘';
     const t='쥘의 짐은 보따리 하나였는데, 그 뒤를 누런 개 한 마리가 따라 들어왔다. 파리의 성당 뒤 계단에서 저녁마다 쥘을 기다리던 떠돌이 개 ‘아멘’이다. “두, 두고 올 수가 없었어. 기도가 끝나면 꼭 나타나거든.” 아멘은 현관 깔개를 제 자리로 정했다.';
     villa96.note(v,t,'big');L(t,'story');return}
-  v.pt117=(v.pt117||0)+tickMonths();if(v.pt117<4)return;
+  if(v.style==null||busy)return;
   if(v.lost&&!v.guest&&MI()-v.lost.at<12)return;
   const SP={dog:'강아지',cat:'고양이',bird:'카나리아'};
   const take=(kind,l,a,t)=>v113O(o,l,a,t,{hap:3},()=>{v.pet=kind;v.aff=10});
