@@ -21964,7 +21964,7 @@ const villa96=(()=>{
       v.objects.forEach(i=>action(a,art[i][0],()=>{
         v.display=i;note(v,'쿤스트카머 창가에 놓인 작품을 바꿨다. '+art[i][3])
       },i===v.display,i===v.display))
-    }else small(cabinet,'그림과 조각, 진기한 자연물과 과학 기구를 모아 둡니다. 장보기에서 들인 작품이 여기 놓입니다.');
+    }else small(cabinet,'그림과 조각, 진기한 자연물과 과학 기구를 모아 둡니다. 마을 시장에서 들인 작품이 여기 놓입니다.');
     try{v114RenderGifts(cabinet,put,small,v)}catch(e){}
     const yard=cardIn(h,'작은 정원','Le potager');
     const watered=!due(v,'water');
@@ -22007,11 +22007,22 @@ const villa96=(()=>{
         },false,'심기')
       }
     }
+    if(Object.keys(v.stock).some(k=>v.stock[k]))small(yard,'거둔 것은 마을 시장에서 쓰거나 팔거나 이웃과 나눌 수 있습니다.');
+    const shop=cardIn(h,'마을 시장','Le marché');
+    const categories=put(shop,'div','seg');
+    ['가구와 살림','예술품','수확 팔기'].forEach((title,i)=>{
+      const b=action(categories,title,()=>ui.shop=i);
+      b.classList.remove('pill');
+      b.setAttribute('aria-pressed',String(ui.shop===i))
+    });
+    funds(shop);
+    if(ui.shop===2){
     const store=Object.keys(v.stock).filter(k=>v.stock[k]);
-    if(store.length){
-      put(yard,'h3','','수확 바구니');
+    if(!store.length)small(shop,'아직 거둔 것이 없습니다. 정원에서 수확하면 여기서 팔거나 나눌 수 있습니다.');
+    else{
+      small(shop,'팔면 재산이, 나누면 이웃의 인심이 늘어납니다.');
       store.forEach(k=>{
-        const a=plants[k]||V114_GOODS[k],z=put(yard,'div','v96plot');
+        const a=plants[k]||V114_GOODS[k],z=put(shop,'div','v96plot');
         put(z,'span','',a.item+' × '+v.stock[k]);
         const bs=row(z);
         action(bs,'쓰기',()=>{v.stock[k]--;change(v,...a.gain);note(v,a.use,'garden')});
@@ -22020,18 +22031,10 @@ const villa96=(()=>{
         if(k==='olive')action(bs,'기름 짜기',()=>{v.stock[k]-=2;v.stock.oil=(v.stock.oil||0)+1;note(v,'올리브 두 바구니를 마들롱의 기름방에 맡겼다. 맷돌이 돌고 초록빛 새 기름 한 항아리가 돌아왔다.','garden');try{v114Nb(v,'madelon',1)}catch(e){}},v.stock[k]<2)
       })
     }
-    try{v114RenderNb(h,put,small,cardIn,v)}catch(e){console.error(e)}
-    const shop=cardIn(h,'별장 장보기','Le marché');
-    const categories=put(shop,'div','seg');
-    ['가구와 살림','예술품과 진기한 물건'].forEach((title,i)=>{
-      const b=action(categories,title,()=>ui.shop=i);
-      b.classList.remove('pill');
-      b.setAttribute('aria-pressed',String(ui.shop===i))
-    });
-    funds(shop);
+    }else{
     const stock=fold(shop,'shop',ui.shop?'회화와 진기한 물건 둘러보기':'방에 어울리는 물건 둘러보기');
     const goods=put(stock,'div','acts');
-    if(ui.shop)art.forEach(([title,medium,cost],i)=>{
+    if(ui.shop===1)art.forEach(([title,medium,cost],i)=>{
       buy(goods,title,medium+' · 아름다움 +4',cost,()=>{
         v.objects.push(i);v.display=i;change(v,0,4);ui.open.add('art');
         note(v,'쿤스트카머에 새로 들인 「'+title+'」. '+art[i][3])
@@ -22044,6 +22047,7 @@ const villa96=(()=>{
         note(v,room+'에 '+jo(item,'을','를')+' 들였다.','big')
       },has(v,i))
     });
+    }
     const acts=cardIn(h,'별장에서 보내는 철','Les loisirs');
     small(acts,'한 철에 각 한 번씩 할 수 있습니다.');
     const choices=[
