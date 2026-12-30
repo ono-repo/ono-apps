@@ -873,13 +873,52 @@ body:has(.v96pick){overflow:hidden}
   font-family:'Versailles Chiffres';src:url('fonts/VersaillesChiffres.woff') format('woff');
   font-display:swap;unicode-range:U+002E,U+0030-0039
 }
-/* 별장 탭도 다른 탭과 같은 머리말(나이·이름·날짜·배속)을 쓰고, 고른 실내 도안만 옅게 깐다. */
-#top :is(#villaDate,#villaSpd){display:none}
-#top.villa-view.villa-art{overflow:clip;isolation:isolate}
-#top.villa-view.villa-art::before{
-  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(rgba(250,244,230,.80),rgba(250,244,230,.92)),var(--villa-art) center var(--villa-focus)/cover no-repeat
+#top:not(.villa-view) :is(#villaDate,#villaSpd),
+#top.villa-view :is(#spd,#nextB,#moreB,#menu,#hint){display:none}
+/* 일상의 머리말과 이름 줄이 정하는 높이를 그대로 쓰고 그 자리에 날짜를 얹는다. */
+#top.villa-view{overflow:clip;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr)}
+#top.villa-view .topbar{display:contents}
+#top.villa-view :is(.ribbon,#decree,.agebar,.prog){visibility:hidden}
+#top.villa-view .ribbon{grid-area:1/1}
+#top.villa-view #decree{grid-area:2/1}
+#top.villa-view .agebar{grid-area:3/1}
+#top.villa-view .ctl{justify-self:start;margin-top:10px;padding-block:2px}
+#top.villa-view .ctl .cb{min-height:34px;padding:4px 10px}
+#top.villa-view #pp{min-width:48px}
+@media(max-width:460px){
+  #top.villa-view #pp{min-width:36px}
 }
+@media(min-width:1320px) and (min-height:620px){
+  #top.villa-view{margin-top:8px}
+  #top.villa-view .ribbon{height:0}
+  #top.villa-view #decree{margin-top:0}
+}
+#top.villa-view.villa-art::before{
+  content:'';position:absolute;inset:var(--villa-bleed);z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,248,228,.62),transparent 62%),var(--villa-art) center var(--villa-focus)/cover no-repeat
+}
+#villaDate{
+  grid-area:3/1;place-self:start;
+  font:3.375rem/var(--age-size) 'Versailles Chiffres',var(--scr);font-kerning:normal;letter-spacing:.012em;
+  color:#754114;white-space:nowrap
+}
+#top.villa-view :is(.cb,#villaSpd){border-color:rgba(122,79,27,.58)}
+#top.villa-view :is(.cb,#villaSpd button){
+  background:rgba(255,249,233,.58);color:#382315;
+  -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)
+}
+@media(hover:hover){
+  #top.villa-view :is(.cb,#villaSpd button):hover{background:rgba(255,249,233,.78)}
+}
+#villaSpd{flex:none;background:transparent}
+#top.villa-view #villaSpd button{min-width:40px;padding-block:4px;font-size:1.3rem;font-weight:700;line-height:1}
+#top.villa-view #villaSpd button[aria-pressed="true"]{background:rgba(62,34,17,.8);color:#fff9eb}
+#top.villa-view #saveB{font-weight:400}
+.v114it{padding:12px 0;border-top:1px solid rgba(155,120,60,.25)}
+.v114hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.v114hd small{opacity:.75;white-space:nowrap}
+.v114bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}
+.v114bk button{width:100%;margin:0;white-space:nowrap;padding-inline:4px}
 .v96row,.v96plot{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .v96row{margin:10px 0}
 .v96row .pill{flex:1 1 auto}
@@ -912,6 +951,7 @@ body:has(#tVilla:not([hidden])) #toast:not(.res){pointer-events:none;z-index:31;
 @media(max-width:385px){
   #top .ctl{max-width:100%;gap:5px}
   #top .ctl .cb{padding:6px 8px}
+  #top.villa-view .ctl .cb{padding-inline:6px}
   #top .spd button{padding:6px 2px}
 }
 
@@ -9354,6 +9394,7 @@ function setTab(t){if(!TABS[t]||t==='villa'&&!villa96.canEnter())return;curTab=t
   if(top.classList.contains('villa-view')!==villa){
     top.classList.toggle('villa-view',villa);
     $('#menu').hidden=true;
+    applySpeed(villa?villaSpeed:regularSpeed);
     if(s){renderSubline();rf9Sub()}
   }
   const last=$('#nav button[data-t="daily"]');
@@ -22022,9 +22063,11 @@ const villa96=(()=>{
     else{
       small(shop,'팔면 재산이, 나누면 이웃의 인심이 늘어납니다.');
       store.forEach(k=>{
-        const a=plants[k]||V114_GOODS[k],z=put(shop,'div','v96plot');
-        put(z,'span','',a.item+' × '+v.stock[k]);
-        const bs=row(z);
+        const a=plants[k]||V114_GOODS[k],z=put(shop,'div','v114it');
+        const hd=put(z,'div','v114hd');put(hd,'strong','',a.item+' '+v.stock[k]+'바구니');
+        const pr=V114_PRICE[k]||2,asg=T()>=1792.5&&T()<1796.2;
+        put(hd,'small','','팔면 '+(asg?Math.max(1,Math.round(pr*.6))+'리브르(아시냐)':pr+'리브르'));
+        const bs=put(z,'div','v114bk');
         action(bs,'쓰기',()=>{v.stock[k]--;change(v,...a.gain);note(v,a.use,'garden')});
         action(bs,'팔기',()=>{v.stock[k]--;note(v,v114Sell(v,k,a),'garden')});
         action(bs,'나누기',()=>{v.stock[k]--;note(v,v114Share(v,k,a),'garden')});
