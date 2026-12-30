@@ -43,3 +43,9 @@ Wall Elevation of a Bedroom Alcove, ca. 1780
 Les Hasards heureux de l'escarpolette (그네), 1767–68 · 부분
 
 장오노레 프라고나르 · [The Wallace Collection](https://wallacelive.wallacecollection.org/eMP/eMuseumPlus?service=ExternalInterface&module=collection&objectId=65152) · 퍼블릭 도메인. 나무와 하늘 부분만 잘라 900px로 줄였다.
+
+## 7–9 · 제공받은 그림 (hyeres-7.jpg, hyeres-8.jpg, hyeres-9.jpg)
+
+대리석 무늬 벽과 아치 창, 큐피드 그림과 분홍 벽난로, 청록 비단 응접실. 소장처·작가·이용 조건을 아직 확인하지 못했다. 확인되면 위와 같은 형식으로 채운다.
+
+2번(올리브빛 거울)과 5번(비취색 휘장)은 고르는 화면에서 뺐다. 파일은 이미 고른 저장본을 위해 남겨 둔다.
