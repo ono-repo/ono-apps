@@ -914,6 +914,10 @@ body:has(.v96pick){overflow:hidden}
 #top.villa-view #villaSpd button{min-width:40px;padding-block:4px;font-size:1.3rem;font-weight:700;line-height:1}
 #top.villa-view #villaSpd button[aria-pressed="true"]{background:rgba(62,34,17,.8);color:#fff9eb}
 #top.villa-view #saveB{font-weight:400}
+.v114chips{margin:12px 0 4px}
+.v114chip{font:inherit;font-size:.9rem;cursor:pointer;border-radius:999px;padding:5px 13px;background:var(--card2,#f6efe0);border:1px solid var(--line);color:var(--fg)}
+.v114chip.on,.v114chip.on:hover{background:#3e2211!important;border-color:#3e2211!important;color:#fff9eb!important}
+.v114chip.on *{color:#fff9eb!important}
 .v114it{padding:10px 0;border-top:1px solid rgba(155,120,60,.25)}
 .v114hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
 .v114hd small{opacity:.75;white-space:nowrap}
@@ -22049,7 +22053,15 @@ const villa96=(()=>{
         },false,'심기')
       }
     }
-    if(Object.keys(v.stock).some(k=>v.stock[k]))small(yard,'거둔 것은 마을 시장에서 쓰거나 팔거나 이웃과 나눌 수 있습니다.');
+    const stored=Object.keys(v.stock).filter(k=>v.stock[k]);
+    if(stored.length){
+      put(yard,'h3','','수확 바구니');
+      stored.forEach(k=>{
+        const a=plants[k]||V114_GOODS[k],z=put(yard,'div','v96plot');
+        put(z,'span','',a.item+' × '+v.stock[k]);
+        action(z,'사용하기',()=>{v.stock[k]--;change(v,...a.gain);note(v,a.use,'garden')})
+      })
+    }
     const shop=cardIn(h,'마을 시장','Le marché');
     const categories=put(shop,'div','seg');
     ['가구와 살림','예술품','수확 팔기'].forEach((title,i)=>{
@@ -22062,18 +22074,25 @@ const villa96=(()=>{
     const store=Object.keys(v.stock).filter(k=>v.stock[k]);
     if(!store.length)small(shop,'아직 거둔 것이 없습니다. 정원에서 수확하면 여기서 팔거나 나눌 수 있습니다.');
     else{
-      small(shop,'팔면 재산이, 나누면 이웃의 인심이 늘어납니다.');
+      small(shop,'물건을 누르면 할 일이 나옵니다. 팔면 재산이, 나누면 이웃의 인심이 늘어납니다.');
+      if(!store.includes(ui.sel114))ui.sel114=null;
+      const list=put(shop,'div','chips v114chips');
       store.forEach(k=>{
-        const a=plants[k]||V114_GOODS[k],z=put(shop,'div','v114it');
+        const a=plants[k]||V114_GOODS[k];
+        const b=action(list,a.item+' × '+v.stock[k],()=>{ui.sel114=ui.sel114===k?null:k});
+        b.className='chip v114chip'+(ui.sel114===k?' on':'');b.setAttribute('aria-pressed',String(ui.sel114===k))
+      });
+      if(ui.sel114){
+        const k=ui.sel114,a=plants[k]||V114_GOODS[k],z=put(shop,'div','v114it');
         const hd=put(z,'div','v114hd');put(hd,'strong','',a.item+' × '+v.stock[k]);
         const pr=V114_PRICE[k]||2,asg=T()>=1792.5&&T()<1796.2;
         put(hd,'small','',(asg?Math.max(1,Math.round(pr*.6)):pr)+'리브르');
         const bs=put(z,'div','v114bk');
-        action(bs,'쓰기',()=>{v.stock[k]--;change(v,...a.gain);note(v,a.use,'garden')});
         action(bs,'팔기',()=>{v.stock[k]--;note(v,v114Sell(v,k,a),'garden')});
         action(bs,'나누기',()=>{v.stock[k]--;note(v,v114Share(v,k,a),'garden')});
-        if(k==='olive')action(bs,'기름 짜기',()=>{v.stock[k]-=2;v.stock.oil=(v.stock.oil||0)+1;note(v,'올리브 두 바구니를 마들롱의 기름방에 맡겼다. 맷돌이 돌고 초록빛 새 기름 한 항아리가 돌아왔다.','garden');try{v114Nb(v,'madelon',1)}catch(e){}},v.stock[k]<2)
-      })
+        if(k==='olive')action(bs,'기름 짜기',()=>{v.stock[k]-=2;v.stock.oil=(v.stock.oil||0)+1;note(v,'올리브 두 바구니를 마들롱의 기름방에 맡겼다. 맷돌이 돌고 초록빛 새 기름 한 항아리가 돌아왔다.','garden');try{v114Nb(v,'madelon',1)}catch(e){}},v.stock[k]<2);
+        action(bs,'쓰기',()=>{v.stock[k]--;change(v,...a.gain);note(v,a.use,'garden')})
+      }
     }
     }else{
     const stock=fold(shop,'shop',ui.shop?'회화와 진기한 물건 둘러보기':'방에 어울리는 물건 둘러보기');
