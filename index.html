@@ -882,7 +882,9 @@ body:has(.v96pick){overflow:hidden}
 /* 일상의 머리말과 이름 줄이 정하는 높이를 그대로 쓰고 그 자리에 날짜를 얹는다. */
 #top.villa-view{overflow:clip;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr)}
 #top.villa-view .topbar{display:contents}
-#top.villa-view :is(.ribbon,#decree,.agebar,.prog){visibility:hidden}
+#top.villa-view :is(.ribbon,#decree,.agebar){visibility:hidden}
+#top:not(.villa-hold) #villaEnd{display:none}
+#top.villa-view .prog{position:relative;z-index:1;background:rgba(255,249,233,.6);border-color:rgba(122,79,27,.58)}
 #top.villa-view .ribbon{grid-area:1/1}
 #top.villa-view #decree{grid-area:2/1}
 #top.villa-view .agebar{grid-area:3/1}
@@ -1149,6 +1151,7 @@ body:has(#tVilla:not([hidden])) #toast:not(.res){pointer-events:none;z-index:31;
         <div class="spd" id="villaSpd"><button type="button" aria-label="4배속" aria-pressed="false">4×</button></div>
         <button class="cb" id="saveB" type="button" aria-label="저장 코드">저장</button>
         <button class="cb" id="nextB" type="button">다음 »</button>
+        <button class="cb" id="villaEnd" type="button">이번 달 마치기</button>
         <button class="cb" id="moreB" type="button" aria-label="메뉴">⋯</button>
         <div class="menu" id="menu" hidden>
           <button type="button" id="mInfo" hidden>mInfo</button>
@@ -9422,6 +9425,7 @@ function boot(){logBox=$('#log');$('#logMore').onclick=()=>{logLimit+=LOG_STEP;f
     e.currentTarget.setAttribute('aria-pressed',String(villaSpeed===4));
     applySpeed(villaSpeed)
   };
+  $('#villaEnd').onclick=()=>villa96.endMonth();
   $('#nextB').onclick=()=>{if(!running||busy||sheetLive)return;clearTimeout(timer);ticking=false;frac=0;step()};
   $('#moreB').onclick=e=>{e.stopPropagation();$('#menu').hidden=!$('#menu').hidden};document.addEventListener('click',()=>{$('#menu').hidden=true});
   $('#mHist').onclick=()=>showHist();$('#mHelp').onclick=showHelp;$('#mLives').onclick=showLives;$('#mSrc').onclick=showSources;$('#mPol').onclick=showPolitics;$('#mInfo').onclick=showInfo;
@@ -9712,10 +9716,6 @@ function bfHouseholdMonth(){
   if(g&&near('gabriel')&&bAge('gabriel')===8&&passed(9)&&!bfM('m_ga_cradle')){
     const t='사브리 저택 문고리에 상장이 매였다. 유모 마농이 아기를 안고 나왔다. “펠릭스 도련님이야.” 가브리엘이 검은 소매로 아기 뺨의 젖을 닦아 주었다.';
     bfMem('m_ga_cradle','gabriel',t,{place:'사브리 저택 앞',tone:'그리움'});L(t,'ev');return
-  }
-  if(j&&near('jules')&&bAge('jules')===14&&s.month>=2&&!bfFl('jules','henri')){
-    bfSet('jules','henri');
-    L('“이, 이제 큰형이 집안일을 다 맡아.” 쥘이 편지 끝을 내밀었다. 영지 장부를 넘겨받은 앙리가 추신에 썼다. ‘성가대 연습 날엔 마차를 비워 두마.’','ev');return
   }
 }
 // 일상 후보. 사적인 대화는 가까워진 뒤에만, 지금 함께 있을 수 있을 때만 고른다.
@@ -17462,7 +17462,7 @@ sd12('etienne','nt_et_debt',()=>s.age>=18&&T()<1796&&bfAlive('antoine'),async()=
 
 /* ---- out_gabriel.json ---- */
 
-sd12('gabriel','nt_ga_sketch',()=>s.age>=14&&T()<1792,async()=>{
+sd12('gabriel','nt_ga_sketch',()=>false&&s.age>=14&&T()<1792,async()=>{
   await bfScene('옆 탁자의 얼굴들','le carnet de croquis',`팔레루아얄의 카페. ${r12U('gabriel')} 무릎에 작은 스케치북을 펴 놓고 옆 탁자 손님들을 몇 번의 선으로 그려 낸다. 코는 두 배, 가발은 세 배. 한 장을 넘기자 당신이 있다. 입을 벌리고 조는 얼굴이다.`,[
    {l:'웃으며 한 장 더 그려 달라고 한다',a:'social',f:()=>{r12Rel('gabriel',{close:5});say(`${r12U('gabriel')} 펜을 고쳐 잡더니 이번엔 천천히 그렸다. 두 번째 그림 속 당신은 졸지 않았다. 창밖을 보며 무언가 생각하는 얼굴이었다. “이게 진짜 너야. 아까 건 장난.”`+fx({hap:2}))}},
    {l:'스케치북을 빼앗아 가브리엘을 그려 준다',a:'bold',f:()=>{r12Rel('gabriel',{close:3,resp:4});say(`당신의 그림은 엉망이었다. 코가 얼굴 밖으로 나갔다. ${r12U('gabriel')} 한참 웃더니 그 장을 조심스레 뜯어 접었다. “남이 나를 우습게 그린 건 처음이야. 생각보다 안 아프네.”`+fx({hap:1,soc:1}))}},
@@ -21410,11 +21410,11 @@ function streetScene92(){
   if(!line)return;
   s.done['street92:'+line[0]]=1;s.newsMI92=MI();L(line[2],'story');return true
 }
-function r88Pool(){if(typeof LIFE_DATA==='undefined')return [];s.cd=s.cd||{};return LIFE_DATA.filter(e=>{const k='n:'+e.id;if(s.cd[k]>s.year||!canNarrate(e.t)||(e.o&&s.done[k]))return false;if(!otherNews(e))return false;try{return dataOk(e)}catch(x){return false}})}
+function r88Pool(){if(typeof LIFE_DATA==='undefined')return [];s.cd=s.cd||{};return LIFE_DATA.filter(e=>{const k='n:'+e.id;if(s.cd[k]>s.year||!canNarrate(e.t)||(e.o&&s.done[k]))return false;if(!otherNews(e)||localFamilyStory(e))return false;try{return dataOk(e)}catch(x){return false}})}
 function r88News(){if(!s||s.dead||s.age<8||s.cond!=='normal'||r30Mourn()||sheetLive||r30Quiet()||MI()-(s.newsMI92??-100)<1||R()>.92)return;const dp=r88Pool();if((!dp.length||R()<.28)&&streetScene92())return;if(!dp.length)return;
   const tot=dp.reduce((a,e)=>a+(e.w||1),0);let r=R()*tot,e=dp[dp.length-1];for(const x of dp){r-=(x.w||1);if(r<=0){e=x;break}}
   s.newsMI92=MI();const k='n:'+e.id;s.cd[k]=s.year+12;rememberLine(e.t);if(e.o)s.done[k]=1;
-  L(localFamilyStory(e)?`이웃이 들려준 이야기다. “${e.t}”`:e.t,'ev')}
+  L(e.t,'ev')}
 {const _nm88=npcMonth;npcMonth=async function(){const v=await _nm88.apply(this,arguments);try{r88News()}catch(e){console.error(e)}return v}}
 // 개편 95. 기존 직업 이력과 승진 사다리에 견습·상업 경로를 잇는다.
 defineJob('sew95','craft',1,'재단 견습','재봉 견습','apprenti en couture',75,{});
@@ -22623,7 +22623,7 @@ const villa96=(()=>{
   // 화면에서만 쓰는 펼침 상태는 세이브에 남기지 않는다.
   const views=new WeakMap();
   function view(v){
-    if(!views.has(v))views.set(v,{open:new Set(),limit:LOG_STEP,room:0,shop:0,plot:0});
+    if(!views.has(v))views.set(v,{open:new Set(),limit:LOG_STEP,room:0,shop:0,plot:null});
     return views.get(v)
   }
   function put(parent,tag,cls,t){
@@ -22794,6 +22794,7 @@ const villa96=(()=>{
       put(line,'strong','',(monthly()?(s.month+1)+'월':seasons[season()])+' · '+(used<slotNames.length?slotNames[used]:'밤'));
       const dots=put(line,'span','v96dots');
       slotNames.forEach((n,i)=>{const d=put(dots,'i',i<used?'on':'',n);d.title=n});
+      $('#villaEnd').textContent='이번 '+unit+' 마치기';
       const end=action(now,'이번 '+unit+'을 마친다',()=>{},false,used>=slotNames.length);
       end.onclick=()=>endMonth();end.classList.add('v96end');
       small(now,used>=slotNames.length?'오늘 할 일을 다 했습니다. 이번 '+unit+'을 마치면 밭이 자라고 바깥소식이 들어옵니다.':'별장에 머무는 동안에는 시간이 저절로 흐르지 않습니다. 돌봄과 여가는 한 칸씩 쓰고, 밭일과 장보기는 칸을 쓰지 않습니다.')
@@ -22822,6 +22823,7 @@ const villa96=(()=>{
       });
       updateLogButtons(more,less,v.journal.length,ui.limit)
     }
+    function houseCard(){
     const home=household();
     const gauges=put(home,'div','v96gauges');
     for(const [k,name] of [['comfort','안락함'],['beauty','아름다움'],['clean','청결함']]){
@@ -22829,25 +22831,9 @@ const villa96=(()=>{
       const track=put(box,'div','v96track');put(track,'i').style.width=v[k]+'%'
     }
     small(home,'계절이 바뀔 때 안락함 70 · 아름다움 60 · 청결함 55 이상이면 행복이 오릅니다.');
-    const d=fold(home,'guest',r?r.n+' · '+(rev()?'피신 중':love(r)?'연인':'벗'):'함께 살 사람 고르기');
-    if(gabLock(v)){small(d,'가브리엘과 함께 가진 별장입니다. 머무는 동안 가브리엘이 늘 함께 지냅니다.')}else{
-    small(d,villaPh107()==='rev'?'혁명기에는 가브리엘, 쥘, 앙투안 중 한 명만 이곳에 숨을 수 있습니다.':villaPh107()==='post'?'살아 있는 벗이나 연인 한 명과 지냅니다. 본가로 돌아가면 함께 지내던 이도 떠납니다.':'만난 벗이나 연인 한 명과 지냅니다. 본가로 돌아가면 함께 지내던 이도 떠납니다.');
-    const options=row(d);
-    if(r)action(options,'혼자 살기',()=>invite(v,null),!here);
-    for(const other of (s.rel||[]).filter(eligible)){
-      action(options,other.n+(other===r?' ✓':love(other)?' · 연인':''),()=>invite(v,who(other)),!here||other===r,other===r)
+    if(!here)small(home,'이에르에 머무는 동안 방 꾸미기와 밭일을 할 수 있습니다.')
     }
-    if(!options.childElementCount)small(d,'지금 초대할 수 있는 사람이 없습니다.');}
-    const pet=fold(home,'pet',v.pet?(v.petName?v.petName+'('+pets[v.pet].name+')':pets[v.pet].name)+' · 친밀도 '+v.aff:'함께 사는 동물');
-    if(v.pet){
-      small(pet,'한 달에 한 번 돌볼 수 있습니다. 하루의 한 칸을 씁니다. 본가에도 함께 갑니다.');
-      action(row(pet),done(v,'pet')?'이번 달 돌봄 완료':pets[v.pet].action,()=>{
-        mark(v,'pet');v.petQ=quarterId();v.aff=Math.min(100,v.aff+4);happy();note(v,draw(v,v.pet))
-      },!here||!due(v,'pet'))
-    }else{
-      small(pet,'아직 함께 사는 동물이 없습니다. 이에르에 머물다 보면 인연이 찾아옵니다.');
-    }
-    if(!here){small(home,'이에르에 머무는 동안 동거와 돌봄, 방 꾸미기와 밭일을 할 수 있습니다.');return}
+    if(!here){houseCard();return}
     const interior=cardIn(h,'방과 수집실','Les pièces');
     const tabs=put(interior,'div','fac-grid');
     rooms.forEach(([name,fr],i)=>{
@@ -22883,10 +22869,10 @@ const villa96=(()=>{
     put(gard,'div','v96month',seasons[season()]+' · '+(s.month+1)+'월');
     const stateOf=(p,a)=>p.ready?'수확 가능':p.harvest===yearOf(MI()+(p.k==='orange'?1:0))?'다음 해 대기':
       p.grown>=a.need?'제철 대기':season()===3&&!['orange','pea','lettuce'].includes(p.k)?'겨울잠':p.grown+' / '+a.need+'개월';
-    if(ui.plot==null||ui.plot>=v.plots.length)ui.plot=Math.max(0,v.plots.findIndex(p=>p?.ready));
+    if(ui.plot!=null&&ui.plot>=v.plots.length)ui.plot=null;
     v.plots.forEach((p,i)=>{
       const a=p&&plants[p.k];
-      const b=action(gard,'',()=>{ui.plot=i;ui.clear=null});
+      const b=action(gard,'',()=>{ui.plot=ui.plot===i?null:i;ui.clear=null});
       b.className='v96plot'+(p?.ready?' ripe':'');b.id='v96plot'+i;
       b.setAttribute('aria-pressed',String(ui.plot===i));
       if(p){put(b,'b','',a.n);put(b,'small','',stateOf(p,a))}
@@ -22899,7 +22885,7 @@ const villa96=(()=>{
     waterB.className='pill v96water';
     const yard=put(h,'section','card v96beds');
     small(yard,'밭을 누르면 할 일이 나옵니다. 물길을 내면 여름 가뭄을 견디고 그 철의 수확이 두 배가 됩니다.');
-    {
+    if(ui.plot!=null){
       const i=ui.plot,p=v.plots[i],a=p&&plants[p.k],line=put(yard,'div','v96plot');
       const left=put(line,'div');
       put(left,'strong','',(i+1)+'번 밭 · '+(p?a.n:'빈 이랑'));
@@ -23003,7 +22989,8 @@ const villa96=(()=>{
     choices.forEach(([k,l,benefit,fx,line])=>{
       const ready=due(v,k);
       option(list,l,benefit,ready?'하기':done(v,k)?'마침':'칸 없음',()=>{mark(v,k);fx();note(v,typeof line==='function'?line():line)},!ready)
-    })
+    });
+    houseCard()
   }
   return {held,clock,endMonth,owned,canEnter,freeNow,atHome,hint,renderHome,enter,acquire,advance,house,person,note,love,core,short,eligible,invite,story,stay,friends,refuge,gabLock}
 })();
@@ -23155,7 +23142,7 @@ function r102Pol(){if(!s||s.dead||child()||s.age<16||s.cond!=='normal')return;co
 {const _nr=npReact;npReact=function(r){if(R()<.5)return;return _nr.apply(this,arguments)}}
 {const _re=relEvent;relEvent=async function(r){if(R()<.5)return;return _re.apply(this,arguments)}}
 {const _ne=npEv;npEv=function(r,t,big){if(!big&&R()<.5){npFate(r,t);return}return _ne.apply(this,arguments)}}
-{const _rn=r88News;r88News=function(){const a=s&&s.newsMI92;const v=_rn.apply(this,arguments);try{if(s&&!s.dead&&s.newsMI92===MI()&&a!==MI()&&R()<.3){const dp=r88Pool();if(dp.length){const e=pick(dp),k='n:'+e.id;s.cd[k]=s.year+12;if(e.o)s.done[k]=1;L(localFamilyStory(e)?`이웃이 들려준 이야기다. “${e.t}”`:e.t,'ev')}}}catch(x){console.error(x)}return v}}
+{const _rn=r88News;r88News=function(){const a=s&&s.newsMI92;const v=_rn.apply(this,arguments);try{if(s&&!s.dead&&s.newsMI92===MI()&&a!==MI()&&R()<.3){const dp=r88Pool();if(dp.length){const e=pick(dp),k='n:'+e.id;s.cd[k]=s.year+12;if(e.o)s.done[k]=1;L(e.t,'ev')}}}catch(x){console.error(x)}return v}}
 
 /* ================= 개편 107: 이에르 별장 — 피신처 · 요양지 · 노년, 동거 제안, 벗에게 준 별장 =================
    동거 가능한 벗: 혁명 전(1789년 7월 전) 모두 · 혁명 중(브뤼메르 전) 가브리엘·쥘·앙투안 · 혁명 뒤 살아 있는 벗 모두.
