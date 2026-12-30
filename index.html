@@ -22556,10 +22556,17 @@ const villa96=(()=>{
     '어항에서 그물 당기는 일을 거들었다. 품삯으로 받은 생선으로 저녁을 차렸다.',
     '장날 광장에서 값을 깎는 내기를 했다. 둘이 산 것을 합쳐 보니 쓸 데 없는 물건이 반이었다.']);
   const mourning=v=>!!(v&&v.lost&&!v.guest&&v.here&&MI()-v.lost.at<24);
+  // 혁명 뒤, 연인을 잃고 동물과 단둘이 지내는 날들
+  scenes.grief_dog=['개가 빈 의자 밑에 엎드려 있었다. 저녁이 되자 당신 발치로 자리를 옮겼다.','개가 대문 소리에 벌떡 일어났다가, 들어온 사람이 이웃인 것을 보고 도로 엎드렸다. 당신도 같은 생각을 했었다.','둘이서 성터까지 걸었다. 개가 앞서가다 멈추고 돌아보았다. 예전에는 셋이 걷던 길이다.','밤에 개가 침대 발치로 올라왔다. 쫓지 않았다. 숨소리가 하나 더 있으니 잠이 왔다.','개가 그 사람의 낡은 실내화를 물고 왔다. 빼앗지 않았다. 그날은 둘 다 그것을 곁에 두고 지냈다.','아침 산책에서 돌아오니 식탁에 접시가 하나였다. 개가 제 밥그릇을 그 옆으로 밀어 놓았다.'];
+  scenes.grief_cat=['고양이가 그 사람이 앉던 의자를 차지했다. 내려오라고 하지 않았다. 의자가 비어 있는 것보다 나았다.','고양이가 밤마다 옆자리 베개 위에서 잤다. 눌린 자국이 다시 생겼다.','편지를 쓰다 멈추자 고양이가 종이 위에 앉았다. 부칠 데 없는 편지라는 것을 아는 것 같았다.','고양이가 닫힌 방문 앞에서 울었다. 문을 열어 주었다. 한 바퀴 돌아보고 나와서는 당신 무릎에 올랐다.','해 질 녘 테라스에 둘이 앉았다. 고양이는 바다를 보지 않고 당신을 보았다.','하루 종일 한마디도 하지 않은 날, 고양이가 발등에 턱을 얹고 가르랑거렸다. 그것이 그날의 대화였다.'];
+  scenes.grief_bird=['카나리아가 아침마다 울었다. 집 안에서 나는 소리가 그것 하나뿐인 날이 많았다.','카나리아가 그 사람이 불던 휘파람 가락을 흉내 냈다. 끝의 두 마디는 틀렸다. 고쳐 주지 않았다.','새장을 그 사람이 앉던 창가로 옮겼다. 카나리아는 하루 만에 그 자리를 제 것으로 삼았다.','저녁 식탁에 새장을 올려놓고 먹었다. 카나리아가 수수를 쪼는 소리에 맞춰 숟가락을 들었다.','말이 하고 싶어 카나리아에게 장 본 이야기를 했다. 고개를 갸웃하며 끝까지 들어 주었다.','비 오는 날 카나리아가 울지 않았다. 당신도 종일 말이 없었다. 저녁 무렵 먼저 소리를 낸 것은 카나리아였다.'];
+  // 이름을 지어 준 동물은 일지에서 이름으로 부른다
+  const petNamed=(t,n)=>t.replace(/(^|[\s“])(개|고양이|카나리아)(가|는|를|와|의|에게|도)/g,(m,a,sp,p)=>a+({가:jo(n,'이','가'),는:jo(n,'은','는'),를:jo(n,'을','를'),와:jo(n,'과','와')}[p]||n+p));
   function draw(v,k){
     const pool=scenes[k]||scenes.house,i=(v.seen[k]??((v.since+MI()+k.length)%pool.length))%pool.length;
     v.seen[k]=(i+1)%pool.length;
     let t=pool[i];
+    if(v.pet&&v.petName&&(k===v.pet||k==='grief_'+v.pet))t=petNamed(t,v.petName);
     // 에티엔은 당신과 성별을 따라 이름이 바뀐다(엘리즈)
     try{const e=person('etienne');if(e)t=v110Name(t,'에티엔',short(e))}catch(x){}
     return t
@@ -22596,6 +22603,7 @@ const villa96=(()=>{
     if(T()>=1789.2&&T()<1791&&!v.seen.frost&&k===nature){v.seen.frost=1;note(v,'과수원의 오렌지나무들이 지난 혹한에 검게 얼어 죽어 있었다. 밑동에서 새순이 하나 올라오고 있었다.');return}
     // 연인을 잃은 뒤: 혼자의 일상이 모두 빈자리로 바뀌고, 두 해 동안은 집과 바다의 일상도 자주 그리로 기운다.
     if(!r&&v.lost&&(k==='alone'||(MI()-v.lost.at<24&&['house','coast',nature,eraKey].includes(k)&&v.turn%3)))k='grief';
+    if(k==='grief'&&v.pet&&ph==='post'&&scenes['grief_'+v.pet]&&(v.seen.gp=(v.seen.gp||0)+1)%2)k='grief_'+v.pet;
     {let t=draw(v,k);for(let i=0;i<6&&typeof timeFits==='function'&&!timeFits(t);i++)t=draw(v,k);if(/세례를 주|미사를 집전|고해를 들/.test(t)&&typeof bfFl==='function'&&bfFl('jules','laic'))t=draw(v,'lv_jules_laic');if(typeof timeFits==='function'&&!timeFits(t))return;note(v,t)}
   }
 
@@ -22811,19 +22819,14 @@ const villa96=(()=>{
       action(options,other.n+(other===r?' ✓':love(other)?' · 연인':''),()=>invite(v,who(other)),!here||other===r,other===r)
     }
     if(!options.childElementCount)small(d,'지금 초대할 수 있는 사람이 없습니다.');}
-    const pet=fold(home,'pet',v.pet?(v.petName?v.petName+'('+pets[v.pet].name+')':pets[v.pet].name)+' · 친밀도 '+v.aff:'함께 기를 동물 고르기');
+    const pet=fold(home,'pet',v.pet?(v.petName?v.petName+'('+pets[v.pet].name+')':pets[v.pet].name)+' · 친밀도 '+v.aff:'함께 사는 동물');
     if(v.pet){
       small(pet,'한 달에 한 번 돌볼 수 있습니다. 하루의 한 칸을 씁니다. 본가에도 함께 갑니다.');
       action(row(pet),done(v,'pet')?'이번 달 돌봄 완료':pets[v.pet].action,()=>{
         mark(v,'pet');v.petQ=quarterId();v.aff=Math.min(100,v.aff+4);happy();note(v,draw(v,v.pet))
       },!here||!due(v,'pet'))
     }else{
-      small(pet,'한 마리만 맞이할 수 있습니다. 정한 뒤에는 바꿀 수 없습니다.');
-      const a=row(pet);
-      for(const [k,p] of Object.entries(pets))action(a,p.name,()=>{
-        if(v.pet)return;v.pet=k;v.aff=10;
-        note(v,jo(p.name,'을','를')+' 식구로 맞았다. '+draw(v,k),'big')
-      },!here)
+      small(pet,'아직 함께 사는 동물이 없습니다. 이에르에 머물다 보면 인연이 찾아옵니다.');
     }
     if(!here){small(home,'이에르에 머무는 동안 동거와 돌봄, 방 꾸미기와 밭일을 할 수 있습니다.');return}
     const interior=cardIn(h,'방과 수집실','Les pièces');
@@ -23337,12 +23340,26 @@ async function v117Pet(){const o=V113();if(!o||sheetLive)return;const v=o.v;if(v
     villa96.note(v,t,'big');L(t,'story');return}
   v.pt117=(v.pt117||0)+tickMonths();if(v.pt117<4)return;
   if(v.lost&&!v.guest&&MI()-v.lost.at<12)return;
+  const SP={dog:'강아지',cat:'고양이',bird:'카나리아'};
   const take=(kind,l,a,t)=>v113O(o,l,a,t,{hap:3},()=>{v.pet=kind;v.aff=10});
   await bfScene('식구 하나','un compagnon','장날 아침, 어부네 아이가 바구니를 들고 대문 앞에 섰다. 눈도 덜 뜬 강아지 한 마리와 새끼 고양이 한 마리가 들어 있었다. 옆구리에는 툴롱 뱃사람에게서 얻었다는 카나리아 새장을 끼고 있었다. “하나만 맡아 주세요. 셋 다는 못 먹여요.”'+(V117_SEE[k]||''),[
     take('dog','강아지를 맡는다','family','강아지를 받았다. 첫날 밤 현관에서 낑낑대더니 새벽에는 당신 신발 위에서 자고 있었다.'),
     take('cat','새끼 고양이를 맡는다','safe','고양이를 받았다. 사흘 동안 찬장 밑에서 나오지 않았다. 나흘째에 당신 무릎을 제 자리로 정했다.'),
     take('bird','카나리아를 맡는다','social','새장을 창가에 걸었다. 카나리아는 아침 종소리가 울리자 그보다 크게 울었다.')]);
-  if(sheetLive)await done()}
+  if(sheetLive)await done();
+  if(v.pet){const nm=await v117Name(SP[v.pet]);if(nm){v.petName=nm;const t=`${SP[v.pet]}에게 ‘${nm}’${bat(nm)?'이라는':'라는'} 이름을 지어 주었다.`;villa96.note(v,t);L(t,'story')}}}
+// 이름을 적는 작은 창. 비워 두면 이름 없이 지낸다.
+function v117Name(sp){if(typeof window==='undefined'||window.__nogap)return Promise.resolve(window&&window.__petName||'');
+  return new Promise(res=>{const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+    const box=document.createElement('form');box.style.cssText='background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:320px;width:100%;display:flex;flex-direction:column;gap:12px';
+    const h=document.createElement('div');h.textContent=jo(sp,'의','의')+' 이름을 지어 주세요';h.style.cssText='font-weight:600';
+    const inp=document.createElement('input');inp.type='text';inp.maxLength=8;inp.placeholder='여덟 자까지';inp.autocomplete='off';inp.setAttribute('aria-label','이름');inp.style.cssText='font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit';
+    const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap';
+    const no=document.createElement('button');no.type='button';no.className='pill';no.textContent='이름 없이 둔다';
+    const ok=document.createElement('button');ok.type='submit';ok.className='pill pri';ok.textContent='이름을 짓는다';
+    const end=x=>{ov.remove();res(String(x||'').replace(/[<>&"'`$\{}\s]/g,'').slice(0,8))};
+    no.onclick=()=>end('');box.onsubmit=e=>{e.preventDefault();end(inp.value)};
+    row.append(no,ok);box.append(h,inp,row);ov.append(box);document.body.append(ov);setTimeout(()=>inp.focus(),30)})}
 {const _nm117=npcMonth;npcMonth=async function(){const r=await _nm117.apply(this,arguments);try{if(s&&!s.dead&&!sheetLive)await v117Pet()}catch(e){console.error(e);if(sheetLive)sheetClose()}return r}}
 
 // 이에르에 머무는 동안에는 파리가 무대인 일상을 내지 않고, 파리에 남은 벗의 일은 소식으로 전한다.
