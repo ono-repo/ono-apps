@@ -917,6 +917,30 @@ body:has(.v96pick){overflow:hidden}
 #top.villa-view #villaSpd button{min-width:40px;padding-block:4px;font-size:1.3rem;font-weight:700;line-height:1}
 #top.villa-view #villaSpd button[aria-pressed="true"]{background:rgba(62,34,17,.8);color:#fff9eb}
 #top.villa-view #saveB{font-weight:400}
+.v96garden{padding:14px 10px 12px}
+.v96q{position:relative;width:min(100%,440px);aspect-ratio:1;margin:0 auto 6px}
+.v96q>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 5px rgba(60,40,10,.3))}
+.v96q-date{position:absolute;left:0;right:0;top:8.5%;text-align:center;color:#fff8e6;font-style:italic;font-size:.95rem;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.v96q-title{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;pointer-events:none;line-height:1.05}
+.v96q-title b{display:block;font-size:1.4rem;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+.v96q-title i{display:block;font-family:'Monsieur La Doulaise',cursive;font-style:normal;font-size:1.25rem;color:#f3e6b8;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.v96q-orn{position:absolute;top:50%;width:6%;transform:translateY(-50%);opacity:.92;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.v96q-orn svg{display:block;width:100%}
+.v96q-orn.l{left:5.5%}.v96q-orn.r{right:5.5%;transform:translateY(-50%) scaleX(-1)}
+.v96bed{position:absolute;width:25.5%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#f2eadd;color:#2a1c12;border:2px solid rgba(255,255,255,.85);
+  box-shadow:0 0 0 1px #b99a55,0 3px 9px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;font:inherit;cursor:pointer;line-height:1.2}
+.v96bed b{font-size:.9rem;word-break:keep-all;text-align:center}.v96bed small{font-size:.7rem;color:#6b5a48;text-align:center}
+.v96bed .v96bud{color:#a8843a;font-size:1rem}
+.v96bed.ready{background:#d3e8f6}.v96bed.ready small{color:#3c5568}
+.v96bed[aria-pressed=true]{box-shadow:0 0 0 3px #ecd07c,0 3px 9px rgba(0,0,0,.45)}
+.v96water{position:absolute;left:50%;top:88%;transform:translate(-50%,-50%);background:#f7f1e3;color:#2a1c12;border:1px solid #b99a55;border-radius:2px;padding:5px 12px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.v96water:disabled{opacity:.75;cursor:default;font-weight:400}
+.v96garden .v96plot:first-of-type{border-top:0}
+.v96now{padding:12px 14px}
+.v96slots{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.v96dots{display:flex;gap:6px}.v96dots i{font-style:normal;font-size:.78rem;padding:2px 9px;border:1px solid var(--line);border-radius:99px;color:var(--mut)}
+.v96dots i.on{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.v96end{width:100%;justify-content:center}
+#top.villa-hold :is(#pp,#villaSpd){display:none}
 .v96yard{position:relative;overflow:hidden;padding-top:150px!important}
 .v96yardart{position:absolute;top:0;left:0;right:0;height:196px;z-index:0;pointer-events:none;
   background:linear-gradient(to bottom,rgba(0,0,0,0) 38%,color-mix(in srgb,var(--card) 70%,transparent) 66%,var(--card) 92%),url('img/garden.jpg') center 40%/cover no-repeat}
@@ -9199,7 +9223,7 @@ let running=false,paused=false,busy=false,speed=1,timer=null;
 let regularSpeed=1,villaSpeed=1;
 let frac=0,tStart=0,tDur=0,ticking=false;
 function freeze(){if(ticking){const e=performance.now()-tStart;frac=Math.min(.999,frac+(1-frac)*e/tDur);ticking=false}clearTimeout(timer);drawProg(0)}
-function schedule(){clearTimeout(timer);if(!running||paused||busy||sheetLive||s.dead){drawProg(0);return}
+function schedule(){clearTimeout(timer);if(!running||paused||busy||sheetLive||s.dead||typeof villa96!=='undefined'&&villa96.held()){drawProg(0);return}
   if(correspondence.due()){correspondence.checkPost();return}
   const dur=(1-frac)*msPer()/speed;tStart=performance.now();tDur=dur;ticking=true;drawProg(dur);
   timer=setTimeout(()=>{ticking=false;frac=0;step()},dur)}
@@ -22030,7 +22054,7 @@ const villa96=(()=>{
   const seasons=['봄','여름','가을','겨울'], season=(at=MI())=>seasonOf(at%12);
   const quarterId=(at=MI())=>Math.floor((at+1)/3);
   const fresh=()=>({since:s.own.villa,style:null,here:false,guest:null,pet:null,aff:0,comfort:54,beauty:51,clean:78,
-    last:MI(),away:0,plots:[null,null,null],stock:{},furniture:[],objects:[],display:null,used:{},journal:[],seen:{},turn:0,from:null});
+    last:MI(),away:0,plots:[null,null,null,null],stock:{},furniture:[],objects:[],display:null,used:{},journal:[],seen:{},turn:0,from:null});
   function house(){
     if(!owned())return null;
     if(!s.villa96||s.villa96.since!==s.own.villa)s.villa96=fresh();
@@ -22057,10 +22081,31 @@ const villa96=(()=>{
   function change(v,co=0,be=0,cl=0){
     for(const [k,n] of [['comfort',co],['beauty',be],['clean',cl]])v[k]=clamp(v[k]+n,0,100)
   }
-  const due=(v,k)=>v.used[k]!==quarterId();
-  const mark=(v,k)=>{v.used[k]=quarterId()};
+  // 별장에 머무는 동안에는 시계가 저절로 가지 않는다. 한 달(혁명 전에는 한 철)을 아침·낮·저녁 세 칸으로 쓰고,
+  // 칸을 쓰는 일은 한 달에 한 번씩만 한다. '마친다'를 눌러야 본편의 시간이 한 칸 흐른다.
+  const slotNames=['아침','낮','저녁'];
+  const slotsUsed=v=>v.slot&&v.slot.m===MI()?v.slot.n:0;
+  const slotsLeft=v=>slotNames.length-slotsUsed(v);
+  const due=(v,k)=>v.used[k]!==MI()&&slotsLeft(v)>0;
+  const done=(v,k)=>v.used[k]===MI();
+  const mark=(v,k)=>{v.used[k]=MI();v.slot={m:MI(),n:slotsUsed(v)+1}};
+  // 물길은 한 철에 한 번이면 된다.
+  const watered=v=>v.waterQ===quarterId();
+  const held=()=>typeof curTab!=='undefined'&&curTab==='villa'&&canEnter()&&!!s.villa96?.here&&s.villa96.style!==null;
+  function clock(){
+    $('#top').classList.toggle('villa-hold',held());
+    if(held())freeze();else if(!ticking)schedule()
+  }
+  async function endMonth(){
+    if(!held()||busy||sheetLive||s.dead)return;
+    if(!running)running=true;
+    await step();
+    if(curTab==='villa')renderTab('villa');
+    if(curTab==='villa')window.scrollTo({top:0,behavior:RM?'auto':'smooth'})
+  }
   const happy=(n=1)=>{if(s.st.hap!=null)s.st.hap=clamp(s.st.hap+n,0,100)};
   function reconcile(v){
+    while(v.plots.length<4)v.plots.push(null);
     if(!freeNow()&&v.here){
       v.here=false;v.guest=null;v.away=0;
       note(v,'정원 열쇠를 이웃에게 맡겼다. 당분간 이에르에는 갈 수 없다.','sys')
@@ -22078,6 +22123,7 @@ const villa96=(()=>{
   function stay(v,yes){
     if(v.here===yes||!freeNow())return;
     v.here=yes;v.away=0;v.guest=null;
+    queueMicrotask(()=>{try{clock()}catch(e){}});
     if(yes&&gabLock(v))v.guest='gabriel';
     const t=yes?'이에르에 도착했다. 열쇠를 두 번 돌리니 묵직한 현관문이 열렸다.':'침구를 덮고 덧문을 잠갔다. '+(v.pet?'기르는 '+pets[v.pet].name+'도 데리고 ':'')+'본가로 돌아갔다.';
     note(v,t,'big');L(t,'story')
@@ -22189,7 +22235,7 @@ const villa96=(()=>{
       }
       if(at%3===2){
         change(v,-(has(v,0)?0:1),v.plots.some(p=>p?.ready)?1:-1,-(has(v,5)?1:3));
-        if(v.pet&&v.used.pet!==quarterId(at)-1)v.aff=Math.max(0,v.aff-1);
+        if(v.pet&&v.petQ!==quarterId(at)-1&&v.petQ!==quarterId(at))v.aff=Math.max(0,v.aff-1);
         if(v.comfort>=70&&v.beauty>=60&&v.clean>=55)happy();
       }
       if(at===MI()&&!r30Quiet()&&!s.dead)story(v)
@@ -22551,6 +22597,16 @@ const villa96=(()=>{
       return home
     }
     if(v.style===null){household();return}
+    if(here){
+      const now=put(h,'section','card v96now'),used=slotsUsed(v),unit=monthly()?'달':'철';
+      const line=put(now,'div','v96slots');
+      put(line,'strong','',(monthly()?(s.month+1)+'월':seasons[season()])+' · '+(used<slotNames.length?slotNames[used]:'밤'));
+      const dots=put(line,'span','v96dots');
+      slotNames.forEach((n,i)=>{const d=put(dots,'i',i<used?'on':'',n);d.title=n});
+      const end=action(now,'이번 '+unit+'을 마친다',()=>{},false,used>=slotNames.length);
+      end.onclick=()=>endMonth();end.classList.add('v96end');
+      small(now,used>=slotNames.length?'오늘 할 일을 다 했습니다. 이번 '+unit+'을 마치면 밭이 자라고 바깥소식이 들어옵니다.':'별장에 머무는 동안에는 시간이 저절로 흐르지 않습니다. 돌봄과 여가는 한 칸씩 쓰고, 밭일과 장보기는 칸을 쓰지 않습니다.')
+    }
     const daily=cardIn(h,'별장 일상','Journal de la bastide');
     daily.classList.add('logc');
     const entries=put(daily,'div','v96entries');
@@ -22593,9 +22649,9 @@ const villa96=(()=>{
     if(!options.childElementCount)small(d,'지금 초대할 수 있는 사람이 없습니다.');}
     const pet=fold(home,'pet',v.pet?pets[v.pet].name+' · 친밀도 '+v.aff:'함께 기를 동물 고르기');
     if(v.pet){
-      small(pet,'한 철에 한 번 돌볼 수 있습니다. 본가에도 함께 갑니다.');
-      action(row(pet),due(v,'pet')?pets[v.pet].action:'이번 철 돌봄 완료',()=>{
-        mark(v,'pet');v.aff=Math.min(100,v.aff+8);happy();note(v,draw(v,v.pet))
+      small(pet,'한 달에 한 번 돌볼 수 있습니다. 하루의 한 칸을 씁니다. 본가에도 함께 갑니다.');
+      action(row(pet),done(v,'pet')?'이번 달 돌봄 완료':pets[v.pet].action,()=>{
+        mark(v,'pet');v.petQ=quarterId();v.aff=Math.min(100,v.aff+4);happy();note(v,draw(v,v.pet))
       },!here||!due(v,'pet'))
     }else{
       small(pet,'한 마리만 맞이할 수 있습니다. 정한 뒤에는 바꿀 수 없습니다.');
@@ -22629,46 +22685,62 @@ const villa96=(()=>{
       },i===v.display,i===v.display))
     }else small(cabinet,'그림과 조각, 진기한 자연물과 과학 기구를 모아 둡니다. 마을 시장에서 들인 작품이 여기 놓입니다.');
     try{v114RenderGifts(cabinet,put,small,v)}catch(e){}
-    const yard=cardIn(h,'작은 정원','Le potager');{const sec=yard.closest('section')||yard;sec.classList.add('v96yard');const art=document.createElement('div');art.className='v96yardart';art.setAttribute('aria-hidden','true');sec.insertBefore(art,sec.firstChild)}
-    const watered=!due(v,'water');
-    const tools=row(yard);put(tools,'strong','',seasons[season()]+' · '+(s.month+1)+'월');
-    action(tools,watered?'이번 철 물을 줌':'물길 내기',()=>{
-      mark(v,'water');v.plots.forEach(p=>{if(p)p.water=quarterId()});
-      note(v,'수로의 판자를 들었다. 가느다란 물줄기가 세 이랑 끝까지 흘렀다.','garden')
-    },watered||!v.plots.some(Boolean));
-    small(yard,'물길을 내면 여름 가뭄을 견디고 그 철의 수확이 두 배가 됩니다.');
+    const yard=put(h,'section','card v96garden');
+    const wet=watered(v);
+    const q=put(yard,'div','v96q');
+    q.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="v96qc"><path d="M15,15H26A26.7,26.7 0 0 1 74,15H85V26A26.7,26.7 0 0 1 85,74V85H74A26.7,26.7 0 0 1 26,85H15V74A26.7,26.7 0 0 1 15,26Z"/></clipPath></defs>'+
+      '<g clip-path="url(#v96qc)"><image href="img/garden.jpg" x="-8" y="-8" width="116" height="116" preserveAspectRatio="xMidYMid slice"/><rect width="100" height="100" fill="#15301f" opacity=".5"/></g>'+
+      '<path d="M15,15H26A26.7,26.7 0 0 1 74,15H85V26A26.7,26.7 0 0 1 85,74V85H74A26.7,26.7 0 0 1 26,85H15V74A26.7,26.7 0 0 1 15,26Z" fill="none" stroke="#8a7335" stroke-width="1.1"/>'+
+      '<path d="M15,15H26A26.7,26.7 0 0 1 74,15H85V26A26.7,26.7 0 0 1 85,74V85H74A26.7,26.7 0 0 1 26,85H15V74A26.7,26.7 0 0 1 15,26Z" fill="none" stroke="#efe2b4" stroke-width=".35" transform="translate(50 50) scale(.955) translate(-50 -50)"/></svg>');
+    put(q,'div','v96q-date',seasons[season()]+' · '+(s.month+1)+'월');
+    for(const side of ['l','r'])put(q,'span','v96q-orn '+side).innerHTML='<svg viewBox="0 0 24 60" aria-hidden="true"><g fill="none" stroke="#f3e6b8" stroke-width="1.5" stroke-linecap="round"><path d="M12 58C12 46 5 42 5 34c0-6 6-8 8-4 1.5 3-2 5-3.5 3"/><path d="M12 2c0 12 7 16 7 24 0 6-6 8-8 4-1.5-3 2-5 3.5-3"/><path d="M12 58c1-7 7-8 8-14 .7-4-3-6-5-3"/><path d="M12 2C11 9 5 10 4 16c-.7 4 3 6 5 3"/><path d="M9 30c2-2 4-2 6 0"/></g></svg>';
+    const heading=put(q,'div','v96q-title');put(heading,'b','','정원');put(heading,'i','','Le potager');
+    const stateOf=(p,a)=>p.ready?'수확 가능':p.harvest===yearOf(MI()+(p.k==='orange'?1:0))?'다음 해 대기':
+      p.grown>=a.need?'제철 대기':season()===3&&!['orange','pea','lettuce'].includes(p.k)?'겨울잠':'자라는 중 '+p.grown+'/'+a.need;
+    if(ui.plot==null||ui.plot>=v.plots.length)ui.plot=Math.max(0,v.plots.findIndex(p=>p?.ready));
     v.plots.forEach((p,i)=>{
-      const a=p&&plants[p.k],line=put(yard,'div','v96plot');
+      const a=p&&plants[p.k];
+      const b=action(q,'',()=>{ui.plot=i;ui.clear=null});
+      b.className='v96bed'+(p?.ready?' ready':'')+(p?'':' empty');
+      b.style.left=(i%2?68.3:31.7)+'%';b.style.top=(i<2?30:70)+'%';
+      b.setAttribute('aria-pressed',String(ui.plot===i));
+      if(p){put(b,'b','',a.n);put(b,'small','',stateOf(p,a))}
+      else{put(b,'span','v96bud','❀');put(b,'b','',(i+1)+'번 밭')}
+    });
+    const waterB=action(q,wet?'이번 철 물을 줌':'물길 내기',()=>{
+      v.waterQ=quarterId();v.plots.forEach(p=>{if(p)p.water=quarterId()});
+      note(v,'수로의 판자를 들었다. 가느다란 물줄기가 이랑 끝까지 흘렀다.','garden')
+    },wet||!v.plots.some(Boolean));
+    waterB.className='v96water';
+    small(yard,'밭을 누르면 할 일이 나옵니다. 물길을 내면 여름 가뭄을 견디고 그 철의 수확이 두 배가 됩니다.');
+    {
+      const i=ui.plot,p=v.plots[i],a=p&&plants[p.k],line=put(yard,'div','v96plot');
       const left=put(line,'div');
       put(left,'strong','',(i+1)+'번 밭 · '+(p?a.n:'빈 이랑'));
       if(p){
-        const state=p.ready?'수확 가능':p.harvest===yearOf(MI()+(p.k==='orange'?1:0))?'다음 해를 기다리는 중':
-          p.grown>=a.need?'제철을 기다리는 중':(season()===3&&!['orange','pea','lettuce'].includes(p.k)?'겨울잠 · ':'자라는 중 · ')+p.grown+'/'+a.need+'개월';
-        small(left,state+' · '+seasonLabel(a.bloom)+' 수확');
+        small(left,stateOf(p,a)+' · '+seasonLabel(a.bloom)+' 수확');
         if(p.ready)action(line,'수확하기',()=>gather(v,i),false,true);
         else action(line,ui.clear===i?'정말 뽑기':'뽑기',()=>{
           if(ui.clear===i){v.plots[i]=null;ui.clear=null;note(v,jo(a.n,'을','를')+' 뽑아 밭을 비웠다.','garden')}
           else ui.clear=i
         });
         if(ui.clear===i)action(line,'취소',()=>ui.clear=null)
-      }else action(line,ui.plot===i&&ui.open.has('seeds')?'고르는 중':'심기',()=>{ui.plot=i;ui.open.add('seeds');ui.clear=null},false,ui.plot===i&&ui.open.has('seeds'))
-    });
-    if(v.plots.includes(null)){
-      if(v.plots[ui.plot])ui.plot=v.plots.indexOf(null);
-      const seed=fold(yard,'seeds', (ui.plot+1)+'번 밭 · 씨앗과 묘목');
-      funds(seed);small(seed,'꽃과 과수는 해마다 다시 거둡니다. 채소는 익은 뒤 넉 달 안에 거두지 않으면 시듭니다.');
-      const seeds=Object.entries(plants).sort(([,a],[,b])=>Number(b.sow.includes(season()))-Number(a.sow.includes(season())));
-      for(const [k,a] of seeds){
-        const line=put(seed,'div','v96plot'),left=put(line,'div');
-        put(left,'strong','',a.n+' · '+a.type);
-        small(left,seasonLabel(a.sow)+' 심기 · '+a.need+'개월 이상\n'+seasonLabel(a.bloom)+' 수확');
-        if(!a.sow.includes(season()))btn(line,'철이 아님',null,true);
-        else action(line,'심기 · '+fmt(a.cost),()=>{
-          if(!atHome()||s.money<a.cost)return;
-          s.money-=a.cost;const i=ui.plot;
-          v.plots[i]={k,grown:0,ready:0,water:watered?quarterId():null};
-          ui.open.delete('seeds');note(v,(i+1)+'번 밭에 '+jo(a.n,'을','를')+' 심었다. 흙을 덮고 손바닥으로 가볍게 눌렀다.','garden')
-        },!here||s.money<a.cost)
+      }else{
+        small(left,'씨앗이나 묘목을 골라 심습니다.');
+        funds(yard);small(yard,'꽃과 과수는 해마다 다시 거둡니다. 채소는 익은 뒤 넉 달 안에 거두지 않으면 시듭니다.');
+        const seeds=Object.entries(plants).sort(([,a],[,b])=>Number(b.sow.includes(season()))-Number(a.sow.includes(season())));
+        for(const [k,a] of seeds){
+          const line=put(yard,'div','v96plot'),left=put(line,'div');
+          put(left,'strong','',a.n+' · '+a.type);
+          small(left,seasonLabel(a.sow)+' 심기 · '+a.need+'개월 이상\n'+seasonLabel(a.bloom)+' 수확');
+          if(!a.sow.includes(season()))btn(line,'철이 아님',null,true);
+          else action(line,'심기 · '+fmt(a.cost),()=>{
+            if(!atHome()||s.money<a.cost)return;
+            s.money-=a.cost;
+            v.plots[i]={k,grown:0,ready:0,water:wet?quarterId():null};
+            note(v,(i+1)+'번 밭에 '+jo(a.n,'을','를')+' 심었다. 흙을 덮고 손바닥으로 가볍게 눌렀다.','garden')
+          },!here||s.money<a.cost)
+        }
       }
     }
     const stored=Object.keys(v.stock).filter(k=>v.stock[k]);
@@ -22729,8 +22801,8 @@ const villa96=(()=>{
       },has(v,i))
     });
     }
-    const acts=cardIn(h,'별장에서 보내는 철','Les loisirs');
-    small(acts,'한 철에 각 한 번씩 할 수 있습니다.');
+    const acts=cardIn(h,'별장의 하루','Les loisirs');
+    small(acts,slotsLeft(v)?'하나를 할 때마다 하루의 한 칸을 씁니다. 같은 일은 한 달에 한 번입니다. 남은 칸 '+slotsLeft(v)+'개.':'오늘 쓸 칸을 다 썼습니다. 이번 달을 마치면 다시 할 수 있습니다.');
     const choices=[
       ['clean','대청소','청결함 +25',()=>change(v,0,0,25),()=>draw(v,'act_clean')],
       ['fix','덧문과 침구 손질','안락함 +15',()=>change(v,15),()=>draw(v,'act_fix')],
@@ -22744,11 +22816,12 @@ const villa96=(()=>{
     const list=put(acts,'div','acts fac-acts');
     choices.forEach(([k,l,benefit,fx,line])=>{
       const ready=due(v,k);
-      option(list,l,benefit,ready?'하기':'마침',()=>{mark(v,k);fx();note(v,typeof line==='function'?line():line)},!ready)
+      option(list,l,benefit,ready?'하기':done(v,k)?'마침':'칸 없음',()=>{mark(v,k);fx();note(v,typeof line==='function'?line():line)},!ready)
     })
   }
-  return {owned,canEnter,freeNow,atHome,hint,renderHome,enter,acquire,advance,house,person,note,love,core,short,eligible,invite,story,stay,friends,refuge,gabLock}
+  return {held,clock,endMonth,owned,canEnter,freeNow,atHome,hint,renderHome,enter,acquire,advance,house,person,note,love,core,short,eligible,invite,story,stay,friends,refuge,gabLock}
 })();
+{const _stv=setTab;setTab=function(t){const r=_stv.apply(this,arguments);try{villa96.clock()}catch(e){}return r}}
 {const prior=advanceSeason;advanceSeason=async function(){
   const before=s,result=await prior.apply(this,arguments);
   if(before===s)villa96.advance();
