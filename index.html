@@ -22272,10 +22272,9 @@ const villa96=(()=>{
     ["Design for Elevation of Alcove Wall of Bedroom", "금빛 원형 장식과 갈색 휘장", "Unknown artist", "18171991", "64462928"],
     ["Elevation of the Wall of a Bedroom with Alcove", "녹색 주름과 꽃다발", "Unknown artist", "18170901", "64326590", 1],
     ["Wall Elevation of a Bedroom Alcove", "연푸른 휘장과 물새 그림", "Pierre Ranson", "18170895", "64572982"],
-    // 아래 셋은 제공받은 그림이다. 소장처와 이용 조건을 아직 확인하지 못해 출처 칸을 비워 둔다.
-    ["", "대리석 무늬 벽과 아치 창", "", null, null],
-    ["", "큐피드 그림과 분홍 벽난로", "", null, null],
-    ["", "청록 비단 응접실", "", null, null]
+    // 메트로폴리탄 미술관 소장, 19세기 도안. 오픈 액세스(CC0). 넷째 칸은 'met:소장품 번호'.
+    ["Elevation of a Wall with Two Windows and Five Wall Lights", "대리석 무늬 벽과 아치 창", "Anonymous, British", "met:387055", null],
+    ["Elevation of a salon decorated in Louis XV style", "큐피드 그림과 분홍 벽난로", "Jules-Edmond-Charles Lachaise", "met:385987", null]
   ];
   // 여섯째 칸이 1인 도안은 고르는 화면에서 뺐다. 이미 고른 저장본을 위해 자리는 남긴다.
   const pets={bird:{name:'카나리아',action:'새장 손질하기'},cat:{name:'고양이',action:'실타래로 놀아 주기'},dog:{name:'개',action:'돌담길 산책하기'}};
@@ -22647,23 +22646,30 @@ const villa96=(()=>{
   }
   const artFile=i=>'hyeres-'+(i+1)+'.jpg';
   // 도안마다 다른 종이 여백을 헤더 바깥으로 밀고, 가운데 장식이 보이는 높이를 잡는다.
-  const artCrop=[[5.5,40],[15,35],[5,42],[6,39],[6,36],[3,34],[0,45],[0,45],[0,40]];
+  const artCrop=[[5.5,40],[15,35],[5,42],[6,39],[6,36],[3,34],[0,45],[0,45]];
   function artImage(h,i){
     const a=put(h,'img');a.alt=styles[i][1];a.src='img/'+artFile(i);return a
   }
   function credits(h,i){
     const [,,,id,page]=styles[i];
     h.replaceChildren();
-    if(!id){put(h,'span','',styles[i][1]+' · 출처 확인 중');return}
     const link=(t,url)=>{const a=put(h,'a','',t);a.href=url;a.target='_blank';a.rel='noopener noreferrer'};
+    if(String(id).startsWith('met:')){
+      const url='https://www.metmuseum.org/art/collection/search/'+id.slice(4);
+      put(h,'span','',credLine(artFile(i)));put(h,'br');
+      link('The Met',url);h.append('  ·  ');link('Open Access (CC0) ↗','https://www.metmuseum.org/hubs/open-access');return
+    }
     put(h,'span','',credLine(artFile(i)));put(h,'br');
     link('Cooper Hewitt','https://collection.cooperhewitt.org/objects/'+id);
     h.append('  ·  ');link('Public Domain ↗','https://commons.wikimedia.org/?curid='+page)
   }
   function addCredits(){
-    styles.forEach(([title,,artist,,page],i)=>{
-      if(!page)return;
+    styles.forEach(([title,,artist,id,page],i)=>{
       const file=artFile(i);
+      if(String(id).startsWith('met:')){
+        const credit={file,title,artist,date:'19th century',license:'CC0 (The Met Open Access)',source:'https://www.metmuseum.org/art/collection/search/'+id.slice(4)};
+        IMG_CREDITS.push(credit);IMGS[file]=credit;return
+      }
       const credit={file,title,artist,date:'ca. 1780',license:'Public Domain Mark',source:'https://commons.wikimedia.org/?curid='+page};
       IMG_CREDITS.push(credit);
       IMGS[file]=credit
@@ -22752,6 +22758,7 @@ const villa96=(()=>{
     if(visible92)$('#tVilla').querySelectorAll('.tx').forEach(n=>visible92.unobserve(n));
     const h=hostClear('#tVilla'),v=house();if(!v)return;
     reconcile(v);
+    if(v.style!=null&&!styles[v.style])v.style=0;
     const ui=view(v),r=person(v.guest),here=v.here;
     function fold(h,k,title){
       const d=put(h,'details','fold95');
