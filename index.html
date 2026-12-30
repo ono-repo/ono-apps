@@ -9459,7 +9459,7 @@ function buildInfo(pin){if(!s)return;
 /* ================= 하단 메뉴: 프로필 · 관계 · 일상 · 생활 · 시대 ================= */
 let curTab='daily';
 // 별장 소유·매매와 선물은 유지한다. 방문과 살림 진행을 재개할 때만 true로 바꾼다.
-const VILLA_VISITS_ENABLED=true;
+const VILLA_VISITS_ENABLED=false;
 const TABS={profile:'#tProfile',rel:'#tRel',daily:'#tDaily',life:'#tLife',era:'#tEra',villa:'#tVilla'};
 function setTab(t){if(!TABS[t]||t==='villa'&&!villa96.canEnter())return;curTab=t;Object.entries(TABS).forEach(([k,q])=>{$(q).hidden=k!==t});document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.t===t||t==='villa'&&b.dataset.t==='daily')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const villa=t==='villa',top=$('#top');
@@ -22166,7 +22166,7 @@ const villa96=(()=>{
   const owned=()=>!!s?.own?.villa&&r73St('villa').st!=='pawn';
   const canEnter=()=>VILLA_VISITS_ENABLED&&owned();
   const freeNow=()=>canEnter()&&!s.dead&&s.cond==='normal'&&!(soldier()&&atWar());
-  const atHome=()=>!!(freeNow()&&s.villa96?.here);
+  const atHome=()=>!!(VILLA_VISITS_ENABLED&&freeNow()&&s.villa96?.here);
   const seasons=['봄','여름','가을','겨울'], season=(at=MI())=>seasonOf(at%12);
   const quarterId=(at=MI())=>Math.floor((at+1)/3);
   const fresh=()=>({since:s.own.villa,style:null,here:false,guest:null,pet:null,aff:0,comfort:54,beauty:51,clean:78,
