@@ -1660,7 +1660,7 @@ function economy(pl,ptxt){const j=job();const away=s.cond!=='normal';
   if(s.money<0&&typeof r83Short==='function'&&!child()&&s.age>=18&&r83Short(-s.money)){}else if(s.money<0){s.money=0;say(price(s.year)>=1.4?'빵값이 치솟아 끼니를 거르는 날이 많았다.'+fx({hp:-4}):'빚과 가난에 시달렸다.'+fx({hp:-2}))}}
 
 /* ================= 죽음 ================= */
-const CAUSE={ill:'병',old:'노환',guillotine:'단두대',battle:'전사',massacre:'학살',famine:'굶주림',childbirth:'산욕',duel:'결투',executed:'처형',drowned:'익사형',deported:'유형지',murdered:'피살',cholera:'콜레라',smallpox:'천연두',riot:'봉기',shot:'총살',cold:'동사'};
+const CAUSE={ill:'병',old:'노환',guillotine:'단두대',battle:'전사',massacre:'학살',famine:'굶주림',childbirth:'산욕',duel:'결투',executed:'처형',drowned:'익사형',deported:'유형지',murdered:'피살',assassin:'암살',mob:'군중에게 피살',royalist:'왕당파에게 피살',cholera:'콜레라',smallpox:'천연두',riot:'봉기',shot:'총살',cold:'동사'};
 function die(cause,detail){if(s.dead)return;s.dead=true;closeJob();
   if(cause==='ill')detail=detail||(s.age<5?pick(['천연두','홍역','이질','디프테리아']):s.age<60?pick(['폐결핵','장티푸스','늑막염','열병','이질']):pick(['뇌졸중','폐렴','수종']));
   s.death={cause,detail,year:s.year,season:SEASON[s.season],age:s.age};
@@ -10143,7 +10143,7 @@ beat('gabriel','ga_after',{when:()=>bfAlive('gabriel')&&bfFl('gabriel','hid')&&b
    {l:'“검은 옷이 잘 어울려.”라고 말한다',a:'social',f:()=>{bfMem('m_mirror2','gabriel',`검은 옷만 입는 ${Ga}에게 잘 어울린다고 했다. ${bHe('gabriel')}는 오랜만에 소리 내어 웃었다.`,{tone:'위로',their:'그 사람은 검은 옷이 어울린다고 했다. 거짓말이었다. 고마운 거짓말이었다.'});bfRel('gabriel',{close:6});say(`${bU('gabriel')} 오랜만에 소리 내어 웃었다. 그해 겨울 내내 ${bHe('gabriel')}는 검은 옷을 더 꼼꼼히 다려 입고 다녔다.`)}},
    {l:'옛날처럼 놀린다',a:'bold',f:()=>{bfMem('m_mirror2','gabriel',`검은 옷만 입는 ${bL('gabriel')} 옛날처럼 놀렸다. ${bHe('gabriel')}는 놀림을 듣고서야 마음이 놓인 얼굴이었다.`,{tone:'그리움',their:'그 사람이 옛날처럼 놀렸다. 그제야 다 지나갔다는 걸 알았다.'});say(`${bU('gabriel')} 눈을 흘기더니 똑같이 되받아쳤다. 그날 저녁 둘은 서로를 놀리며 옛날처럼 웃었다.`)}}])}});
 
-beat('jules','ju_return',{when:()=>bfRev()&&bfAlive('jules')&&bfFl('jules','refr')&&bfHere()&&bfW(1801.6,1804),until:()=>!bfRev()||T()>=1804,run:async()=>{const J=bN('jules'),F=bfR('jules').sex==='F';bfJob('jules',bAge('jules')>=42?'본당 신부':'보좌 신부');bfFate('jules','콩코르다 뒤 다시 성당으로 돌아왔다');
+beat('jules','ju_return',{when:()=>bfRev()&&bfAlive('jules')&&!bfFl('jules','laic')&&bfFl('jules','refr')&&bfHere()&&bfW(1801.6,1804),until:()=>!bfRev()||T()>=1804,run:async()=>{const J=bN('jules'),F=bfR('jules').sex==='F';bfJob('jules',bAge('jules')>=42?'본당 신부':'보좌 신부');bfFate('jules','콩코르다 뒤 다시 성당으로 돌아왔다');
   const how=bfFl('jules','deported')?'로슈포르 감옥선에서 살아남았다':bfFl('jules','atGab')?`${bN('gabriel')}의 다락방과 지하실을 전전하며 살아남았다`:'숨어 지내며 살아남았다';
   await bfScene('다시 울리는 종','le Concordat',`정교협약 뒤 ${bI('jules')} 백발이 되어 돌아왔다. ${how}. ${bfPar()}의 새 종 아래서 주머니를 뒤져 식은 군밤을 내민다. “아, 아껴 둔 거야. 좀 오래.”`,[
    bfFl('jules','betrayed')?R65S({l:'용서를 구한다',a:'pious',f:()=>{bfMem('m_bells','jules',`콩코르다 뒤 돌아온 ${J}에게 그 밤의 일을 말하고 용서를 구했다. “아, 알고 있었어. 오래전에 용서했어. 너를 위해서가 아니라, 내가 살려고.”`,{tone:'위로',place:'종탑 아래',their:'그 사람이 용서를 구했다. 나는 이미 용서했다. 그래도 그 말을 직접 듣고 싶었다는 걸 그때 알았다.'});bfEase('r_told',`${bI('jules')} 용서했다. 자기가 살기 위해서라고 했다.`);say(`${bU('jules')} 식은 군밤을 반으로 나눠 당신 손에 놓았다. “오, 오래전에 용서했어. 너를 위해서가 아니라, 내가 살려고.”`)}}):null,
@@ -10270,8 +10270,8 @@ async function bfTick(){if(!s||s.dead)return;const B=bfS();const now=MI();
     while(st<L0.length){const b=L0[st];if(k!=='group'&&st>0&&!bfMet(k)){st=L0.length;break}
       if(k!=='group'&&st>0&&(!bfAlive(k)||bfR(k).cut)&&!b.dead){st++;continue}
       let exp=false;try{exp=b.until&&b.until()}catch(e){exp=true}
-      if(exp){try{b.miss&&b.miss()}catch(e){console.error(e)}st++;continue}break}
-    B.st[k]=st;const b=L0[st];if(!b)continue;if(k!=='group'&&bfHot(k)&&(b.gap!==0||['rb_rain','rb_duplay','ds_leaf'].includes(b.id)))continue;let ok=false;try{ok=b.when()}catch(e){}if(ok)ready.push(b)}
+      if(exp){try{b.miss&&b.miss()}catch(e){console.error(e)}try{if(bfMissAt(b))await bfMissRun(b)}catch(e){console.error(e)}st++;continue}break}
+    B.st[k]=st;const b=L0[st];if(!b)continue;if(k!=='group'&&bfHot(k)&&(b.gap!==0||['rb_rain','rb_duplay','ds_leaf'].includes(b.id)))continue;let ok=false;try{ok=b.when()}catch(e){}if(ok){const h=bfVillaHold(b);if(h===2){B.st[k]=st+1;try{await bfMissRun(b)}catch(e){console.error(e)}return}if(!h)ready.push(b)}}
   if(!ready.length)return;
   // 역사적 날짜에 묶인 장면(gap 0)은 쉬는 틈과 상관없이, 나머지는 몇 달씩 띄운다
   const urgent=ready.filter(b=>b.gap===0);const pickB=urgent.length?urgent[0]:(now>=(B.nx||0)?chooseBeat92(ready):null);
@@ -18892,7 +18892,7 @@ function noteLoss91(r){
 async function parting91(r,brief=false){
   const info=noteLoss91(r);if(!info)return;
   const {core:k,n:N,secret}=info;
-  const cause=r.dc==='guillotine'?'단두대에서 처형되었다':r.dc==='battle'?'전사했다':'세상을 떠났다';
+  const cause=r.dc==='guillotine'?'단두대에서 처형되었다':r.dc==='battle'?'전사했다':r.dc==='assassin'?'암살당했다':r.dc==='mob'?'군중의 손에 죽었다':r.dc==='royalist'?'왕당파의 손에 죽었다':'세상을 떠났다';
   const news=`연인이던 ${jo(N,'이','가')} ${cause}.`;
   const remember=txt=>{if(k)bfMem('g_core_'+k,k,news+' '+txt,{tone:'그리움'})};
   if(brief||!bfHere()){
@@ -23174,6 +23174,78 @@ async function v107Propose(){if(!s||s.dead||child()||sheetLive||r30Quiet()||s.ye
 function v107Sync(){try{const v=s.villa96;if(!v)return;const here=villa96.atHome();
   if(here&&s.loc!=='provence'){v.loc107=s.loc??null;v.loc107s=1;s.loc='provence'}
   else if(!here&&v.loc107s){s.loc=v.loc107;v.loc107s=0;v.loc107=null}}catch(e){console.error(e)}}
+/* ---------- 별장에 있어 놓친 벗 장면 ----------
+   날짜에 묶인 장면(now)은 그달에 소식으로 오고, 나머지는 파리로 돌아올 때까지 기다리다가 기한이 지나면 소식으로 온다. */
+const BF_MISS={
+ lo_hunger:{t:()=>`파리에서 온 사람이 빵값 이야기를 했다. ${bN('louise')}네 진열대가 반쯤 비었고, ${bU('louise')} 새벽부터 빵 바구니를 지고 골목을 돈다고 했다. 그해 당신은 이에르의 식탁에 앉아 있었다.`,reg:()=>`빵값이 오른 해에 ${bN('louise')} 곁에 없었다.`},
+ ga_mirror:{t:()=>`${bN('gabriel')}의 편지가 왔다. 무도회 이야기 끝에 한 줄이 덧붙어 있었다. “그 연못 기억나? 만나면 물어보려 했는데, 너는 거기 있구나.”`},
+ et_debate:{t:()=>`${bN('etienne')}의 편지는 여덟 장이었다. 줄마다 루소와 마블리가 있었다. “프로코프에서 밤새 이야기할 사람이 없어. 필요하면 억지로라도 바꿔야 한다는 걸 너한테 설득하고 싶었는데.”`},
+ rb_leave:{now:1,t:()=>'막시밀리앙의 짧은 편지가 이에르까지 왔다. “학위를 받았어. 아라스로 돌아가. 배웅은 필요 없어. 짐도 하나뿐이니까.”'},
+ ds_leaf:{now:1,t:()=>'파리에서 소식이 왔다. 네케르가 파면된 날, 카미유가 팔레루아얄의 탁자 위에 올라가 무기를 들라고 외쳤다고 한다. 한 번도 더듬지 않았다고 했다. 당신은 그 자리에 없었다.'},
+ rb_duplay:{now:1,t:()=>'막시밀리앙의 편지에 새 주소가 적혀 있었다. 생토노레 거리, 목수 뒤플레의 집. “여기서는 저녁마다 누가 등잔 심지를 잘라 줘.”'},
+ ds_vieux:{now:1,t:()=>'카미유가 『비외 코르들리에』 셋째 호를 이에르까지 부쳐 왔다. 여백에 떨리는 글씨가 있었다. “관용위원회를 세우자고 썼어. 막시밀리앙이 화를 낼 거야. 그래도 써야 했어.”'},
+ et_dawn:{now:1,t:()=>`${bN('etienne')}의 편지는 글씨가 날아갈 듯했다. “${bfRev()?'바스티유가 무너졌어':'부르봉이 쫓겨났어'}! 퐁뇌프에서 한 약속 기억나? 이제 시작이야. 너는 왜 하필 지금 거기 있어?”`},
+ et_rift:{now:1,t:()=>`파리에서 소식이 왔다. ${bI('etienne')} 구 회의에서 선서 거부 사제들의 이름을 읽었고, 거기 ${bN('jules')}의 이름도 있었다고 한다. 두 사람 사이에 서 줄 사람이 그 자리에 없었다.`,reg:()=>`${bW('etienne')} ${bI('jules')} 갈라서던 날 파리에 없었다.`},
+ ju_test:{now:1,t:()=>bfRev()?`파리에서 소식이 왔다. ${bI('jules')} 설교단에서 선서를 거부했다고 한다. 한 번도 더듬지 않았다고 했다. “저는 할 수 없습니다.” 그 자리에 당신은 없었다.`:`파리에서 소식이 왔다. 군중이 성당을 부수던 날, ${bI('jules')} 십자가 앞에 혼자 서 있었다고 한다. 떨면서도 비키지 않았다고 했다.`,reg:()=>`${bI('jules')} 혼자 서 있던 날 파리에 없었다.`},
+ lo_crisis:{now:1,t:()=>`${bN('louise')}의 편지는 글씨가 삐뚤었다. “네 도움이 필요해서 찾아갔었어. 문을 한참 두드렸는데 집이 비어 있더라. 됐어. 이제 지난 일이야.”`,reg:()=>`${bI('louise')} 도움을 청하러 왔을 때 파리에 없었다.`},
+ ga_hide:{now:1,t:()=>`${bN('gabriel')}에게서 서명 없는 쪽지가 왔다. “다락방에 손님을 들였어. 어릴 때 한 번 달아났잖아. 이번에는 안 달아나. 너는 거기 있어. 그게 나아.”`},
+ et_list:{now:1,t:()=>`파리 집을 봐 주던 이웃의 편지가 왔다. 밤늦게 ${bI('etienne')} 명단을 들고 찾아와 빈 집 문을 오래 두드리다 돌아갔다고 한다.`,reg:()=>`${bI('etienne')} 명단을 들고 온 밤에 파리에 없었다.`},
+ an_rise:{now:1,t:()=>`${bN('antoine')}의 편지에는 숫자가 많았다. ${bfRev()?'국유재산 경매에서 수도원 땅을 헐값에 샀다고 했다':'철도 주식으로 큰돈을 만졌다고 했다'}. “너도 한몫 끼라고 하려 했는데, 거기까지는 마차가 안 가더라.”`},
+ an_ask:{now:1,t:()=>`${bN('antoine')}의 편지가 늦게 닿았다. 법정에서 사람됨을 증언해 줄 이를 찾는다고 했다. 답장이 파리에 닿았을 때는 재판이 끝나 있었다.`,reg:()=>`${bI('antoine')} 증인을 찾을 때 파리에 없었다.`,after:()=>bfJob('antoine','몰락한 상인')},
+ ga_after:{now:1,t:()=>`${bN('gabriel')}의 편지가 왔다. “다들 다시 화려하게 입어. 나는 검은 옷만 입어. 거울은 전당포에 맡겼어. 이젠 필요 없으니까.”`},
+ ju_return:{now:1,t:()=>`${bN('jules')}의 편지가 왔다. 정교협약 뒤 성당으로 돌아갔다고 했다. “새 종이 달렸어. 네가 오면 주려고 군밤을 아껴 뒀는데, 다 식었어.”`},
+ et_fall:{now:1,t:ti=>/마지막 수레/.test(ti)?`파리에서 소식이 왔다. 테르미도르 10일 저녁, 혁명 광장으로 가는 수레에 ${bI('etienne')} 있었다고 한다. 야유 속에서 고개를 들고 누군가를 찾았다고 했다. 당신은 거기 없었다.`:bfRev()?`파리에서 소식이 왔다. ${bU('etienne')} 플레시 감옥에 갇혔다고 한다. 면회 간 사람에게 이렇게 말했다고 했다. “결국 나도 남의 침대를 끌어내는 사람이 되었어. 아버지처럼.”`:`파리에서 소식이 왔다. 트랑스노냉 거리의 보고서에 ${bN('etienne')}의 서명이 있다는 말이 돌았다.`,reg:()=>`${bI('etienne')} 누군가를 찾던 날 파리에 없었다.`}};
+const BF_WAIT=['lo_late','lo_final','an_truth','ga_late','ju_late','g_reunion'];
+let bfMissing=null;
+const bfAtVilla=()=>typeof villa96!=='undefined'&&villa96.atHome();
+// 0 그대로 진행 · 1 돌아올 때까지 미룸 · 2 지금 소식으로
+function bfVillaHold(b){if(!bfAtVilla())return 0;const m=BF_MISS[b.id];if(!m&&!BF_WAIT.includes(b.id))return 0;const B=bfS();(B.held=B.held||{})[b.id]=1;return m&&m.now?2:1}
+function bfMissAt(b){return !!(BF_MISS[b.id]&&bfAtVilla()&&bfS().held&&bfS().held[b.id]&&(b.k==='group'||bfAlive(b.k)))}
+async function bfMissRun(b){const m=BF_MISS[b.id],v=s.villa96,here=v&&v.guest&&v.guest===b.k;
+  bfMissing={m,here,said:0};try{await b.run()}finally{bfMissing=null}
+  if(here)return;try{m.after&&m.after()}catch(e){}
+  if(m.reg)bfReg('r_miss_'+b.id,b.k,m.reg());(bfS().missed=bfS().missed||[]).push(b.id)}
+{const _bsM=bfScene;bfScene=async function(title,fr,text,opts){const M=bfMissing;if(!M)return _bsM.call(this,title,fr,text,opts);
+  // 함께 별장에 있는 벗의 장면은 말없이 지나간다
+  if(!M.here&&!M.said){M.said=1;const t=M.m.t(String(title||''));try{villa96.note(s.villa96,t,'big')}catch(e){}L(t,'big')}
+  return -1}}
+
+/* ---------- 혁명기, 벗과 이에르에 피해 있는 동안 파리에 남은 벗 하나가 죽는다 ----------
+   처형(누구나) · 정적의 암살(에티엔, 쥘) · 군중의 손(가브리엘, 쥘) · 왕당파의 손(에티엔, 루이즈) */
+const RV_DEATH=[
+ // [사인, 벗, 시작, 끝, 숙명, 소식]
+ ['guillotine','louise',1793.75,1794.56,'최고가격제를 어기고 밀가루를 숨겼다는 고발로 혁명재판소에 섰고, 단두대에 올랐다.','밀가루를 숨겼다는 고발이었다. 숨긴 것은 이웃 아이들 몫의 반 자루였다고 한다.'],
+ ['guillotine','etienne',1794.2,1794.3,'에베르파와 함께 묶여 혁명재판소에 섰고, 단두대에 올랐다.','어제까지 명단을 쓰던 손이 명단에 올랐다. 수레 위에서 한마디도 하지 않았다고 한다.'],
+ ['guillotine','etienne',1794.56,1794.62,'테르미도르 10일, 로베스피에르파와 함께 혁명 광장의 단두대에 올랐다.','테르미도르의 수레는 사흘 동안 지나갔다. 그 가운데 한 대에 타고 있었다고 한다.'],
+ ['guillotine','jules',1793.2,1794.56,'선서 거부 사제로 혁명재판소에 섰고, 단두대에 올랐다.','숨어서 미사를 드리다 붙잡혔다. 수레 위에서 낮은 목소리로 노래했다고 한다.'],
+ ['guillotine','antoine',1793.7,1794.56,'군납 물자를 빼돌렸다는 고발로 혁명재판소에 섰고, 단두대에 올랐다.','매점꾼이라는 고발이었다. 장부를 끝까지 손에서 놓지 않았다고 한다.'],
+ ['guillotine','gabriel',1793.2,1794.56,'망명 귀족과 내통했다는 혐의로 혁명재판소에 섰고, 단두대에 올랐다.','수레 위에서도 옷깃을 바로 했다고 한다. 머리는 끝까지 꼿꼿했다고 했다.'],
+ ['assassin','etienne',1793.05,1793.7,'신문에 쓴 글을 원수로 여긴 사람의 칼에 찔려 죽었다.','르펠르티에가 식당에서, 마라가 욕조에서 칼을 맞은 해였다. 인쇄소에서 나오는 길에 뒤에서 찔렸다고 한다.'],
+ ['assassin','etienne',1794.62,1796.5,'테르미도르 뒤, 옛 자코뱅을 찾아다니던 사람들 손에 골목에서 죽었다.','밤에 집으로 돌아가다 몽둥이를 든 젊은이들에게 둘러싸였다고 한다. 이름을 묻고는 대답을 기다리지 않았다고 했다.'],
+ ['assassin','jules',1791.3,1793.2,'선서 거부 사제를 원수로 여긴 구역 사람의 손에 죽었다.','밤에 병자의 집으로 성유를 들고 가던 길이었다고 한다. 누가 그랬는지 다들 알았지만 아무도 말하지 않았다.'],
+ ['assassin','jules',1797.68,1799.86,'프뤽티도르 뒤 다시 사제 사냥이 시작되었고, 숨은 예배 자리를 나서다 칼을 맞았다.','헛간에서 미사를 드리고 나오던 길이었다고 한다. 주머니에 군밤이 몇 알 들어 있었다고 했다.'],
+ ['mob','gabriel',1789.54,1789.6,'매점꾼의 패거리라는 소문에 그레브 광장으로 끌려가 군중 손에 죽었다.','풀롱과 베르티에가 가로등에 매달리던 그 주였다. 레이스 소매가 눈에 띄었을 뿐이라고 한다.'],
+ ['mob','gabriel',1789.75,1789.85,'10월 6일 새벽 베르사유 궁에 밀려든 군중 손에 죽었다.','왕비의 방으로 가는 계단에서 근위병 둘이 죽던 새벽이었다. 그 곁에 있었다고 한다.'],
+ ['mob','gabriel',1792.6,1792.72,'8월 10일 뒤 갇혀 있다가, 9월 초 감옥 문을 부수고 들어온 사람들 손에 죽었다.','라포르스 감옥 뜰이었다고 한다. 랑발 공작부인이 죽던 그날이었다.'],
+ ['mob','jules',1792.66,1792.72,'1792년 9월, 카름 수도원에서 다른 사제들과 함께 군중 손에 죽었다.','카름의 뜰에서 이름을 하나씩 불렀다고 한다. 선서하겠느냐는 물음에 고개를 저었다고 했다.'],
+ ['mob','jules',1791.3,1792.66,'선서 거부 사제를 쫓던 군중에게 성당 문 앞에서 맞아 죽었다.','미사를 마치고 나오는 길이었다고 한다. 누군가 돌을 던졌고, 그 뒤로는 아무도 멈추지 못했다.'],
+ ['royalist','etienne',1792.6,1792.66,'8월 10일, 튈르리 궁을 지키던 근위대의 일제 사격에 쓰러졌다.','궁 안뜰로 들어서자마자 창마다 총이 불을 뿜었다고 한다. 맨 앞줄에 있었다고 했다.'],
+ ['royalist','louise',1792.6,1792.66,'8월 10일, 튈르리 궁을 지키던 근위대의 일제 사격에 쓰러졌다.','골목 사람들과 함께 궁 안뜰까지 갔다고 한다. 창마다 총이 불을 뿜었고, 그 가운데 한 발이었다.'],
+ ['royalist','etienne',1795.3,1795.74,'금빛 청년단의 몽둥이에 맞아 죽었다.','카페에서 「인민의 각성」을 따라 부르지 않았다고 한다. 검은 깃을 단 젊은이들이 밖에서 기다리고 있었다.'],
+ ['royalist','louise',1795.3,1795.74,'프레리알의 봉기 뒤, 금빛 청년단의 몽둥이에 맞아 죽었다.','빵과 93년 헌법을 달라고 외치던 여자들 가운데 하나였다. 검은 깃을 단 젊은이들이 골목까지 따라왔다고 한다.'],
+ ['royalist','etienne',1795.75,1795.82,'방데미에르 13일, 생로슈 성당 앞에서 왕당파 구역의 총에 쓰러졌다.','국민공회를 지키러 나간 89년의 애국자 대대에 있었다고 한다. 성당 계단 쪽에서 총알이 날아왔다.'],
+ ['royalist','louise',1795.75,1795.82,'방데미에르 13일, 왕당파 구역이 들고일어난 날 거리에서 총에 쓰러졌다.','부상자에게 물을 나르던 길이었다고 한다. 생토노레 거리 쪽에서 총알이 날아왔다.']];
+function rvDeathPool(){const v=s.villa96,t=T();return RV_DEATH.filter(d=>t>=d[2]&&t<d[3]&&bfAlive(d[1])&&d[1]!==v.guest&&bfR(d[1]).cond!=='exile'&&!bfR(d[1]).abroad&&!(d[0]==='guillotine'&&d[1]==='jules'&&!r12Priest())&&!(d[1]==='gabriel'&&bfFl('gabriel','fled')))}
+function rvDeathTick(){if(!s||s.dead||!bfAtVilla())return;const v=s.villa96;if(!v.guest||v.rvDeath||T()<1789.54||T()>=1799.86)return;
+  v.rvStay=(v.rvStay||0)+tickMonths();if(v.rvWait==null)v.rvWait=2+Math.floor(R()*5);if(v.rvStay<v.rvWait)return;
+  const pool=rvDeathPool();if(!pool.length)return;
+  // 먼저 누구인지를 고르고, 그 사람에게 그때 가능한 죽음 가운데 하나를 고른다
+  const who=pick([...new Set(pool.map(d=>d[1]))]),d=pick(pool.filter(x=>x[1]===who)),N=bN(who);v.rvDeath={k:who,dc:d[0],at:MI()};
+  const head={guillotine:`파리에서 편지가 왔다. ${bI(who)} 단두대에 올랐다고 했다.`,assassin:`파리에서 편지가 왔다. ${bI(who)} 칼에 찔려 죽었다고 했다.`,mob:`파리에서 편지가 왔다. ${bI(who)} 군중의 손에 죽었다고 했다.`,royalist:`파리에서 편지가 왔다. ${bI(who)} 왕당파의 손에 죽었다고 했다.`}[d[0]];
+  const t=`${head} ${d[5]} 당신은 이에르에 있었다.`;
+  bfDie(who,d[0],d[4],true);bfReg('r_rvdeath','group',`${bI(who)} 죽던 달에 이에르에 피해 있었다.`);
+  try{villa96.note(v,t,'big')}catch(e){}say(t,'dark');try{fx({hap:-8})}catch(e){}}
+{const _nmR=npcMonth;npcMonth=async function(a,b){await _nmR(a,b);try{rvDeathTick()}catch(e){console.error(e)}}}
 // 이에르에 머무는 동안에는 파리가 무대인 일상을 내지 않고, 파리에 남은 벗의 일은 소식으로 전한다.
 const V_PARIS=/파리|센 강|그레브|팔레루아얄|퐁뇌프|퐁마리|레알|생앙투안|튈르리|베르사유|궁정|살롱|샤틀레|구 회의|구민 회의|카페|루브르|노트르담|생폴 나루/;
 const V_LOCAL=/이에르|별장|광귤|올리브|성터|알마나르|어항|지앙|툴롱|과수원|프로방스/;
