@@ -18743,7 +18743,9 @@ const BF_PROFILE={
    ['문제를 푸는 법','먼저 말솜씨와 이름값으로 넘어가려 한다. 정말 소중한 것이 걸리면 제 것을 내놓는다.'],
    ['다툼','말로는 한 발도 물러서지 않는다. 주먹이 오갈 자리는 우아하게 피한다.']]}
 };
-function bfProfileView(pin,r){const P=r.core&&BF_PROFILE[r.core];if(!P)return;
+// 벗의 프로필(설정표)은 화면에 내보이지 않는다. 다시 보이려면 true로 바꾼다.
+const BF_PROFILE_SHOWN=false;
+function bfProfileView(pin,r){if(!BF_PROFILE_SHOWN)return;const P=r.core&&BF_PROFILE[r.core];if(!P)return;
   const rows=list=>{const d=el('dl','bfprof');list.forEach(([k,v])=>{let t=null;try{t=typeof v==='function'?v(r):v}catch(e){}if(!t)return;d.appendChild(el('dt',null,k));d.appendChild(el('dd',null,t))});return d};
   pin.appendChild(el('div','lab','프로필'));pin.appendChild(rows(P.base));
   const more=el('details','bfprof-more');more.appendChild(el('summary',null,'살아온 이야기'));more.appendChild(rows(P.story));pin.appendChild(more)}
