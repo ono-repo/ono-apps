@@ -12656,20 +12656,21 @@ const correspondence=(()=>{
   // 형용사의 '-어하다' 꼴(그리워하는)은 엔진의 '-아/어' 꼴에서 만든다.
   const emotionalForms=id=>adjectives.has(id)&&!['아니다','소중하다'].includes(id)?KO.eo(id)+'하는':
     {'보고 싶다':'보고 싶어 하는','말하고 싶다':'말하고 싶어 하는',싶다:'싶어 하는'}[id];
-  function letterForms(id,base){
-    const adj=adjectives.has(id),state=adj||id.endsWith('있다')||id.endsWith('싶다');
+  // as는 갈래(동사·형용사, 뜻대로 할 수 있는지)를 정하는 원래 낱말이다. 높임 꼴은 '-시-'를 넣은 id로 만들되 갈래는 as를 따른다.
+  function letterForms(id,base,as=id){
+    const adj=adjectives.has(as),state=adj||as.endsWith('있다')||as.endsWith('싶다');
     // 형용사와 '-싶다'는 '-(으)ㄴ', 동사와 '있다'는 '-는'이 현재 관형형이다.
-    const modifier=(adj||id.endsWith('싶다'))?KO.eu(id,'ㄴ'):KO.cons(id,'는');
+    const modifier=(adj||as.endsWith('싶다'))?KO.eu(id,'ㄴ'):KO.cons(id,'는');
     const future=KO.eu(id,'ㄹ'),past=KO.past(id),informal=KO.eo(id);
     const voice=line=>line+'|'+line+'요';
-    const no=id==='아니다';
-    const willed=!adj&&!id.endsWith('싶다')&&!no&&!unwilled.has(id),act=willed&&!state;
+    const no=as==='아니다';
+    const willed=!adj&&!as.endsWith('싶다')&&!no&&!unwilled.has(as),act=willed&&!state;
     const sir=KO.eu(id,'시'); // 높임 줄기: 기다리시-, 걸으시-, 도우시-
     const neg=(a,b,c)=>[a,b,c].map(e=>KO.cons(id,'지 '+e)).join('|');
     const isBe=id.endsWith('있다'),be=isBe?id.slice(0,-2):''; // '있다', '곁에 있다'의 앞부분
-    const able=!adj&&!id.endsWith('싶다')&&!no&&!isBe;
+    const able=!adj&&!as.endsWith('싶다')&&!no&&!isBe;
     const forms={
-      현재:base.현재, 과거:base.과거, 관형:modifier, 감정관형:emotionalForms(id),
+      현재:base.현재, 과거:base.과거, 관형:modifier, 감정관형:as===id&&emotionalForms(id),
       확인:voice(KO.cons(id,'지')), 과거확인:voice(past+'지'),
       지난관형:!state&&KO.eu(id,'ㄴ'), 미래관형:future, 회상:KO.cons(id,'던'),
       미래:willed&&KO.eu(id,'ㄹ게')+'|'+KO.cons(id,'겠습니다'), 예상:future+' 거야|'+future+' 겁니다',
@@ -12689,7 +12690,7 @@ const correspondence=(()=>{
       나열:KO.cons(id,'고'), 동시:KO.eu(id,'며'), 조건:KO.eu(id,'면'), 대조:KO.cons(id,'지만'),
       배경:modifier+'데',
       이유:no?'아니라서':informal+'서', 양보:informal+'도',
-      인용:no?'아니라고':KO.plain(id)+'고', 명사:KO.cons(id,'기'), 소망:KO.cons(id,'기를'),
+      인용:no?'아니라고':(as!==id&&state?id:KO.plain(id))+'고', 명사:KO.cons(id,'기'), 소망:KO.cons(id,'기를'),
       감탄:voice(KO.cons(id,'네')), 의문:voice(KO.eu(id,'ㄹ까')),
       연결:base.연결, 바람:past+'으면', 정정:no&&'아니라'
     };
@@ -12698,7 +12699,7 @@ const correspondence=(()=>{
     const hao={현재:no?'아니오':KO.hao(id),
       과거:pf+'소',부정:id.endsWith('있다')&&(base.부정||'').includes('없')?id.slice(0,-2)+'없소':KO.cons(id,'지 않소'),
       미래:KO.cons(id,'겠소'),예상:future+' 거요',청유:KO.eu(id,'ㅂ시다'),요청:'주오',
-      확인:KO.cons(id,'지요'),과거확인:pf+'지요',감탄:(adj||id.endsWith('싶다')?KO.cons(id,'구려'):KO.cons(id,'는구려')),
+      확인:KO.cons(id,'지요'),과거확인:pf+'지요',감탄:(adj||as.endsWith('싶다')?KO.cons(id,'구려'):KO.cons(id,'는구려')),
       의문:KO.cons(id,'겠소')};
     for(const [key,value] of Object.entries(forms)){
       if(typeof value!=='string')continue;
@@ -12706,9 +12707,24 @@ const correspondence=(()=>{
       if(seg.length===2)forms[key]=value+'|'+(hao[key]||seg[1])
     }
     // 만들 수 없는 꼴(형용사의 다짐·권유 등)은 비워 두어 선택지에도 나오지 않게 한다.
-    return Object.fromEntries(Object.entries(forms).filter(([key,value])=>value&&KO.canDo(id,key)))
+    return Object.fromEntries(Object.entries(forms).filter(([key,value])=>value&&KO.canDo(as,key)))
   }
   for(const [id,v] of Object.entries(verbs))if(id.endsWith('다'))v.forms=letterForms(id,v.forms);
+  // 주체 높임: 높일 사람이 주어일 때 쓰는 꼴(오시다, 아프시다, 계시다)을 같은 틀로 한 벌 더 만든다.
+  for(const [id,v] of Object.entries(verbs))if(id.endsWith('다')){
+    const sir=id.endsWith('있다')?id.slice(0,-2)+'계시다':KO.eu(id,'시')+'다';
+    v.hon=letterForms(sir,KO.table(sir),id)
+  }
+  // 스스로 하겠다거나 상대에게 시키는 꼴에는 '-시-'를 더 넣지 않는다.
+  const plainOnly=new Set(['명령','금지형','의향','요청','청유','청유부정','미래','미래부정','타인']);
+  // 느끼는 사람이 주어인 형용사만 높인다. '그립다'의 '님이'는 그리운 대상이라 높이지 않는다.
+  const feltBy=new Set(['아프다','외롭다','행복하다','슬프다','기쁘다','아니다']);
+  function honorForm(v,tense,tokens){
+    const hon=verbs[v.action].hon?.[tense];
+    if(!hon||plainOnly.has(tense)||v.action.endsWith('싶다')||adjectives.has(v.action)&&!feltBy.has(v.action))return;
+    const subject=tokens.find(t=>isPerson(t)&&['주격','화제','께서'].includes(t.particle));
+    return subject&&subject.trait!=='self'&&honored(subject.word)?hon:undefined
+  }
   // 남의 바람은 '-고 싶어 하다'로 쓴다: 그가 너를 보고 싶어 해.
   verbs.싶다.forms.타인='싶어 해|싶어 합니다|싶어 하오';
   function romance(r){
@@ -13044,6 +13060,7 @@ const correspondence=(()=>{
       if(adverbCases[w])add(adverbCases[w])
     }else if(isPerson(t)){
       add('주격 화제 목적 의 에게 동반 에게서 만 도');
+      if(honored(w))add('께서');
       if(!honored(w))add('처럼 이유')
     }else if(t.kind==='장소'){
       add('에 에서 방향 까지 부터 의 화제 도 만');
@@ -13114,6 +13131,7 @@ const correspondence=(()=>{
     if(role==='곁')return ['나','저','너'].includes(word)?decline(word,'의'):word;
     if(role==='주제')return word+'에 관해';
     if(role==='에게'&&honored(word))return word+'께';
+    if(role==='께서')return word+'께서';
     if(role==='에게서'&&honored(word))return jo(word,'으로','로')+'부터';
     return decline(word,role)
   }
@@ -13156,7 +13174,7 @@ const correspondence=(()=>{
     const predicate=verbs[action],give=transfer.has(action);
     const inclusive=invitable.has(action)||action==='하자'||invites;
     const speaker=args.find(t=>t.trait==='self'&&!t.particle);
-    const subject=args.find(t=>['주격','화제'].includes(t.particle));
+    const subject=args.find(t=>['주격','화제','께서'].includes(t.particle));
     const other=args.some(t=>t.particle==='목적');
     const things=args.filter(t=>!isPerson(t)&&t.word!=='아무');
     const pair=args.length>1&&isPerson(first);
@@ -13266,7 +13284,7 @@ const correspondence=(()=>{
     if(!self&&invitable.has(v.action)&&tokens.some(t=>['우리','우리 둘','함께'].includes(t.word)&&!t.particle))return '청유';
     if(chain.length&&v.action==='주다'&&!self&&time!=='future')return '요청';
     if(time==='future'&&forms.미래&&plannable.has(v.action)){
-      const someone=tokens.some(t=>isPerson(t)&&t.trait!=='self'&&['주격','화제'].includes(t.particle));
+      const someone=tokens.some(t=>isPerson(t)&&t.trait!=='self'&&['주격','화제','께서'].includes(t.particle));
       return someone?'예상':'미래'
     }
     return '현재'
@@ -13305,7 +13323,7 @@ const correspondence=(()=>{
       let tense=relative||(v?ending(v,tokens,chain,time):'현재');
       // ‘어제 걸으며 … 기다렸어’처럼 한 문장 안의 대등 연결에서만 시간 단서를 이어 쓴다.
       linkedTime=['나열','동시'].includes(tense)?time:undefined;
-      if(v)put(form(verbs[v.action].forms[tense],d.polite));
+      if(v)put(form(honorForm(v,tense,tokens)||verbs[v.action].forms[tense],d.polite));
       const prohibited=chain.length>0&&v.action==='말라';
       if(prohibited)tense='부정';
       else if(formMeta[tense]?.[3])tense='부정';
@@ -14575,6 +14593,32 @@ const correspondence=(()=>{
       if(!stale(scene)&&!restricted&&lines.length<3)include(scene);
       if(relationship&&(cold||!hurt&&kind!=='mixed'&&kind!=='comfort'&&!stale(relationship,2))&&lines.length<3)include(relationship);
       if(!lines.length)include(choose([direct,scene,relationship,circumstance]));
+    }
+    // 내가 쓴 낱말 하나를 조사까지 맞춰 되받는다. 조심스러운 답장이나 무거운 낱말에는 쓰지 않는다.
+    if(!cold&&!hurt&&!guarded&&!restricted&&!(rob&&!childhood)){
+      const heavy=new Set(['fear','royal','committee','imperial','barb','regret','private','tender','passion','rival','mercy']);
+      const said=readBody(d).clauses.flatMap(c=>c.tokens).filter(t=>
+        (t.kind==='명사'||t.kind==='장소')&&!heavy.has(t.trait)&&!['나','상대','연정','사람'].includes(t.group)&&
+        !/곁|^(여기|거기|이곳|그곳|어디|생각)$/.test(t.word)&&nounKind(t)!=='사람'&&!lines.some(line=>line.includes(t.word)));
+      const t=said.length&&said[(MI()+said.length+i)%said.length];
+      if(t){
+        const w=t.word,q='‘'+w+'’';
+        const echoes=t.kind==='장소'?[
+          [jo(w,'은','는')+' 요즘 어때? 나도 다시 가 보고 싶어.',jo(w,'은','는')+' 요즘 어떻소? 나도 다시 가 보고 싶소.'],
+          [jo(w,'으로','로')+' 가던 길이 아직 눈에 선해.',jo(w,'으로','로')+' 가던 길이 아직 눈에 선하오.']
+        ]:[
+          ['네가 쓴 '+jo(q,'이라는','라는')+' 말을 몇 번이나 다시 읽었어.','자네가 쓴 '+jo(q,'이라는','라는')+' 말을 몇 번이고 다시 읽었소.'],
+          [w+' 이야기는 다음 편지에서 더 들려줘.',w+' 이야기는 다음 편지에 더 적어 주오.'],
+          [jo(w,'을','를')+' 떠올리면 네 얼굴이 먼저 생각나.',jo(w,'을','를')+' 떠올리면 자네 얼굴이 먼저 떠오르오.']
+        ];
+        // 세상일이나 학문 낱말에는 얼굴을 떠올린다는 말을 붙이지 않는다.
+        if(['시국','학문','신앙','삶'].includes(t.group))echoes.length=2;
+        const echo=echoes[(MI()+i)%echoes.length][formal?1:0];
+        // 답장이 이미 세 줄이면 두 번에 한 번꼴로 마지막 줄 대신 넣는다.
+        if(stale(echo)||lines.includes(echo));
+        else if(lines.length<3)include(echo);
+        else if((MI()+w.length)%2===0)lines[lines.length-1]=echo
+      }
     }
     const sober=formal?['더 적을 말은 다음 편지로 미루겠소.','이 대목은 조금 더 생각해 보겠소.','몸조심하면 좋겠소.']:['나머지는 좀 더 생각하고 쓸게.','오늘은 여기서 줄일게.','다음 소식은 천천히 보내도 돼.','모쪼록 몸조심해.'];
     const quiet=restricted||remote||mood==='reserved'||kind==='cautious'||kind==='other';
