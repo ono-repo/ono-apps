@@ -4290,6 +4290,8 @@ async function schoolExam(){const x=SCH();if(!inSchool())return;
 // 이번 진행 구간에 그 달(0=1월)이 들어 있는가 — 계절 단위 진행에서도 놓치지 않게
 const inMonth=m=>{for(let k=0;k<tickMonths();k++)if(((s.month-k)%12+12)%12===m)return true;return false};
 async function schoolTick(){const x=SCH();if(s.dead)return;
+  // 이에르 별장에 머무는 동안에는 학교 일(시험·성적·시상·전학)을 처리하지 않는다.
+  try{if(villa96.atHome())return}catch(e){}
   if(inSchool())await transfer95(x);
   if(s.cond!=='normal'&&!['univ','seminary'].includes(x.st))return;
   if(x.st==='petite'&&s.age>=12&&inMonth(8)&&(x.retry95||isM()&&colEra(T())===2)){
@@ -4954,7 +4956,7 @@ function npcMeet(ctx){const a=s.age,E0=noble()?s.estate:s.estate;let role='친�
   const r=addFic(role,o);if(!r)return null;
   if(r.cond==='army')r.ay=s.year;if(r.cond==='prison')r.py=s.year;if(r.cond==='emigre')r.emi=s.emiPlace||'코블렌츠';
   L(`${w} — ${r.n}(${npAge(r)}세, ${npJob(r)}, ${r.home}). 성격은 ${r.tr}, ${NP_TRD[r.tr]}.`,'ev');return r}
-function npMeetTry(){if(s.dead)return;const al=npLive().length;if(npAll().length>=10||al>=7||relsAlive().length>=14)return;
+function npMeetTry(){if(s.dead)return;try{if(villa96.atHome())return}catch(e){}/* 별장에서는 학교·일터·살롱의 새 인연이 생기지 않는다 */const al=npLive().length;if(npAll().length>=10||al>=7||relsAlive().length>=14)return;
   const a=s.age,c=[];
   if(s.cond==='prison')c.push(['prison',.5]);else if(s.cond==='emigre')c.push(['exile',.25]);else if(s.cond==='normal'){
     if(a>=5&&a<=13)c.push(['nbr',a<=9?.4:.3]);
