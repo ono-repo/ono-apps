@@ -23843,7 +23843,7 @@ const PE120={
   fate:'선서 거부 사제로 사형을 선고받고, 숨겨 준 당신과 같은 수레로 단두대에 올랐다.',end:N=>`선서 거부 사제를 숨긴 죄로 ${jo(N,'과','와')} 함께 사형 선고를 받고, 같은 날 단두대에 올랐다.`,
   alone:'혁명재판소에서 선서 거부 사제로 사형을 선고받고 단두대에 올랐다. 수레 위에서 낮은 목소리로 노래했다고 한다.'}
 };
-const pe120Ok=k=>{const r=bfR(k),d=PE120[k];return !!(r&&r.alive&&(d.near?!r.cut&&(r.close||0)>=70:r.role==='연인'&&(r.rom||0)>=80)&&(!r.cond||r.cond==='normal'||(d.hide&&r.cond==='hiding'))&&(!d.ok||d.ok())&&T()>=d.w[0]&&T()<d.w[1]&&!((s.pe120||{})[k]))};
+const pe120Ok=k=>{const r=bfR(k),d=PE120[k];return !!(r&&r.alive&&(d.near?!r.cut&&(r.close||0)>=90&&s.party==='jacobin':r.role==='연인'&&(r.rom||0)>=80)&&(!r.cond||r.cond==='normal'||(d.hide&&r.cond==='hiding'))&&(!d.ok||d.ok())&&T()>=d.w[0]&&T()<d.w[1]&&!((s.pe120||{})[k]))};
 async function pe120Run(k){const d=PE120[k],N=bN(k);s.pe120=s.pe120||{};s.pe120[k]=1;let together=false;
   await bfScene(d.title,d.fr,d.text(N),[
    {l:d.go[0],a:'bold family',f:()=>{together=true;say(d.go[1](N),'dark')}},
