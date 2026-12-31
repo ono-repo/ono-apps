@@ -10158,12 +10158,12 @@ beat('antoine','an_rise',{when:()=>bfAlive('antoine')&&bfHere()&&!child()&&(bfRe
 
 // 앙투안이 혼자 맞는 죽음: 1793년 2월의 가게 약탈 · 공포정치의 혁명재판소 · 총재정부의 밤길
 beat('antoine','an_riot',{when:()=>bfRev()&&bfAlive('antoine')&&bfR('antoine').cond==='normal'&&bfW(1793.08,1793.2),until:()=>!bfRev()||T()>=1793.2,gap:0,run:async()=>{const A=bN('antoine');
-  if(await chance(.1,`가게 약탈 · ${A}`,'1793년 2월 25일, 파리의 식료품 가게 수백 곳이 값을 내리라는 군중에게 털렸다'))bfDie('antoine','mob','1793년 2월, 식료품 가게들이 털리던 날 가게 문을 막아서다 군중에게 맞아 죽었다.')}});
+  if(await chance(.03,`가게 약탈 · ${A}`,'1793년 2월 25일, 파리의 식료품 가게 수백 곳이 값을 내리라는 군중에게 털렸다'))bfDie('antoine','mob','1793년 2월, 식료품 가게들이 털리던 날 가게 문을 막아서다 군중에게 맞아 죽었다.')}});
 beat('antoine','an_trib',{when:()=>bfRev()&&bfAlive('antoine')&&bfR('antoine').cond==='normal'&&bfW(1793.8,1794.55),until:()=>!bfRev()||T()>=1794.55,gap:0,run:async()=>{const A=bN('antoine');
-  if(await chance(.18,`혁명재판소 · ${A}`,'매점과 투기, 군납 비리 혐의로 상인과 납품업자 여럿이 단두대에 올랐다')){bfFate('antoine','투기꾼이라는 고발로 붙잡혔다');
+  if(await chance(.07,`혁명재판소 · ${A}`,'매점과 투기, 군납 비리 혐의로 상인과 납품업자 여럿이 단두대에 올랐다')){bfFate('antoine','투기꾼이라는 고발로 붙잡혔다');
     bfDie('antoine','guillotine',pick(['군납 물자를 빼돌렸다는 고발로 혁명재판소에 섰고, 단두대에 올랐다. 재판은 한나절이 걸리지 않았다고 한다.','아시냐 지폐 값을 떨어뜨린 투기꾼이라는 고발로 혁명재판소에 섰고, 단두대에 올랐다. 고발한 사람은 가게의 옛 단골이었다고 한다.']))}}});
 beat('antoine','an_road',{when:()=>bfRev()&&bfAlive('antoine')&&bfR('antoine').cond==='normal'&&bfW(1796,1799),until:()=>!bfRev()||T()>=1799,gap:0,run:async()=>{const A=bN('antoine');
-  if(await chance(.08,`밤길의 강도 · ${A}`,'총재정부 시절 파리 둘레의 길에는 강도 떼가 들끓었다'))bfDie('antoine','assassin','물건값을 받아 돌아오던 밤길에서 강도의 칼에 찔려 죽었다. 돈주머니는 없어졌고, 품 안의 소설책은 그대로 있었다고 한다.')}});
+  if(await chance(.04,`밤길의 강도 · ${A}`,'총재정부 시절 파리 둘레의 길에는 강도 떼가 들끓었다'))bfDie('antoine','assassin','물건값을 받아 돌아오던 밤길에서 강도의 칼에 찔려 죽었다. 돈주머니는 없어졌고, 품 안의 소설책은 그대로 있었다고 한다.')}});
 beat('antoine','an_ask',{when:()=>bfAlive('antoine')&&bfHere()&&!child()&&!bfR('antoine').cut&&(bfR('antoine').hate||0)<35&&(bfR('antoine').close||0)>=30&&!(bfFl('antoine','cfMax')==='told'&&!bfFl('antoine','reconciled'))&&(bfRev()?bfW(1797.5,1812):bfW(1847.6,1849.5)),until:()=>bfRev()?T()>=1812:T()>=1849.5,run:async()=>{const A=bN('antoine'),rv=bfRev();const inv=bfF('antoine').fl.invested;
   if(inv){if(rv||R()<.4){s.money+=inv*2;say(`${bI('antoine')} 예전에 댄 돈을 두 배로 돌려주었다.`+` (재산 +${fmt(inv*2)})`)}else say(`${bI('antoine')} 받아 간 돈은 철도 거품과 함께 사라졌다.`,'dark')}
   const twice=bfFl('antoine','lent')||bfFl('antoine','gave');
