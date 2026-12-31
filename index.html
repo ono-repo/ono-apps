@@ -9516,7 +9516,7 @@ function bootStart(){$('#bY').innerHTML=Array.from({length:41},(_,i)=>`<option v
     es.onchange=()=>{const tg=$('#inGiven').value.trim(),ts=$('#inSur').value.trim();if(tg&&tg!==pre.given){pre.given=tg;pre.givenFr=''}const keep=ts&&ts!==pre.sur;pre.estate=es.value;if(keep){pre.sur=ts;pre.surFr=''}else{const nm=rollName(pre.sex,pre.estate,'paris');pre.sur=nm.f[0];pre.surFr=nm.f[1]}fillPre()}}}
   document.querySelectorAll('.nf-sex button').forEach(b=>b.onclick=()=>{if(pre.sex===b.dataset.x)return;pre.sex=b.dataset.x;const g=rollName(pre.sex,pre.estate,'paris').g;pre.given=g[0];pre.givenFr=g[1];fillPre()});
   $('#goB').onclick=()=>{const g=$('#inGiven').value.trim(),sr=$('#inSur').value.trim();start(true,{hard:true,sex:pre.sex,estate:pre.estate,year:+$('#bY').value,month:+$('#bM').value,day:+$('#bD').value,given:g||pre.given,givenFr:(!g||g===pre.given)?pre.givenFr:'',sur:sr||pre.sur,surFr:(!sr||sr===pre.sur)?pre.surFr:''})};
-  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='daily'&&curTab==='daily'&&villa96.canEnter())villa96.enter();else if(b.dataset.t==='daily'&&curTab==='villa')setTab('daily');else setTab(b.dataset.t)});document.body.classList.add('covered');rollPre()}
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='daily'&&curTab==='daily'&&villa96.canEnter())villa96.enter();else if(b.dataset.t==='daily'){try{const v=s&&s.villa96;if(v&&v.here){villa96.stay(v,false);if(typeof v107Sync==='function')v107Sync();save();render()}}catch(e){console.error(e)}setTab('daily')}else setTab(b.dataset.t)});document.body.classList.add('covered');rollPre()}
 bootStart();
 
 /* ================= 5차 화면: 양피지 · 동판화 · 메달 초상 =================
