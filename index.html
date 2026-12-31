@@ -1582,7 +1582,7 @@ const monthly=()=>MI()>=REV_START||villaMonth();
 // 혁명 전 별장의 한 달 턴 가운데 계절 달(3·6·9·12월)이 아닌 달. 본편은 역사·생사 같은 큰일만 처리하고
 // 일상과 사건은 계절 달에 평소 횟수대로만 낸다.
 // 별장에 머무는 동안 본편은 시간만 흐른다. 사건과 일상은 내지 않고, 세상과 주변 사람의 변화는 기록 없이 처리한다.
-let vq119=0;
+let vq119=0,vh119=0;
 async function vQuiet(on,fn){if(!on)return fn();vq119++;try{return await fn()}finally{vq119--}}
 const villaSkip=()=>!!s&&MI()<REV_START&&s.month%3!==2&&villaMonth();
 function tickMonths(){return monthly()?1:3}
@@ -1614,7 +1614,7 @@ async function advanceSeason(){
     if(!vq&&rfDue('ill')){const t0=s.tick;s.tick=12;try{await illnessTick()}finally{s.tick=t0}if(s.dead)return}}
   // 역사: 지난 진행 구간 안의 사건을 모두 처리
   // 역사 사건은 별장에서도 그대로 알린다.
-  {const q=vq119;vq119=0;try{await runHistory(prev,nx)}finally{vq119=q}}if(s.dead)return;
+  {const q=vq119;vq119=0;vh119=vq?1:0;try{await runHistory(prev,nx)}finally{vq119=q;vh119=0}}if(s.dead)return;
   if(typeof npcMonth==='function'){await npcMonth(tPrev,T());if(s.dead)return}
   await vQuiet(vq,()=>regimeTurn(tPrev,T()));if(s.dead)return;
   if(!vq)await partyTick();if(s.dead)return;
@@ -10209,10 +10209,7 @@ beat('louise','lo_final',{when:()=>bfAlive('louise')&&s.age>=62&&bfHere(),until:
    {l:'받아서 반으로 가른다',a:'family',f:()=>{bfRe('m_bread','예순 해가 지나도, 그 꽁다리는 제일 바삭한 데였다.','위로');bfEase('r_bake',`늙은 ${bI('louise')} 다시 꽁다리를 떼어 주었다. 아무 말도 하지 않았다.`);bfMem('m_bread2','louise',`늙은 ${bI('louise')} 다시 빵 꽁다리를 떼어 주었다. 반으로 갈라 나눠 먹었다.`,{tone:'위로',place:'당신의 부엌',their:'그 사람은 또 반을 돌려주었다. 처음 그날처럼.'});bfRel('louise',{close:6});say(`${bU('louise')} 반쪽을 받아 들고 웃었다. 둘은 부엌 창가에서 빵 부스러기를 털어 가며 말없이 먹었다.`)}}])}});
 
 beat('antoine','an_truth',{when:()=>s.age>=58&&bfHere()&&bfMet('antoine'),dead:true,until:()=>false,run:async()=>{const A=bN('antoine');const r=bfR('antoine');
-  if(!r.alive){if(bfKn('antoine','silence')<1)return;const ok=R()<.5;
-    if(ok){bfKnow('antoine','silence',3);bfAns('q_an_silence',`${A}의 미망인이 보낸 편지에 적혀 있었다. 그날 ${bHe('antoine')}는 도움을 청하려다 그만두었다.`);bfTheirs('m_silence','그날 도움을 청하려 했다. 그런데 우정이 동정으로 바뀌는 게 싫었다.')}
-    bfLetter('antoine',ok?`${A}의 미망인이 보낸 편지. “그이는 젊었을 적 선술집에서 당신에게 말하지 못한 일이 있다고 자주 말했어요. 도와 달라는 말이었대요. 우정이 동정이 되는 게 싫었다고요.”`:`${A}의 미망인이 보낸 편지. “그이가 당신 이야기를 자주 했어요. 무슨 이야기였는지는 말해 주지 않았지만요.”`,{wake:['m_silence']});
-    say(`${A}의 미망인에게서 편지가 왔다.${ok?' 오래 묻어 둔 질문의 답이 적혀 있었다.':''}`,'ev');return}
+  if(!r.alive)return;
   await bfScene('같은 자리','le même coin',`늙은 ${bI('antoine')} 찾아왔다. 선술집 구석, 예전 그 자리. 이번엔 ${bI('antoine')} 먼저 잔을 든다. “우리 여기서 마지막으로 이렇게 앉은 게 언제였지?”`,[
    bfKn('antoine','silence')>=1?R65S({l:'“그날 왜 말을 멈췄어?” 하고 묻는다',a:'social',f:()=>{if(R()<.6){bfKnow('antoine','silence',3);bfAns('q_an_silence',`${bI('antoine')} 늙어서 말해 주었다. 도움을 청하려다 그만두었다고.`);bfTheirs('m_silence','그날 도움을 청하려 했다. 그런데 우정이 동정으로 바뀌는 게 싫었다.');say(`${bU('antoine')} 한참 잔만 보다가 말했다. “도와 달라고 하려 했어. 그런데 네가 나를 불쌍하게 보면, 우리는 다시는 이렇게 못 앉을 것 같았어.”`,'big')}else say(`${bU('antoine')} 웃었다. “그런 일이 있었나? 기억 안 나.” 정말 기억나지 않는 얼굴이었다.`)}}):null,
    bfHas('button')?R65S({l:'서랍 속 은단추를 돌려준다',a:'social',f:()=>{bfLose('button',`${A}에게 돌려주었다`);bfTheirs('m_button','아버지 외투에 남은 마지막 은단추였다. 그날 저녁 아버지는 단추가 어디 갔느냐고 묻지 않았다.');bfRe('m_button','쉰 해 만에 단추를 돌려주던 날, 그것이 그의 아버지 외투의 마지막 단추였다는 것을 들었다.','위로');say(`${bU('antoine')} 단추를 손바닥에 올려놓고 오래 내려다보았다. “아버지 외투의 마지막 단추였어.”`,'big')}}):null,
@@ -11603,9 +11600,11 @@ async function rf2Att(h,tx){const k=rf2Kind(tx);if(s.press91!=null&&h.mi-s.press
 async function runHistory(a,b){if(!histSorted)histSorted=HIST.slice().sort((x,y)=>x.mi-y.mi||x.i-y.i);
   for(const h of histSorted){if(h.mi<=a||h.mi>b)continue;
     const tx=typeof h.text==='function'?h.text():h.text;if(tx)L(tx,'hist',{hm:h.mi});
+    if(vh119)continue; // 별장에서는 역사 기록만 알리고 선택 창은 띄우지 않는다
     const q0=s.qN||0;if(h.fn&&!s.dead){await h.fn();if(s.dead)return}
     if(tx&&(s.qN||0)===q0&&rf2CanAsk()&&!rf2AttSame(h.mi)){try{await rf2Att(h,tx)}catch(e){console.error(e);sheetClose()}if(s.dead)return}
     if(rhAfter&&!s.dead){try{await rhAfter(h,tx)}catch(e){console.error(e)}if(s.dead)return}}
+  if(vh119)return;
   try{await rfAttitude(a,b)}catch(e){console.error(e)}}
 
 /* ---------- 4. 첫 만남 ---------- */
@@ -16409,7 +16408,9 @@ async function r15_0401(){if(!r15Ok())return;const P=inParis(),C=r15Kn('desmouli
 
 /* ---------- 4/5 당통과 데물랭의 수레 ---------- */
 async function r15_0405(){if(r15Pr()){await r15Prison('제르미날 16일','같은 감옥에 있던 사람이 수레에 올랐다는 소식이 복도를 타고 왔다. 당통과 데물랭이었다.');return}
-  if(!r15Ok())return;const P=inParis(),C=r15Kn('desmoulins')&&!r15BF('desmoulins'),D=r15Kn('danton');
+  if(!r15Ok())return;
+  if(r15BF('desmoulins'))return; // 카미유가 오랜 벗이면 이 장면 대신 벗 이야기에서 따로 다룬다
+  const P=inParis(),C=r15Kn('desmoulins')&&!r15BF('desmoulins'),D=r15Kn('danton');
   await bfScene('세 대의 수레','les charrettes',`${r15Far()}제르미날 16일 오후. 수레 세 대가 콩시에르주리를 떠나 혁명 광장으로 간다. 맨 앞에 당통이 서 있고, 곁의 데물랭은 아내의 머리카락이 든 메달을 쥐고 있다.`,[
    P&&R65S({l:'생토노레 거리에서 수레를 지켜본다',a:'bold',f:()=>{say(`수레가 뒤플레 목수의 집 앞을 지날 때, 당통이 덧문이 닫힌 그 집 쪽으로 고개를 돌려 무언가를 외쳤다. 덧문은 열리지 않았다.${C?' 데물랭이 군중 속에서 당신 얼굴을 찾아냈다. 그는 입술만 움직였다. 당신은 그 말을 알아듣지 못했다. 평생 그 입 모양을 떠올리게 될 것이다.':''}`+fx({cour:1,hap:-3}));if(C)r15Mem('m_r15_cart','desmoulins','제르미날 16일, 생토노레 거리에서 카미유의 마지막 수레를 보았다. 그가 입술로 무언가를 말했다.',{tone:'슬픔',place:'생토노레 거리'})}}),
    {l:'수레가 지날 때 모자를 벗는다',a:'family bold',f:()=>{say('당신은 모자를 벗었다. 옆에 선 여자가 놀란 눈으로 당신을 보더니, 자기도 머릿수건을 벗었다. 그 줄에서 셋이, 넷이 따라 했다. 아무도 소리 내지 않았다.'+fx({cour:2,sus:4,hap:-2}))}},
@@ -17670,8 +17671,7 @@ const G31_OPEN={
   `${jo(N,'이','가')} 세상을 떠났다. 평생 무대에 서고 싶어 하던 사람이었다. 탕플 대로 극장 맨 꼭대기 자리는 오늘 밤에도 누군가로 찰 것이다. 그 자리에서 대사를 따라 외던 입술은 이제 없다.`,
   `${N}의 부고를 들은 날, 당신은 무심코 그 사람 목소리를 흉내 내 보았다. 남의 흉내를 그렇게 잘 내던 사람이었다. 당신의 흉내는 하나도 닮지 않았다.`]),
  gabriel:(N,r)=>pick([
-  `${jo(N,'이','가')} 세상을 떠났다. 잊히는 것을 그토록 두려워하던 사람이었다. 부고는 신문 귀퉁이 세 줄이었다. 당신은 그 세 줄을 오려 지갑에 넣었다.`,
-  `${N}의 부고가 온 날, 서랍에서 오래된 캐리커처 한 장이 나왔다. 코를 터무니없이 크게 그린 당신 얼굴이었다. 귀퉁이에 영어로 서명이 있었다. 그 사람이 세상을 떠났다.`])};
+  `${jo(N,'이','가')} 세상을 떠났다. 잊히는 것을 그토록 두려워하던 사람이었다. 부고는 신문 귀퉁이 세 줄이었다. 당신은 그 세 줄을 오려 지갑에 넣었다.`])};
 // 개편 43: 부고 속 회고 — 기억을 옮기는 데서 그치지 않고, 지금 그 기억이 어떻게 다르게 느껴지는지
 function g43Feel(N,m){const t=m.t||'',D=Math.max(1,s.year-m.y),Nu=jo(N,'은','는');
   const K=[
@@ -17731,8 +17731,6 @@ const G31_OPT={
   {l:'묘지 가는 길에 꽃값을 깎는다',a:'safe',m:'묘지 가는 길에 그 사람이 하던 대로 꽃값을 깎았다.',tone:'씁쓸함',
    t:`꽃 장수가 값을 부르자 저도 모르게 깎았다. ${N}${g31Ys(N,'이')} 하던 대로, 반값에서 시작해서. 꽃 장수가 웃었다. “그 양반 친구로군. 그 양반도 그렇게 깎고는 덤을 더 얹어 주고 갔지.”`}],
  gabriel:(N,r,nb)=>[
-  {l:'그 사람의 스케치북을 한 장씩 넘긴다',a:'study',m:'그 사람의 스케치북을 한 장씩 넘겨 보았다.',tone:'그리움',
-   t:`살롱의 귀부인, 구 위원, 주교, 마부. 모두 코가 크거나 배가 나왔다. 마지막 장은 비어 있는 줄 알았다. 아주 연하게 얼굴 하나가 그려져 있었다. ${N} 자신이었다. 웃지 않는 얼굴이었다.`},
   {l:'영국식으로 차를 끓여 두 잔을 따른다',a:'family',m:'그 사람의 찻주전자로 영국식 차를 끓여 두 잔을 따랐다.',tone:'그리움',
    t:`런던에서 사 왔다고 자랑하던 찻주전자였다. 잔 두 개를 데웠다. 우유를 먼저 붓느냐 나중에 붓느냐로 늘 다퉜다. 오늘은 그 사람 방식대로 했다. 맛은 여전히 이상했다.`},
   {l:'장례 마차 옆에서 묘지까지 걸어간다',a:'safe',m:'장례 마차 옆에서 묘지까지 내내 걸어갔다.',tone:'위로',
@@ -23388,9 +23386,7 @@ const RV_DEATH=[
  ['guillotine','antoine',1793.7,1794.56,'군납 물자를 빼돌렸다는 고발로 혁명재판소에 섰고, 단두대에 올랐다.','매점꾼이라는 고발이었다. 장부를 끝까지 손에서 놓지 않았다고 한다.'],
  ['guillotine','gabriel',1793.2,1794.56,'망명 귀족과 내통했다는 혐의로 혁명재판소에 섰고, 단두대에 올랐다.','수레 위에서도 옷깃을 바로 했다고 한다. 머리는 끝까지 꼿꼿했다고 했다.'],
  ['assassin','etienne',1793.05,1793.7,'신문에 쓴 글을 원수로 여긴 사람의 칼에 찔려 죽었다.','르펠르티에가 식당에서, 마라가 욕조에서 칼을 맞은 해였다. 인쇄소에서 나오는 길에 뒤에서 찔렸다고 한다.'],
- ['assassin','etienne',1794.62,1796.5,'테르미도르 뒤, 옛 자코뱅을 찾아다니던 사람들 손에 골목에서 죽었다.','밤에 집으로 돌아가다 몽둥이를 든 젊은이들에게 둘러싸였다고 한다. 이름을 묻고는 대답을 기다리지 않았다고 했다.'],
  ['assassin','jules',1791.3,1793.2,'선서 거부 사제를 원수로 여긴 구역 사람의 손에 죽었다.','밤에 병자의 집으로 성유를 들고 가던 길이었다고 한다. 누가 그랬는지 다들 알았지만 아무도 말하지 않았다.'],
- ['assassin','jules',1797.68,1799.86,'프뤽티도르 뒤 다시 사제 사냥이 시작되었고, 숨은 예배 자리를 나서다 칼을 맞았다.','헛간에서 미사를 드리고 나오던 길이었다고 한다. 주머니에 군밤이 몇 알 들어 있었다고 했다.'],
  ['mob','gabriel',1789.54,1789.6,'매점꾼의 패거리라는 소문에 그레브 광장으로 끌려가 군중 손에 죽었다.','풀롱과 베르티에가 가로등에 매달리던 그 주였다. 레이스 소매가 눈에 띄었을 뿐이라고 한다.'],
  ['mob','gabriel',1789.75,1789.85,'10월 6일 새벽 베르사유 궁에 밀려든 군중 손에 죽었다.','왕비의 방으로 가는 계단에서 근위병 둘이 죽던 새벽이었다. 그 곁에 있었다고 한다.'],
  ['mob','gabriel',1792.6,1792.72,'8월 10일 뒤 갇혀 있다가, 9월 초 감옥 문을 부수고 들어온 사람들 손에 죽었다.','라포르스 감옥 뜰이었다고 한다. 랑발 공작부인이 죽던 그날이었다.'],
@@ -23774,7 +23770,7 @@ const V114_DEN=o=>o.t>=1793.6&&o.t<1794.56; // 남쪽 혁명 재판소가 사람
 const v114Court=()=>T()<1794?'마르세유 혁명 재판소':'포르라몽타뉴(툴롱) 혁명 위원회';
 // ---------- 함께 처형되는 장면 ----------
 const V114_EXEC={
- gabriel:{f:['가브리엘은 수레에 오르기 전 헌병에게 빗을 빌려 머리를 빗었다. “마지막 무대야. 초라하면 안 되지.” 그러고는 당신 옷깃을 바로 해 주었다.','단두대 앞에서 가브리엘이 당신 쪽을 돌아보았다. “너를 끌어들여서 미안해. 그래도 네 집에서 산 날들은 하나도 안 미안해.”'],
+ gabriel:{f:['가브리엘은 수레에 오르기 전 헌병에게 빗을 빌려 머리를 빗었다. “마지막 무대야. 초라하면 안 되지.” 그러고는 당신 옷깃을 바로 해 주었다.'],
    l:['수레 위에서 가브리엘이 당신 손가락에 자기 반지를 끼웠다. “이제 우리 집 문장은 이것뿐이야.” 군중의 고함 속에서도 그 목소리만 들렸다.','가브리엘이 먼저 계단을 올랐다. 돌아보며 웃었다. “먼저 가서 우리 방 휘장 색을 골라 둘게. 이번엔 내 마음대로 할 거야.”']},
  jules:{f:['쥘은 감옥에서 같은 방 사람들에게 마지막 고해를 들어 주었다. 당신 차례가 오자 말을 더듬지 않았다. “당신은 내게 피난처였어. 신께서 그걸 기억하실 거야.”','수레 위에서 쥘이 낮은 목소리로 시편을 읊었다. 당신도 따라 읊었다. 앞의 몇 사람이 따라 하기 시작했다.'],
    l:['쥘이 수레에서 당신 손을 잡고 성호를 그었다. “시, 신부에게 허락되지 않은 사랑이었어. 그래도 하느님은 우리 둘 다 아셔.”','쥘은 마지막으로 당신 이마에 입을 맞추고 계단을 올랐다. 그 입술이 떨리지 않았다.']},
@@ -23782,14 +23778,15 @@ const V114_EXEC={
    l:['앙투안이 수레에서 당신 어깨에 머리를 기댔다. “빗장을 두 개 걸었는데도 소용없었네. 그래도 마지막까지 같은 집에 살았어.”','계단 앞에서 앙투안이 당신 손을 놓지 않았다. 헌병이 떼어 놓을 때까지. “먼저 가서 문 열어 둘게.”']}
 };
 async function v114Executed(o,how){const g=o.g,k=villa96.core(g),N=o.N,lv=o.lv,court=v114Court();
-  const X=V114_EXEC[k]||V114_EXEC.antoine,lines=lv?X.l:X.f;
+  // 정해 둔 글이 없는 벗이면 이름을 넣은 공통 글을 쓴다.
+  const X=V114_EXEC[k]||{f:[`수레 위에서 ${jo(N,'은','는')} 당신 손을 한 번 꽉 쥐었다. “같이 가 줘서 고마워.”`,`계단 앞에서 ${jo(N,'이','가')} 당신 쪽을 돌아보았다. 둘 다 말없이 고개를 끄덕였다.`],l:[`수레 위에서 ${jo(N,'은','는')} 당신 손을 놓지 않았다. 군중의 고함 속에서도 그 손만 따뜻했다.`,`계단 앞에서 ${jo(N,'이','가')} 당신을 돌아보았다. “먼저 가서 기다릴게.”`]},lines=lv?X.l:X.f;
   await bfScene('체포','l’arrestation',`새벽, 대문을 부수는 소리가 났다. 감시위원회 사람들과 국민방위대가 들이닥쳤다. 앞장선 사람은 며칠 전 저녁을 먹고 간 그 손님이었다. “${how}” ${jo(N,'은','는')} 끌려 나오면서 당신을 보았다.${lv?' 둘의 손이 한 번 스쳤다.':''}`,[
    {l:lv?'끝까지 손을 놓지 않는다':'끝까지 함께 있겠다고 한다',a:'bold',f:()=>say(lv?'헌병이 둘의 손을 떼어 놓으려 했다. 당신은 놓지 않았다. 결국 둘을 한 밧줄로 묶었다.':`“이 사람을 숨긴 건 나요.” ${jo(N,'은','는')} 고개를 저었지만 당신은 말을 거두지 않았다.`)},
    {l:`“${jo(N,'은','는')} 아무 죄가 없소.”라고 외친다`,a:'social',f:()=>say(`당신은 ${jo(N,'이','가')} 아무 죄가 없다고 외쳤다. ${jo(N,'은','는')} 당신이 아무 죄가 없다고 외쳤다. 위원은 둘 다 받아 적었다.`)},
    {l:'아무 말 없이 따라간다',a:'safe',f:()=>say('아무 말도 하지 않았다. 정원의 광귤나무가 마지막으로 보였다. 대문은 열린 채로 남았다.')}]);
   if(sheetLive)await done();
   L(`${court}는 재판을 한나절 만에 끝냈다. 죄목은 ‘혐의자 은닉과 공모’. 증인은 한 사람, 그 저녁 손님이었다.`,'dark');
-  L(lines[0],'story');L(lines[1],'story');
+  lines.forEach(t=>L(t,'story'));
   try{villa96.note(o.v,lv?`${jo(N,'과','와')} 함께 끌려갔다. 별장의 대문은 열린 채로 남았다.`:`${jo(N,'과','와')} 함께 끌려갔다. 손님방의 덧문이 열린 채로 남았다.`,'big')}catch(e){}
   try{bfDie(k,'guillotine',lv?`당신과 한 수레를 타고 가 같은 날 처형되었다.`:`당신과 같은 날 처형되었다.`,true)}catch(e){const r=g;r.alive=false;r.dead=s.year}
   die('executed',`${court}에서 ${jo(N,'과','와')} 함께 사형 선고를 받고, 같은 날 단두대에 올랐다.`)}
