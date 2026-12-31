@@ -962,7 +962,6 @@ body:has(.v96pick){overflow:hidden}
 .v96dots{display:flex;gap:6px}.v96dots i{font-style:normal;font-size:.78rem;padding:2px 9px;border:1px solid var(--line);border-radius:99px;color:var(--mut)}
 .v96dots i.on{background:var(--rouge);border-color:var(--rouge);color:#fff}
 .v96end{width:100%;justify-content:center}
-#top.villa-hold :is(#pp,#villaSpd){display:none}
 .v96yard{position:relative;overflow:hidden;padding-top:150px!important}
 .v96yardart{position:absolute;top:0;left:0;right:0;height:196px;z-index:0;pointer-events:none;
   background:linear-gradient(to bottom,rgba(0,0,0,0) 38%,color-mix(in srgb,var(--card) 70%,transparent) 66%,var(--card) 92%),url('img/garden.jpg') center 40%/cover no-repeat}
@@ -9274,7 +9273,7 @@ let running=false,paused=false,busy=false,speed=1,timer=null;
 let regularSpeed=1,villaSpeed=1;
 let frac=0,tStart=0,tDur=0,ticking=false;
 function freeze(){if(ticking){const e=performance.now()-tStart;frac=Math.min(.999,frac+(1-frac)*e/tDur);ticking=false}clearTimeout(timer);drawProg(0)}
-function schedule(){clearTimeout(timer);if(!running||paused||busy||sheetLive||s.dead||typeof villa96!=='undefined'&&villa96.held()){drawProg(0);return}
+function schedule(){clearTimeout(timer);if(!running||paused||busy||sheetLive||s.dead){drawProg(0);return}
   if(correspondence.due()){correspondence.checkPost();return}
   const dur=(1-frac)*msPer()/speed;tStart=performance.now();tDur=dur;ticking=true;drawProg(dur);
   timer=setTimeout(()=>{ticking=false;frac=0;step()},dur)}
@@ -22308,8 +22307,8 @@ const villa96=(()=>{
   function change(v,co=0,be=0,cl=0){
     for(const [k,n] of [['comfort',co],['beauty',be],['clean',cl]])v[k]=clamp(v[k]+n,0,100)
   }
-  // 별장에 머무는 동안에는 시계가 저절로 가지 않는다. 한 달을 초순·중순·하순 세 칸으로 쓰고,
-  // 칸을 쓰는 일은 한 달에 한 번씩만 한다. '마친다'를 눌러야 본편의 시간이 한 칸 흐른다.
+  // 별장에 머무는 동안에도 본편처럼 시계가 저절로 간다. 한 달을 초순·중순·하순 세 칸으로 쓰고,
+  // 칸을 쓰는 일은 한 달에 한 번씩만 한다. '이번 달 마치기'는 남은 시간을 건너뛴다.
   const slotNames=['초순','중순','하순'];
   const slotsUsed=v=>v.slot&&v.slot.m===MI()?v.slot.n:0;
   const slotsLeft=v=>slotNames.length-slotsUsed(v);
@@ -22321,7 +22320,7 @@ const villa96=(()=>{
   const held=()=>typeof curTab!=='undefined'&&curTab==='villa'&&canEnter()&&!!s.villa96?.here&&s.villa96.style!==null;
   function clock(){
     $('#top').classList.toggle('villa-hold',held());
-    if(held())freeze();else if(!ticking)schedule()
+    if(!ticking)schedule()
   }
   async function endMonth(){
     if(!held()||busy||sheetLive||s.dead)return;
