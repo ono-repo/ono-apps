@@ -1493,7 +1493,12 @@ function loseJob(why){if(!s.job)return;closeJob();const n=pname(job());s.prevJob
 /* ================= 기록 ================= */
 let shown=0,sheetLive=false;
 function L(t,k='ev',d){if(typeof t!=='string')return;if(k==='story')countFriend92(t,'days92');const hm=d&&d.hm!=null?d.hm:null;s.log.push({t,k,a:s.age,m:hm!=null?hm%12:s.month,y:hm!=null?Math.floor(hm/12):undefined,d});correspondence.mark(s.log.at(-1));flushLog()}
-function say(t,k='ev'){L(t,k);if(sheetLive)shText(t,k==='big'||k==='dark'?'q b':'q')}
+const vNoted96=new Set();
+// 별장에 머무는 동안 별장 사건의 결과는 별장 일지에만 적는다. 본편 일상에도, 화면 아래 결과 창에도 내지 않는다.
+function vSay96(t,k){try{if(k!=='ev'||!sheetLive||typeof villa96==='undefined'||!villa96.atHome())return false;const v=s.villa96;if(!v||!v.journal)return false;
+  const plain=String(t).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(!plain)return true;
+  if(!v.journal.slice(0,5).some(e=>e.at===MI()&&plain.startsWith(e.t)))villa96.note(v,plain);return true}catch(e){return false}}
+function say(t,k='ev'){if(vSay96(t,k))return;L(t,k);if(sheetLive)shText(t,k==='big'||k==='dark'?'q b':'q')}
 const BAD=new Set(['혐의']);
 function fx(o){const parts=[];for(const k in o){let n=o[k];if(typeof n==='function')n=n();if(!n)continue;
   if(k==='edu'&&n>0){if(trait('계몽'))n=Math.round(n*1.4)+0;if(!lit())n=Math.min(n,Math.max(0,25-s.st.edu))}
@@ -22301,7 +22306,7 @@ const villa96=(()=>{
     return ph==='rev'&&r.cond==='hiding'&&!(k==='gabriel'&&s.gb92?.st==='go')
   }
   function note(v,t,kind='story',at=MI()){
-    v.journal.unshift({t,at,kind});
+    v.journal.unshift({t,at,kind});if(kind==='story'){if(vNoted96.size>300)vNoted96.clear();vNoted96.add(t)}
     if(v.journal.length>90)v.journal.length=90
   }
   function change(v,co=0,be=0,cl=0){
@@ -23561,7 +23566,7 @@ function v118Limit(){if(!s||s.dead||sheetLive||!villa96.atHome()||T()>=1789.5)re
 const V_PARIS=/파리|센 강|그레브|팔레루아얄|퐁뇌프|퐁마리|레알|생앙투안|튈르리|베르사유|궁정|살롱|샤틀레|구 회의|구민 회의|카페|루브르|노트르담|생폴 나루/;
 const V_LOCAL=/이에르|별장|광귤|올리브|성터|알마나르|어항|지앙|툴롱|과수원|프로방스/;
 const V_MAIL=/편지|답장|소식|부쳤|신문|떠올|그립|생각/;
-{const _Lv=L;L=function(t,k,d){try{if(s&&!s.dead&&typeof t==='string'&&(k==='story'||k==='ev'||k==null)&&villa96.atHome()&&!sheetLive&&!(typeof r74Act!=='undefined'&&r74Act)){
+{const _Lv=L;L=function(t,k,d){try{if(typeof t==='string'&&vNoted96.has(t)&&s&&s.villa96&&s.villa96.journal.slice(0,6).some(e=>e.t===t&&e.at===MI()))return}catch(e){}try{if(s&&!s.dead&&typeof t==='string'&&(k==='story'||k==='ev'||k==null)&&villa96.atHome()&&!sheetLive&&!(typeof r74Act!=='undefined'&&r74Act)){
     const v=s.villa96,g=v.guest,kk=k||'ev';
     const away=(s.rel||[]).filter(r=>r.alive&&villa96.core(r)&&villa96.core(r)!==g).map(r=>villa96.short(r)).filter(n=>n&&new RegExp(n+'(은|는|이|가|과|와|의|에게|을|를| )').test(t));
     const local=V_LOCAL.test(t),mail=V_MAIL.test(t),paris=V_PARIS.test(t);
@@ -23577,15 +23582,15 @@ function v107Month(){if(!s||s.dead)return;v107Sync();try{const v0=s.villa96;if(v
   // 일: 오래 비우면 업계에서 이름이 잊힌다
   try{const p=job();if(p&&!s.retired&&!v.ret107&&v.m107%3===0&&typeof file95==='function'){const d=file95(tradePath95(p));d.rep=Math.max(0,(d.rep||0)-1);if(!v.wk107){v.wk107=1;L('파리의 일자리를 오래 비웠다. 업계에서 당신 이름이 덜 오르내렸다.','story')}}}catch(e){}
   // 파리에 남은 벗의 편지
-  try{if(R()<.12){const fs=(s.rel||[]).filter(r=>r.alive&&!r.cut&&villa96.core(r)&&villa96.core(r)!==v.guest&&(r.close||0)>=40);if(fs.length){const r=pick(fs);L(successiveLine('let107',V107_LET.map(f=>f(villa96.short(r)))),'story')}}}catch(e){}
+  try{if(R()<.12){const fs=(s.rel||[]).filter(r=>r.alive&&!r.cut&&villa96.core(r)&&villa96.core(r)!==v.guest&&(r.close||0)>=40);if(fs.length){const r=pick(fs);{const t=successiveLine('let107',V107_LET.map(f=>f(villa96.short(r))));villa96.note(v,t);L(t,'story')}}}}catch(e){}
   // 요양: 겨울 남쪽 햇볕
   const winter=[11,12,1,2,3].includes(m),sick=!!(s.ill||(s.chr84&&s.chr84.length)||s.st.hp<50||s.st.hap<=20);
-  if(winter&&sick&&mi%2===0){const y=s.year+(m>=11?1:0);fx({hp:1,hap:1});if(v.cw107!==y){v.cw107=y;const t=pick(['남쪽 햇볕 아래에서 기침이 조금씩 잦아들었다.','레몬나무 아래 의자를 내놓고 오후 내내 볕을 쬐었다. 밤에 처음으로 깨지 않고 잤다.','의사가 일러 준 대로 아침마다 바닷가를 걸었다. 숨이 한결 길어졌다.']);L(t,'story');villa96.note(v,t)}}
+  if(winter&&sick&&mi%2===0){const y=s.year+(m>=11?1:0);fx({hp:1,hap:1});if(v.cw107!==y){v.cw107=y;const t=pick(['남쪽 햇볕 아래에서 기침이 조금씩 잦아들었다.','레몬나무 아래 의자를 내놓고 오후 내내 볕을 쬐었다. 밤에 처음으로 깨지 않고 잤다.','의사가 일러 준 대로 아침마다 바닷가를 걸었다. 숨이 한결 길어졌다.']);villa96.note(v,t);L(t,'story')}}
   if(v.cure107&&m===4&&!v.ret107){v.cure107=0;villa96.stay(v,false);v107Sync();return}
   // 혁명기의 피신처
   if(t>=1793.4&&t<1794.6&&m%3===0){fx({sus:2});if(!v.sus107){v.sus107=1;L('파리를 비운 사람의 이름을 구청에서 따로 적는다는 말이 들려왔다. 도망친 사람으로 보일 수도 있었다.','story')}}
   // 노년: 여름의 손주들
-  if(v.ret107&&m===7&&R()<.6){const ks=typeof kidsAlive==='function'?kidsAlive():[];let t='';if(s.gk86||ks.length)t=pick([`여름이면 ${s.gk86?'손주들':'아이들'}이 내려왔다. 정원의 무화과가 남아나지 않았다.`,`${s.gk86?'손주':'아이'} 하나가 바닷가에서 주운 조개를 당신 베개 밑에 숨겨 두었다.`,'긴 식탁에 의자를 다 꺼냈다. 그래도 모자라서 부엌 걸상까지 가져왔다.']);else if(v.guest)t=pick(['같이 늙어 가는 사람과 저녁마다 같은 의자에 앉았다. 할 말이 없어도 괜찮았다.','둘이 정원의 올리브 열매를 셌다. 해마다 숫자가 달라서 해마다 다퉜다.']);if(t){L(t,'story');villa96.note(v,t)}}}
+  if(v.ret107&&m===7&&R()<.6){const ks=typeof kidsAlive==='function'?kidsAlive():[];let t='';if(s.gk86||ks.length)t=pick([`여름이면 ${s.gk86?'손주들':'아이들'}이 내려왔다. 정원의 무화과가 남아나지 않았다.`,`${s.gk86?'손주':'아이'} 하나가 바닷가에서 주운 조개를 당신 베개 밑에 숨겨 두었다.`,'긴 식탁에 의자를 다 꺼냈다. 그래도 모자라서 부엌 걸상까지 가져왔다.']);else if(v.guest)t=pick(['같이 늙어 가는 사람과 저녁마다 같은 의자에 앉았다. 할 말이 없어도 괜찮았다.','둘이 정원의 올리브 열매를 셌다. 해마다 숫자가 달라서 해마다 다퉜다.']);if(t){villa96.note(v,t);L(t,'story')}}}
 // ---------- 역사: 툴롱, 남부의 백색 공포 ----------
 async function v107Hist(){if(!s||s.dead||!villa96.atHome()||sheetLive)return;const v=s.villa96,y=s.year,m=s.month;v.h107=v.h107||{};
   if(y===1793&&m>=9&&!v.h107.toulon){v.h107.toulon=1;villa96.note(v,'툴롱의 왕당파가 항구를 영국·에스파냐 함대에 넘겼다. 앞바다에 낯선 깃발을 단 배들이 닻을 내렸다.','big');
@@ -23996,7 +24001,7 @@ const V114_FF={
  robespierre:{jean:['막시밀리앙은 불을 넘지 않았다. 대신 광장 구석에서 아이들이 불에 너무 가까이 가지 않게 지켰다.','막시밀리앙이 불빛 속에서 당신 손을 잡았다. 그의 손은 늘 그렇듯 차가웠고, 그날은 놓지 않았다.'],vend:['막시밀리앙은 포도 따는 일꾼들의 이야기를 하나도 빼놓지 않고 들었다. 밤에 그 이야기를 정리해 적었다.','막시밀리앙이 포도 잎으로 작은 관을 엮어 당신 머리에 얹었다. 웃지도 않고 진지하게.'],noel:['막시밀리앙은 자정 미사에서 처음부터 끝까지 꼿꼿이 서 있었다. 돌아오는 길에 “아름다운 의식이었소.” 한마디 했다.','큰 저녁 식탁에서 막시밀리앙이 당신 잔에 먼저 포도주를 따랐다. 자기 잔에는 물을 탔다.']},
  desmoulins:{jean:['카미유는 불을 세 번 넘고 네 번째에 넘어졌다. 일어나서 “이, 이건 연설감이야.” 했다.','카미유가 불가에서 당신에게 즉석 연시를 읊었다. 말을 더듬어 반은 박수, 반은 웃음을 받았다.'],vend:['카미유는 포도를 따다 말고 포도주 통 위에 올라 연설을 했다. 일꾼들이 포도를 던졌다.','카미유가 포도즙으로 당신 손등에 하트를 그렸다. 지워지는 데 사흘이 걸렸다.'],noel:['카미유는 큰 저녁상의 단것을 하나씩 맛보며 각각에 별명을 붙였다. 누가는 ‘제3신분’이었다.','자정 미사 내내 카미유가 당신 귀에 성가 가사를 바꿔 속삭였다. 웃음을 참느라 둘 다 어깨가 떨렸다.']}
 };
-function v114Fest(o,k){if(!o||!o.g)return;const F=V114_FF[villa96.core(o.g)];if(!F||!F[k])return;const t=F[k][o.lv?1:0];if(!t)return;L(t,'story');villa96.note(o.v,t)}
+function v114Fest(o,k){if(!o||!o.g)return;const F=V114_FF[villa96.core(o.g)];if(!F||!F[k])return;const t=F[k][o.lv?1:0];if(!t)return;villa96.note(o.v,t);L(t,'story')}
 
 // ---------- 끼우기: 철마다 장면에 손님·이웃·수집실을 섞고, 행사 뒤 벗의 한 줄 ----------
 V113_SC.push(...[...V114_SC,...V114_NBSC,...V114_ARTSC].map(c=>({k:c.k,when:c.w,run:c.run})));
